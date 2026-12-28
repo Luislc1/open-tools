@@ -99,3 +99,13 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# O sqlite3 vem do sqflite_common_ffi, usado só nos testes, mas o Flutter
+# empacota a biblioteca dele no app. No iOS, apontar para o SQLite do sistema
+# evita isso. Nas máquinas de teste segue o binário padrão do pacote.
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        ios: system
+        default: sqlite3
