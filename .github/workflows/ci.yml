@@ -9,9 +9,10 @@ on:
 permissions:
   contents: read
 
+# Só PR cancela execução antiga. Cada push na main tem o próprio grupo e sempre termina.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Os nomes dos jobs são os checks exigidos pela proteção da main.
 # Se renomear um job, atualize a proteção também.
@@ -56,8 +57,21 @@ jobs:
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           echo "${GITLEAKS_SHA256}  $arquivo" | sha256sum --check
           tar -xzf "$arquivo" -C "$RUNNER_TEMP" gitleaks
-      - name: Procurar segredos
-        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner .'
+      - name: Recusar arquivos que desligam a varredura
+        run: |
+          achados=$(find . -path ./.git -prune -o \( -name .gitleaks.toml -o -name .gitleaksignore \) -print)
+          if [ -n "$achados" ]; then
+            echo "::error::Remova do repositório: $(echo $achados). Esses arquivos permitem esconder segredos da varredura."
+            exit 1
+          fi
+      # Só os commits alcançáveis pelo HEAD, para outra branch não reprovar este PR.
+      - name: Procurar segredos no histórico
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner --ignore-gitleaks-allow \
+            --log-opts="--full-history --diff-merges=first-parent HEAD" .
+      # Pega o que o histórico não mostra, como conteúdo criado na resolução de um merge.
+      - name: Procurar segredos nos arquivos atuais
+        run: '"$RUNNER_TEMP/gitleaks" dir --redact --verbose --no-banner --ignore-gitleaks-allow .'
 
   ios:
     name: Build iOS (simulador)
