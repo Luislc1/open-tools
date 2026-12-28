@@ -62,7 +62,7 @@ jobs:
   ios:
     name: Build iOS (simulador)
     # Runner macOS padrão, gratuito em repositório público. Não use "large" nem "xlarge".
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - name: Baixar o código
