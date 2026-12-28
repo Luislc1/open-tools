@@ -1,7 +1,7 @@
 # Arquitetura - Open Tool
 
 Status: aprovado em 2026-12-28, com os componentes escolhidos pelo Luis
-Versão 1.1 · 28/12/2026 · atende ao `docs/PRD.md` 1.2
+Versão 1.2 · 28/12/2026 · atende ao `docs/PRD.md` 1.3
 
 ## 1. Fatores que decidem
 - Tudo funciona sem internet, sem conta e sem servidor.
@@ -36,6 +36,7 @@ O SQLite usa `sqflite` em vez de Drift, para dispensar geração de código e fa
 | Arquitetura de código | Arquitetura Limpa por módulo, com MVVM na apresentação | Isola regra de plugin e permite trabalho paralelo | Mais arquivos que um app em camada única | Se os módulos ficarem só repassando chamada |
 | Gerenciamento de estado | `ChangeNotifier` com Provider e estados `sealed` | Simples e já previsto no PRD | Cuidado manual com assincronismo e `dispose` | Muito estado compartilhado entre módulos |
 | Navegação | `go_router` | Cada módulo declara as próprias rotas; o projeto vai ganhar telas | Uma dependência a mais | Não previsto |
+| Barra de navegação | Rota com abas do `go_router` e desfoque do próprio Flutter (`BackdropFilter`) | Mantém o estado de cada aba e não adiciona pacote | O vidro é uma aproximação do efeito nativo do iOS | Se o desfoque pesar em um aparelho real |
 | Preferências | `shared_preferences` | Tema e favoritos | Não serve para dado sensível | Não previsto |
 | Dados locais | SQLite com `sqflite`, atrás de interface | Consultas, transações e migrações conforme surgem ferramentas | Migrações escritas e testadas à mão | Muitas consultas complexas: avaliar Drift |
 | Backend e autenticação | Nenhum | Requisito do PRD | Sem sincronização | QR Code dinâmico |
@@ -74,7 +75,7 @@ flowchart LR
 app/
 ├── lib/
 │   ├── main.dart
-│   ├── app/                  # composição, registro de módulos, tema, tela inicial, Sobre
+│   ├── app/                  # composição, registro de módulos, tema, navegação, menu, Perfil
 │   ├── core/                 # Result, Failure, banco de dados e contratos usados por vários módulos
 │   ├── shared/               # widgets e utilitários com pelo menos dois usos reais
 │   └── features/
@@ -93,7 +94,13 @@ Regras de dependência:
 - Um módulo não importa outro.
 - Um teste automatizado lê os imports e falha se uma dessas regras for quebrada.
 
-**Módulo novo sem alterar os existentes:** cada um expõe um `ToolModule` (nome, categoria, ícone, rotas e migrações do banco). A tela inicial lista o que estiver registrado em `app/`.
+**Módulo novo sem alterar os existentes:** cada um expõe um `ToolModule` (nome, categoria, ícone, rotas e migrações do banco). O menu lista o que estiver registrado em `app/`.
+
+**Menu:** as ferramentas planejadas ficam em uma lista simples em `app/`, só com nome e ícone, sem rota. Quando o módulo é registrado, ele ocupa o lugar do item planejado.
+
+**Abas:** Menu, Histórico e Perfil. As telas de uma ferramenta abrem por cima, sem a barra. O `ToolModule` pode oferecer a sua tela de histórico, e a aba Histórico mostra a do módulo de QR Code enquanto ele for o único.
+
+**Perfil e QR Code:** os módulos não se conhecem. `app/` lê o Perfil e abre a rota de contato do QR Code já preenchida.
 
 ## 6. Modelo de dados
 
@@ -102,6 +109,7 @@ Regras de dependência:
 | `QrContent` | `LinkContent`, `TextContent`, `WifiContent`, `ContactContent` | Válida desde a criação; cada tipo sabe gerar seu texto com o escape correto |
 | `QrStyle` | Cor do código, cor do fundo, logo opcional | Código mais escuro que o fundo; contraste mínimo de 4,5:1, abaixo disso o app avisa; logo de até 25% da largura |
 | `QrMatrix` | Tamanho e módulos claros ou escuros | Sempre com correção de erro alta |
+| `Profile` | Nome, telefone e e-mail, todos opcionais | Um só por aparelho, sem conta. Fica em `app/` e nunca aparece em log |
 | `HistoryEntry` | Identificador, data, conteúdo e estilo | Senha de Wi-Fi nunca é gravada; ao reabrir, o app pede a senha |
 
 O limite de 25% para o logo é menor que os 35% testados, como margem para impressão ruim e distância. 
@@ -111,6 +119,7 @@ O limite de 25% para o logo é menor que os 35% testados, como margem para impre
 | Tabela | Colunas | Índice |
 |---|---|---|
 | `qr_history` | `id` (texto, chave), `created_at` (inteiro, UTC), `type` (texto), `content` (JSON), `style` (JSON), `logo_path` (texto, opcional) | `created_at` |
+| `app_profile` | `id` (inteiro, sempre 1), `name`, `phone`, `email` (textos, opcionais) | Nenhum |
 
 Migrações são numeradas, nunca editadas depois de publicadas, e cada uma tem teste. Consultas são parametrizadas e com limite de página. Apagar um item também apaga o logo salvo.
 
@@ -134,7 +143,8 @@ Se a verificação estiver indisponível, o app avisa que não conseguiu conferi
 - Injeção pelo construtor, montada com Provider em `app/`.
 - Textos da interface em arquivos de tradução, em português do Brasil.
 - Arquivos temporários ficam em pasta própria, removida após o compartilhamento e na abertura do app.
-- Nenhum log com conteúdo do QR Code.
+- Nenhum log com conteúdo do QR Code ou do Perfil.
+- A barra de vidro usa fundo opaco quando o iOS pede mais contraste.
 - **Testes:** unidade para domínio, ViewModel e dados; widget para os fluxos principais; leitura de todos os tipos de QR Code no simulador.
 - **CI:** formatação, análise e testes em todo PR, além de compilação para o simulador do iOS. Sem assinatura nem envio a lojas.
 - **Proibido:** acesso à rede, telemetria, dependência fora da seção 9 e regra de negócio em widget.

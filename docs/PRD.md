@@ -1,7 +1,9 @@
 # PRD - Open Tool
 
 Status: aprovado em 2026-12-28
-Versão 1.2 · 28/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+Versão 1.3 · 28/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+
+Mudanças da 1.3, com a interface aprovada pelo Luis: menu com todas as ferramentas, barra de navegação de vidro, Perfil local e cores em HEX ou RGB.
 
 Itens marcados com **[suposição]** não foram ditos pelo Luis e podem ser corrigidos antes da aprovação.
 
@@ -40,16 +42,18 @@ Não há contas nem perfis de acesso. Todos usam as mesmas funções.
 | RF-02 | Gerar QR Code de texto | Obrigatório | Dado um texto com acentos e emojis, quando o código é lido, então o texto é idêntico. Texto acima da capacidade mostra aviso e não gera código. |
 | RF-03 | Gerar QR Code de Wi-Fi | Obrigatório | Dados o nome da rede, a segurança e a senha, quando o iPhone lê o código, então oferece a conexão. Caracteres especiais no nome e na senha funcionam. |
 | RF-04 | Gerar QR Code de contato | Obrigatório | Dados nome e ao menos um telefone ou e-mail, quando o iPhone lê o código, então oferece adicionar o contato com os dados corretos. |
-| RF-05 | Personalizar cor do código e do fundo | Obrigatório | Dada uma combinação de baixo contraste, quando ela é escolhida, então o app avisa que o código pode não ser lido. |
+| RF-05 | Personalizar cor do código e do fundo, em HEX ou RGB | Obrigatório | Dado um valor em HEX ou RGB, quando o usuário o informa, então o outro formato e a prévia acompanham. Valor inválido não altera a cor atual. Dada uma combinação de baixo contraste, quando ela é escolhida, então o app avisa que o código pode não ser lido. |
 | RF-06 | Inserir logo no centro | Obrigatório | Dada uma imagem da galeria, quando ela é inserida, então o código continua legível. Se a verificação falhar, o app avisa antes de exportar. |
 | RF-07 | Exportar em PNG | Obrigatório | Dado um código pronto, quando o usuário exporta, então recebe um PNG nítido no tamanho escolhido. |
 | RF-08 | Exportar em SVG | Obrigatório | Dado um código pronto, quando o usuário exporta, então recebe um SVG que abre em outro programa e é legível. |
 | RF-09 | Salvar e compartilhar | Obrigatório | Dado um arquivo exportado, quando o usuário toca em compartilhar, então a folha do iOS abre. Cancelar não gera erro. |
-| RF-10 | Tela inicial com ferramentas por categoria | Obrigatório | Dado o app aberto, quando há só um módulo pronto, então aparecem apenas ferramentas que funcionam, sem botões "em breve". |
+| RF-10 | Tela inicial como menu de ferramentas | Obrigatório | Dado o app aberto, quando uma ferramenta está pronta, então ela tem destaque e abre com um toque. As planejadas aparecem em cinza, com "Em breve", e não abrem. O QR Code abre direto na criação. |
 | RF-11 | Tema claro e escuro | Obrigatório | Dado o tema do sistema, quando ele muda, então o app acompanha. O usuário também pode fixar um tema. |
 | RF-12 | Tela Sobre | Obrigatório | Dado o app aberto, quando o usuário entra em Sobre, então vê versão, licença, licenças de terceiros e política de privacidade. |
 | RF-13 | Histórico local | Desejável | Dado um código exportado, quando o usuário abre o histórico, então pode reabrir, apagar um item, apagar tudo ou desativar o histórico. Senha de Wi-Fi não é guardada. |
 | RF-14 | Favoritos | Desejável | Dada uma ferramenta, quando o usuário a favorita, então ela aparece no topo. Só faz sentido a partir do segundo módulo. |
+| RF-15 | Barra de navegação com Menu, Histórico e Perfil | Obrigatório | Dada uma das três telas principais, quando o usuário toca em um item, então a tela troca e o item atual fica indicado. A barra tem efeito de vidro, continua legível sobre qualquer conteúdo e não aparece dentro de uma ferramenta. |
+| RF-16 | Perfil local, sem conta | Obrigatório | Dados o nome e o contato informados, quando o usuário toca em "Criar meu QR Code", então o formulário de contato abre preenchido. Os dados são opcionais, ficam só no aparelho e podem ser apagados. O Perfil também reúne tema, opções do histórico e Sobre. |
 
 ### 4.2 Próxima etapa: PDF Tools
 Unir, dividir, comprimir e organizar PDFs; extrair, excluir e rotacionar páginas; proteger com senha; converter PDF em imagens e imagens em PDF; adicionar marca d'água e numeração. Os critérios de aceite serão escritos antes do início dessa etapa.
@@ -70,7 +74,7 @@ Digitalizador de documentos, ferramentas de imagem e ferramentas adicionais (tex
 ## 6. Fluxos principais
 
 **Criar um QR Code**
-1. Abrir o app e escolher QR Code.
+1. Abrir o app e tocar em QR Code no menu.
 2. Escolher o tipo: link, texto, Wi-Fi ou contato.
 3. Preencher os dados e ver a prévia.
 4. Personalizar cores e logo, se quiser.
@@ -91,7 +95,7 @@ Digitalizador de documentos, ferramentas de imagem e ferramentas adicionais (tex
 - **Volume esperado:** uso individual. Sem servidor, não há limite de usuários a dimensionar.
 - **Acessibilidade:** VoiceOver, fonte ampliada, contraste WCAG AA e área de toque adequada.
 - **Idioma [suposição]:** português do Brasil, com textos preparados para tradução.
-- **Privacidade e LGPD:** nenhum dado é coletado ou enviado. Histórico fica só no aparelho, com opção de apagar. Arquivos temporários são removidos após o uso. A política de privacidade é acessível no app.
+- **Privacidade e LGPD:** nenhum dado é coletado ou enviado. Histórico e Perfil ficam só no aparelho, com opção de apagar. Arquivos temporários são removidos após o uso. A política de privacidade é acessível no app.
 - **Modularidade:** cada ferramenta é independente e pode ser adicionada sem alterar as demais.
 - **Código aberto:** licença Apache 2.0. README, LICENSE, CONTRIBUTING e CODE_OF_CONDUCT no repositório. As licenças das dependências precisam ser compatíveis.
 
