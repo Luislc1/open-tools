@@ -1,0 +1,163 @@
+# Arquitetura - Open Tool
+
+Status: aprovado em 2026-12-28, com os componentes escolhidos pelo Luis
+Versão 1.1 · 28/12/2026 · atende ao `docs/PRD.md` 1.2
+
+## 1. Fatores que decidem
+- Tudo funciona sem internet, sem conta e sem servidor.
+- Os módulos são independentes e entram um por vez: QR Code, depois PDF.
+- Vários agentes podem trabalhar em paralelo sem mexer nos mesmos arquivos.
+- O repositório é público, sob Apache 2.0. As dependências precisam ter licença compatível.
+- O Luis pediu SOLID, Arquitetura Limpa e gerenciamento de estado bem aplicados.
+- Projeto pessoal: cada camada extra precisa se justificar.
+
+## 2. Opções comparadas
+As duas usam Arquitetura Limpa por módulo e nenhum backend. A diferença está em estado, navegação e dados.
+
+| Critério | A: Provider, Navigator e arquivo JSON | B: Riverpod, go_router e Drift |
+|---|---|---|
+| Aderência ao PRD | Alta; Provider já era a proposta do Luis | Alta |
+| Complexidade | Menor, próxima do SDK | Maior: mais conceitos e geração de código |
+| Custo mensal | Zero | Zero |
+| Offline | Total | Total |
+| Testabilidade | Alta, com fakes das interfaces | Alta, com troca de providers nos testes |
+| Estado assíncrono | Escrito à mão, com estados `sealed` | Pronto na biblioteca |
+| Histórico | Suficiente para uma lista curta | Melhor para busca, filtros e muitos registros |
+| Saída futura | Fácil: domínio não conhece Provider nem JSON | Fácil no domínio; telas ficam presas ao Riverpod |
+
+**Decisão do Luis:** uma combinação das duas, com **Provider, go_router e SQLite**. O projeto é aberto e deve receber novas ferramentas e telas da comunidade. O go_router e o SQLite acompanham esse crescimento, e o Provider atende bem ao estado do app. O custo aceito é ter mais estrutura no início do que a primeira ferramenta exige.
+
+O SQLite usa `sqflite` em vez de Drift, para dispensar geração de código e facilitar contribuições. As justificativas de cada componente estão no `README.md`.
+
+## 3. Decisões
+
+| Tema | Escolha | Por quê | O que perdemos | Quando rever |
+|---|---|---|---|---|
+| Arquitetura de código | Arquitetura Limpa por módulo, com MVVM na apresentação | Isola regra de plugin e permite trabalho paralelo | Mais arquivos que um app em camada única | Se os módulos ficarem só repassando chamada |
+| Gerenciamento de estado | `ChangeNotifier` com Provider e estados `sealed` | Simples e já previsto no PRD | Cuidado manual com assincronismo e `dispose` | Muito estado compartilhado entre módulos |
+| Navegação | `go_router` | Cada módulo declara as próprias rotas; o projeto vai ganhar telas | Uma dependência a mais | Não previsto |
+| Preferências | `shared_preferences` | Tema e favoritos | Não serve para dado sensível | Não previsto |
+| Dados locais | SQLite com `sqflite`, atrás de interface | Consultas, transações e migrações conforme surgem ferramentas | Migrações escritas e testadas à mão | Muitas consultas complexas: avaliar Drift |
+| Backend e autenticação | Nenhum | Requisito do PRD | Sem sincronização | QR Code dinâmico |
+| Matriz do QR Code | Pacote `qr` | Só calcula a matriz; o desenho fica com o app | Escrever o desenho em PNG e SVG | Não previsto |
+| Verificação de leitura | Detector da Apple, em Swift, via Pigeon | Leu corretamente os casos testados e não adiciona biblioteca | Precisa de outra implementação no Android | Início do Android |
+| Plataforma | iOS 15 ou superior, testado no simulador | Mínimo atual do projeto; o app compila com ele | iOS antigos | Exigência de algum pacote |
+
+### Evidências do teste de viabilidade (28/12/2026)
+Feito em cópia temporária, sem alterar o app.
+- Os pacotes escolhidos resolvem juntos e o app compila para o simulador do iOS.
+- Rota com go_router, tela com Provider e migração de banco com `sqflite` passaram em testes automatizados.
+- 25 de 25 códigos foram lidos pelo detector da Apple em um Mac: link, texto com acento e emoji, Wi-Fi, contato e texto longo, cada um sem logo e com logo quadrado de 20% a 35% da largura, com correção de erro alta.
+- O pacote `zxing2` 0.2.4 leu acentos e emojis de forma errada. Por isso foi descartado na verificação.
+- O teste com zxing2 não leu cinza-claro sobre branco nem código claro sobre fundo escuro. Isso sustenta o aviso de contraste e a regra de código mais escuro que o fundo.
+- **Ainda não testado:** o detector dentro do app, no simulador, e a leitura pela câmera de um iPhone.
+
+## 4. Diagrama do sistema
+```mermaid
+flowchart LR
+  subgraph app[app: composição, tema, navegação]
+    R[Registro de módulos]
+  end
+  subgraph qr[features/qr_generator]
+    P[presentation] --> D[domain]
+    I[data] --> D
+  end
+  R --> P
+  R --> I
+  I --> L[pacote qr]
+  I --> F[SQLite e arquivos locais]
+  I --> S[Swift via Pigeon]
+```
+
+## 5. Estrutura de pastas
+```
+app/
+├── lib/
+│   ├── main.dart
+│   ├── app/                  # composição, registro de módulos, tema, tela inicial, Sobre
+│   ├── core/                 # Result, Failure, banco de dados e contratos usados por vários módulos
+│   ├── shared/               # widgets e utilitários com pelo menos dois usos reais
+│   └── features/
+│       └── qr_generator/
+│           ├── domain/
+│           ├── data/
+│           └── presentation/
+├── pigeons/                  # definição da ponte com o Swift
+├── ios/
+└── test/                     # espelha lib/
+```
+
+Regras de dependência:
+- `presentation → domain ← data`. Só `app/` conhece as implementações.
+- `domain/` é Dart puro.
+- Um módulo não importa outro.
+- Um teste automatizado lê os imports e falha se uma dessas regras for quebrada.
+
+**Módulo novo sem alterar os existentes:** cada um expõe um `ToolModule` (nome, categoria, ícone, rotas e migrações do banco). A tela inicial lista o que estiver registrado em `app/`.
+
+## 6. Modelo de dados
+
+| Entidade | Conteúdo | Regras |
+|---|---|---|
+| `QrContent` | `LinkContent`, `TextContent`, `WifiContent`, `ContactContent` | Válida desde a criação; cada tipo sabe gerar seu texto com o escape correto |
+| `QrStyle` | Cor do código, cor do fundo, logo opcional | Código mais escuro que o fundo; contraste mínimo de 4,5:1, abaixo disso o app avisa; logo de até 25% da largura |
+| `QrMatrix` | Tamanho e módulos claros ou escuros | Sempre com correção de erro alta |
+| `HistoryEntry` | Identificador, data, conteúdo e estilo | Senha de Wi-Fi nunca é gravada; ao reabrir, o app pede a senha |
+
+O limite de 25% para o logo é menor que os 35% testados, como margem para impressão ruim e distância. 
+
+**Banco:** um único arquivo SQLite, aberto em `core/`. Cada módulo é dono das suas tabelas, com o nome do módulo como prefixo, e não lê as de outro.
+
+| Tabela | Colunas | Índice |
+|---|---|---|
+| `qr_history` | `id` (texto, chave), `created_at` (inteiro, UTC), `type` (texto), `content` (JSON), `style` (JSON), `logo_path` (texto, opcional) | `created_at` |
+
+Migrações são numeradas, nunca editadas depois de publicadas, e cada uma tem teste. Consultas são parametrizadas e com limite de página. Apagar um item também apaga o logo salvo.
+
+## 7. Contratos
+Ficam em `domain/` e retornam `Result<T>`.
+
+| Interface | Operação | Falhas esperadas |
+|---|---|---|
+| `QrEncoder` | `encode(QrContent)` → `QrMatrix` | Conteúdo acima da capacidade |
+| `QrExporter` | `export(QrMatrix, QrStyle, formato, tamanho)` → arquivo | Falta de espaço, logo inválido |
+| `QrReadabilityChecker` | `check(imagem, texto esperado)` → legível ou não | Verificação indisponível |
+| `LogoPicker` | `pick()` → imagem ou cancelado | Permissão negada, formato não aceito |
+| `FileSharer` | `share(arquivo)` → concluído ou cancelado | Compartilhamento indisponível |
+| `HistoryRepository` | `list`, `save`, `delete`, `clear` | Leitura ou gravação |
+
+Se a verificação estiver indisponível, o app avisa que não conseguiu conferir e permite exportar.
+
+## 8. Padrões
+- SOLID, camadas e estado seguem a skill `padroes-flutter`.
+- Falha esperada volta como `Result`. Exceção de plugin é convertida em `data/`.
+- Injeção pelo construtor, montada com Provider em `app/`.
+- Textos da interface em arquivos de tradução, em português do Brasil.
+- Arquivos temporários ficam em pasta própria, removida após o compartilhamento e na abertura do app.
+- Nenhum log com conteúdo do QR Code.
+- **Testes:** unidade para domínio, ViewModel e dados; widget para os fluxos principais; leitura de todos os tipos de QR Code no simulador.
+- **CI:** formatação, análise e testes em todo PR, além de compilação para o simulador do iOS. Sem assinatura nem envio a lojas.
+- **Proibido:** acesso à rede, telemetria, dependência fora da seção 9 e regra de negócio em widget.
+
+## 9. Pacotes
+Verificados no pub.dev em 28/12/2026. Todos declaram suporte a iOS.
+
+| Pacote | Uso | Versão e data | Licença |
+|---|---|---|---|
+| `provider` | Estado e injeção | 6.1.6, 10/12/2026 | MIT |
+| `qr` | Matriz do QR Code | 4.0.1, 29/10/2026 | BSD-3 |
+| `share_plus` | Folha de compartilhamento | 13.3.1, 01/10/2026 | BSD-3 |
+| `image_picker` | Logo da galeria | 1.2.4, 06/10/2026 | Apache 2.0 e BSD-3 |
+| `go_router` | Navegação | 18.2.1, 14/12/2026 | BSD-3 |
+| `sqflite` | Banco SQLite | 2.4.8, 18/12/2026 | BSD-2 |
+| `shared_preferences` | Preferências | 2.5.6, 05/10/2026 | BSD-3 |
+| `path_provider` | Pastas do app | 2.1.7, 17/12/2026 | BSD-3 |
+| `package_info_plus` | Versão na tela Sobre | 10.2.2, 01/10/2026 | BSD-3 |
+| `material_ui` | Componentes visuais, já no projeto | 1.14.0, 14/12/2026 | BSD-3 |
+| `pigeon` (desenvolvimento) | Ponte tipada com o Swift | 31.1.0, 18/12/2026 | BSD-3 |
+| `sqflite_common_ffi` (desenvolvimento) | Testes do banco sem simulador | 2.4.8, 11/12/2026 | BSD-2 |
+| `flutter_lints` (desenvolvimento) | Análise, já no projeto | 6.0.0, 27/05/2025 | BSD-3 |
+
+**Descartados:** `qr_flutter` (última versão em maio de 2023) e `zxing2` (erro com acentos). OpenCV e FFI, previstos no PRD 1.0, só entram se o digitalizador precisar.
+
+**Motor de PDF:** será escolhido no início daquela etapa, com teste próprio.

@@ -1,0 +1,118 @@
+# PRD - Open Tool
+
+Status: aprovado em 2026-12-28
+Versão 1.2 · 28/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+
+Itens marcados com **[suposição]** não foram ditos pelo Luis e podem ser corrigidos antes da aprovação.
+
+## 1. Problema
+Tarefas simples com arquivos, como gerar um QR Code ou unir PDFs, costumam ser feitas em sites ou apps que pedem cadastro, mostram anúncios, limitam o uso ou enviam o arquivo para um servidor.
+
+O Open Tool é uma caixa de ferramentas gratuita, de código aberto e sem cadastro, que processa os arquivos no próprio aparelho.
+
+## 2. Objetivo e métricas
+Objetivo da primeira versão: gerar um QR Code personalizado e confiável no iOS, sem conta e sem internet, rodando localmente no simulador. Não há publicação em loja nesta etapa. É um projeto pessoal, sem prazo fixo.
+
+O app não terá telemetria. Downloads e retenção só passam a existir se um dia houver publicação em loja.
+
+| Métrica | Meta | Como medir |
+|---|---|---|
+| QR Codes exportados que são lidos corretamente | 100% dos casos de teste | Testes automatizados e leitura com a câmera do iPhone |
+| Falhas do app | Nenhuma falha conhecida nos fluxos principais | Testes automatizados e uso no simulador |
+| Stars, issues e contribuidores | Acompanhar, sem meta no início | GitHub |
+
+## 3. Usuários e permissões
+Não há contas nem perfis de acesso. Todos usam as mesmas funções.
+
+| Perfil | Precisa de | Pode acessar |
+|---|---|---|
+| Usuário geral, estudante ou profissional | Criar e compartilhar um QR Code rapidamente | Todo o app |
+| Pequeno estabelecimento | QR Code de Wi-Fi, link ou contato com a sua marca, para imprimir | Todo o app |
+| Contribuidor | Entender o código e propor melhorias | Repositório no GitHub |
+
+## 4. Escopo
+
+### 4.1 MVP: QR Code Studio
+
+| ID | Requisito | Prioridade | Critério de aceite |
+|---|---|---|---|
+| RF-01 | Gerar QR Code de link | Obrigatório | Dado um endereço válido, quando o usuário preenche o campo, então a prévia aparece e a câmera do iPhone abre esse endereço. Endereço inválido mostra o motivo. |
+| RF-02 | Gerar QR Code de texto | Obrigatório | Dado um texto com acentos e emojis, quando o código é lido, então o texto é idêntico. Texto acima da capacidade mostra aviso e não gera código. |
+| RF-03 | Gerar QR Code de Wi-Fi | Obrigatório | Dados o nome da rede, a segurança e a senha, quando o iPhone lê o código, então oferece a conexão. Caracteres especiais no nome e na senha funcionam. |
+| RF-04 | Gerar QR Code de contato | Obrigatório | Dados nome e ao menos um telefone ou e-mail, quando o iPhone lê o código, então oferece adicionar o contato com os dados corretos. |
+| RF-05 | Personalizar cor do código e do fundo | Obrigatório | Dada uma combinação de baixo contraste, quando ela é escolhida, então o app avisa que o código pode não ser lido. |
+| RF-06 | Inserir logo no centro | Obrigatório | Dada uma imagem da galeria, quando ela é inserida, então o código continua legível. Se a verificação falhar, o app avisa antes de exportar. |
+| RF-07 | Exportar em PNG | Obrigatório | Dado um código pronto, quando o usuário exporta, então recebe um PNG nítido no tamanho escolhido. |
+| RF-08 | Exportar em SVG | Obrigatório | Dado um código pronto, quando o usuário exporta, então recebe um SVG que abre em outro programa e é legível. |
+| RF-09 | Salvar e compartilhar | Obrigatório | Dado um arquivo exportado, quando o usuário toca em compartilhar, então a folha do iOS abre. Cancelar não gera erro. |
+| RF-10 | Tela inicial com ferramentas por categoria | Obrigatório | Dado o app aberto, quando há só um módulo pronto, então aparecem apenas ferramentas que funcionam, sem botões "em breve". |
+| RF-11 | Tema claro e escuro | Obrigatório | Dado o tema do sistema, quando ele muda, então o app acompanha. O usuário também pode fixar um tema. |
+| RF-12 | Tela Sobre | Obrigatório | Dado o app aberto, quando o usuário entra em Sobre, então vê versão, licença, licenças de terceiros e política de privacidade. |
+| RF-13 | Histórico local | Desejável | Dado um código exportado, quando o usuário abre o histórico, então pode reabrir, apagar um item, apagar tudo ou desativar o histórico. Senha de Wi-Fi não é guardada. |
+| RF-14 | Favoritos | Desejável | Dada uma ferramenta, quando o usuário a favorita, então ela aparece no topo. Só faz sentido a partir do segundo módulo. |
+
+### 4.2 Próxima etapa: PDF Tools
+Unir, dividir, comprimir e organizar PDFs; extrair, excluir e rotacionar páginas; proteger com senha; converter PDF em imagens e imagens em PDF; adicionar marca d'água e numeração. Os critérios de aceite serão escritos antes do início dessa etapa.
+
+### 4.3 Sem ordem definida
+Digitalizador de documentos, ferramentas de imagem e ferramentas adicionais (texto, calculadoras, unidades, geradores e utilitários para desenvolvedores). O Luis escolhe a próxima funcionalidade.
+
+## 5. Fora do escopo
+- **Cancelado:** doações via PIX.
+- **Adiado:** conversão de DOCX, XLSX e PPTX; áudio e vídeo.
+- **Adiado [suposição]:** formatos ODT, ODS e ODP, que dependem do mesmo tipo de motor de conversão.
+- **Cancelado:** GitHub Sponsors, Open Collective e Ko-fi. O projeto não terá canal de doação.
+- **Fora desta etapa:** publicação na App Store e no Google Play, TestFlight.
+- QR Codes dinâmicos, que exigem servidor.
+- Leitura de QR Code pelo app, contas, sincronização, anúncios, telemetria e backend.
+- Android e outras plataformas na primeira versão.
+
+## 6. Fluxos principais
+
+**Criar um QR Code**
+1. Abrir o app e escolher QR Code.
+2. Escolher o tipo: link, texto, Wi-Fi ou contato.
+3. Preencher os dados e ver a prévia.
+4. Personalizar cores e logo, se quiser.
+5. Exportar em PNG ou SVG e salvar ou compartilhar.
+
+| Estado | Comportamento |
+|---|---|
+| Carregando | Exportação mostra andamento e não trava a tela |
+| Vazio | Campos vazios mostram orientação, sem prévia falsa |
+| Erro | A mensagem diz o que houve e como corrigir; os dados preenchidos são mantidos |
+| Sem internet | Tudo funciona normalmente |
+| Permissão negada | O app explica o motivo e continua utilizável sem a foto |
+
+## 7. Requisitos não funcionais
+- **Plataformas e versões mínimas:** iPhone, testado no simulador do iOS. iOS 15 ou superior, o mínimo atual do projeto **[suposição]**, a confirmar na arquitetura.
+- **Offline:** 100% das funções do MVP.
+- **Desempenho [suposição]:** a prévia responde em até 300 ms após a digitação; o processamento não bloqueia a interface.
+- **Volume esperado:** uso individual. Sem servidor, não há limite de usuários a dimensionar.
+- **Acessibilidade:** VoiceOver, fonte ampliada, contraste WCAG AA e área de toque adequada.
+- **Idioma [suposição]:** português do Brasil, com textos preparados para tradução.
+- **Privacidade e LGPD:** nenhum dado é coletado ou enviado. Histórico fica só no aparelho, com opção de apagar. Arquivos temporários são removidos após o uso. A política de privacidade é acessível no app.
+- **Modularidade:** cada ferramenta é independente e pode ser adicionada sem alterar as demais.
+- **Código aberto:** licença Apache 2.0. README, LICENSE, CONTRIBUTING e CODE_OF_CONDUCT no repositório. As licenças das dependências precisam ser compatíveis.
+
+## 8. Modelo de negócio e custos
+Gratuito, sem anúncios, compras ou função bloqueada.
+
+Não há custo previsto nesta etapa: não existe servidor, e o simulador é gratuito. A anuidade da Apple (US$ 99) só seria necessária para TestFlight ou App Store. O Luis informou que o orçamento não é uma restrição.
+
+## 9. Riscos e hipóteses
+
+| Risco ou hipótese | Impacto | Como validar ou reduzir |
+|---|---|---|
+| A Apple considerar o app igual a outros já disponíveis (diretriz 4.3(b)) ou com pouca utilidade (4.2) | Recusa na App Store | Não se aplica agora. Reavaliar se houver publicação, de preferência com mais de um módulo |
+| O simulador não reproduz câmera nem o desempenho de um aparelho real | Problema só aparece no iPhone | Ler com o iPhone os códigos exibidos na tela do Mac; testar no aparelho antes de uma publicação |
+| Cores e logo deixarem o código ilegível | Usuário imprime um código que não funciona | Correção de erro alta, limite de tamanho do logo e verificação antes de exportar |
+| Pessoas não trocarem sites gratuitos por um app só pela privacidade | Pouco uso | Teste com conhecidos antes de ampliar o escopo |
+| Biblioteca abandonada ou com licença incompatível | Retrabalho | Conferir manutenção e licença antes de adotar |
+| Escopo crescer sem prazo | O app nunca ser lançado | Um módulo por vez, com critérios de aceite fechados |
+
+## 10. Dúvidas em aberto
+
+Nenhuma dúvida bloqueia a arquitetura.
+
+Decidido em 28/12/2026: sem envio às lojas por enquanto, sem canais de doação e identificador `com.example.app` mantido por enquanto. O identificador precisa ser trocado antes de qualquer publicação.
