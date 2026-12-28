@@ -48,14 +48,19 @@
   function aparencia(um, todos) {
     const d = document.body.dataset;
     const cores = { codigo: d.codigo, fundo: d.fundo };
-    let aba = d.aba || 'codigo', rascunho = d.rascunho || null;
+    let aba = d.aba || 'codigo';
+    // Valor inválido em digitação: { campo: 'hex' ou o canal 0, 1, 2; texto; calado: sem erro enquanto vazio e em foco }
+    let rascunho = d.rascunho ? { campo: d.campo || 'hex', texto: d.rascunho } : null;
     const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const lum = (h) => {
       const v = rgb(h).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
       return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
     };
     const mensagem = () => {
-      if (rascunho !== null) return ['erro', `Use # e 6 caracteres, de 0 a 9 e de A a F. A cor continua ${cores[aba]}.`];
+      if (rascunho && !rascunho.calado) {
+        const regra = rascunho.campo === 'hex' ? 'Use # e 6 caracteres, de 0 a 9 e de A a F.' : 'Use um número de 0 a 255.';
+        return ['erro', `${regra} A cor continua ${cores[aba]}.`];
+      }
       const a = lum(cores.codigo), b = lum(cores.fundo);
       const razao = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
       const n = (Math.floor(razao * 10) / 10).toFixed(1).replace('.', ',');
@@ -68,37 +73,51 @@
       todos('.tipos button').forEach((b) => b.setAttribute('aria-pressed', b.value === aba));
       um('#painel-cor').hidden = aba === 'logo';
       um('#painel-logo').hidden = aba !== 'logo';
-      const semMensagem = aba === 'logo' && d.fotos === 'negadas';
+      const semMensagem = aba === 'logo' && 'semAviso' in d;
       const [tipo, texto] = mensagem();
       um('#bom').hidden = semMensagem || tipo !== 'bom';
       um('#ruim').hidden = semMensagem || tipo !== 'erro';
       um(tipo === 'bom' ? '#bom span' : '#ruim span').textContent = texto;
       if (aba === 'logo') return;
       const hex = um('#hex');
-      hex.value = rascunho ?? cores[aba];
-      hex.setAttribute('aria-invalid', rascunho !== null);
+      const noHex = rascunho?.campo === 'hex';
+      hex.value = noHex ? rascunho.texto : cores[aba];
+      hex.setAttribute('aria-invalid', noHex);
       um('.valor .amostra').style.setProperty('--cor', cores[aba]);
-      rgb(cores[aba]).forEach((v, i) => todos(`[data-canal="${i}"]`).forEach((e) => { e.value = v; }));
+      rgb(cores[aba]).forEach((v, i) => {
+        const aqui = rascunho?.campo === String(i);
+        um(`[type=range][data-canal="${i}"]`).value = v;
+        const campo = um(`[type=text][data-canal="${i}"]`);
+        campo.value = aqui ? rascunho.texto : v;
+        campo.setAttribute('aria-invalid', aqui && !rascunho.calado);
+      });
     };
     todos('.tipos button').forEach((b) => b.addEventListener('click', () => { aba = b.value; rascunho = null; desenhar(); }));
     um('#hex').addEventListener('input', (e) => {
       let v = e.target.value.trim().toUpperCase();
       if (v && v[0] !== '#') v = '#' + v;
-      if (/^#[0-9A-F]{6}$/.test(v)) { cores[aba] = v; rascunho = null; } else rascunho = v;
+      if (/^#[0-9A-F]{6}$/.test(v)) { cores[aba] = v; rascunho = null; } else rascunho = { campo: 'hex', texto: v };
       desenhar();
     });
     todos('[data-canal]').forEach((c) => c.addEventListener('input', () => {
-      const v = rgb(cores[aba]);
-      v[c.dataset.canal] = Math.max(0, Math.min(255, parseInt(c.value, 10) || 0));
-      cores[aba] = '#' + v.map((x) => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-      rascunho = null;
+      const texto = c.value.trim(), canal = c.dataset.canal;
+      if (/^\d+$/.test(texto) && Number(texto) <= 255) {
+        const v = rgb(cores[aba]);
+        v[canal] = Number(texto);
+        cores[aba] = '#' + v.map((x) => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+        rascunho = null;
+      } else rascunho = { campo: canal, texto, calado: texto === '' };
       desenhar();
+    }));
+    // Vazio só vira erro quando a pessoa sai do canal
+    todos('[type=text][data-canal]').forEach((c) => c.addEventListener('blur', () => {
+      if (rascunho?.calado) { rascunho.calado = false; desenhar(); }
     }));
     // Sem logo, sobra só a ação de escolher
     const comLogo = (tem) => {
       um('#logo').style.display = tem ? '' : 'none';
       um('#nome-logo').textContent = tem ? 'logo.png' : 'Sem logo';
-      um('#trocar').textContent = tem ? 'Trocar imagem' : 'Escolher imagem';
+      if (um('#trocar')) um('#trocar').textContent = tem ? 'Trocar imagem' : 'Escolher imagem';
       um('#remover').hidden = !tem;
     };
     um('#remover')?.addEventListener('click', () => comLogo(false));

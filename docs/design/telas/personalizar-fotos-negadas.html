@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="base.css">
 <script src="base.js"></script>
 </head>
-<body data-codigo="#1A3FD4" data-fundo="#FFFFFF" data-aba="logo" data-fotos="negadas">
+<body data-codigo="#1A3FD4" data-fundo="#FFFFFF" data-aba="logo" data-sem-aviso>
 <div class="tela">
   <header class="topo"><a href="criar-wifi.html" aria-label="Voltar"><svg aria-hidden="true" width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M11 1L2 10l9 9"/></svg></a><h1>Aparência</h1><span></span></header>
   <main class="rolagem">
@@ -16,9 +16,9 @@
     <div class="tipos juntos"><button type="button" value="codigo" aria-pressed="true">Código</button><button type="button" value="fundo" aria-pressed="false">Fundo</button><button type="button" value="logo" aria-pressed="false">Logo</button></div>
     <div id="painel-cor">
       <div class="valor"><span class="amostra" style="--cor: #1A3FD4"></span><div><label for="hex">HEX</label><input id="hex" type="text" maxlength="7" spellcheck="false" autocapitalize="characters" value="#1A3FD4" aria-describedby="ruim"></div></div>
-      <div class="canal"><label for="n0">R</label><input type="range" min="0" max="255" value="26" data-canal="0" aria-label="Vermelho"><input id="n0" type="text" inputmode="numeric" value="26" data-canal="0"></div>
-      <div class="canal"><label for="n1">G</label><input type="range" min="0" max="255" value="63" data-canal="1" aria-label="Verde"><input id="n1" type="text" inputmode="numeric" value="63" data-canal="1"></div>
-      <div class="canal"><label for="n2">B</label><input type="range" min="0" max="255" value="212" data-canal="2" aria-label="Azul"><input id="n2" type="text" inputmode="numeric" value="212" data-canal="2"></div>
+      <div class="canal"><label for="n0">R</label><input type="range" min="0" max="255" value="26" data-canal="0" aria-label="Vermelho"><input id="n0" type="text" inputmode="numeric" value="26" data-canal="0" aria-describedby="ruim"></div>
+      <div class="canal"><label for="n1">G</label><input type="range" min="0" max="255" value="63" data-canal="1" aria-label="Verde"><input id="n1" type="text" inputmode="numeric" value="63" data-canal="1" aria-describedby="ruim"></div>
+      <div class="canal"><label for="n2">B</label><input type="range" min="0" max="255" value="212" data-canal="2" aria-label="Azul"><input id="n2" type="text" inputmode="numeric" value="212" data-canal="2" aria-describedby="ruim"></div>
     </div>
     <div id="painel-logo" hidden>
       <div class="bloco"><p><b>O Open Tool não tem acesso às fotos</b></p><p class="apoio">Para usar um logo, abra os Ajustes do iPhone, entre em Open Tool e permita Fotos. Sem logo, o código funciona do mesmo jeito.</p><button class="botao contorno solto" type="button">Tentar de novo</button></div>

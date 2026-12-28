@@ -49,7 +49,7 @@ Schibsted Grotesk, pesos 400, 500, 700 e 800. Título de aba 40, destaque 26, no
 - Só em Menu, Histórico e Perfil. Não aparece em ferramentas nem na edição do contato.
 - Desfoque com sigma 14 e saturação de 180%, por baixo da tinta do tema. Em Flutter, `BackdropFilter` com `ImageFilter.compose` do desfoque e da matriz que está nos tokens.
 - O item atual é indicado por fundo, peso da fonte e, em Menu e Perfil, ícone preenchido. Para o VoiceOver, "selecionado".
-- O conteúdo passa por trás, com 116 de folga no fim da rolagem.
+- O conteúdo passa por trás, com 116 de folga no fim da rolagem, ou 130 com fonte a partir de 150%.
 
 | Texto da barra sobre o pior fundo | Item | Item atual |
 |---|---|---|
@@ -81,7 +81,7 @@ Testado em 100%, 130% e 200%, em telas de 390, 375 e 320 de largura. O iOS vai a
 | Ação principal cobre o fim do conteúdo | 200%, ou tela baixa | O conteúdo rola acima da ação |
 | Rótulos da barra ficam justos em tela de 320 | 200% | Margem lateral da barra cai de 32 para 12, já em 150% |
 
-Valor longo em campo rola dentro dele. No histórico, o nome longo termina em reticências até 150% e depois quebra linha.
+Se um erro aparecer fora da vista, a tela rola até ele e o VoiceOver o anuncia. Valor longo em campo rola dentro dele. No histórico, o nome longo termina em reticências até 150% e depois quebra linha.
 
 ## Estados
 
@@ -89,20 +89,35 @@ Valor longo em campo rola dentro dele. No histórico, o nome longo termina em re
 |---|---|---|
 | Vazio no formulário | Três cantos em cinza, orientação e ação desligada | `criar-vazio` |
 | Erro no campo | Linha de 3 na cor de erro, ícone e como corrigir; dados mantidos | `criar-erro` |
-| Cor inválida | A cor atual, os canais e a prévia não mudam | `personalizar-invalido` |
-| Baixo contraste | Avisa abaixo de 4,5 e deixa seguir | `personalizar-contraste` |
+| Cor inválida | A cor atual, os canais e a prévia não mudam. Vale para HEX e para R, G e B fora de 0 a 255, vazios ou com letra. O canal pode ficar vazio durante a digitação; o erro aparece quando a pessoa sai dele | `personalizar-invalido`, `personalizar-rgb-invalido` |
+| Baixo contraste, abaixo de 4,5 | "Contraste de 2,9 para 1, pode não ser lido", com o valor calculado. "Usar esta aparência" continua ativo | `personalizar-contraste` |
+| Código igual ou mais claro que o fundo | "O código precisa ser mais escuro que o fundo". "Usar esta aparência" continua ativo | Mesmo aviso de `personalizar-contraste` |
 | Logo | "Trocar imagem" e "Remover"; sem logo, só "Escolher imagem" | `personalizar-logo` |
-| Fotos negadas | Reserva: o seletor do iOS costuma não pedir permissão. Só aparece se o acesso for negado ou a imagem não puder ser lida; o resto funciona | `personalizar-fotos-negadas` |
+| Fotos negadas | Reserva: o seletor do iOS costuma não pedir permissão. Só aparece se o acesso for negado; o resto funciona | `personalizar-fotos-negadas` |
+| Imagem que não abre | Diz o motivo e oferece "Escolher imagem". O logo anterior, se houver, é mantido | `personalizar-imagem-invalida` |
 | Exportando | Aparece após 300 ms; ação desligada com progresso em blocos; voltar cancela | `exportar-andamento` |
 | Falha ao exportar | Motivo e "Tentar de novo"; escolhas mantidas | `exportar-falha` |
-| Histórico vazio e desligado | Frase curta e uma ação | `historico-vazio`, `historico-desativado` |
+| Histórico vazio e desligado | Frase curta e uma ação. Desligado com itens, aviso no topo da lista com "Ligar" | `historico-vazio`, `historico-desativado`, `historico-desligado-com-itens` |
 | Apagar | Um item: arrastar para a esquerda, e ação "Apagar" no VoiceOver. Tudo: pede confirmação | `historico-apagar-item`, `historico-apagar-tudo` |
 | Perfil vazio e edição | Tudo opcional; "Apagar meus dados" na edição | `perfil-vazio`, `perfil-editar` |
 | Sem internet | Nada muda, nenhum aviso | |
 
-Desligar o histórico só para de guardar códigos novos: os que já existem ficam até a pessoa tocar em "Apagar histórico". A tela `historico-desativado` vale quando não há nada guardado; havendo itens, a lista continua visível, com o aviso de que está desligado.
+Nos dois avisos de cor, a conferência antes de exportar avisa de novo, sem impedir.
+
+### Histórico
+Desligar o histórico só para de guardar códigos novos: os que já existem ficam até a pessoa tocar em "Apagar histórico". A tela `historico-desativado` vale quando não há nada guardado; havendo itens, a lista continua visível, com o aviso no topo.
 
 A chave "Guardar neste aparelho" vem ligada. Desligada, fica só com o contorno e o cursor à esquerda; toque nela em `perfil` para ver.
+
+- **Grupos:** "Hoje", "Ontem", "Últimos 7 dias" (de 2 a 7 dias atrás) e, para os mais antigos, mês e ano ("Novembro de 2026"). Contam dias do calendário, no fuso do aparelho. Grupo sem itens não aparece.
+- **Título do item:** nome da rede; endereço sem `https://`, `http://` e `www.`; primeira linha do texto; nome do contato ou, na falta, telefone ou e-mail.
+
+### Sobre
+- "Licenças de terceiros" e "Privacidade" abrem telas, por isso têm seta. A de licenças pode usar a lista padrão do Flutter, com o tema do app.
+- O texto de privacidade está em `privacidade`. O endereço do repositório é só texto: nenhum pacote aprovado abre o navegador.
+- **Pendente de decisão do Luis:** mencionar que o backup do iPhone pode incluir os dados do app.
+
+### Mensagens
 
 Mensagens sem tela própria, no mesmo formato de aviso:
 - Código ilegível: "Este código pode não ser lido. Aumente o contraste ou tire o logo."
@@ -120,7 +135,10 @@ Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. V
 | "Seus dados estão 100% seguros" | "Fica só neste aparelho." |
 
 ## Diferenças em relação ao desenho aprovado
-Duas de acessibilidade e uma pedida na revisão. Em 390 x 844 e fonte normal, o resto é idêntico, pixel a pixel.
+Em 390 x 844 e fonte normal, o resto é idêntico, pixel a pixel.
 - O texto "Opcional" do campo vazio usa a cor secundária, em vez do cinza padrão do navegador.
 - A área de toque de textos estreitos foi ampliada, sem mudança visível.
 - A aba Logo ganhou "Remover".
+- No Histórico, "Semana passada" virou "Últimos 7 dias".
+- No Perfil, "Licenças de terceiros" e "Privacidade" ganharam seta, porque abrem telas.
+- R, G e B deixaram de corrigir sozinhos um valor inválido: agora mostram erro, como o HEX.
