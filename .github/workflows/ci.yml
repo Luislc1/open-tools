@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+  # Também roda na main para o cache ficar disponível aos próximos PRs.
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Só PR cancela execução antiga. Cada push na main tem o próprio grupo e sempre termina.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Os nomes dos jobs são os checks exigidos pela proteção da main.
+# Se renomear um job, atualize a proteção também.
+jobs:
+  qualidade:
+    name: Formatação, análise e testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+      - name: Formatação
+        working-directory: app
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Análise
+        working-directory: app
+        run: flutter analyze
+      - name: Testes
+        working-directory: app
+        run: flutter test
+
+  segredos:
+    name: Varredura de segredos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Baixar o código com o histórico
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instalar o gitleaks
+        run: |
+          arquivo="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -sSfL --retry 3 -o "$arquivo" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $arquivo" | sha256sum --check
+          tar -xzf "$arquivo" -C "$RUNNER_TEMP" gitleaks
+      - name: Recusar arquivos que desligam a varredura
+        run: |
+          achados=$(find . -path ./.git -prune -o \( -name .gitleaks.toml -o -name .gitleaksignore \) -print)
+          if [ -n "$achados" ]; then
+            echo "::error::Remova do repositório: $(echo $achados). Esses arquivos permitem esconder segredos da varredura."
+            exit 1
+          fi
+      # Só os commits alcançáveis pelo HEAD, para outra branch não reprovar este PR.
+      - name: Procurar segredos no histórico
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner --ignore-gitleaks-allow \
+            --log-opts="--full-history --diff-merges=first-parent HEAD" .
+      # Pega o que o histórico não mostra, como conteúdo criado na resolução de um merge.
+      - name: Procurar segredos nos arquivos atuais
+        run: '"$RUNNER_TEMP/gitleaks" dir --redact --verbose --no-banner --ignore-gitleaks-allow .'
+
+  ios:
+    name: Build iOS (simulador)
+    # Runner macOS padrão, gratuito em repositório público. Não use "large" nem "xlarge".
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-flutter
+      - name: Compilar para o simulador
+        working-directory: app
+        run: flutter build ios --simulator --debug

@@ -1,0 +1,40 @@
+name: Defeito
+description: Algo não funciona como deveria.
+title: "[Defeito] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Este repositório é público. Não inclua senhas, chaves ou dados pessoais, nem em capturas de tela.
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Aparelho ou simulador, versão do iOS e versão do app ou commit.
+    validations:
+      required: true
+  - type: textarea
+    id: evidencias
+    attributes:
+      label: Capturas ou mensagens de erro

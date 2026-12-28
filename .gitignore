@@ -6,3 +6,25 @@
 key.properties
 .claude/worktrees/
 .claude/settings.local.json
+
+# Chaves de assinatura da Apple
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.certSigningRequest
+*.cer
+*.pem
+*.key
+
+# Pacotes de distribuição do iOS
+*.ipa
+*.xcarchive
+
+# Chaves de conta de serviço
+*service-account*.json
+*service_account*.json
+*serviceaccount*.json
+*serviceAccount*.json
+*ServiceAccount*.json
+*firebase-adminsdk*.json

@@ -1,0 +1,44 @@
+name: Preparar Flutter
+description: Instala a versão fixa do Flutter a partir do repositório oficial, com cache.
+
+runs:
+  using: composite
+  steps:
+    - name: Definir versão do Flutter
+      shell: bash
+      run: |
+        # Ao atualizar o Flutter do projeto, mude a versão e o commit juntos.
+        echo "FLUTTER_VERSION=3.50.0" >> "$GITHUB_ENV"
+        echo "FLUTTER_REVISION=ab2912035e160d9cad6306df307576da6128ebdb" >> "$GITHUB_ENV"
+        echo "PUB_CACHE=$HOME/.pub-cache" >> "$GITHUB_ENV"
+
+    - name: Cache do SDK
+      id: sdk
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/flutter
+        key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_REVISION }}
+
+    - name: Cache do pub
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.pub-cache
+        key: pub-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('app/pubspec.lock') }}
+
+    - name: Baixar o SDK
+      if: steps.sdk.outputs.cache-hit != 'true'
+      shell: bash
+      run: git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$HOME/flutter"
+
+    - name: Conferir o SDK e adicionar ao PATH
+      shell: bash
+      run: |
+        test "$(git -C "$HOME/flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
+        echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+    - name: Instalar dependências
+      shell: bash
+      working-directory: app
+      run: |
+        flutter --version
+        flutter pub get --enforce-lockfile
