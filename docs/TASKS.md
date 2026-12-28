@@ -8,16 +8,16 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 | Onda | Task | Agente | Depende de | Requisitos |
 |---|---|---|---|---|
 | 0, em paralelo | T-01 Configurar repositório e CI | `devops` | | |
-| 0, em paralelo | T-02 Criar identidade visual e protótipos | `ux-ui` | | RF-10, RF-11 |
-| 1, uma por vez | T-03 Montar a base do app | `flutter-dev` | T-01 | RF-10 |
-| 1, uma por vez | T-04 Aplicar o tema e os componentes comuns | `flutter-dev` | T-02, T-03 | RF-11 |
+| 0, em paralelo | T-02 Criar identidade visual e protótipos | `ux-ui` | | RF-10, RF-11, RF-15, RF-16 |
+| 1, uma por vez | T-03 Montar a base do app | `flutter-dev` | T-01 | RF-10, RF-15 |
+| 1, uma por vez | T-04 Aplicar o tema e os componentes comuns | `flutter-dev` | T-02, T-03 | RF-11, RF-15 |
 | 1, uma por vez | T-05 Criar o domínio do QR Code | `flutter-dev` | T-03 | RF-01 a RF-06 |
 | 2, em paralelo | T-06 Gerar a matriz e os arquivos PNG e SVG | `flutter-dev` | T-05 | RF-07, RF-08 |
 | 2, em paralelo | T-07 Conferir a leitura com o detector da Apple | `flutter-dev` | T-05 | RF-05, RF-06 |
 | 2, em paralelo | T-08 Criar o formulário e a prévia | `flutter-dev` | T-04, T-05 | RF-01 a RF-04 |
 | 3, em paralelo | T-09 Personalizar cores e logo | `flutter-dev` | T-07, T-08 | RF-05, RF-06 |
 | 3, em paralelo | T-10 Guardar o histórico no SQLite | `flutter-dev` | T-05 | RF-13 |
-| 3, em paralelo | T-11 Criar as telas inicial, Sobre e de configurações | `flutter-dev` | T-04 | RF-10, RF-11, RF-12 |
+| 3, em paralelo | T-11 Criar o menu e o Perfil | `flutter-dev` | T-04 | RF-10, RF-11, RF-12, RF-16 |
 | 4, uma por vez | T-12 Integrar o fluxo e compartilhar | `flutter-dev` | Ondas 2 e 3 | RF-07 a RF-09, RF-13 |
 | 4, uma por vez | T-13 Escrever o guia de contribuição | `flutter-dev` | T-12 | |
 
@@ -45,7 +45,7 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
 - **Critérios de aceite:**
   - [ ] Duas direções visuais diferentes, e o Luis escolhe uma antes do restante.
   - [ ] Tokens de tema claro e escuro, com contraste AA calculado.
-  - [ ] Protótipos de início, formulário, personalização, exportação, histórico, Sobre e configurações, com vazio, carregando e erro.
+  - [ ] Protótipos de menu, formulário, personalização, exportação, histórico e Perfil, com vazio, carregando e erro.
   - [ ] Logo em SVG e licenças de fontes registradas.
 - **Fora:** mídia para lojas e redes.
 
@@ -57,7 +57,8 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
 - **Critérios de aceite:**
   - [ ] Todas as dependências da seção 9 da arquitetura instaladas, e mais nenhuma.
   - [ ] `Result`, `Failure`, `ToolModule`, go_router, composição com Provider e banco com migrações numeradas.
-  - [ ] Registrar um módulo de teste o faz aparecer na tela inicial com a sua rota, sem alterar outro arquivo além do registro.
+  - [ ] Registrar um módulo de teste o faz aparecer no menu com a sua rota, sem alterar outro arquivo além do registro.
+  - [ ] Menu, Histórico e Perfil são abas que mantêm o estado, e as telas de ferramenta abrem sem a barra.
   - [ ] Um teste falha se as regras de dependência entre camadas e módulos forem quebradas.
 - **Testes:** unidade, rota, migração do banco e regras de import.
 
@@ -65,6 +66,7 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
 - **Arquivos:** `app/lib/app/theme/**`, `app/lib/shared/**`, seção de assets e fontes do `app/pubspec.yaml`, testes correspondentes.
 - **Critérios de aceite:**
   - [ ] Tema claro e escuro gerados a partir dos tokens escolhidos.
+  - [ ] Barra de vidro legível sobre qualquer conteúdo nos dois temas, e opaca quando o iOS pede mais contraste.
   - [ ] Componentes usados em mais de um protótipo, com fonte ampliada e rótulos do VoiceOver.
 - **Testes:** widget nos dois temas e com fonte ampliada.
 
@@ -109,6 +111,7 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
 ### T-09 Personalizar cores e logo
 - **Arquivos:** `app/lib/features/qr_generator/presentation/style/**`, `data/logo/**`, permissão de fotos em `app/ios/Runner/Info.plist`, testes correspondentes.
 - **Critérios de aceite:**
+  - [ ] Cor do código e do fundo aceitam HEX e RGB, um acompanha o outro, e valor inválido não altera a cor.
   - [ ] Cores e logo atualizam a prévia; baixo contraste mostra aviso.
   - [ ] Código ilegível avisa antes da exportação.
   - [ ] Permissão negada ou imagem inválida tem mensagem clara, e o app continua utilizável.
@@ -122,13 +125,14 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
   - [ ] Apagar um item remove também o logo salvo.
 - **Testes:** repositório com banco real, migração e widget.
 
-### T-11 Criar as telas inicial, Sobre e de configurações
+### T-11 Criar o menu e o Perfil
 - **Arquivos:** `app/lib/app/**`, exceto `theme/`, testes correspondentes.
 - **Critérios de aceite:**
-  - [ ] A tela inicial mostra só ferramentas prontas, por categoria.
+  - [ ] O menu destaca as ferramentas prontas e mostra as planejadas como "Em breve", sem abrir.
+  - [ ] O Perfil guarda nome e contato só no aparelho, permite apagar e abre o QR Code de contato preenchido.
   - [ ] Sobre mostra versão, licença, licenças de terceiros e política de privacidade.
   - [ ] O tema pode seguir o sistema ou ser fixado, e a escolha permanece.
-- **Testes:** widget e persistência do tema.
+- **Testes:** widget, persistência do tema e do Perfil.
 
 ## Onda 4
 
