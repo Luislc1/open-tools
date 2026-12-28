@@ -1,0 +1,21 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Open Tool",
+  "tabMenu": "Menu",
+  "tabHistory": "Histórico",
+  "tabProfile": "Perfil",
+  "comingSoon": "Em breve",
+  "historyEmpty": "Nada no histórico ainda.",
+  "profileEmpty": "Seu perfil ainda está vazio.",
+  "pageNotFound": "Página não encontrada.",
+  "backToMenu": "Voltar ao menu",
+  "toolQrCode": "QR Code",
+  "toolPdf": "Ferramentas de PDF",
+  "toolScanner": "Digitalizador de documentos",
+  "toolImage": "Ferramentas de imagem",
+  "toolText": "Ferramentas de texto",
+  "toolCalculators": "Calculadoras",
+  "toolUnits": "Conversor de unidades",
+  "toolGenerators": "Geradores",
+  "toolDeveloper": "Utilitários para desenvolvedores"
+}

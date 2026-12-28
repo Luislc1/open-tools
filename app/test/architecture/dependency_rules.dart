@@ -1,0 +1,148 @@
+/// Regras de dependência da seção 5 de docs/ARQUITETURA.md, verificadas pelos
+/// `import`, `export` e `part` de cada arquivo.
+library;
+
+const _package = 'package:app/';
+const _layers = {'domain', 'data', 'presentation'};
+
+/// Bibliotecas do SDK que não trazem Flutter, disco nem rede.
+const _pureDart = {
+  'dart:async',
+  'dart:collection',
+  'dart:convert',
+  'dart:core',
+  'dart:math',
+  'dart:typed_data',
+};
+
+/// [sources] mapeia o caminho dentro de `lib/` para o código do arquivo.
+List<String> findViolations(Map<String, String> sources) {
+  final violations = <String>[];
+  for (final MapEntry(key: path, value: source) in sources.entries) {
+    final from = _Location(path);
+    if (from.area == 'features' && !_layers.contains(from.layer)) {
+      violations.add('$path: fora de domain/, data/ e presentation/');
+    }
+    for (final uri in _directives(source)) {
+      final reason = _check(sources, path, from, uri);
+      if (reason != null) violations.add('$path -> $uri: $reason');
+    }
+  }
+  return violations;
+}
+
+String? _check(
+  Map<String, String> sources,
+  String path,
+  _Location from,
+  String uri,
+) {
+  final target = _resolve(path, uri);
+  if (from.layer == 'domain' && !_isAllowedInDomain(sources, from, uri, path)) {
+    return 'domain/ é Dart puro';
+  }
+  if (from.layer == 'presentation' &&
+      (uri.startsWith('package:sqflite') ||
+          (target?.startsWith('core/database/') ?? false))) {
+    return 'a tela não acessa o banco';
+  }
+  if (target == null) return null;
+  final to = _Location(target);
+  switch (from.area) {
+    case 'core' || 'shared':
+      if (to.area == 'features' || to.area == 'app') {
+        return '${from.area}/ não conhece módulos nem app/';
+      }
+    case 'features':
+      if (to.area == 'app') return 'um módulo não conhece app/';
+      if (to.area == 'features' && to.module != from.module) {
+        return 'um módulo não importa outro';
+      }
+      if (from.layer == 'presentation' && to.layer == 'data') {
+        return 'presentation/ não importa data/';
+      }
+      if (from.layer == 'data' && to.layer == 'presentation') {
+        return 'data/ não importa presentation/';
+      }
+    case 'l10n':
+    case 'app':
+      break;
+  }
+  if (to.layer == 'data' &&
+      from.area != 'app' &&
+      !(from.area == 'features' && from.layer == 'data')) {
+    return 'só app/ conhece as implementações';
+  }
+  return null;
+}
+
+/// Um arquivo de `domain/` só usa Dart puro, o próprio `domain/` e arquivos de
+/// `core/` que também sejam puros.
+bool _isAllowedInDomain(
+  Map<String, String> sources,
+  _Location from,
+  String uri,
+  String path, [
+  Set<String>? visited,
+]) {
+  if (uri.startsWith('dart:')) return _pureDart.contains(uri);
+  final target = _resolve(path, uri);
+  if (target == null) return false;
+  final to = _Location(target);
+  if (to.layer == 'domain' && to.module == from.module) return true;
+  if (to.area != 'core') return false;
+  final seen = visited ?? <String>{};
+  if (!seen.add(target)) return true;
+  final source = sources[target];
+  return source != null &&
+      _directives(
+        source,
+      ).every((next) => _isAllowedInDomain(sources, from, next, target, seen));
+}
+
+/// Caminho dentro de `lib/`, ou `null` se for de fora do app.
+String? _resolve(String path, String uri) {
+  if (uri.startsWith(_package)) return uri.substring(_package.length);
+  if (uri.contains(':')) return null;
+  return Uri.parse('lib:/$path').resolve(uri).path.substring(1);
+}
+
+Iterable<String> _directives(String source) sync* {
+  // Remove comentários sem confundir `//` dentro de textos.
+  final code = source.replaceAllMapped(
+    RegExp(
+      r'''('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|//[^\n]*|/\*[\s\S]*?\*/''',
+    ),
+    (match) => match[1] ?? ' ',
+  );
+  final directive = RegExp(
+    r'''^\s*(?:import|export|part)\s+(?=['"])([^;]+);''',
+    multiLine: true,
+  );
+  final quoted = RegExp(r'''['"]([^'"]+)['"]''');
+  for (final match in directive.allMatches(code)) {
+    // Importações condicionais têm mais de um endereço. O nome testado na
+    // condição (`dart.library.io`) não tem aspas e não entra.
+    for (final uri in quoted.allMatches(match[1]!)) {
+      // Ignora o valor comparado em `if (x == 'y')`.
+      if (uri[1]!.endsWith('.dart') || uri[1]!.startsWith('dart:')) {
+        yield uri[1]!;
+      }
+    }
+  }
+}
+
+class _Location {
+  _Location(String path) : _parts = path.split('/');
+
+  final List<String> _parts;
+
+  /// `app`, `core`, `shared`, `features`, `l10n` ou o nome de um arquivo solto.
+  String get area => _parts.first;
+
+  String? get module =>
+      area == 'features' && _parts.length > 2 ? _parts[1] : null;
+
+  String? get layer =>
+      area == 'features' && _parts.length > 3 ? _parts[2] : null;
+}
