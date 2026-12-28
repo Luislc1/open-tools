@@ -91,13 +91,18 @@ Valor longo em campo rola dentro dele. No histórico, o nome longo termina em re
 | Erro no campo | Linha de 3 na cor de erro, ícone e como corrigir; dados mantidos | `criar-erro` |
 | Cor inválida | A cor atual, os canais e a prévia não mudam | `personalizar-invalido` |
 | Baixo contraste | Avisa abaixo de 4,5 e deixa seguir | `personalizar-contraste` |
-| Fotos negadas | Explica o caminho nos Ajustes; o resto funciona | `personalizar-fotos-negadas` |
+| Logo | "Trocar imagem" e "Remover"; sem logo, só "Escolher imagem" | `personalizar-logo` |
+| Fotos negadas | Reserva: o seletor do iOS costuma não pedir permissão. Só aparece se o acesso for negado ou a imagem não puder ser lida; o resto funciona | `personalizar-fotos-negadas` |
 | Exportando | Aparece após 300 ms; ação desligada com progresso em blocos; voltar cancela | `exportar-andamento` |
 | Falha ao exportar | Motivo e "Tentar de novo"; escolhas mantidas | `exportar-falha` |
 | Histórico vazio e desligado | Frase curta e uma ação | `historico-vazio`, `historico-desativado` |
 | Apagar | Um item: arrastar para a esquerda, e ação "Apagar" no VoiceOver. Tudo: pede confirmação | `historico-apagar-item`, `historico-apagar-tudo` |
 | Perfil vazio e edição | Tudo opcional; "Apagar meus dados" na edição | `perfil-vazio`, `perfil-editar` |
 | Sem internet | Nada muda, nenhum aviso | |
+
+Desligar o histórico só para de guardar códigos novos: os que já existem ficam até a pessoa tocar em "Apagar histórico". A tela `historico-desativado` vale quando não há nada guardado; havendo itens, a lista continua visível, com o aviso de que está desligado.
+
+A chave "Guardar neste aparelho" vem ligada. Desligada, fica só com o contorno e o cursor à esquerda; toque nela em `perfil` para ver.
 
 Mensagens sem tela própria, no mesmo formato de aviso:
 - Código ilegível: "Este código pode não ser lido. Aumente o contraste ou tire o logo."
@@ -115,6 +120,7 @@ Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. V
 | "Seus dados estão 100% seguros" | "Fica só neste aparelho." |
 
 ## Diferenças em relação ao desenho aprovado
-Duas, ambas de acessibilidade. Em 390 x 844 e fonte normal, o resto é idêntico, pixel a pixel.
+Duas de acessibilidade e uma pedida na revisão. Em 390 x 844 e fonte normal, o resto é idêntico, pixel a pixel.
 - O texto "Opcional" do campo vazio usa a cor secundária, em vez do cinza padrão do navegador.
 - A área de toque de textos estreitos foi ampliada, sem mudança visível.
+- A aba Logo ganhou "Remover".

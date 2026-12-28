@@ -94,6 +94,15 @@
       rascunho = null;
       desenhar();
     }));
+    // Sem logo, sobra só a ação de escolher
+    const comLogo = (tem) => {
+      um('#logo').style.display = tem ? '' : 'none';
+      um('#nome-logo').textContent = tem ? 'logo.png' : 'Sem logo';
+      um('#trocar').textContent = tem ? 'Trocar imagem' : 'Escolher imagem';
+      um('#remover').hidden = !tem;
+    };
+    um('#remover')?.addEventListener('click', () => comLogo(false));
+    um('#trocar')?.addEventListener('click', () => comLogo(true));
     desenhar();
   }
 })();
