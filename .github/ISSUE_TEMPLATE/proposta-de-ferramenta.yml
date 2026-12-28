@@ -1,0 +1,34 @@
+name: Proposta de ferramenta
+description: Sugira uma nova ferramenta para o Open Tool.
+title: "[Ferramenta] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: As ferramentas do Open Tool processam os arquivos no próprio aparelho, sem conta, servidor ou internet.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema a ferramenta resolve
+      description: Quem usaria e em que situação.
+    validations:
+      required: true
+  - type: textarea
+    id: solucao
+    attributes:
+      label: Como ela funcionaria
+      description: O que entra, o que sai e os passos principais.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Bibliotecas possíveis e licenças
+      description: A licença precisa ser compatível com Apache 2.0.
+  - type: checkboxes
+    id: requisitos
+    attributes:
+      label: Requisitos do projeto
+      options:
+        - label: Funciona sem internet e sem enviar arquivos para um servidor.
+          required: true
