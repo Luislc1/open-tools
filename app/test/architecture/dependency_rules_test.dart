@@ -69,7 +69,7 @@ void main() {
     ),
     'segunda importação na mesma linha': (
       screen,
-      "import '../domain/entity.dart'; \n import '../data/repo.dart';",
+      "import '../domain/entity.dart'; import '../data/repo.dart';",
     ),
     'presentation usa sqflite': (
       screen,

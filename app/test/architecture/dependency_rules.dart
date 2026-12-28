@@ -116,7 +116,7 @@ Iterable<String> _directives(String source) sync* {
     (match) => match[1] ?? ' ',
   );
   final directive = RegExp(
-    r'''^\s*(?:import|export|part)\s+(?=['"])([^;]+);''',
+    r'''(?:^|;)\s*(?:import|export|part)\s+(?=['"])([^;]+);''',
     multiLine: true,
   );
   final quoted = RegExp(r'''['"]([^'"]+)['"]''');
