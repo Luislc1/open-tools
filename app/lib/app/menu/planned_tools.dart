@@ -12,6 +12,7 @@ final class PlannedTool {
   final String Function(AppLocalizations l10n) name;
 }
 
+/// O menu aprovado, nesta ordem. Os ícones são provisórios.
 final plannedTools = <PlannedTool>[
   PlannedTool(id: 'qr', icon: Icons.qr_code, name: (l) => l.toolQrCode),
   PlannedTool(id: 'pdf', icon: Icons.picture_as_pdf, name: (l) => l.toolPdf),
@@ -21,17 +22,16 @@ final plannedTools = <PlannedTool>[
     name: (l) => l.toolScanner,
   ),
   PlannedTool(id: 'image', icon: Icons.image, name: (l) => l.toolImage),
+  PlannedTool(
+    id: 'converter',
+    icon: Icons.swap_horiz,
+    name: (l) => l.toolConverter,
+  ),
+  PlannedTool(id: 'media', icon: Icons.movie, name: (l) => l.toolMedia),
   PlannedTool(id: 'text', icon: Icons.text_fields, name: (l) => l.toolText),
   PlannedTool(
     id: 'calculator',
     icon: Icons.calculate,
     name: (l) => l.toolCalculators,
   ),
-  PlannedTool(id: 'units', icon: Icons.straighten, name: (l) => l.toolUnits),
-  PlannedTool(
-    id: 'generators',
-    icon: Icons.auto_awesome,
-    name: (l) => l.toolGenerators,
-  ),
-  PlannedTool(id: 'developer', icon: Icons.code, name: (l) => l.toolDeveloper),
 ];

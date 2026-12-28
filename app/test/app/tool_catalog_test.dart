@@ -1,6 +1,7 @@
 import 'package:app/app/module_registry.dart';
 import 'package:app/app/composition.dart';
 import 'package:app/app/tool_catalog.dart';
+import 'package:app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,24 @@ void main() {
     expect(registeredModules(composition.database), isEmpty);
     expect(composition.catalog.modules, isEmpty);
     expect(composition.catalog.historyBuilder, isNull);
+  });
+
+  test('as planejadas são as do menu aprovado, na ordem', () {
+    final l10n = lookupAppLocalizations(const Locale('pt'));
+
+    expect(
+      [for (final t in ToolCatalog(const []).planned) (t.id, t.name(l10n))],
+      const [
+        ('qr', 'QR Code'),
+        ('pdf', 'PDF'),
+        ('scanner', 'Digitalizar'),
+        ('image', 'Imagens'),
+        ('converter', 'Converter arquivos'),
+        ('media', 'Áudio e vídeo'),
+        ('text', 'Textos'),
+        ('calculator', 'Calculadoras'),
+      ],
+    );
   });
 
   test('tira da lista planejada só o que foi registrado', () {

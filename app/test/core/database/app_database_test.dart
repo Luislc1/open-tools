@@ -130,6 +130,104 @@ void main() {
     expect(identical(results[0], results[1]), isTrue);
   });
 
+  test('falha na primeira abertura não deixa tabela nenhuma', () async {
+    final database = build(const [
+      MigrationSet('a', [
+        Migration(1, ['CREATE TABLE a_item (n TEXT)']),
+      ]),
+      MigrationSet('b', [
+        Migration(1, ['CREATE TABLE b_item (n TEXT)', 'isto não é SQL']),
+      ]),
+    ]);
+
+    expect(await database.open(), isA<Err<Database>>());
+
+    final raw = await databaseFactoryFfi.openDatabase(
+      '${directory.path}/test.db',
+    );
+    addTearDown(raw.close);
+    expect(await raw.query('sqlite_master'), isEmpty);
+  });
+
+  test('uma exceção não fica guardada e é repassada', () async {
+    var calls = 0;
+    final database = AppDatabase(
+      factory: databaseFactoryFfi,
+      path: () async {
+        if (calls++ == 0) throw Exception('só na primeira vez');
+        return '${directory.path}/test.db';
+      },
+      migrations: () => [first],
+    );
+    addTearDown(database.close);
+
+    await expectLater(database.open(), throwsException);
+
+    expect(await database.open(), isA<Ok<Database>>());
+  });
+
+  test('close depois de uma exceção não a relança', () async {
+    final database = AppDatabase(
+      factory: databaseFactoryFfi,
+      path: () async => throw Exception('sem pasta'),
+      migrations: () => [first],
+    );
+
+    await expectLater(database.open(), throwsException);
+
+    await expectLater(database.close(), completes);
+  });
+
+  test('abrir durante o fechamento entrega um banco aberto', () async {
+    final database = build([first]);
+
+    final a = database.open();
+    final closing = database.close();
+    final b = database.open();
+
+    final closed = (await a as Ok<Database>).value;
+    await closing;
+    final reopened = (await b as Ok<Database>).value;
+    expect(closed.isOpen, isFalse);
+    expect(reopened.isOpen, isTrue);
+    expect(await reopened.query('a_item'), isEmpty);
+  });
+
+  for (final (reason, newer, older) in [
+    (
+      'um módulo',
+      [first, later],
+      [
+        MigrationSet('a', [first.migrations.first]),
+        later,
+      ],
+    ),
+    ('um dono que ficou sem migrações', [first], [const MigrationSet('a', [])]),
+  ]) {
+    test('recusa banco mais novo que o código de $reason', () async {
+      final before = build(newer);
+      await open(before);
+      await before.close();
+      // `c` está pendente e vem antes: também não pode ser aplicada.
+      const pending = MigrationSet('c', [
+        Migration(1, ['CREATE TABLE c_item (n TEXT)']),
+      ]);
+
+      final result = await build([pending, ...older]).open();
+
+      expect((result as Err<Database>).failure, isA<StorageFailure>());
+      final raw = await databaseFactoryFfi.openDatabase(
+        '${directory.path}/test.db',
+      );
+      expect(
+        await raw.query('sqlite_master', where: "name = 'c_item'"),
+        isEmpty,
+      );
+      expect(await applied(raw), ['a1', 'a2', if (newer.contains(later)) 'b1']);
+      await raw.close();
+    });
+  }
+
   for (final (reason, sets) in [
     ('dono repetido', [first, first]),
     (

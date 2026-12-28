@@ -4,6 +4,7 @@ library;
 
 const _package = 'package:app/';
 const _layers = {'domain', 'data', 'presentation'};
+const _topFolders = {'app', 'core', 'shared', 'features', 'l10n'};
 
 /// Bibliotecas do SDK que não trazem Flutter, disco nem rede.
 const _pureDart = {
@@ -20,6 +21,9 @@ List<String> findViolations(Map<String, String> sources) {
   final violations = <String>[];
   for (final MapEntry(key: path, value: source) in sources.entries) {
     final from = _Location(path);
+    if (path.contains('/') && !_topFolders.contains(from.area)) {
+      violations.add('$path: pasta não prevista no topo de lib/');
+    }
     if (from.area == 'features' && !_layers.contains(from.layer)) {
       violations.add('$path: fora de domain/, data/ e presentation/');
     }
@@ -41,9 +45,7 @@ String? _check(
   if (from.layer == 'domain' && !_isAllowedInDomain(sources, from, uri, path)) {
     return 'domain/ é Dart puro';
   }
-  if (from.layer == 'presentation' &&
-      (uri.startsWith('package:sqflite') ||
-          (target?.startsWith('core/database/') ?? false))) {
+  if (from.layer == 'presentation' && _reachesDatabase(sources, path, uri)) {
     return 'a tela não acessa o banco';
   }
   if (target == null) return null;
@@ -74,6 +76,28 @@ String? _check(
     return 'só app/ conhece as implementações';
   }
   return null;
+}
+
+/// Se importar [uri] entrega o banco, direto ou por reexportações de `core/` e
+/// `shared/`.
+bool _reachesDatabase(
+  Map<String, String> sources,
+  String path,
+  String uri, [
+  Set<String>? visited,
+]) {
+  if (uri.startsWith('package:sqflite')) return true;
+  final target = _resolve(path, uri);
+  if (target == null) return false;
+  if (target.startsWith('core/database/')) return true;
+  final area = _Location(target).area;
+  if (area != 'core' && area != 'shared') return false;
+  final seen = visited ?? <String>{};
+  if (!seen.add(target)) return false;
+  return _directives(
+    sources[target] ?? '',
+    keywords: 'export',
+  ).any((next) => _reachesDatabase(sources, target, next, seen));
 }
 
 /// Um arquivo de `domain/` só usa Dart puro, o próprio `domain/` e arquivos de
@@ -107,7 +131,10 @@ String? _resolve(String path, String uri) {
   return Uri.parse('lib:/$path').resolve(uri).path.substring(1);
 }
 
-Iterable<String> _directives(String source) sync* {
+Iterable<String> _directives(
+  String source, {
+  String keywords = 'import|export|part',
+}) sync* {
   // Remove comentários sem confundir `//` dentro de textos.
   final code = source.replaceAllMapped(
     RegExp(
@@ -116,7 +143,7 @@ Iterable<String> _directives(String source) sync* {
     (match) => match[1] ?? ' ',
   );
   final directive = RegExp(
-    r'''(?<=^|;)\s*(?:import|export|part)\s+(?=['"])([^;]+);''',
+    '(?<=^|;)\\s*(?:$keywords)\\s+(?=[\'"])([^;]+);',
     multiLine: true,
   );
   final quoted = RegExp(r'''['"]([^'"]+)['"]''');

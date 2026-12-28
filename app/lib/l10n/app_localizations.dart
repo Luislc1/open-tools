@@ -158,25 +158,37 @@ abstract class AppLocalizations {
   /// No description provided for @toolPdf.
   ///
   /// In pt, this message translates to:
-  /// **'Ferramentas de PDF'**
+  /// **'PDF'**
   String get toolPdf;
 
   /// No description provided for @toolScanner.
   ///
   /// In pt, this message translates to:
-  /// **'Digitalizador de documentos'**
+  /// **'Digitalizar'**
   String get toolScanner;
 
   /// No description provided for @toolImage.
   ///
   /// In pt, this message translates to:
-  /// **'Ferramentas de imagem'**
+  /// **'Imagens'**
   String get toolImage;
+
+  /// No description provided for @toolConverter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Converter arquivos'**
+  String get toolConverter;
+
+  /// No description provided for @toolMedia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Áudio e vídeo'**
+  String get toolMedia;
 
   /// No description provided for @toolText.
   ///
   /// In pt, this message translates to:
-  /// **'Ferramentas de texto'**
+  /// **'Textos'**
   String get toolText;
 
   /// No description provided for @toolCalculators.
@@ -184,24 +196,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Calculadoras'**
   String get toolCalculators;
-
-  /// No description provided for @toolUnits.
-  ///
-  /// In pt, this message translates to:
-  /// **'Conversor de unidades'**
-  String get toolUnits;
-
-  /// No description provided for @toolGenerators.
-  ///
-  /// In pt, this message translates to:
-  /// **'Geradores'**
-  String get toolGenerators;
-
-  /// No description provided for @toolDeveloper.
-  ///
-  /// In pt, this message translates to:
-  /// **'Utilitários para desenvolvedores'**
-  String get toolDeveloper;
 }
 
 class _AppLocalizationsDelegate

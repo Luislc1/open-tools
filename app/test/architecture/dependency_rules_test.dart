@@ -32,6 +32,13 @@ import '../domain/entity.dart';
 /* import '../data/repo.dart'; */
 ''',
   'features/b/domain/entity.dart': '',
+  // Reexportar algo que não é o banco, ou só importá-lo, não é problema.
+  'core/barrel.dart': "export 'result.dart';",
+  'core/uses_db.dart': "import 'database/db.dart';",
+  'features/a/presentation/other.dart': '''
+import '../../../core/barrel.dart';
+import '../../../core/uses_db.dart';
+''',
 };
 
 void main() {
@@ -115,6 +122,39 @@ void main() {
     'main importa data': ('main.dart', "import '$repo';"),
     'arquivo solto no módulo': ('features/a/module.dart', ''),
   };
+
+  for (final (name, barrels) in [
+    (
+      'core que reexporta o banco',
+      {'core/x.dart': "export 'database/db.dart';"},
+    ),
+    (
+      'shared que reexporta o sqflite',
+      {'shared/x.dart': "export 'package:sqflite/sqflite.dart';"},
+    ),
+    (
+      'reexportação em cadeia',
+      {
+        'shared/x.dart': "export '../core/y.dart';",
+        'core/y.dart': "export 'database/db.dart';",
+      },
+    ),
+  ]) {
+    test('detecta: presentation chega ao banco por $name', () {
+      final entry = barrels.keys.first;
+      final sources = {
+        ...valid,
+        ...barrels,
+        screen: "import '../../../$entry';",
+      };
+
+      expect(findViolations(sources), [contains('a tela não acessa o banco')]);
+    });
+  }
+
+  test('detecta: pasta nova no topo de lib/', () {
+    expect(findViolations({...valid, 'utils/x.dart': ''}), isNotEmpty);
+  });
 
   for (final MapEntry(key: name, value: (path, source)) in broken.entries) {
     test('detecta: $name', () {

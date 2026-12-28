@@ -5,6 +5,14 @@ import 'migration.dart';
 /// Guarda, para cada dono, quais versões já foram aplicadas.
 const migrationsTable = 'schema_migrations';
 
+/// O banco foi gravado por uma versão mais nova do app. Não dá para gravar em
+/// um esquema desconhecido.
+final class SchemaTooNewException implements Exception {
+  const SchemaTooNewException(this.owner);
+
+  final String owner;
+}
+
 /// Lança [ArgumentError] se os conjuntos forem inválidos (erro de programação).
 void validateMigrationSets(List<MigrationSet> sets) {
   final owners = <String>{};
@@ -26,6 +34,10 @@ void validateMigrationSets(List<MigrationSet> sets) {
 
 /// Aplica o que falta em cada conjunto, tudo em uma única transação.
 ///
+/// Lança [SchemaTooNewException], sem alterar nada, se um dono conhecido tiver
+/// no banco uma versão maior que a última do código. Donos que o código não
+/// conhece, de módulos que saíram, são ignorados.
+///
 /// O `user_version` do SQLite não é usado: ele é um contador único, e um
 /// módulo que chegasse depois começaria abaixo dele e nunca seria aplicado.
 Future<void> runMigrations(Database database, List<MigrationSet> sets) {
@@ -44,6 +56,10 @@ Future<void> runMigrations(Database database, List<MigrationSet> sets) {
         whereArgs: [set.owner],
       );
       final applied = rows.first['version'] as int? ?? 0;
+      // A exceção desfaz a transação, inclusive o que outros donos aplicaram.
+      if (applied > set.migrations.length) {
+        throw SchemaTooNewException(set.owner);
+      }
       for (final migration in set.migrations.skip(applied)) {
         for (final statement in migration.statements) {
           await txn.execute(statement);

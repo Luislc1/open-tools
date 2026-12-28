@@ -10,12 +10,11 @@
   "pageNotFound": "Página não encontrada.",
   "backToMenu": "Voltar ao menu",
   "toolQrCode": "QR Code",
-  "toolPdf": "Ferramentas de PDF",
-  "toolScanner": "Digitalizador de documentos",
-  "toolImage": "Ferramentas de imagem",
-  "toolText": "Ferramentas de texto",
-  "toolCalculators": "Calculadoras",
-  "toolUnits": "Conversor de unidades",
-  "toolGenerators": "Geradores",
-  "toolDeveloper": "Utilitários para desenvolvedores"
+  "toolPdf": "PDF",
+  "toolScanner": "Digitalizar",
+  "toolImage": "Imagens",
+  "toolConverter": "Converter arquivos",
+  "toolMedia": "Áudio e vídeo",
+  "toolText": "Textos",
+  "toolCalculators": "Calculadoras"
 }

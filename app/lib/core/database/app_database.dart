@@ -21,22 +21,50 @@ class AppDatabase {
   final List<MigrationSet> Function() _migrations;
 
   Future<Result<Database>>? _opening;
+  Future<void> _closing = Future.value();
 
-  /// Chamadas repetidas reaproveitam a abertura. Depois de uma falha, a
-  /// próxima chamada tenta de novo.
-  Future<Result<Database>> open() => _opening ??= _open().then((result) {
-    if (result is Err) _opening = null;
-    return result;
-  });
+  /// Chamadas repetidas reaproveitam a abertura. Depois de uma falha ou de
+  /// uma exceção, a próxima chamada tenta de novo.
+  Future<Result<Database>> open() {
+    final current = _opening;
+    if (current != null) return current;
 
-  Future<void> close() async {
+    late final Future<Result<Database>> attempt;
+    void forget() {
+      if (identical(_opening, attempt)) _opening = null;
+    }
+
+    attempt = _open().then(
+      (result) {
+        if (result is Err) forget();
+        return result;
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        forget();
+        Error.throwWithStackTrace(error, stackTrace);
+      },
+    );
+    return _opening = attempt;
+  }
+
+  /// Um [open] chamado durante o fechamento espera e abre de novo.
+  Future<void> close() {
     final opening = _opening;
-    if (opening == null) return;
+    if (opening == null) return _closing;
     _opening = null;
+    return _closing = _close(opening);
+  }
+
+  Future<void> _close(Future<Result<Database>> opening) async {
     if (await opening case Ok(value: final database)) await database.close();
   }
 
   Future<Result<Database>> _open() async {
+    // A falha do fechamento é entregue a quem chamou `close`; aqui só importa
+    // que ele terminou. Este `await` precisa vir antes de `_migrations()`:
+    // assim um módulo pode chamar `open` enquanto o registro é montado, e as
+    // migrações só são lidas depois que todos existem.
+    await _closing.then((_) {}, onError: (_) {});
     final sets = _migrations();
     validateMigrationSets(sets);
     try {
@@ -49,6 +77,8 @@ class AppDatabase {
       }
       return Ok(database);
     } on DatabaseException {
+      return const Err(StorageFailure());
+    } on SchemaTooNewException {
       return const Err(StorageFailure());
     } on FileSystemException {
       return const Err(StorageFailure());

@@ -42,26 +42,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get toolQrCode => 'QR Code';
 
   @override
-  String get toolPdf => 'Ferramentas de PDF';
+  String get toolPdf => 'PDF';
 
   @override
-  String get toolScanner => 'Digitalizador de documentos';
+  String get toolScanner => 'Digitalizar';
 
   @override
-  String get toolImage => 'Ferramentas de imagem';
+  String get toolImage => 'Imagens';
 
   @override
-  String get toolText => 'Ferramentas de texto';
+  String get toolConverter => 'Converter arquivos';
+
+  @override
+  String get toolMedia => 'Áudio e vídeo';
+
+  @override
+  String get toolText => 'Textos';
 
   @override
   String get toolCalculators => 'Calculadoras';
-
-  @override
-  String get toolUnits => 'Conversor de unidades';
-
-  @override
-  String get toolGenerators => 'Geradores';
-
-  @override
-  String get toolDeveloper => 'Utilitários para desenvolvedores';
 }

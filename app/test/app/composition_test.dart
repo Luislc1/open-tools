@@ -9,6 +9,31 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../support/fake_tool_module.dart';
 
 void main() {
+  test('um módulo pode abrir o banco enquanto é montado', () async {
+    final directory = await Directory.systemTemp.createTemp('registro');
+    addTearDown(() => directory.delete(recursive: true));
+    await databaseFactoryFfi.setDatabasesPath(directory.path);
+    late Future<Result<Database>> opened;
+    final composition = composeApp(
+      databaseFactory: databaseFactoryFfi,
+      registry: (database) {
+        opened = database.open();
+        return const [
+          FakeToolModule(
+            migrations: [
+              Migration(1, ['CREATE TABLE fake_item (id INTEGER)']),
+            ],
+          ),
+        ];
+      },
+    );
+    addTearDown(composition.database.close);
+
+    final database = (await opened as Ok<Database>).value;
+
+    expect(await database.query('fake_item'), isEmpty);
+  });
+
   test('o banco aplica as migrações dos módulos registrados', () async {
     final directory = await Directory.systemTemp.createTemp('composicao');
     addTearDown(() => directory.delete(recursive: true));

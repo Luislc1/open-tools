@@ -136,6 +136,53 @@ void main() {
     expect(find.text('toques: 1'), findsOneWidget);
   });
 
+  testWidgets('voltar de uma ferramenta devolve à aba de origem', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      modules: [
+        FakeToolModule(
+          historyBuilder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.push('/fake'),
+              child: const Text('reabrir'),
+            ),
+          ),
+        ),
+      ],
+    );
+    await tester.tap(tab('Histórico'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('reabrir'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(selectedTab(tester), 1);
+    expect(find.text('reabrir'), findsOneWidget);
+  });
+
+  testWidgets('planejada é anunciada como desativada e sem ação', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester);
+
+    expect(
+      tester.getSemantics(find.text('QR Code')),
+      isSemantics(
+        label: 'QR Code\nEm breve',
+        hasEnabledState: true,
+        isEnabled: false,
+        hasTapAction: false,
+      ),
+    );
+    handle.dispose();
+  });
+
   testWidgets('rota desconhecida mostra aviso e volta ao menu', (tester) async {
     await pumpApp(tester);
 
