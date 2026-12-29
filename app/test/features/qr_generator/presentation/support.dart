@@ -25,6 +25,7 @@ Future<void> pumpForm(
   QrFormValues values = const QrFormValues(),
   Brightness brightness = Brightness.light,
   FakeQrAppearanceCheck? check,
+  bool logoMissing = false,
   Future<void> Function(QrFormResult)? onExport,
   Future<QrStyle?> Function(QrStyleTarget, QrStyle, QrFormResult?)? onCustomize,
 }) {
@@ -42,6 +43,7 @@ Future<void> pumpForm(
         encoder: encoder,
         check: check ?? FakeQrAppearanceCheck(),
         initialValues: values,
+        logoMissing: logoMissing,
         onExport: onExport ?? (_) async {},
         onCustomize: onCustomize ?? (_, _, _) async => null,
       ),

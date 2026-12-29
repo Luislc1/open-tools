@@ -28,6 +28,24 @@ class _NoFolder implements PrivateFolder {
   Future<Result<String>> path() async => const Err(StorageFailure());
 }
 
+/// Como o repositório de verdade: desligado, não guarda e não é falha.
+class _RespectingRepository extends FlakyHistoryRepository {
+  _RespectingRepository(this.preference);
+
+  final FakeHistoryPreference preference;
+  var saves = 0;
+
+  @override
+  Future<Result<HistoryEntry?>> save({
+    required HistoryContent content,
+    required QrStyle style,
+  }) async {
+    saves++;
+    if (!preference.enabled) return const Ok(null);
+    return super.save(content: content, style: style);
+  }
+}
+
 void main() {
   setUpAll(loadAppFont);
 
@@ -231,20 +249,34 @@ void main() {
       expect(text(tester, 'Senha'), '');
     });
 
-    testWidgets('com o histórico desligado, exporta e não guarda', (
+    testWidgets('um texto que leva a senha de uma rede sai e não é guardado', (
       tester,
     ) async {
       final repository = FlakyHistoryRepository();
       await open(tester, repository: repository);
       await go(tester, '/qr?tipo=text');
-      await enter(tester, 'Mensagem', 'Volto às 14h');
-      await tester.pumpAndSettle();
-      // Um texto que leva a senha de uma rede não se guarda.
       await enter(tester, 'Mensagem', 'rede WIFI:S:a;P:senha da padaria;;');
       await tester.pumpAndSettle();
       await exportCurrent(tester);
 
       expect(sharer.shared, hasLength(1));
+      expect(repository.entries, isEmpty);
+      expect(find.textContaining('não deu para guardar'), findsNothing);
+    });
+
+    testWidgets('com o histórico desligado, exporta e não guarda', (
+      tester,
+    ) async {
+      preference.enabled = false;
+      final repository = _RespectingRepository(preference);
+      await open(tester, repository: repository);
+      await go(tester, '/qr?tipo=text');
+      await enter(tester, 'Mensagem', 'Volto às 14h');
+      await tester.pumpAndSettle();
+      await exportCurrent(tester);
+
+      expect(sharer.shared, hasLength(1));
+      expect(repository.saves, 1);
       expect(repository.entries, isEmpty);
       expect(find.textContaining('não deu para guardar'), findsNothing);
     });
