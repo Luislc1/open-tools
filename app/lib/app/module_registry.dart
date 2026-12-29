@@ -28,27 +28,37 @@ typedef ModuleRegistry = List<ToolModule> Function(
 
 /// Único ponto a alterar para incluir um módulo. A ordem é a do menu.
 ///
-/// [sharer] troca a folha do iPhone no teste de integração.
+/// [sharer] troca a folha do iPhone no teste de integração, e [exporter], a
+/// pasta temporária nos testes.
 List<ToolModule> registeredModules(
   AppDatabase database,
   PrivateFolder folder, {
   FileSharer? sharer,
-}) => [_qrGenerator(database, folder, sharer ?? SystemFileSharer())];
+  QrFileExporter? exporter,
+}) => [
+  _qrGenerator(
+    database,
+    folder,
+    sharer ?? SystemFileSharer(),
+    // Os arquivos exportados ficam em uma subpasta temporária só deles.
+    exporter ??
+        QrFileExporter(
+          directory: () async =>
+              Directory('${(await getTemporaryDirectory()).path}/qr_export'),
+        ),
+  ),
+];
 
 ToolModule _qrGenerator(
   AppDatabase database,
   PrivateFolder folder,
   FileSharer sharer,
+  QrFileExporter exporter,
 ) {
   // Uma instância de cada: o repositório enfileira as operações e o seletor
   // impede dois pedidos ao mesmo tempo.
   final preference = SharedPreferencesHistoryPreference();
   final picker = GalleryLogoPicker();
-  // Os arquivos exportados ficam em uma subpasta temporária só deles.
-  final exporter = QrFileExporter(
-    directory: () async =>
-        Directory('${(await getTemporaryDirectory()).path}/qr_export'),
-  );
   final checker = AppleQrReadabilityChecker();
   return QrGeneratorModule(
     encoder: const QrPackageEncoder(),

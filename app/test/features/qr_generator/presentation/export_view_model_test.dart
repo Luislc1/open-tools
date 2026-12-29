@@ -226,6 +226,16 @@ void main() {
     model.dispose();
   });
 
+  test('o exportador que lança mostra a falha e não prende a tela', () async {
+    exporter.thrown = StateError('quebrou');
+    final model = build();
+
+    await expectLater(model.export(), throwsStateError);
+
+    expect((model.state as ExportFailed).failure, ExportFailure.write);
+    model.dispose();
+  });
+
   test('a conferência que lança depois de fechar também apaga', () async {
     checker
       ..gate = Completer<void>()

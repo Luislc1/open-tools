@@ -6,6 +6,7 @@ import 'package:app/core/result.dart';
 import 'package:app/features/qr_generator/data/export/png_writer.dart';
 import 'package:app/features/qr_generator/data/export/qr_file_exporter.dart';
 import 'package:app/features/qr_generator/domain/qr_exporter.dart';
+import 'package:app/features/qr_generator/domain/qr_matrix.dart';
 import 'package:app/features/qr_generator/domain/qr_style.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -274,6 +275,41 @@ void main() {
       now = now.add(const Duration(minutes: 1));
       await waiting.deleteExpiredFiles();
       expect(names(), isEmpty);
+    });
+
+    test('o prazo do arquivo entregue é de 10 minutos', () {
+      expect(exporter.sharedFileGrace, const Duration(minutes: 10));
+    });
+
+    test('uma exportação espera a limpeza, que não apaga o novo', () async {
+      final release = Completer<void>();
+      var first = true;
+      final busy = QrFileExporter(
+        directory: () async {
+          // A limpeza, a primeira a pedir a pasta, fica parada.
+          if (first) {
+            first = false;
+            await release.future;
+          }
+          return directory;
+        },
+      );
+      final cleaning = busy.deleteExportedFiles();
+      final exporting = busy.export(
+        matrix: QrMatrix(size: 21, modules: List.filled(21 * 21, true)),
+        style: const QrStyle(),
+        format: QrExportFormat.png,
+        width: 512,
+      );
+      // Sem esperar a limpeza, a exportação terminaria dentro deste prazo.
+      await Future.any([
+        exporting,
+        Future<void>.delayed(const Duration(seconds: 2)),
+      ]);
+      release.complete();
+      await cleaning;
+
+      expect(File(ok(await exporting).path).existsSync(), isTrue);
     });
 
     test('não apaga o que o exportador não criou', () async {

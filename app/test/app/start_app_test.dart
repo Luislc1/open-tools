@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/fake_profile.dart';
+import '../support/fake_tool_module.dart';
 
 class _NoFolder implements PrivateFolder {
   @override
@@ -30,7 +31,41 @@ class _SlowPreference extends FakeThemePreference {
   }
 }
 
+/// Uma limpeza que não termina.
+class _SlowCleanUp extends FakeToolModule {
+  _SlowCleanUp();
+
+  var asked = 0;
+
+  @override
+  Future<void> cleanUpAtStartup() {
+    asked++;
+    return Completer<void>().future;
+  }
+}
+
 void main() {
+  testWidgets('limpa na abertura, sem segurar a primeira tela', (tester) async {
+    final module = _SlowCleanUp();
+
+    // Sem esperar: se a abertura aguardar a limpeza, a tela não aparece.
+    unawaited(
+      startApp(
+        composeApp(
+          databaseFactory: databaseFactoryFfi,
+          registry: (_, _) => [module],
+          privateFolder: _NoFolder(),
+          profileRepository: FakeProfileRepository(),
+          themePreference: FakeThemePreference(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MaterialApp), findsOneWidget);
+    expect(module.asked, 1);
+  });
+
   testWidgets('a primeira tela espera o tema guardado', (tester) async {
     final preference = _SlowPreference();
     final composition = composeApp(

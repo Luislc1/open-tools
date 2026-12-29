@@ -50,6 +50,7 @@ typedef ExportRequest = ({
 class FakeQrExporter implements QrExporter {
   QrExportFailure? failure;
   Completer<void>? gate;
+  Object? thrown;
   final requests = <ExportRequest>[];
 
   @override
@@ -61,6 +62,7 @@ class FakeQrExporter implements QrExporter {
   }) async {
     requests.add((matrix: matrix, style: style, format: format, width: width));
     await gate?.future;
+    if (thrown case final thrown?) throw thrown;
     final failure = this.failure;
     if (failure != null) return Err(failure);
     return Ok(
@@ -200,7 +202,7 @@ class FakeHistoryRepository implements HistoryRepository {
   );
 
   @override
-  Future<Result<HistoryEntry>> save({
+  Future<Result<HistoryEntry?>> save({
     required HistoryContent content,
     required QrStyle style,
   }) => _run(() {
