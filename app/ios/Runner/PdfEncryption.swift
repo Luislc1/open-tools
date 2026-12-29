@@ -7,6 +7,10 @@ import Foundation
 ///
 /// Esse dicionário nunca é cifrado nem comprimido. Numa atualização
 /// incremental, vale o último.
+///
+/// Limitação: um dicionário falso no fim do arquivo vence o verdadeiro (só afeta
+/// alterar e imprimir em alta qualidade, pois os `allows*` seguram o resto).
+/// Seguir o `/Encrypt` do trailer fica para depois.
 enum PdfEncryption {
   /// Falso também quando não dá para ler o `/P`.
   static func grantsEverything(_ data: Data) -> Bool {
@@ -19,8 +23,10 @@ enum PdfEncryption {
     while occurrences > 0,
       let found = data.range(of: marker, options: .backwards, in: data.startIndex..<upper)
     {
-      occurrences -= 1
       upper = found.lowerBound
+      // `/StandardEncoding` e afins são outros nomes, e não gastam o limite.
+      if found.upperBound < data.endIndex, !Parser.endsName(data[found.upperBound]) { continue }
+      occurrences -= 1
       var start = found.lowerBound - 2
       while start >= data.startIndex, found.lowerBound - start <= 4_096 {
         if data[start] == UInt8(ascii: "<"), data[start + 1] == UInt8(ascii: "<") {
@@ -133,10 +139,16 @@ enum PdfEncryption {
       return regularToken()
     }
 
+    /// Espaço ou delimitador.
+    static func endsName(_ byte: UInt8) -> Bool {
+      isSpace(byte) || delimiters.contains(byte)
+    }
+
+    private static let delimiters = Set("()<>[]{}/%".utf8)
+
     private mutating func regularToken() -> String {
-      let delimiters: Set<UInt8> = Set("()<>[]{}/%".utf8)
       let start = position
-      while position < end, !Self.isSpace(data[position]), !delimiters.contains(data[position]) {
+      while position < end, !Self.endsName(data[position]) {
         position += 1
       }
       return String(decoding: data[start..<position], as: UTF8.self)
