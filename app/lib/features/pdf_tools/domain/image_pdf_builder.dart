@@ -13,7 +13,11 @@ export 'pdf_task.dart';
 /// Cria um PDF com uma imagem por página.
 abstract interface class ImagePdfBuilder {
   /// Lê o tamanho e a orientação pelo cabeçalho, sem decodificar a imagem.
-  /// Acima de [PdfImage.maxPixels], recusa com [PdfUnsupportedImage], para um
+  ///
+  /// Recusa com [PdfUnsupportedImage] e o motivo:
+  /// [UnsupportedImageReason.unsupportedFormat] se não for JPEG, PNG nem HEIC,
+  /// [UnsupportedImageReason.unreadable] se não abrir e
+  /// [UnsupportedImageReason.tooLarge] acima de [PdfImage.maxPixels], para um
   /// arquivo pequeno não estourar a memória. Falhas: [PdfUnsupportedImage],
   /// [PdfOutOfMemory] e [PdfOperationFailed].
   Future<Result<PdfImage>> inspect(PickedFile file);
@@ -30,6 +34,9 @@ abstract interface class ImagePdfBuilder {
   /// [name] é uma sugestão sem extensão. O motor a passa por `pdfFileName`, que
   /// limpa o texto e acrescenta `.pdf`, e o resultado é o `PdfOutput.name`. As
   /// regras de andamento e cancelamento estão em `pdf_task.dart`.
+  ///
+  /// Se uma imagem já inspecionada não abrir mais na hora de desenhar, devolve
+  /// [PdfUnsupportedImage] com [UnsupportedImageReason.unreadable].
   ///
   /// Falhas: [PdfUnsupportedImage], [PdfOutOfSpace], [PdfOutOfMemory],
   /// [PdfCancelled] e [PdfOperationFailed].

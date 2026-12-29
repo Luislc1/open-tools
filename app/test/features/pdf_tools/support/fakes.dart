@@ -150,7 +150,8 @@ class FakePdfWriter extends FakePdfJob implements PdfWriter {
 }
 
 class FakeImagePdfBuilder extends FakePdfJob implements ImagePdfBuilder {
-  final unsupported = <String>{};
+  /// Recusa por nome de arquivo.
+  final unsupported = <String, UnsupportedImageReason>{};
   final built = <List<ImagePageLayout>>[];
   int pixelWidth = 400;
   int pixelHeight = 300;
@@ -160,10 +161,10 @@ class FakeImagePdfBuilder extends FakePdfJob implements ImagePdfBuilder {
     await gate?.future;
     final failure = this.failure;
     if (failure != null) return Err(failure);
-    if (unsupported.contains(file.name) ||
-        pixelWidth * pixelHeight > PdfImage.maxPixels) {
-      return Err(PdfUnsupportedImage(file.name));
-    }
+    final reason = pixelWidth * pixelHeight > PdfImage.maxPixels
+        ? UnsupportedImageReason.tooLarge
+        : unsupported[file.name];
+    if (reason != null) return Err(PdfUnsupportedImage(file.name, reason));
     return Ok(
       PdfImage(file: file, pixelWidth: pixelWidth, pixelHeight: pixelHeight),
     );

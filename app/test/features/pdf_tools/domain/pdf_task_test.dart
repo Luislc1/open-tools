@@ -56,7 +56,24 @@ void main() {
       ..pixelHeight = 10000;
 
     expect(err(await reader.read(fakeFile())), isA<PdfTooManyPages>());
-    expect(err(await builder.inspect(fakeFile())), isA<PdfUnsupportedImage>());
+    final refused = err(await builder.inspect(fakeFile()));
+    expect(
+      (refused as PdfUnsupportedImage).reason,
+      UnsupportedImageReason.tooLarge,
+    );
+  });
+
+  test('a recusa de uma imagem leva o nome e o motivo', () async {
+    final builder = FakeImagePdfBuilder();
+    for (final reason in UnsupportedImageReason.values) {
+      builder.unsupported['${reason.name}.jpg'] = reason;
+      final refused = err(
+        await builder.inspect(fakeFile('${reason.name}.jpg')),
+      );
+      expect(refused, isA<PdfUnsupportedImage>());
+      expect((refused as PdfUnsupportedImage).name, '${reason.name}.jpg');
+      expect(refused.reason, reason);
+    }
   });
 
   test('a inspeção falsa espera o gate e devolve a falha', () async {

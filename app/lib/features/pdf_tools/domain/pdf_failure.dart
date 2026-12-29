@@ -27,12 +27,25 @@ final class PdfTooManyPages extends PdfFailure {
   final int maxPages;
 }
 
-/// A imagem não abre, não é JPEG, PNG nem HEIC, ou é grande demais.
+/// Por que uma imagem foi recusada. A tela escolhe a mensagem.
+enum UnsupportedImageReason {
+  /// Passa de `PdfImage.maxPixels`.
+  tooLarge,
+
+  /// Não é JPEG, PNG nem HEIC.
+  unsupportedFormat,
+
+  /// Está em um formato aceito, mas não abre.
+  unreadable,
+}
+
 final class PdfUnsupportedImage extends PdfFailure {
-  const PdfUnsupportedImage(this.name);
+  const PdfUnsupportedImage(this.name, this.reason);
 
   /// Nome do arquivo recusado, só para a tela. Não vai para log.
   final String name;
+
+  final UnsupportedImageReason reason;
 }
 
 final class PdfOutOfSpace extends PdfFailure {
