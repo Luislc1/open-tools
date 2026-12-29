@@ -99,6 +99,32 @@ void main() {
     });
   }
 
+  for (final input in [
+    '010.1.1.1',
+    '192.168.0.01',
+    '00.0.0.0',
+    '0x7f.0x1',
+    '0X7F.0X1',
+    'exemplo.0x1f',
+    'exemplo\u3164.com',
+    '\u3164.com',
+    'exemplo\uFE0F.com',
+    'exemplo\u034F.com',
+    'exemplo\u{E0100}.com',
+    '\uFF45xemplo.com',
+    'exemplo\u2460.com',
+  ]) {
+    test('recusa o que o navegador lê de outro jeito: "$input"', () {
+      expect(err(LinkContent.create(input)), isA<LinkInvalidDomain>());
+    });
+  }
+
+  test('aceita IP com zeros sozinhos e domínios com acento', () {
+    for (final input in ['192.168.0.1', '0.0.0.0', 'café.com.br', 'x0.0xy']) {
+      ok(LinkContent.create(input));
+    }
+  });
+
   test('aceita nos limites de rótulo e porta', () {
     ok(LinkContent.create('${'a' * 63}.com'));
     ok(LinkContent.create('exemplo.com:65535'));

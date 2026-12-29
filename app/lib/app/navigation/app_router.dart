@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../shared/theme/tokens.dart';
+import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/primary_button.dart';
 import '../history/history_screen.dart';
 import '../menu/menu_screen.dart';
 import '../profile/profile_screen.dart';
 import '../tool_catalog.dart';
-import '../widgets/empty_state.dart';
 import 'tabs_shell.dart';
 
 abstract final class AppPaths {
@@ -26,12 +28,16 @@ GoRouter buildAppRouter(ToolCatalog catalog) {
             AppPaths.menu,
             (context) => MenuScreen(catalog: context.read<ToolCatalog>()),
           ),
-          _tab(
-            AppPaths.history,
-            (context) => HistoryScreen(
-              moduleHistory: context.read<ToolCatalog>().historyBuilder,
-            ),
-          ),
+          _tab(AppPaths.history, (context) {
+            final catalog = context.read<ToolCatalog>();
+            final qrCode = catalog.modules.where((m) => m.id == 'qr');
+            return HistoryScreen(
+              moduleHistory: catalog.historyBuilder,
+              onCreateQrCode: qrCode.isEmpty
+                  ? null
+                  : () => context.push(qrCode.first.path),
+            );
+          }),
           _tab(AppPaths.profile, (context) => const ProfileScreen()),
         ],
       ),
@@ -41,11 +47,16 @@ GoRouter buildAppRouter(ToolCatalog catalog) {
     errorBuilder: (context, state) {
       final l10n = AppLocalizations.of(context);
       return Scaffold(
-        body: EmptyState(
-          message: l10n.pageNotFound,
-          action: TextButton(
-            onPressed: () => context.go(AppPaths.menu),
-            child: Text(l10n.backToMenu),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: AppSizes.screenMargin),
+            child: EmptyState(
+              title: l10n.pageNotFound,
+              action: PrimaryButton(
+                label: l10n.backToMenu,
+                onPressed: () => context.go(AppPaths.menu),
+              ),
+            ),
           ),
         ),
       );

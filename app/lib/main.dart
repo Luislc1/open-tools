@@ -1,13 +1,25 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'app/composition.dart';
 import 'app/open_tool_app.dart';
 
+/// Faz a licença da fonte aparecer em "Licenças de terceiros".
+void registerFontLicense() {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const [
+      'Schibsted Grotesk',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
+}
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicense();
   final composition = composeApp(databaseFactory: databaseFactory);
   // Aplica as migrações já na abertura, sem segurar a primeira tela. Se
   // falhar, quem usar o banco recebe a falha e uma nova tentativa é feita.
