@@ -185,6 +185,12 @@ abstract class AppLocalizations {
   /// **'QR Code'**
   String get toolQrCode;
 
+  /// No description provided for @createTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar: {type}'**
+  String createTitle(String type);
+
   /// No description provided for @toolPdf.
   ///
   /// In pt, this message translates to:
@@ -262,12 +268,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Senha'**
   String get qrFieldPassword;
-
-  /// No description provided for @qrFieldPasswordHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Senha da rede'**
-  String get qrFieldPasswordHint;
 
   /// No description provided for @qrFieldSecurity.
   ///

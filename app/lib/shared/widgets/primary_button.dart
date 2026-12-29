@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/motion.dart';
@@ -22,7 +23,8 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool busy;
 
-  /// Mostra o visto e não responde ao toque.
+  /// Mostra o visto se desenhando, com um toque tátil leve, e não responde ao
+  /// toque. Quem usa o mantém por [AppMotion.doneHold].
   final bool done;
 
   @override
@@ -58,7 +60,7 @@ class PrimaryButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 12,
                 children: [
-                  if (done) LineIcon(LineIcons.check, color: foreground),
+                  if (done) _DoneCheck(color: foreground),
                   Flexible(child: text),
                   if (busy) const ExcludeSemantics(child: _ProgressBlocks()),
                 ],
@@ -128,5 +130,54 @@ class _ProgressBlocksState extends State<_ProgressBlocks>
         );
       },
     );
+  }
+}
+
+/// O visto de "Pronto", que se desenha ao aparecer. Com "Reduzir Movimento", já
+/// vem desenhado.
+class _DoneCheck extends StatefulWidget {
+  const _DoneCheck({required this.color});
+
+  final Color color;
+
+  @override
+  State<_DoneCheck> createState() => _DoneCheckState();
+}
+
+class _DoneCheckState extends State<_DoneCheck>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.doneStroke,
+    animationBehavior: AnimationBehavior.preserve,
+  );
+  late final _stroke = CurvedAnimation(
+    parent: _controller,
+    curve: AppMotion.doneStrokeCurve,
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (reduceMotionOf(context)) {
+      _controller.value = 1;
+    } else if (!_started) {
+      _controller.forward();
+    }
+    if (!_started) HapticFeedback.lightImpact();
+    _started = true;
+  }
+
+  @override
+  void dispose() {
+    _stroke.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LineIcon(LineIcons.check, color: widget.color, drawn: _stroke);
   }
 }

@@ -112,9 +112,14 @@ class ColorPanel extends StatelessWidget {
             margin: const EdgeInsets.symmetric(
               horizontal: AppSizes.screenMargin,
             ),
+            // Separa os campos quando a fonte grande os faz encher a linha.
+            padding: EdgeInsets.symmetric(
+              vertical: MediaQuery.textScalerOf(context).scale(2),
+            ),
             constraints: const BoxConstraints(minHeight: AppSizes.channelRow),
             child: Row(
-              spacing: 12,
+              // A área do cursor passa do trilho: o vão à vista continua 12.
+              spacing: 12 - ChannelSlider.overhang,
               children: [
                 ExcludeSemantics(
                   child: ConstrainedBox(
@@ -131,6 +136,8 @@ class ColorPanel extends StatelessWidget {
                       RgbChannel.blue => color.blue,
                     },
                     onChanged: (value) => onSlid(channel, value),
+                    from: _with(channel, 0),
+                    to: _with(channel, 255),
                   ),
                 ),
                 SizedBox(
@@ -148,6 +155,16 @@ class ColorPanel extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// A cor atual com [value] no [channel].
+  Color _with(RgbChannel channel, int value) {
+    final current = displayColor(color);
+    return switch (channel) {
+      RgbChannel.red => current.withValues(red: value / 255),
+      RgbChannel.green => current.withValues(green: value / 255),
+      RgbChannel.blue => current.withValues(blue: value / 255),
+    };
   }
 
   /// A largura de uma cor com os algarismos mais largos, mais o cursor e a
@@ -226,6 +243,7 @@ class ColorPanel extends StatelessWidget {
 class _PasteLimit extends TextInputFormatter {
   const _PasteLimit();
 
+  /// Em unidades UTF-16: um só caractere visível pode ter milhares delas.
   static const max = 64;
 
   @override
@@ -234,7 +252,13 @@ class _PasteLimit extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     if (newValue.text.length <= max) return newValue;
-    final text = '${newValue.text.substring(0, max)}…';
+    // Fica só com caracteres visíveis inteiros: um emoji não é partido ao meio.
+    final kept = StringBuffer();
+    for (final character in newValue.text.characters) {
+      if (kept.length + character.length > max) break;
+      kept.write(character);
+    }
+    final text = '$kept…';
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),

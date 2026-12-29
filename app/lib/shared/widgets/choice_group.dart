@@ -17,16 +17,29 @@ class ChoiceGroup extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.icons,
-  }) : assert(icons == null || icons.length == labels.length);
+    this.leadings,
+    this.semanticValues,
+  }) : assert(icons == null || icons.length == labels.length),
+       assert(leadings == null || leadings.length == labels.length),
+       assert(semanticValues == null || semanticValues.length == labels.length);
 
   final List<String> labels;
-  final int selected;
+
+  /// Sem valor, as opções são ações e nenhuma fica marcada.
+  final int? selected;
   final ValueChanged<int> onSelected;
 
   /// Um por opção, acima do nome. Com fonte grande, ficam duas por linha.
   final List<ToolIcon>? icons;
 
+  /// Um por opção, antes do nome, como uma amostra de cor de 24.
+  final List<Widget>? leadings;
+
+  /// O que o leitor de tela diz além do nome.
+  final List<String?>? semanticValues;
+
   static const _padding = 8.0;
+  static const _leadingGap = 8.0;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +92,9 @@ class ChoiceGroup extends StatelessWidget {
     final bold = MediaQuery.boldTextOf(context)
         ? const TextStyle(fontWeight: FontWeight.bold)
         : null;
+    final leading = leadings == null
+        ? 0.0
+        : AppSizes.optionSwatch + _leadingGap;
     final result = [
       for (final label in labels)
         () {
@@ -87,7 +103,10 @@ class ChoiceGroup extends StatelessWidget {
             ..layout();
           return min(
             width,
-            max(AppSizes.minTouch, painter.width.ceilToDouble() + 2 * _padding),
+            max(
+              AppSizes.minTouch,
+              painter.width.ceilToDouble() + leading + 2 * _padding,
+            ),
           );
         }(),
     ];
@@ -133,7 +152,8 @@ class ChoiceGroup extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        selected: chosen,
+        selected: selected == null ? null : chosen,
+        value: semanticValues?[index],
         child: Pressable(
           onTap: () => onSelected(index),
           child: Container(
@@ -155,26 +175,52 @@ class ChoiceGroup extends StatelessWidget {
                 width: chosen ? AppSizes.currentBorder : AppSizes.controlBorder,
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 3,
-              children: [
-                if (icon != null)
-                  LineIcon(
-                    icon,
-                    color: colors.ink,
-                    size: large ? AppSizes.largeIcon : AppSizes.icon,
-                  ),
-                Text(
-                  labels[index],
-                  textAlign: TextAlign.center,
-                  style: _style(chosen).copyWith(color: colors.ink),
-                ),
-              ],
-            ),
+            child: _content(context, index, icon, chosen, large),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    int index,
+    ToolIcon? icon,
+    bool chosen,
+    bool large,
+  ) {
+    final colors = context.colors;
+    final label = Text(
+      labels[index],
+      textAlign: TextAlign.center,
+      style: _style(chosen).copyWith(color: colors.ink),
+    );
+    final leading = leadings?[index];
+    if (leading != null) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: _leadingGap,
+        children: [
+          SizedBox.square(
+            dimension: AppSizes.optionSwatch,
+            child: Center(child: leading),
+          ),
+          Flexible(child: label),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        if (icon != null)
+          LineIcon(
+            icon,
+            color: colors.ink,
+            size: large ? AppSizes.largeIcon : AppSizes.icon,
+          ),
+        label,
+      ],
     );
   }
 }

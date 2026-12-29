@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +8,7 @@ import '../../../../core/result.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/choice_group.dart';
+import '../../../../shared/widgets/flex_slot_column.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/tool_header.dart';
@@ -75,8 +78,9 @@ class _StyleFormState extends State<_StyleForm> {
   final _errorKey = GlobalKey();
   QrMatrix? _sample;
 
-  /// O último erro anunciado.
-  String? _announced;
+  /// O erro já anunciado: o campo ou o estado do logo, e não a frase, que leva
+  /// a cor atual e muda a cada passo do cursor.
+  Object? _announced;
 
   /// O último tipo de contraste anunciado.
   late Type _contrast;
@@ -148,6 +152,11 @@ class _StyleFormState extends State<_StyleForm> {
   /// claro é anunciada.
   void _announceContrast() {
     if (!mounted) return;
+    // Com um erro de cor na tela, o contraste não aparece.
+    if (_viewModel.target != QrStyleTarget.logo &&
+        _viewModel.invalidField != null) {
+      return;
+    }
     final contrast = _viewModel.style.contrast;
     if (contrast.runtimeType == _contrast) return;
     _contrast = contrast.runtimeType;
@@ -176,8 +185,13 @@ class _StyleFormState extends State<_StyleForm> {
   void _announceError() {
     if (!mounted) return;
     final error = _error(AppLocalizations.of(context));
-    if (error == _announced) return;
-    _announced = error;
+    final Object? cause = error == null
+        ? null
+        : _viewModel.target == QrStyleTarget.logo
+        ? _viewModel.logo.runtimeType
+        : _viewModel.invalidField;
+    if (cause == _announced) return;
+    _announced = cause;
     if (error == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -210,12 +224,9 @@ class _StyleFormState extends State<_StyleForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final viewModel = context.watch<QrStyleViewModel>();
-    final style = viewModel.style;
-    final onLogo = viewModel.target == QrStyleTarget.logo;
-    final colorError = onLogo ? null : _colorError(l10n);
-    final logoFailed =
-        onLogo &&
-        (viewModel.logo is LogoDenied || viewModel.logo is LogoRejected);
+    final colorError = viewModel.target == QrStyleTarget.logo
+        ? null
+        : _colorError(l10n);
 
     final action = _ActionArea(
       child: PrimaryButton(
@@ -241,81 +252,16 @@ class _StyleFormState extends State<_StyleForm> {
                   return Column(
                     children: [
                       Expanded(
-                        child: SingleChildScrollView(
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  top: 12,
-                                  bottom: 10,
-                                ),
-                                child: Center(
-                                  child: SizedBox(
-                                    width: AppSizes.qrPreviewMax,
-                                    child: QrPreview(
-                                      matrix: widget.matrix ?? _sample,
-                                      style: style,
-                                      semanticLabel: l10n.qrStylePreview,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSizes.screenMargin,
-                                ),
-                                child: ChoiceGroup(
-                                  labels: [
-                                    l10n.qrColorCode,
-                                    l10n.qrColorBackground,
-                                    l10n.qrLogo,
-                                  ],
-                                  selected: viewModel.target.index,
-                                  onSelected: _select,
-                                ),
-                              ),
-                              if (onLogo)
-                                LogoPanel(
-                                  hasLogo: style.logo != null,
-                                  state: viewModel.logo,
-                                  onPick: viewModel.pickLogo,
-                                  onRemove: viewModel.removeLogo,
-                                )
-                              else
-                                ColorPanel(
-                                  color: viewModel.color,
-                                  swatchLabel:
-                                      viewModel.target == QrStyleTarget.code
-                                      ? l10n.qrStyleCodeSwatch(
-                                          viewModel.color.hex,
-                                        )
-                                      : l10n.qrStyleBackgroundSwatch(
-                                          viewModel.color.hex,
-                                        ),
-                                  controllers: _controllers,
-                                  focusNodes: _focusNodes,
-                                  errorField: viewModel.invalidField,
-                                  errorText: colorError,
-                                  onTyped: viewModel.type,
-                                  onSlid: viewModel.slide,
-                                ),
-                              if (colorError != null)
-                                KeyedSubtree(
-                                  key: _errorKey,
-                                  child: Notice.error(
-                                    colorError,
-                                    tight: true,
-                                    live: false,
-                                  ),
-                                )
-                              else if (!logoFailed)
-                                _contrastNotice(l10n, style),
-                              const SizedBox(height: 12),
-                              if (!fixed) action,
-                            ],
+                        child: LayoutBuilder(
+                          builder: (context, viewport) => SingleChildScrollView(
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            child: _content(
+                              viewModel,
+                              colorError,
+                              viewport.maxHeight,
+                              action: fixed ? null : action,
+                            ),
                           ),
                         ),
                       ),
@@ -328,6 +274,92 @@ class _StyleFormState extends State<_StyleForm> {
           ],
         ),
       ),
+    );
+  }
+
+  /// A prévia, que ocupa o que sobra, a escolha da parte e o painel dela.
+  Widget _content(
+    QrStyleViewModel viewModel,
+    String? colorError,
+    double viewport, {
+    Widget? action,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final style = viewModel.style;
+    final onLogo = viewModel.target == QrStyleTarget.logo;
+    final logoFailed =
+        onLogo &&
+        (viewModel.logo is LogoDenied || viewModel.logo is LogoRejected);
+    final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
+    const margins = 12.0 + 8.0;
+    return FlexSlotColumn(
+      viewport: viewport,
+      slot: 0,
+      slotMin:
+          (large ? AppSizes.qrPreviewMinLarge : AppSizes.qrPreviewMin) +
+          margins,
+      slotMax: AppSizes.qrPreviewMax + margins,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.screenMargin,
+            12,
+            AppSizes.screenMargin,
+            8,
+          ),
+          child: Center(
+            child: QrPreview(
+              matrix: widget.matrix ?? _sample,
+              style: style,
+              semanticLabel: l10n.qrStylePreview,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.screenMargin,
+          ),
+          child: ChoiceGroup(
+            labels: [l10n.qrColorCode, l10n.qrColorBackground, l10n.qrLogo],
+            selected: viewModel.target.index,
+            onSelected: _select,
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (onLogo)
+              LogoPanel(
+                hasLogo: style.logo != null,
+                state: viewModel.logo,
+                onPick: viewModel.pickLogo,
+                onRemove: viewModel.removeLogo,
+              )
+            else
+              ColorPanel(
+                color: viewModel.color,
+                swatchLabel: viewModel.target == QrStyleTarget.code
+                    ? l10n.qrStyleCodeSwatch(viewModel.color.hex)
+                    : l10n.qrStyleBackgroundSwatch(viewModel.color.hex),
+                controllers: _controllers,
+                focusNodes: _focusNodes,
+                errorField: viewModel.invalidField,
+                errorText: colorError,
+                onTyped: viewModel.type,
+                onSlid: viewModel.slide,
+              ),
+            if (colorError != null)
+              KeyedSubtree(
+                key: _errorKey,
+                child: Notice.error(colorError, tight: true, live: false),
+              )
+            else if (!logoFailed)
+              _contrastNotice(l10n, style),
+            const SizedBox(height: 12),
+          ],
+        ),
+        ?action,
+      ],
     );
   }
 
@@ -351,9 +383,9 @@ class _ActionArea extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSizes.screenMargin,
-        12,
+        10,
         AppSizes.screenMargin,
-        safe + 8 > AppSizes.screenMargin ? safe + 8 : AppSizes.screenMargin,
+        max(AppSizes.actionMinBottom, safe + AppSizes.actionAboveSafeArea),
       ),
       child: child,
     );

@@ -70,6 +70,25 @@ void main() {
     });
   }
 
+  String kept(WidgetTester tester) =>
+      tester.widget<TextField>(input('HEX')).controller!.text;
+
+  testWidgets('o corte não parte um emoji no limite', (tester) async {
+    final text = '${'a' * 63}\u{1F35E}\u{1F35E}';
+    expect((await paste(tester, 'HEX', text)).hex, '#000000');
+    expect(tester.takeException(), isNull);
+    // O emoji tem duas unidades e não cabe inteiro nas 64.
+    expect(kept(tester), '${'a' * 63}…');
+  });
+
+  testWidgets('um caractere com milhares de acentos não passa do teto', (
+    tester,
+  ) async {
+    final text = '#FF8800a${'\u0301' * 5000}';
+    expect((await paste(tester, 'HEX', text)).hex, '#000000');
+    expect(kept(tester), '#FF8800…');
+  });
+
   testWidgets('colar canal com espaço antes vale', (tester) async {
     expect((await paste(tester, 'Vermelho', ' 200')).hex, '#C80000');
   });

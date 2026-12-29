@@ -15,6 +15,14 @@
   "pageNotFound": "Página não encontrada.",
   "backToMenu": "Voltar ao menu",
   "toolQrCode": "QR Code",
+  "createTitle": "Criar: {type}",
+  "@createTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "toolPdf": "PDF",
   "toolScanner": "Digitalizar",
   "toolImage": "Imagens",
@@ -28,7 +36,6 @@
   "qrTypeContact": "Contato",
   "qrFieldNetwork": "Nome da rede",
   "qrFieldPassword": "Senha",
-  "qrFieldPasswordHint": "Senha da rede",
   "qrFieldSecurity": "Segurança",
   "qrSecurityWpa": "WPA",
   "qrSecurityWep": "WEP",

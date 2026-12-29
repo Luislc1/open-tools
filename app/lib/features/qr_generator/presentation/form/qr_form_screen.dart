@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/choice_group.dart';
+import '../../../../shared/widgets/flex_slot_column.dart';
 import '../../../../shared/widgets/labeled_field.dart';
 import '../../../../shared/widgets/line_icon.dart';
 import '../../../../shared/widgets/notice.dart';
@@ -17,8 +20,8 @@ import '../../domain/qr_content.dart';
 import '../../domain/qr_encoder.dart';
 import '../../domain/qr_style.dart';
 import '../preview/appearance_actions.dart';
-import '../preview/preview_section.dart';
 import '../preview/qr_preview.dart';
+import '../preview/reading_check.dart';
 import '../preview/reading_notices.dart';
 import 'form_messages.dart';
 import 'length_limit.dart';
@@ -102,6 +105,12 @@ class _QrFormState extends State<_QrForm> {
   (QrInput, String)? _lastError;
   QrFormType? _lastType;
 
+  /// A última frase da conferência de leitura anunciada.
+  String? _spokenReading;
+
+  /// A altura que o teclado ocupava.
+  double _keyboard = 0;
+
   @override
   void initState() {
     super.initState();
@@ -117,13 +126,32 @@ class _QrFormState extends State<_QrForm> {
       _focusNodes[input] = node;
     }
     _viewModel.addListener(_reportError);
+    _viewModel.addListener(_reportReading);
     WidgetsBinding.instance.addPostFrameCallback((_) => _reportError());
+  }
+
+  /// Ao abrir ou crescer o teclado, o campo em foco e o erro dele seguem à
+  /// vista.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final grew = keyboard > _keyboard;
+    _keyboard = keyboard;
+    if (!grew) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final MapEntry(key: input, value: node) in _focusNodes.entries) {
+        if (node.hasFocus) _reveal(input);
+      }
+    });
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     _viewModel.removeListener(_reportError);
+    _viewModel.removeListener(_reportReading);
     for (final node in _focusNodes.values) {
       node.dispose();
     }
@@ -174,15 +202,33 @@ class _QrFormState extends State<_QrForm> {
     final (input, message) = error;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      SemanticsService.sendAnnouncement(
-        View.of(context),
-        message,
-        Directionality.of(context),
-      );
+      _announce(message);
       _reveal(input);
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
+
+  /// A conferência se repete a cada pausa na digitação: só um resultado
+  /// diferente do último é anunciado.
+  void _reportReading() {
+    if (!mounted) return;
+    final result = _viewModel.result;
+    if (result == null || _viewModel.reading == QrReading.none) return;
+    final message = readingMessage(
+      AppLocalizations.of(context),
+      result.style,
+      _viewModel.reading,
+    );
+    if (message == _spokenReading) return;
+    _spokenReading = message;
+    if (message != null) _announce(message);
+  }
+
+  void _announce(String message) => SemanticsService.sendAnnouncement(
+    View.of(context),
+    message,
+    Directionality.of(context),
+  );
 
   /// Rola o mínimo para o campo e o erro ficarem à vista.
   void _reveal(QrInput input) {
@@ -238,14 +284,12 @@ class _QrFormState extends State<_QrForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final viewModel = context.watch<QrFormViewModel>();
-    final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
-    final result = viewModel.result;
     final error = _error(l10n);
 
     final action = _ActionArea(
       child: PrimaryButton(
         label: l10n.qrExport,
-        onPressed: result == null ? null : _export,
+        onPressed: viewModel.result == null ? null : _export,
       ),
     );
 
@@ -256,7 +300,9 @@ class _QrFormState extends State<_QrForm> {
         onTap: _unfocus,
         child: Column(
           children: [
-            ToolHeader(title: l10n.toolQrCode),
+            ToolHeader(
+              title: l10n.createTitle(_typeNames(l10n)[viewModel.type.index]),
+            ),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -265,66 +311,16 @@ class _QrFormState extends State<_QrForm> {
                   return Column(
                     children: [
                       Expanded(
-                        child: SingleChildScrollView(
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              PreviewSection(
-                                stacked: large,
-                                preview: QrPreview(
-                                  matrix: result?.matrix,
-                                  style: viewModel.style,
-                                  semanticLabel: _previewLabel(
-                                    l10n,
-                                    result?.content,
-                                  ),
-                                ),
-                                actions: AppearanceActions(
-                                  style: viewModel.style,
-                                  inRow: large,
-                                  onSelected: _customize,
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  AppSizes.screenMargin,
-                                  0,
-                                  AppSizes.screenMargin,
-                                  AppSizes.fieldGap,
-                                ),
-                                child: ChoiceGroup(
-                                  labels: [
-                                    l10n.qrTypeWifi,
-                                    l10n.qrTypeLink,
-                                    l10n.qrTypeText,
-                                    l10n.qrTypeContact,
-                                  ],
-                                  icons: const [
-                                    LineIcons.wifi,
-                                    LineIcons.link,
-                                    LineIcons.text,
-                                    LineIcons.contact,
-                                  ],
-                                  selected: viewModel.type.index,
-                                  onSelected: _selectType,
-                                ),
-                              ),
-                              ..._fields(l10n, viewModel, error),
-                              if (result != null)
-                                ...readingNotices(
-                                  l10n,
-                                  result.style,
-                                  viewModel.reading,
-                                ),
-                              if (result?.content case final LinkContent link)
-                                ..._linkNotices(l10n, link),
-                              if (result == null && error == null)
-                                Notice.neutral(_guide(l10n, viewModel)),
-                              const SizedBox(height: 12),
-                              if (!fixed) action,
-                            ],
+                        child: LayoutBuilder(
+                          builder: (context, viewport) => SingleChildScrollView(
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            child: _content(
+                              viewModel,
+                              error,
+                              viewport.maxHeight,
+                              action: fixed ? null : action,
+                            ),
                           ),
                         ),
                       ),
@@ -339,6 +335,95 @@ class _QrFormState extends State<_QrForm> {
       ),
     );
   }
+
+  List<String> _typeNames(AppLocalizations l10n) => [
+    l10n.qrTypeWifi,
+    l10n.qrTypeLink,
+    l10n.qrTypeText,
+    l10n.qrTypeContact,
+  ];
+
+  /// Tipos, prévia, avisos da leitura, campos e aparência. A prévia ocupa o
+  /// que sobra da altura visível.
+  Widget _content(
+    QrFormViewModel viewModel,
+    (QrInput, String)? error,
+    double viewport, {
+    Widget? action,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
+    final result = viewModel.result;
+    final empty = result == null;
+    const side = EdgeInsets.symmetric(horizontal: AppSizes.screenMargin);
+    return FlexSlotColumn(
+      viewport: viewport,
+      slot: 1,
+      slotMin:
+          (large
+              ? AppSizes.qrPreviewMinLarge
+              : empty
+              ? AppSizes.qrPreviewMinEmpty
+              : AppSizes.qrPreviewMin) +
+          _previewTop +
+          _previewBottom(empty),
+      slotMax: AppSizes.qrPreviewMax + _previewTop + _previewBottom(empty),
+      children: [
+        Padding(
+          padding: side.copyWith(top: 12),
+          child: ChoiceGroup(
+            labels: _typeNames(l10n),
+            icons: const [
+              LineIcons.wifi,
+              LineIcons.link,
+              LineIcons.text,
+              LineIcons.contact,
+            ],
+            selected: viewModel.type.index,
+            onSelected: _selectType,
+          ),
+        ),
+        Padding(
+          padding: side.copyWith(
+            top: _previewTop,
+            bottom: _previewBottom(empty),
+          ),
+          child: Center(
+            child: QrPreview(
+              matrix: result?.matrix,
+              style: viewModel.style,
+              semanticLabel: _previewLabel(l10n, result?.content),
+            ),
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (result != null)
+              ...readingNotices(l10n, result.style, viewModel.reading),
+            if (empty && error == null)
+              Notice.neutral(_guide(l10n, viewModel), centered: true),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: _fields(l10n, viewModel, error),
+        ),
+        Padding(
+          padding: side.copyWith(bottom: 8),
+          child: AppearanceActions(
+            style: viewModel.style,
+            onSelected: _customize,
+          ),
+        ),
+        ?action,
+      ],
+    );
+  }
+
+  static const _previewTop = 12.0;
+
+  static double _previewBottom(bool empty) => empty ? 12 : 8;
 
   List<Widget> _fields(
     AppLocalizations l10n,
@@ -358,6 +443,7 @@ class _QrFormState extends State<_QrForm> {
       bool obscured = false,
       bool ellipsize = false,
       Widget? trailing,
+      List<Widget> notes = const [],
     }) => KeyedSubtree(
       key: _fieldKeys[input],
       child: LabeledField(
@@ -375,6 +461,7 @@ class _QrFormState extends State<_QrForm> {
         obscureText: obscured,
         trailing: trailing,
         ellipsize: ellipsize,
+        notes: notes,
         inputFormatters: const [LengthLimit()],
         onChanged: (value) {
           // Sem senha escrita não há "Mostrar", e a próxima começa oculta.
@@ -391,7 +478,6 @@ class _QrFormState extends State<_QrForm> {
           field(
             QrInput.password,
             l10n.qrFieldPassword,
-            hint: l10n.qrFieldPasswordHint,
             keyboard: TextInputType.visiblePassword,
             action: TextInputAction.done,
             secret: true,
@@ -420,6 +506,10 @@ class _QrFormState extends State<_QrForm> {
           keyboard: TextInputType.url,
           action: TextInputAction.done,
           ellipsize: true,
+          notes: switch (viewModel.result?.content) {
+            final LinkContent link => _linkNotices(l10n, link),
+            _ => const [],
+          },
         ),
       ],
       QrFormType.text => [
@@ -457,10 +547,15 @@ class _QrFormState extends State<_QrForm> {
   List<Widget> _linkNotices(AppLocalizations l10n, LinkContent link) => [
     // Isolado, para um domínio escrito da direita para a esquerda não
     // reordenar a frase.
-    Notice.neutral(l10n.qrLinkOpens('\u2068${link.host}\u2069')),
-    if (hasNonLatinLetter(link.host)) Notice.neutral(l10n.qrLinkOtherAlphabet),
+    Notice.neutral(
+      l10n.qrLinkOpens('\u2068${link.host}\u2069'),
+      tight: true,
+      info: true,
+    ),
+    if (hasNonLatinLetter(link.host))
+      Notice.neutral(l10n.qrLinkOtherAlphabet, tight: true, info: true),
     if (link.address.toLowerCase().startsWith('http://'))
-      Notice.neutral(l10n.qrLinkUnencrypted),
+      Notice.neutral(l10n.qrLinkUnencrypted, tight: true, info: true),
   ];
 
   String _guide(AppLocalizations l10n, QrFormViewModel viewModel) =>
@@ -497,9 +592,9 @@ class _ActionArea extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSizes.screenMargin,
-        12,
+        10,
         AppSizes.screenMargin,
-        safe + 8 > AppSizes.screenMargin ? safe + 8 : AppSizes.screenMargin,
+        max(AppSizes.actionMinBottom, safe + AppSizes.actionAboveSafeArea),
       ),
       child: child,
     );

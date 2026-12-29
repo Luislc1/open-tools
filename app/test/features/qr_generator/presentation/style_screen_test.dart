@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/app/theme/app_theme.dart';
 import 'package:app/features/qr_generator/domain/logo_picker.dart';
 import 'package:app/features/qr_generator/domain/qr_style.dart';
+import 'package:app/features/qr_generator/presentation/style/channel_slider.dart';
 import 'package:app/features/qr_generator/presentation/preview/appearance_actions.dart';
 import 'package:app/features/qr_generator/presentation/preview/qr_preview.dart';
 import 'package:app/features/qr_generator/presentation/style/qr_style_screen.dart';
@@ -176,6 +177,58 @@ void main() {
     }
 
     expect(tester.takeAnnouncements(), hasLength(1));
+  });
+
+  testWidgets('arrastar um canal com outro inválido não repete o anúncio', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await open(tester);
+    await enter(tester, 'Vermelho', '300');
+    await tester.pumpAndSettle();
+    expect(tester.takeAnnouncements(), hasLength(1));
+
+    final green = find.byType(Slider).at(1);
+    await tester.ensureVisible(green);
+    await tester.pumpAndSettle();
+    final drag = await tester.startGesture(tester.getCenter(green));
+    for (var i = 0; i < 8; i++) {
+      await drag.moveBy(const Offset(8, 0));
+      await tester.pumpAndSettle();
+    }
+    await drag.up();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeAnnouncements(), isEmpty);
+    // A frase na tela segue a cor atual.
+    expect(preview(tester).codeColor.green, greaterThan(0));
+    expect(
+      find.textContaining('A cor continua ${preview(tester).codeColor.hex}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('cada trilho vai da cor sem o canal até a cor com ele todo', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await open(tester);
+    await enter(tester, 'HEX', '#1F5C4A');
+    await tester.pumpAndSettle();
+
+    expect(
+      [
+        for (final slider in tester.widgetList<ChannelSlider>(
+          find.byType(ChannelSlider),
+        ))
+          (slider.from.toARGB32(), slider.to.toARGB32()),
+      ],
+      [
+        (0xFF005C4A, 0xFFFF5C4A),
+        (0xFF1F004A, 0xFF1FFF4A),
+        (0xFF1F5C00, 0xFF1F5CFF),
+      ],
+    );
   });
 
   testWidgets('o contraste só é anunciado quando muda de bom para baixo', (
@@ -457,5 +510,87 @@ void main() {
       AppSizes.buttonHeight,
     );
     expect(tester.getRect(find.byType(PrimaryButton)).bottom, 844 - 42);
+  });
+
+  /// Onde o anel e o trilho do primeiro cursor estão desenhados, na tela.
+  ({Offset ring, Rect track}) channelPaint(WidgetTester tester) {
+    final slider = find.byType(Slider).first;
+    Offset? ring;
+    Rect? track;
+    expect(
+      slider,
+      paints..something((method, arguments) {
+        if (method == #drawRRect) {
+          track ??= (arguments[0] as RRect).outerRect;
+        }
+        if (method == #drawCircle && arguments[1] == 14.0) {
+          ring ??= arguments[0] as Offset;
+        }
+        return ring != null;
+      }),
+    );
+    final origin = tester.getTopLeft(slider);
+    return (ring: origin + ring!, track: track!.shift(origin));
+  }
+
+  int red(WidgetTester tester) => preview(tester).codeColor.red;
+
+  for (final width in [320.0, 375.0, 390.0]) {
+    for (final (end, hex, side) in [(0, '#000000', -1), (255, '#FF0000', 1)]) {
+      testWidgets('o anel em $end responde da borda de fora, em $width', (
+        tester,
+      ) async {
+        useScreen(tester, size: Size(width, 844));
+        final style = QrStyle(codeColor: ok(QrColor.fromHex(hex)));
+        // Da borda de fora, do meio da metade de fora e do centro.
+        for (final from in [13.0, 7.0, 0.0]) {
+          await open(tester, style: style);
+          await tester.ensureVisible(find.byType(Slider).first);
+          await tester.pumpAndSettle();
+          final (:ring, :track) = channelPaint(tester);
+
+          await tester.dragFrom(
+            ring + Offset(from * side, 0),
+            Offset(-60.0 * side, 0),
+          );
+          await tester.pumpAndSettle();
+          expect(red(tester), isNot(end), reason: 'a $from do centro');
+          // O trilho acaba onde o anel encosta.
+          expect(
+            ring.dx + 14 * side,
+            moreOrLessEquals(side < 0 ? track.left : track.right),
+          );
+          // Sobram 48 de toque em volta do anel.
+          final box = tester.getRect(find.byType(Slider).first);
+          expect(box.left, lessThanOrEqualTo(ring.dx - 24));
+          expect(box.right, greaterThanOrEqualTo(ring.dx + 24));
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
+    }
+  }
+
+  testWidgets('em 320 com fonte em 200%, anel e campos têm respiro', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(320, 844), textScale: 2);
+    await open(
+      tester,
+      style: QrStyle(codeColor: ok(QrColor.fromHex('#000000'))),
+    );
+    await tester.ensureVisible(find.byType(Slider).first);
+    await tester.pumpAndSettle();
+
+    final ring = channelPaint(tester).ring;
+    expect(
+      ring.dx - 14 - tester.getRect(find.text('R')).right,
+      greaterThanOrEqualTo(8),
+    );
+    expect(
+      tester.getRect(input('Verde')).top -
+          tester.getRect(input('Vermelho')).bottom,
+      greaterThanOrEqualTo(8),
+    );
+    expect(tester.takeException(), isNull);
   });
 }

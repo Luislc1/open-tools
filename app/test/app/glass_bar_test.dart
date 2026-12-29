@@ -53,14 +53,11 @@ void main() {
       expect(inBar(BackdropFilter), findsNothing);
       expect(surface(tester).color, colors.background);
       expect((surface(tester).border! as Border).top.color, colors.ink);
+      final marker = tester.widget<DecoratedBox>(
+        find.byKey(GlassBar.markerKey),
+      );
       expect(
-        tester
-            .widget<Material>(
-              find
-                  .ancestor(of: item('Menu'), matching: find.byType(Material))
-                  .first,
-            )
-            .color,
+        (marker.decoration as BoxDecoration).color,
         colors.opaqueBar.selected,
       );
     });
