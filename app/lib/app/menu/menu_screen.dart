@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,23 +11,72 @@ import '../../shared/widgets/plate.dart';
 import '../../shared/widgets/pressable.dart';
 import '../../shared/widgets/scaled_text.dart';
 import '../../shared/widgets/section_title.dart';
+import '../../shared/widgets/notice.dart';
 import '../navigation/plate_route.dart';
+import '../settings/favorites_preference.dart';
 import '../tool_catalog.dart';
+import 'favorites_view_model.dart';
 import 'planned_tools.dart';
+import 'sliding_column.dart';
 
-/// O início: a placa da primeira ferramenta, as outras prontas em placas de
-/// contorno e a lista "Em breve".
-class MenuScreen extends StatelessWidget {
-  const MenuScreen({super.key, required this.catalog});
+/// O início: uma placa por ferramenta pronta, com as favoritas no topo, e a
+/// lista "Em breve".
+class MenuScreen extends StatefulWidget {
+  const MenuScreen({super.key, required this.catalog, this.favorites});
 
   final ToolCatalog catalog;
 
+  /// Sem valor, `shared_preferences`.
+  final FavoritesPreference? favorites;
+
   @override
-  Widget build(BuildContext context) {
+  State<MenuScreen> createState() => _MenuScreenState();
+}
+
+class _MenuScreenState extends State<MenuScreen> {
+  late final _favorites = FavoritesViewModel(
+    widget.favorites ?? SharedPreferencesFavoritesPreference(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _favorites.load();
+  }
+
+  @override
+  void dispose() {
+    _favorites.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle(ToolModule module) async {
+    final l10n = AppLocalizations.of(context);
+    final name = module.name(context);
+    final view = View.of(context);
+    final direction = Directionality.of(context);
+    final favorite = await _favorites.toggle(module.id);
+    if (!mounted) return;
+    await SemanticsService.sendAnnouncement(
+      view,
+      favorite ? l10n.favoriteAdded(name) : l10n.favoriteRemoved(name),
+      direction,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _favorites,
+    builder: (context, _) => _menu(context),
+  );
+
+  Widget _menu(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final modules = catalog.modules;
-    final planned = catalog.planned;
+    final modules = _favorites.ordered(widget.catalog.modules);
+    final planned = widget.catalog.planned;
+    // Com uma ferramenta só, não há o que pôr no topo (RF-14).
+    final starred = modules.length > 1;
     final width =
         MediaQuery.sizeOf(context).width -
         MediaQuery.paddingOf(context).horizontal;
@@ -50,25 +100,24 @@ class MenuScreen extends StatelessWidget {
                   AppSizes.screenMargin,
                   0,
                 ),
-                child: _ToolPlate(modules.first, width: width),
-              ),
-            if (modules.length > 1)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSizes.screenMargin,
-                  AppPlate.outlineGap,
-                  AppSizes.screenMargin,
-                  0,
-                ),
-                child: _Grid(
-                  // A conta de tokens.json para o nome maior da placa.
-                  columns: (width - 52) / 2 - 38 < 105 * scale ? 1 : 2,
+                child: SlidingColumn(
+                  ids: [for (final module in modules) module.id],
+                  changes: _favorites.changes,
                   spacing: AppPlate.outlineGap,
                   children: [
-                    for (final module in modules.skip(1)) _OutlinePlate(module),
+                    for (final module in modules)
+                      _ToolPlate(
+                        module,
+                        width: width,
+                        favorite: starred
+                            ? _favorites.isFavorite(module.id)
+                            : null,
+                        onFavorite: () => _toggle(module),
+                      ),
                   ],
                 ),
               ),
+            if (_favorites.saveFailed) Notice.error(l10n.favoritesNotSaved),
             if (planned.isNotEmpty) ...[
               SectionTitle.large(l10n.comingSoon),
               Padding(
@@ -169,7 +218,12 @@ class _Grid extends StatelessWidget {
 /// A placa de uma ferramenta pronta. Com atalhos, cada um abre a sua rota; sem
 /// eles, a placa inteira abre a ferramenta.
 class _ToolPlate extends StatelessWidget {
-  const _ToolPlate(this.module, {required this.width});
+  const _ToolPlate(
+    this.module, {
+    required this.width,
+    required this.favorite,
+    required this.onFavorite,
+  });
 
   /// Abre um atalho, que entra com a placa virando.
   void _open(BuildContext context, ToolShortcut shortcut) {
@@ -178,7 +232,12 @@ class _ToolPlate extends StatelessWidget {
       shortcut.path,
       extra: PlateEntry(
         rect: box.localToGlobal(Offset.zero) & box.size,
-        face: (_) => _ToolPlate(module, width: width),
+        face: (_) => _ToolPlate(
+          module,
+          width: width,
+          favorite: favorite,
+          onFavorite: onFavorite,
+        ),
         title: AppLocalizations.of(context)
             .createTitle(shortcut.label(context)),
         reduced: reduceMotionOf(context),
@@ -190,6 +249,15 @@ class _ToolPlate extends StatelessWidget {
 
   /// Da tela.
   final double width;
+
+  /// Sem valor, a placa não tem estrela.
+  final bool? favorite;
+  final VoidCallback onFavorite;
+
+  /// A estrela: o toque de 48, puxado para o canto.
+  static const _starRaise = 12.0;
+  static const _starBleed = 14.0;
+  static const _starGap = 8.0;
 
   @override
   Widget build(BuildContext context) {
@@ -206,20 +274,61 @@ class _ToolPlate extends StatelessWidget {
         ? count
         : 2;
 
+    final l10n = AppLocalizations.of(context);
+    final name = module.name(context);
+    final starred = favorite != null;
+    // A mesma ação da estrela, oferecida pela própria placa ao leitor de tela.
+    final actions = <CustomSemanticsAction, VoidCallback>{
+      if (starred)
+        CustomSemanticsAction(
+          label: favorite!
+              ? l10n.unfavoriteTool(name)
+              : l10n.favoriteTool(name),
+        ): onFavorite,
+    };
+    final title = ScaledText(
+      name,
+      style: AppText.plate.copyWith(color: context.colors.onPlate),
+      maxScale: AppTextScale.large,
+    );
+
+    // Se a maior palavra do nome não couber ao lado da estrela, o texto passa
+    // para baixo dela, sem partir a palavra.
+    const beside = AppSizes.minTouch - _starBleed + _starGap;
+    final below =
+        starred &&
+        _longestWord(context, name) >
+            width -
+                2 * AppSizes.screenMargin -
+                AppPlate.padding.horizontal -
+                beside;
+
     final plate = Plate(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: ScaledText(
-              module.name(context),
-              style: AppText.plate.copyWith(color: context.colors.onPlate),
-              maxScale: AppTextScale.large,
+          // O lugar da estrela fica livre de texto.
+          Padding(
+            padding: EdgeInsets.only(
+              top: below ? AppSizes.minTouch - _starRaise : 0,
+              right: starred && !below ? beside : 0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                MergeSemantics(
+                  child: Semantics(
+                    header: true,
+                    // Sem atalhos, quem leva a ação é a placa inteira.
+                    customSemanticsActions: shortcuts.isEmpty ? null : actions,
+                    child: title,
+                  ),
+                ),
+                Text(module.description(context)),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Text(module.description(context)),
           if (shortcuts.isNotEmpty) ...[
             const SizedBox(height: 22),
             _Grid(
@@ -238,11 +347,91 @@ class _ToolPlate extends StatelessWidget {
         ],
       ),
     );
-    if (shortcuts.isNotEmpty) return plate;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: Pressable(onTap: () => context.push(module.path), child: plate),
+    final face = shortcuts.isNotEmpty
+        ? plate
+        : MergeSemantics(
+            child: Semantics(
+              button: true,
+              customSemanticsActions: actions,
+              child: Pressable(
+                onTap: () => context.push(module.path),
+                child: plate,
+              ),
+            ),
+          );
+    if (!starred) return face;
+    // Por cima, e fora da placa: o toque na estrela não abre a ferramenta.
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        face,
+        Positioned(
+          top: AppPlate.padding.top - _starRaise,
+          right: AppPlate.padding.right - _starBleed,
+          child: _FavoriteStar(
+            name: name,
+            favorite: favorite!,
+            onTap: onFavorite,
+          ),
+        ),
+      ],
+    );
+  }
+
+  static double _longestWord(BuildContext context, String name) {
+    final scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: AppTextScale.large);
+    final painter = TextPainter(
+      text: TextSpan(text: name, style: scaledStyle(AppText.plate, scaler)),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+    )..layout();
+    final width = painter.minIntrinsicWidth;
+    painter.dispose();
+    return width;
+  }
+}
+
+/// A estrela da placa: marcada, fica cheia, e não só muda de cor.
+class _FavoriteStar extends StatelessWidget {
+  const _FavoriteStar({
+    required this.name,
+    required this.favorite,
+    required this.onTap,
+  });
+
+  static const _path =
+      'M12 3.3l2.7 5.6 6.1.8-4.4 4.3 1.1 6.1-5.5-2.9-5.5 2.9 1.1-6.1'
+      '-4.4-4.3 6.1-.8z';
+  static const _outline = ToolIcon([IconPath(_path)]);
+  static const _filled = ToolIcon([IconPath(_path, filled: true)]);
+
+  final String name;
+  final bool favorite;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: favorite,
+      label: AppLocalizations.of(context).favoriteTool(name),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: AppSizes.minTouch,
+          child: Center(
+            child: LineIcon(
+              favorite ? _filled : _outline,
+              color: context.colors.onPlate,
+              size: large ? AppSizes.largeIcon : AppSizes.icon,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -286,63 +475,6 @@ class _Shortcut extends StatelessWidget {
                   shortcut.label(context),
                   textAlign: TextAlign.center,
                   style: AppText.shortcut.copyWith(color: colors.onShortcut),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Uma ferramenta pronta que não é a da placa: só o contorno.
-class _OutlinePlate extends StatelessWidget {
-  const _OutlinePlate(this.module);
-
-  final ToolModule module;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
-    final radius = BorderRadius.circular(AppRadii.plate);
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: Pressable(
-          color: colors.background,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(color: colors.ink, width: AppSizes.outlineBorder),
-          ),
-          onTap: () => context.push(module.path),
-          child: Container(
-            constraints: const BoxConstraints(
-              minHeight: AppPlate.outlineMinHeight,
-            ),
-            padding: const EdgeInsets.all(AppPlate.outlinePadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              spacing: AppPlate.outlineGap,
-              children: [
-                LineIcon(
-                  module.icon,
-                  color: colors.ink,
-                  size: large ? AppSizes.largeIcon : AppSizes.icon,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 3,
-                  children: [
-                    ScaledText(module.name(context), style: AppText.tool),
-                    Text(
-                      module.description(context),
-                      style: AppText.support.copyWith(color: colors.secondary),
-                    ),
-                  ],
                 ),
               ],
             ),
