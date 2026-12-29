@@ -5,7 +5,8 @@ import '../../core/result.dart';
 
 /// Os `id` das ferramentas favoritas, na ordem em que foram marcadas.
 abstract interface class FavoritesPreference {
-  /// Vazia se nada foi marcado. Falhas: [StorageFailure].
+  /// Vazia se nada foi marcado ou se o guardado não for uma lista de textos.
+  /// Falhas: [StorageFailure].
   Future<Result<List<String>>> load();
 
   /// Falhas: [StorageFailure].
@@ -28,8 +29,12 @@ final class SharedPreferencesFavoritesPreference
   Future<Result<List<String>>> load() async {
     try {
       return Ok(await _prefs.getStringList(key) ?? const []);
+    } on TypeError {
+      // Outro tipo na chave: não há o que preservar, e a próxima marcação a
+      // regrava.
+      return const Ok([]);
     } catch (_) {
-      // Inclui `Error`: um valor de outro tipo na chave chega como `TypeError`.
+      // Inclui os outros `Error`, como o de um aparelho sem o plugin.
       return const Err(StorageFailure());
     }
   }

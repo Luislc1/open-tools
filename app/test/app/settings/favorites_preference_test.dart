@@ -1,3 +1,4 @@
+import 'package:app/app/menu/favorites_view_model.dart';
 import 'package:app/app/settings/favorites_preference.dart';
 import 'package:app/core/failure.dart';
 import 'package:app/core/result.dart';
@@ -14,7 +15,8 @@ class _Preferences extends Fake implements SharedPreferencesAsync {
   @override
   Future<List<String>?> getStringList(String key) async {
     if (broken) throw PlatformException(code: 'x');
-    return values[key] as List<String>?;
+    // Como o plugin: outro tipo na chave chega como `TypeError`.
+    return (values[key] as List<Object?>?)?.cast<String>().toList();
   }
 
   @override
@@ -63,10 +65,32 @@ void main() {
     expect(await preference.save(['qr']), isA<Err<void>>());
   });
 
-  test('valor de outro tipo na chave vira StorageFailure', () async {
-    stored.values[SharedPreferencesFavoritesPreference.key] = 'qr';
+  for (final (name, value) in <(String, Object)>[
+    ('um texto', 'qr'),
+    ('uma lista de números', <int>[1]),
+  ]) {
+    test('$name na chave vale como lista vazia e é regravado', () async {
+      stored.values[SharedPreferencesFavoritesPreference.key] = value;
+      expect(await load(), isEmpty);
 
-    expect(await preference.load(), isA<Err<List<String>>>());
+      final model = FavoritesViewModel(preference);
+      await model.toggle('pdf');
+
+      expect(model.saveFailed, isFalse);
+      expect(await load(), ['pdf']);
+    });
+  }
+
+  test('com o armazenamento falhando, a escolha fica só na tela', () async {
+    stored.values[SharedPreferencesFavoritesPreference.key] = ['qr'];
+    stored.broken = true;
+    final model = FavoritesViewModel(preference);
+
+    await model.toggle('pdf');
+
+    expect(model.isFavorite('pdf'), isTrue);
+    expect(model.saveFailed, isTrue);
+    expect(stored.values[SharedPreferencesFavoritesPreference.key], ['qr']);
   });
 
   test('sem o plugin, falha em vez de lançar', () async {
