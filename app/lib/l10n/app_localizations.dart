@@ -226,6 +226,360 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Calculadoras'**
   String get toolCalculators;
+
+  /// No description provided for @qrTypeWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wi-Fi'**
+  String get qrTypeWifi;
+
+  /// No description provided for @qrTypeLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link'**
+  String get qrTypeLink;
+
+  /// No description provided for @qrTypeText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Texto'**
+  String get qrTypeText;
+
+  /// No description provided for @qrTypeContact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contato'**
+  String get qrTypeContact;
+
+  /// No description provided for @qrFieldNetwork.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rede'**
+  String get qrFieldNetwork;
+
+  /// No description provided for @qrFieldNetworkHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome da rede'**
+  String get qrFieldNetworkHint;
+
+  /// No description provided for @qrFieldPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha'**
+  String get qrFieldPassword;
+
+  /// No description provided for @qrFieldPasswordHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Senha da rede'**
+  String get qrFieldPasswordHint;
+
+  /// No description provided for @qrFieldSecurity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segurança'**
+  String get qrFieldSecurity;
+
+  /// No description provided for @qrSecurityWpa.
+  ///
+  /// In pt, this message translates to:
+  /// **'WPA'**
+  String get qrSecurityWpa;
+
+  /// No description provided for @qrSecurityWep.
+  ///
+  /// In pt, this message translates to:
+  /// **'WEP'**
+  String get qrSecurityWep;
+
+  /// No description provided for @qrSecurityOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem senha'**
+  String get qrSecurityOpen;
+
+  /// No description provided for @qrShowPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar'**
+  String get qrShowPassword;
+
+  /// No description provided for @qrShowPasswordLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar senha'**
+  String get qrShowPasswordLabel;
+
+  /// No description provided for @qrHidePassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocultar'**
+  String get qrHidePassword;
+
+  /// No description provided for @qrHidePasswordLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocultar senha'**
+  String get qrHidePasswordLabel;
+
+  /// No description provided for @qrFieldAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço'**
+  String get qrFieldAddress;
+
+  /// No description provided for @qrFieldMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensagem'**
+  String get qrFieldMessage;
+
+  /// No description provided for @qrFieldName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get qrFieldName;
+
+  /// No description provided for @qrFieldPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Telefone'**
+  String get qrFieldPhone;
+
+  /// No description provided for @qrFieldEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail'**
+  String get qrFieldEmail;
+
+  /// No description provided for @qrFieldOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opcional'**
+  String get qrFieldOptional;
+
+  /// No description provided for @qrExport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar'**
+  String get qrExport;
+
+  /// No description provided for @qrColorCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código'**
+  String get qrColorCode;
+
+  /// No description provided for @qrColorBackground.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundo'**
+  String get qrColorBackground;
+
+  /// No description provided for @qrLogo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo'**
+  String get qrLogo;
+
+  /// No description provided for @qrPreviewNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem prévia'**
+  String get qrPreviewNone;
+
+  /// No description provided for @qrPreviewLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'QR Code do link'**
+  String get qrPreviewLink;
+
+  /// No description provided for @qrPreviewText.
+  ///
+  /// In pt, this message translates to:
+  /// **'QR Code da mensagem'**
+  String get qrPreviewText;
+
+  /// No description provided for @qrPreviewContact.
+  ///
+  /// In pt, this message translates to:
+  /// **'QR Code do contato'**
+  String get qrPreviewContact;
+
+  /// No description provided for @qrPreviewWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'QR Code da rede {name}'**
+  String qrPreviewWifi(String name);
+
+  /// No description provided for @qrGuideWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o nome da rede e a senha para gerar o código.'**
+  String get qrGuideWifi;
+
+  /// No description provided for @qrGuideWifiOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o nome da rede para gerar o código.'**
+  String get qrGuideWifiOpen;
+
+  /// No description provided for @qrGuideWifiReopened.
+  ///
+  /// In pt, this message translates to:
+  /// **'A senha não fica guardada. Escreva a senha para gerar o código.'**
+  String get qrGuideWifiReopened;
+
+  /// No description provided for @qrGuideLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o endereço para gerar o código.'**
+  String get qrGuideLink;
+
+  /// No description provided for @qrGuideText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva a mensagem para gerar o código.'**
+  String get qrGuideText;
+
+  /// No description provided for @qrGuideContact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o nome e um telefone ou e-mail para gerar o código.'**
+  String get qrGuideContact;
+
+  /// No description provided for @qrErrorLinkEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o endereço para gerar o código.'**
+  String get qrErrorLinkEmpty;
+
+  /// No description provided for @qrErrorLinkSpaceAfter.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço tem um espaço. Tire o espaço depois de “{text}” para gerar o código.'**
+  String qrErrorLinkSpaceAfter(String text);
+
+  /// No description provided for @qrErrorLinkSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço tem um espaço. Tire o espaço para gerar o código.'**
+  String get qrErrorLinkSpace;
+
+  /// No description provided for @qrErrorLinkHidden.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço tem um caractere que não aparece. Apague e escreva o endereço de novo.'**
+  String get qrErrorLinkHidden;
+
+  /// No description provided for @qrErrorLinkUserInfo.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço tem um usuário antes do @. Tire o usuário e o @ para gerar o código.'**
+  String get qrErrorLinkUserInfo;
+
+  /// No description provided for @qrErrorLinkScheme.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código de link só aceita endereços http ou https. Troque o começo do endereço.'**
+  String get qrErrorLinkScheme;
+
+  /// No description provided for @qrErrorLinkDomain.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço parece incompleto. Confira o domínio, como em exemplo.com.'**
+  String get qrErrorLinkDomain;
+
+  /// No description provided for @qrErrorTextEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva a mensagem para gerar o código.'**
+  String get qrErrorTextEmpty;
+
+  /// No description provided for @qrErrorWifiNameEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o nome da rede.'**
+  String get qrErrorWifiNameEmpty;
+
+  /// No description provided for @qrErrorWifiNameTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'O nome da rede passa de {max} caracteres. Acentos e emojis contam mais. Confira o nome.'**
+  String qrErrorWifiNameTooLong(int max);
+
+  /// No description provided for @qrErrorWifiPasswordEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva a senha da rede.'**
+  String get qrErrorWifiPasswordEmpty;
+
+  /// No description provided for @qrErrorWpaTooShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'A senha WPA tem pelo menos {min} caracteres. Confira a senha.'**
+  String qrErrorWpaTooShort(int min);
+
+  /// No description provided for @qrErrorWpaTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'A senha WPA tem no máximo {max} caracteres. Acentos e emojis contam mais.'**
+  String qrErrorWpaTooLong(int max);
+
+  /// No description provided for @qrErrorWpaKey.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com 64 caracteres, a senha só aceita números e letras de A a F.'**
+  String get qrErrorWpaKey;
+
+  /// No description provided for @qrErrorContactName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o nome do contato.'**
+  String get qrErrorContactName;
+
+  /// No description provided for @qrErrorContactWithoutPhoneOrEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva um telefone ou um e-mail.'**
+  String get qrErrorContactWithoutPhoneOrEmail;
+
+  /// No description provided for @qrErrorContactPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o telefone. Use números; +, espaços, traços e parênteses são aceitos.'**
+  String get qrErrorContactPhone;
+
+  /// No description provided for @qrErrorContactEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o e-mail, como em nome@exemplo.com.'**
+  String get qrErrorContactEmail;
+
+  /// No description provided for @qrTooLongText.
+  ///
+  /// In pt, this message translates to:
+  /// **'O texto não cabe em um QR Code. Reduza o texto para gerar o código.'**
+  String get qrTooLongText;
+
+  /// No description provided for @qrTooLongLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço não cabe em um QR Code. Use um endereço menor para gerar o código.'**
+  String get qrTooLongLink;
+
+  /// No description provided for @qrTooLongContact.
+  ///
+  /// In pt, this message translates to:
+  /// **'O contato não cabe em um QR Code. Reduza os dados para gerar o código.'**
+  String get qrTooLongContact;
+
+  /// No description provided for @qrTooLongWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os dados da rede não cabem em um QR Code. Confira o nome e a senha.'**
+  String get qrTooLongWifi;
 }
 
 class _AppLocalizationsDelegate

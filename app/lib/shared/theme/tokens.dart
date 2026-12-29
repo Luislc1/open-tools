@@ -305,6 +305,12 @@ abstract final class AppSizes {
   static const listRowHeight = 54.0;
   static const emptyIllustration = 132.0;
 
+  /// Lado do código na tela de criação.
+  static const qrCreate = 262.0;
+
+  /// Amostra de cor ao lado da prévia.
+  static const colorSwatch = 48.0;
+
   /// Distância do topo seguro até o conteúdo.
   static const topMenuAndTools = 9.0;
   static const topTabTitle = 17.0;

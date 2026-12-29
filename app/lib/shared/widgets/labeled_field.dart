@@ -20,6 +20,8 @@ class LabeledField extends StatefulWidget {
     this.obscureText = false,
     this.autocorrect = true,
     this.secret = false,
+    this.multiline = false,
+    this.textCapitalization = TextCapitalization.none,
     this.onChanged,
   });
 
@@ -47,6 +49,11 @@ class LabeledField extends StatefulWidget {
   /// Conteúdo secreto, como uma senha, mesmo enquanto está à mostra: o teclado
   /// não corrige, não sugere e não troca aspas nem travessões.
   final bool secret;
+
+  /// Texto de várias linhas, sempre com o rótulo em cima. O valor longo rola
+  /// dentro do campo.
+  final bool multiline;
+  final TextCapitalization textCapitalization;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -77,13 +84,16 @@ class _LabeledFieldState extends State<LabeledField> {
       :keyboardType,
       :textInputAction,
       :obscureText,
+      :multiline,
+      :textCapitalization,
       :onChanged,
     ) = widget;
     final secret = widget.secret || obscureText;
     final plain = secret || !widget.autocorrect;
     final colors = context.colors;
     final error = errorText;
-    final stacked = AppTextScale.of(context) >= AppTextScale.stackedLabel;
+    final stacked =
+        multiline || AppTextScale.of(context) >= AppTextScale.stackedLabel;
 
     // O rótulo visível sai da árvore de acessibilidade e vira o nome do campo.
     // Tocar nele foca o campo.
@@ -114,6 +124,9 @@ class _LabeledFieldState extends State<LabeledField> {
         keyboardType: keyboardType,
         textInputAction: textInputAction,
         obscureText: obscureText,
+        minLines: multiline ? 3 : null,
+        maxLines: multiline ? 3 : 1,
+        textCapitalization: textCapitalization,
         autocorrect: !plain,
         enableSuggestions: !plain,
         smartDashesType: plain
@@ -132,7 +145,9 @@ class _LabeledFieldState extends State<LabeledField> {
           hintText: hint,
           hintStyle: AppText.bodyStrong.copyWith(color: colors.secondary),
           // A área de toque tem a altura mínima, não só a linha do texto.
-          contentPadding: const EdgeInsets.symmetric(vertical: 11),
+          contentPadding: multiline
+              ? const EdgeInsets.only(top: 6)
+              : const EdgeInsets.symmetric(vertical: 11),
         ),
       ),
     );
@@ -150,7 +165,11 @@ class _LabeledFieldState extends State<LabeledField> {
           margin: const EdgeInsets.symmetric(horizontal: AppSizes.screenMargin),
           constraints: const BoxConstraints(minHeight: AppSizes.fieldHeight),
           alignment: Alignment.center,
-          padding: stacked ? const EdgeInsets.fromLTRB(0, 10, 0, 4) : null,
+          padding: multiline
+              ? const EdgeInsets.fromLTRB(0, 16, 0, 12)
+              : stacked
+              ? const EdgeInsets.fromLTRB(0, 10, 0, 4)
+              : null,
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
