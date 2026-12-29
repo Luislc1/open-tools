@@ -18,6 +18,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.soft,
     required this.error,
     required this.plate,
+    required this.pdfPlate,
     required this.onPlate,
     required this.shortcut,
     required this.onShortcut,
@@ -35,6 +36,7 @@ class AppColors extends ThemeExtension<AppColors> {
     soft: Color(0xFFF1F2F4),
     error: Color(0xFFC4001A),
     plate: Color(0xFF0047AB),
+    pdfPlate: Color(0xFF00663A),
     onPlate: Color(0xFFFFFFFF),
     shortcut: Color(0xFFFFFFFF),
     onShortcut: Color(0xFF121416),
@@ -77,6 +79,7 @@ class AppColors extends ThemeExtension<AppColors> {
     soft: Color(0xFF1B1D20),
     error: Color(0xFFFF7A7A),
     plate: Color(0xFF1F62D0),
+    pdfPlate: Color(0xFF1B7A43),
     onPlate: Color(0xFFFFFFFF),
     shortcut: Color(0xFFFFFFFF),
     onShortcut: Color(0xFF121416),
@@ -126,6 +129,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// A cor da ferramenta: placa do início e cabeçalho.
   final Color plate;
+
+  /// A cor do PDF: placa do início e cabeçalho.
+  final Color pdfPlate;
 
   /// Texto e filete sobre a placa.
   final Color onPlate;
