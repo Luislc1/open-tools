@@ -14,6 +14,7 @@ class FakeToolModule extends ToolModule {
     this.shortcuts = const [],
     this.migrations = const [],
     this.historyBuilder,
+    this.historySectionBuilder,
     this.contactPath,
     this.customRoutes,
   });
@@ -29,6 +30,9 @@ class FakeToolModule extends ToolModule {
 
   @override
   final WidgetBuilder? historyBuilder;
+
+  @override
+  final WidgetBuilder? historySectionBuilder;
 
   @override
   final String? contactPath;

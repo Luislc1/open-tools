@@ -275,5 +275,97 @@
   "privacyShareTitle": "Quando algo sai do aparelho",
   "privacyShareText": "Só quando você compartilha ou salva um arquivo.",
   "privacySourceTitle": "Código aberto",
-  "privacySourceText": "Qualquer pessoa pode conferir como o app funciona em github.com/Luislc1/open-tools."
+  "privacySourceText": "Qualquer pessoa pode conferir como o app funciona em github.com/Luislc1/open-tools.",
+  "historyLoading": "Carregando o histórico",
+  "historyReadFailed": "Não deu para abrir o histórico. Nada foi apagado.",
+  "historyRetry": "Tentar de novo",
+  "historyClearAll": "Apagar tudo",
+  "historyToday": "Hoje",
+  "historyYesterday": "Ontem",
+  "historyLastDays": "Últimos 7 dias",
+  "historyTypeLink": "Link",
+  "historyTypeText": "Texto",
+  "historyTypeContact": "Contato",
+  "historyTypeWifi": "Wi-Fi, senha não guardada",
+  "historyTypeWifiOpen": "Wi-Fi, sem senha",
+  "historyFooter": "Fica só neste aparelho.",
+  "historyDelete": "Apagar",
+  "historyDeleteFailed": "Não deu para apagar. A lista foi atualizada.",
+  "historyClearQuestion": "{count, plural, =1{Apagar o código?} other{Apagar os {count} códigos?}}",
+  "@historyClearQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyClearAllQuestion": "Apagar todos os códigos?",
+  "historyClearDetail": "Eles saem deste aparelho e não dá para recuperar.",
+  "historyKeep": "Manter",
+  "historyOffTitle": "O histórico está desligado",
+  "historyOffMessage": "Os códigos que você exportar não ficam guardados. Você pode ligar quando quiser.",
+  "historyTurnOn": "Ligar histórico",
+  "historyOffBanner": "O histórico está desligado. Códigos novos não são guardados, e os que já estão aqui continuam.",
+  "historyTurnOnShort": "Ligar",
+  "historyToggleFailed": "Não deu para mudar a opção do histórico. Tente de novo.",
+  "historyMoreFailed": "Não deu para carregar os códigos mais antigos.",
+  "historySection": "Histórico",
+  "historyKeepHere": "Guardar neste aparelho",
+  "historyOffKeeps": "Desligar não apaga os códigos já guardados.",
+  "historyErase": "Apagar histórico",
+  "historyEraseQuestion": "Apagar o histórico?",
+  "historyEraseDone": "Histórico apagado.",
+  "historyEraseFailed": "Não deu para apagar. Tente de novo.",
+  "historySettingUnavailable": "Não deu para ler a opção do histórico neste aparelho.",
+  "exportTitle": "Exportar",
+  "exportFormat": "Formato",
+  "exportPng": "PNG, para mensagens e documentos",
+  "exportSvg": "SVG, para gráfica, em qualquer tamanho",
+  "exportWidth": "Largura",
+  "exportWidthOption": "{pixels} px",
+  "@exportWidthOption": {
+    "placeholders": {
+      "pixels": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPrintSize": "até {cm} cm",
+  "@exportPrintSize": {
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPrintNote": "Tamanho impresso com boa nitidez",
+  "exportWifiWarning": "Quem ler este código consegue ver a senha da rede.",
+  "exportShare": "Salvar ou compartilhar",
+  "exportPreparing": "Preparando o {format}",
+  "@exportPreparing": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCancelNote": "Se você voltar, a exportação é cancelada. Seus dados continuam aqui.",
+  "exportDone": "Pronto",
+  "exportRetry": "Tentar de novo",
+  "exportAnyway": "Exportar mesmo assim",
+  "exportAdjust": "Voltar e ajustar",
+  "exportOutOfSpace": "Não deu para criar o arquivo porque falta espaço no aparelho. Libere espaço ou escolha uma largura menor.",
+  "exportInvalidLogo": "Não deu para criar o arquivo com este logo. Volte e escolha outra imagem ou remova o logo.",
+  "exportWriteFailed": "Não deu para criar o arquivo. Tente de novo.",
+  "exportShareFailed": "Não deu para abrir o compartilhamento. Tente de novo.",
+  "exportHistoryFailed": "O arquivo foi exportado, mas não deu para guardar o código no histórico.",
+  "exportKindWifi": "Wi-Fi, {security}",
+  "@exportKindWifi": {
+    "placeholders": {
+      "security": {
+        "type": "String"
+      }
+    }
+  },
+  "exportKindWifiOpen": "Wi-Fi, sem senha"
 }

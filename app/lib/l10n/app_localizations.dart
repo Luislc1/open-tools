@@ -1036,6 +1036,348 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Qualquer pessoa pode conferir como o app funciona em github.com/Luislc1/open-tools.'**
   String get privacySourceText;
+
+  /// No description provided for @historyLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando o histórico'**
+  String get historyLoading;
+
+  /// No description provided for @historyReadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o histórico. Nada foi apagado.'**
+  String get historyReadFailed;
+
+  /// No description provided for @historyRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get historyRetry;
+
+  /// No description provided for @historyClearAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar tudo'**
+  String get historyClearAll;
+
+  /// No description provided for @historyToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get historyToday;
+
+  /// No description provided for @historyYesterday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ontem'**
+  String get historyYesterday;
+
+  /// No description provided for @historyLastDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'Últimos 7 dias'**
+  String get historyLastDays;
+
+  /// No description provided for @historyTypeLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link'**
+  String get historyTypeLink;
+
+  /// No description provided for @historyTypeText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Texto'**
+  String get historyTypeText;
+
+  /// No description provided for @historyTypeContact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contato'**
+  String get historyTypeContact;
+
+  /// No description provided for @historyTypeWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wi-Fi, senha não guardada'**
+  String get historyTypeWifi;
+
+  /// No description provided for @historyTypeWifiOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wi-Fi, sem senha'**
+  String get historyTypeWifiOpen;
+
+  /// No description provided for @historyFooter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fica só neste aparelho.'**
+  String get historyFooter;
+
+  /// No description provided for @historyDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar'**
+  String get historyDelete;
+
+  /// No description provided for @historyDeleteFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para apagar. A lista foi atualizada.'**
+  String get historyDeleteFailed;
+
+  /// No description provided for @historyClearQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Apagar o código?} other{Apagar os {count} códigos?}}'**
+  String historyClearQuestion(int count);
+
+  /// No description provided for @historyClearAllQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar todos os códigos?'**
+  String get historyClearAllQuestion;
+
+  /// No description provided for @historyClearDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eles saem deste aparelho e não dá para recuperar.'**
+  String get historyClearDetail;
+
+  /// No description provided for @historyKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter'**
+  String get historyKeep;
+
+  /// No description provided for @historyOffTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O histórico está desligado'**
+  String get historyOffTitle;
+
+  /// No description provided for @historyOffMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os códigos que você exportar não ficam guardados. Você pode ligar quando quiser.'**
+  String get historyOffMessage;
+
+  /// No description provided for @historyTurnOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar histórico'**
+  String get historyTurnOn;
+
+  /// No description provided for @historyOffBanner.
+  ///
+  /// In pt, this message translates to:
+  /// **'O histórico está desligado. Códigos novos não são guardados, e os que já estão aqui continuam.'**
+  String get historyOffBanner;
+
+  /// No description provided for @historyTurnOnShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar'**
+  String get historyTurnOnShort;
+
+  /// No description provided for @historyToggleFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para mudar a opção do histórico. Tente de novo.'**
+  String get historyToggleFailed;
+
+  /// No description provided for @historyMoreFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar os códigos mais antigos.'**
+  String get historyMoreFailed;
+
+  /// No description provided for @historySection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico'**
+  String get historySection;
+
+  /// No description provided for @historyKeepHere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar neste aparelho'**
+  String get historyKeepHere;
+
+  /// No description provided for @historyOffKeeps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligar não apaga os códigos já guardados.'**
+  String get historyOffKeeps;
+
+  /// No description provided for @historyErase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar histórico'**
+  String get historyErase;
+
+  /// No description provided for @historyEraseQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar o histórico?'**
+  String get historyEraseQuestion;
+
+  /// No description provided for @historyEraseDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Histórico apagado.'**
+  String get historyEraseDone;
+
+  /// No description provided for @historyEraseFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para apagar. Tente de novo.'**
+  String get historyEraseFailed;
+
+  /// No description provided for @historySettingUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para ler a opção do histórico neste aparelho.'**
+  String get historySettingUnavailable;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar'**
+  String get exportTitle;
+
+  /// No description provided for @exportFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formato'**
+  String get exportFormat;
+
+  /// No description provided for @exportPng.
+  ///
+  /// In pt, this message translates to:
+  /// **'PNG, para mensagens e documentos'**
+  String get exportPng;
+
+  /// No description provided for @exportSvg.
+  ///
+  /// In pt, this message translates to:
+  /// **'SVG, para gráfica, em qualquer tamanho'**
+  String get exportSvg;
+
+  /// No description provided for @exportWidth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Largura'**
+  String get exportWidth;
+
+  /// No description provided for @exportWidthOption.
+  ///
+  /// In pt, this message translates to:
+  /// **'{pixels} px'**
+  String exportWidthOption(String pixels);
+
+  /// No description provided for @exportPrintSize.
+  ///
+  /// In pt, this message translates to:
+  /// **'até {cm} cm'**
+  String exportPrintSize(int cm);
+
+  /// No description provided for @exportPrintNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tamanho impresso com boa nitidez'**
+  String get exportPrintNote;
+
+  /// No description provided for @exportWifiWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem ler este código consegue ver a senha da rede.'**
+  String get exportWifiWarning;
+
+  /// No description provided for @exportShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar ou compartilhar'**
+  String get exportShare;
+
+  /// No description provided for @exportPreparing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparando o {format}'**
+  String exportPreparing(String format);
+
+  /// No description provided for @exportCancelNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se você voltar, a exportação é cancelada. Seus dados continuam aqui.'**
+  String get exportCancelNote;
+
+  /// No description provided for @exportDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get exportDone;
+
+  /// No description provided for @exportRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get exportRetry;
+
+  /// No description provided for @exportAnyway.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar mesmo assim'**
+  String get exportAnyway;
+
+  /// No description provided for @exportAdjust.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar e ajustar'**
+  String get exportAdjust;
+
+  /// No description provided for @exportOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar o arquivo porque falta espaço no aparelho. Libere espaço ou escolha uma largura menor.'**
+  String get exportOutOfSpace;
+
+  /// No description provided for @exportInvalidLogo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar o arquivo com este logo. Volte e escolha outra imagem ou remova o logo.'**
+  String get exportInvalidLogo;
+
+  /// No description provided for @exportWriteFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar o arquivo. Tente de novo.'**
+  String get exportWriteFailed;
+
+  /// No description provided for @exportShareFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o compartilhamento. Tente de novo.'**
+  String get exportShareFailed;
+
+  /// No description provided for @exportHistoryFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo foi exportado, mas não deu para guardar o código no histórico.'**
+  String get exportHistoryFailed;
+
+  /// No description provided for @exportKindWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wi-Fi, {security}'**
+  String exportKindWifi(String security);
+
+  /// No description provided for @exportKindWifiOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Wi-Fi, sem senha'**
+  String get exportKindWifiOpen;
 }
 
 class _AppLocalizationsDelegate
