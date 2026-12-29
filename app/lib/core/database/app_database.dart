@@ -59,6 +59,15 @@ class AppDatabase {
     if (await opening case Ok(value: final database)) await database.close();
   }
 
+  /// Valem para a conexão, então uma vez basta. `rawQuery` porque um `PRAGMA`
+  /// pode devolver uma linha, o que `execute` recusa no iOS.
+  Future<void> _protect(Database database) async {
+    // O que for apagado é sobrescrito com zeros no arquivo.
+    await database.rawQuery('PRAGMA secure_delete = ON');
+    // Ordenações e índices temporários não vão para o disco.
+    await database.rawQuery('PRAGMA temp_store = MEMORY');
+  }
+
   Future<Result<Database>> _open() async {
     // A falha do fechamento é entregue a quem chamou `close`; aqui só importa
     // que ele terminou. Este `await` precisa vir antes de `_migrations()`:
@@ -75,6 +84,7 @@ class AppDatabase {
         case Ok(value: final path):
           final database = await _factory.openDatabase(path);
           try {
+            await _protect(database);
             await runMigrations(database, sets);
           } catch (_) {
             await database.close();

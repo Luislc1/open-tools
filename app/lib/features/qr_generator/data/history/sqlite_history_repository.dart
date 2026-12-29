@@ -201,9 +201,6 @@ final class SqliteHistoryRepository implements HistoryRepository {
         case Err():
           return Err(failure);
         case Ok(value: final database):
-          // O que for apagado é sobrescrito com zeros no arquivo. Vale para a
-          // conexão, e o `PRAGMA` devolve uma linha: por isso `rawQuery`.
-          await database.rawQuery('PRAGMA secure_delete = ON');
           return await action(database, HistoryLogoFiles(root));
       }
     } on Exception {

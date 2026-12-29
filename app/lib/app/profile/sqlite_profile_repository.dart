@@ -67,8 +67,6 @@ final class SqliteProfileRepository implements ProfileRepository {
         case Err():
           return const Err(StorageFailure());
         case Ok(value: final database):
-          // O que for trocado ou apagado é sobrescrito com zeros no arquivo.
-          await database.rawQuery('PRAGMA secure_delete = ON');
           return Ok(await action(database));
       }
     } on Exception {
