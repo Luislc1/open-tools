@@ -15,9 +15,10 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 | 2, em paralelo | T-06 Gerar a matriz e os arquivos PNG e SVG | `flutter-dev` | T-05 | RF-07, RF-08 |
 | 2, em paralelo | T-07 Conferir a leitura com o detector da Apple | `flutter-dev` | T-05 | RF-05, RF-06 |
 | 2, em paralelo | T-08 Criar o formulário e a prévia | `flutter-dev` | T-04, T-05 | RF-01 a RF-04 |
+| 3, antes das demais | T-14 Guardar os dados fora do backup | `flutter-dev` | T-07 | RF-13, RF-16 |
 | 3, em paralelo | T-09 Personalizar cores e logo | `flutter-dev` | T-07, T-08 | RF-05, RF-06 |
-| 3, em paralelo | T-10 Guardar o histórico no SQLite | `flutter-dev` | T-05 | RF-13 |
-| 3, em paralelo | T-11 Criar o menu e o Perfil | `flutter-dev` | T-04 | RF-10, RF-11, RF-12, RF-16 |
+| 3, em paralelo | T-10 Guardar o histórico no SQLite | `flutter-dev` | T-05, T-14 | RF-13 |
+| 3, em paralelo | T-11 Criar o Perfil | `flutter-dev` | T-04, T-14 | RF-10, RF-11, RF-12, RF-16 |
 | 4, uma por vez | T-12 Integrar o fluxo e compartilhar | `flutter-dev` | Ondas 2 e 3 | RF-07 a RF-09, RF-13 |
 | 4, uma por vez | T-13 Escrever o guia de contribuição | `flutter-dev` | T-12 | |
 
@@ -63,9 +64,10 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
 - **Testes:** unidade, rota, migração do banco e regras de import.
 
 ### T-04 Aplicar o tema e os componentes comuns
-- **Arquivos:** `app/lib/app/theme/**`, `app/lib/shared/**`, seção de assets e fontes do `app/pubspec.yaml`, testes correspondentes.
+- **Arquivos:** `app/lib/app/**`, `app/lib/shared/**`, `app/lib/l10n/**`, `app/lib/core/module/tool_module.dart`, `app/assets/fonts/**`, seção de assets e fontes do `app/pubspec.yaml`, testes correspondentes.
 - **Critérios de aceite:**
   - [ ] Tema claro e escuro gerados a partir dos tokens escolhidos.
+  - [ ] O menu destaca as ferramentas prontas e mostra as planejadas como "Em breve", sem abrir.
   - [ ] Barra de vidro legível sobre qualquer conteúdo nos dois temas, e opaca quando o iOS pede mais contraste.
   - [ ] Componentes usados em mais de um protótipo, com fonte ampliada e rótulos do VoiceOver.
 - **Testes:** widget nos dois temas e com fonte ampliada.
@@ -108,6 +110,15 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
 
 ## Onda 3
 
+### T-14 Guardar os dados fora do backup
+- **Objetivo:** cumprir a promessa de que histórico e Perfil ficam só no aparelho.
+- **Arquivos:** `app/pigeons/**`, `app/ios/**`, `app/lib/core/database/**`, `app/lib/core/storage/**`, `app/lib/app/composition.dart`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Banco e logos ficam em pasta própria de Application Support, marcada para não entrar no backup.
+  - [ ] A marca é conferida depois de aplicada, inclusive com os arquivos auxiliares do SQLite, em teste no simulador.
+  - [ ] Se a marca falhar, nenhum dado pessoal é gravado e quem pediu recebe a falha.
+- **Testes:** contrato em Dart e teste no simulador.
+
 ### T-09 Personalizar cores e logo
 - **Arquivos:** `app/lib/features/qr_generator/presentation/style/**`, `data/logo/**`, permissão de fotos em `app/ios/Runner/Info.plist`, testes correspondentes.
 - **Critérios de aceite:**
@@ -125,10 +136,9 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
   - [ ] Apagar um item remove também o logo salvo.
 - **Testes:** repositório com banco real, migração e widget.
 
-### T-11 Criar o menu e o Perfil
+### T-11 Criar o Perfil
 - **Arquivos:** `app/lib/app/**`, exceto `theme/`, testes correspondentes.
 - **Critérios de aceite:**
-  - [ ] O menu destaca as ferramentas prontas e mostra as planejadas como "Em breve", sem abrir.
   - [ ] O Perfil guarda nome e contato só no aparelho, permite apagar e abre o QR Code de contato preenchido.
   - [ ] Sobre mostra versão, licença, licenças de terceiros e política de privacidade.
   - [ ] O tema pode seguir o sistema ou ser fixado, e a escolha permanece.
@@ -142,6 +152,7 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
   - [ ] Criar, personalizar, conferir, exportar em PNG e SVG e compartilhar funciona de ponta a ponta no simulador.
   - [ ] Cancelar o compartilhamento não gera erro, e temporários são removidos.
   - [ ] Tudo funciona sem internet.
+  - [ ] O ícone do app usa o símbolo aprovado.
 - **Testes:** integração no simulador. A leitura com a câmera do iPhone é um teste manual do Luis.
 
 ### T-13 Escrever o guia de contribuição

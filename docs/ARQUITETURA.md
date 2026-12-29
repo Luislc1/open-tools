@@ -1,7 +1,7 @@
 # Arquitetura - Open Tool
 
 Status: aprovado em 2026-12-28, com os componentes escolhidos pelo Luis
-Versão 1.2 · 28/12/2026 · atende ao `docs/PRD.md` 1.3
+Versão 1.3 · 28/12/2026 · atende ao `docs/PRD.md` 1.4
 
 ## 1. Fatores que decidem
 - Tudo funciona sem internet, sem conta e sem servidor.
@@ -114,6 +114,8 @@ Regras de dependência:
 
 O limite de 25% para o logo é menor que os 35% testados, como margem para impressão ruim e distância. 
 
+**Local dos dados:** banco e logos ficam em uma pasta própria dentro de Application Support, marcada para não entrar no backup. A marca vai na pasta, para cobrir também os arquivos auxiliares do SQLite. O Flutter não oferece isso, então é um trecho em Swift via Pigeon. Se a marca falhar, o app não grava dados pessoais e avisa.
+
 **Banco:** um único arquivo SQLite, aberto em `core/`. Cada módulo é dono das suas tabelas, com o nome do módulo como prefixo, e não lê as de outro.
 
 | Tabela | Colunas | Índice |
@@ -121,7 +123,7 @@ O limite de 25% para o logo é menor que os 35% testados, como margem para impre
 | `qr_history` | `id` (texto, chave), `created_at` (inteiro, UTC), `type` (texto), `content` (JSON), `style` (JSON), `logo_path` (texto, opcional) | `created_at` |
 | `app_profile` | `id` (inteiro, sempre 1), `name`, `phone`, `email` (textos, opcionais) | Nenhum |
 
-Migrações são numeradas, nunca editadas depois de publicadas, e cada uma tem teste. Consultas são parametrizadas e com limite de página. Apagar um item também apaga o logo salvo.
+Migrações são numeradas a partir de 1 para cada dono (um módulo ou `app/`), nunca editadas depois de publicadas, e cada uma tem teste. A tabela `schema_migrations` guarda o que cada dono já aplicou, então um módulo novo entra a qualquer momento. Banco mais novo que o código não é aberto. Consultas são parametrizadas e com limite de página. Apagar um item também apaga o logo salvo.
 
 ## 7. Contratos
 Ficam em `domain/` e retornam `Result<T>`.
@@ -164,6 +166,7 @@ Verificados no pub.dev em 28/12/2026. Todos declaram suporte a iOS.
 | `path_provider` | Pastas do app | 2.1.7, 17/12/2026 | BSD-3 |
 | `package_info_plus` | Versão na tela Sobre | 10.2.2, 01/10/2026 | BSD-3 |
 | `material_ui` | Componentes visuais, já no projeto | 1.14.0, 14/12/2026 | BSD-3 |
+| `flutter_localizations` e `intl` | Textos traduzíveis | Versões do SDK do Flutter | BSD-3 |
 | `pigeon` (desenvolvimento) | Ponte tipada com o Swift | 31.1.0, 18/12/2026 | BSD-3 |
 | `sqflite_common_ffi` (desenvolvimento) | Testes do banco sem simulador | 2.4.8, 11/12/2026 | BSD-2 |
 | `flutter_lints` (desenvolvimento) | Análise, já no projeto | 6.0.0, 27/05/2025 | BSD-3 |
