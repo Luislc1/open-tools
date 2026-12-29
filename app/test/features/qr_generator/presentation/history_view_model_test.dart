@@ -263,6 +263,18 @@ void main() {
       expect(repository.entries, hasLength(2));
     });
 
+    test('o repositório que lança não trava a seção', () async {
+      final model = settings();
+      await pumpEventQueue();
+      repository.thrown = StateError('quebrou');
+      await expectLater(model.erase(), throwsStateError);
+      repository.thrown = null;
+
+      await model.erase();
+
+      expect(model.message, HistorySettingsMessage.erased);
+    });
+
     test('falhas ao ler, mudar e apagar', () async {
       preference.readFails = true;
       final model = settings();
@@ -405,6 +417,52 @@ void main() {
     changes.announce();
     await pumpEventQueue();
     expect(model.message, isNull);
+  });
+
+  test('o repositório que lança não trava as ações seguintes', () async {
+    seedNotes(3);
+    final model = build(pageSize: 10);
+    await pumpEventQueue();
+    repository.thrown = StateError('quebrou');
+    await expectLater(model.clear(), throwsStateError);
+    await expectLater(
+      model.delete(loaded(model).entries.first),
+      throwsStateError,
+    );
+    repository.thrown = null;
+
+    await model.clear();
+
+    expect(repository.entries, isEmpty);
+  });
+
+  test('a falha ao apagar um item nunca apaga tudo', () async {
+    seedNotes(3);
+    repository.deleteFails = true;
+    final model = build(pageSize: 10);
+    await pumpEventQueue();
+    await model.delete(loaded(model).entries.first);
+    await pumpEventQueue();
+    expect(repository.clearCalls, 0);
+    expect(repository.deleteCalls, 1, reason: 'o item continua na lista');
+    expect(titles(model), hasLength(3));
+  });
+
+  test('o item que saiu mas deixou o logo é apagado de novo', () async {
+    seedNotes(2);
+    final model = build(pageSize: 10);
+    await pumpEventQueue();
+    final entry = loaded(model).entries.first;
+    // A linha sai, o logo não: falha com o item já fora da lista.
+    repository.entries.removeAt(0);
+    repository.failOnce = true;
+
+    await model.delete(entry);
+
+    expect(repository.deleteCalls, 2);
+    expect(repository.clearCalls, 0);
+    expect(model.actionError, isNull);
+    expect(titles(model), ['nota 1']);
   });
 
   test('os grupos contam dias do calendário', () {
