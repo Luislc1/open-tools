@@ -363,7 +363,7 @@ svg { display: block; flex: none; }
 .saidas small { font-size: calc(15px * var(--f)); color: var(--secundaria); }
 
 :root[data-fonte="grande"] .pronto { flex-direction: column; align-items: flex-start; }
-:root[data-fonte="grande"] .ferramentas .i, :root[data-fonte="grande"] .favoritar .i { width: 34px; height: 34px; }
+:root[data-fonte="grande"] .favoritar .i { width: 34px; height: 34px; }
 :root[data-fonte="grande"] .arquivo .miniatura { display: none; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .placa-ferramenta[data-atalhos="2"] .atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -371,3 +371,14 @@ svg { display: block; flex: none; }
 .placa-ferramenta[data-atalhos="1"] .atalhos a { min-height: 56px; flex-direction: row; justify-content: flex-start; gap: 14px; padding: 8px 16px; }
 .resultado li.sem-numero { list-style: none; }
 .arquivos + .grupo { margin-top: 12px; }
+.opcao.meia { min-width: 0; }
+.falha { margin: 8px 0 4px; }
+.aviso.solto { margin-top: 16px; }
+
+/* Fonte grande: "Trocar" desce para a linha de baixo, e o nome usa a largura toda */
+:root[data-fonte="grande"] .arquivo:has(> .texto-acao) { flex-wrap: wrap; }
+:root[data-fonte="grande"] .arquivo:has(> .texto-acao) .dados { flex-basis: calc(100% - 58px); }
+:root[data-fonte="grande"] .arquivo > .texto-acao { margin: 0 0 0 46px; padding: 0 12px; }
+/* Fonte grande: Girar, Excluir e Extrair cabem numa linha, com o rótulo parando em 150%, como na barra */
+:root[data-fonte="grande"] .ferramentas { flex-wrap: nowrap; gap: 6px; }
+:root[data-fonte="grande"] .ferramentas button { min-width: 0; padding: 6px 4px; font-size: calc(15px * var(--ft)); }

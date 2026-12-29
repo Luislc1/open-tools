@@ -158,6 +158,9 @@ Conferido em 100%, 130% e 200%, em telas de 390, 375 e 320. O app para em 200%; 
 | Dois atalhos do PDF na mesma linha | 200% em 320 | Uma coluna, com o ícone ao lado do nome e 56 de altura |
 | Miniaturas em Organizar | 320, ou fonte grande | De três para duas colunas: cada miniatura tem pelo menos 96 de largura |
 | Miniatura da foto na lista | 150% | Some, para sobrar largura para o nome |
+| "Trocar" ao lado do nome, em Dividir e Organizar | 150% | Desce para a linha de baixo, alinhado ao nome, que passa a usar a largura toda |
+| Girar, Excluir e Extrair | 150% | Ficam numa linha só, com o rótulo parando em 150%, como na barra, e menos folga dos lados |
+| Duas opções de tamanho da página lado a lado | Quando o texto não cabe | O texto da opção quebra linha dentro dela, sem sair da tela |
 | Página da tela "Pronto" | 150% | O texto desce para baixo do desenho das folhas |
 
 Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela rola até ele e o VoiceOver o anuncia. Valor longo em campo rola dentro dele. No histórico, o nome longo quebra linha; no endereço, de preferência antes de ponto ou barra.
@@ -183,13 +186,14 @@ Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela ro
 | Sem internet | Nada muda, nenhum aviso. Vale também para o PDF | |
 | PDF: nada escolhido | Folha tracejada com o ícone da função, uma frase do que fazer e o botão de escolher | `pdf-unir-vazio`, `pdf-dividir-vazio`, `pdf-organizar-vazio`, `pdf-imagens-vazio` |
 | PDF: lendo | Blocos de progresso no lugar das páginas e do tamanho; a ação espera | `pdf-unir-lendo`, `pdf-organizar-lendo` |
-| PDF: arquivo que não dá para usar | Não entra na lista. Uma caixa com borda de erro diz quantos ficaram de fora e o motivo de cada um; os outros continuam. "Entendi" fecha | `pdf-unir-recusados` |
+| PDF ou imagem que não dá para usar | Não entra na lista. Uma caixa com borda de erro diz quantos ficaram de fora e o motivo de cada um; os outros continuam. "Entendi" fecha | `pdf-unir-recusados`, `pdf-imagens-recusadas` |
 | PDF assinado | Entra, com a etiqueta "Assinado" e o aviso de que a assinatura deixa de valer | `pdf-unir-avisos`, `pdf-dividir` |
-| O que pode se perder | Faixa leve "Antes de unir", "Antes de dividir" ou "Antes de gerar", logo abaixo dos arquivos. Só os itens que o arquivo tem | `pdf-unir-avisos`, `pdf-dividir`, `pdf-organizar` |
+| O que pode se perder | Faixa leve "Antes de unir", "Antes de dividir" ou "Antes de gerar", logo abaixo dos arquivos. Só os itens que o arquivo tem, e segue o estado: tirar o arquivo assinado tira o aviso; marcadores na união só quando um arquivo que não é o primeiro os tem; links e marcadores ao dividir e organizar só quando alguma página fica de fora. Sem nenhum item, a faixa some | `pdf-unir-avisos`, `pdf-dividir`, `pdf-organizar` |
 | Intervalo inválido | Erro no campo, sem "Vai gerar" e com a ação desligada. Aparece ao sair do campo; some assim que o texto fica válido | `pdf-dividir-erro` |
-| Todas as páginas escolhidas | "Excluir" desligado e o motivo acima das ações | `pdf-organizar-todas` |
+| Todas as páginas escolhidas | "Excluir" desligado e o motivo no fim da área que rola, logo acima das ações | `pdf-organizar-todas` |
 | Gerando | Após 300 ms: "Unindo as páginas: 120 de 300", a porcentagem, um trilho e "Cancelar". Alça, tirar e adicionar somem. Na gravação final, "Gravando o arquivo" com o trilho tracejado | `pdf-unir-andamento` |
-| Falta de espaço | Erro acima da ação, com quanto liberar, e "Tentar de novo"; a lista fica | `pdf-unir-sem-espaco` |
+| Falta de espaço | Erro no topo da área que rola, com quanto liberar, e "Tentar de novo" fixo; a lista fica. O rodapé fixo leva só a ação, para não engolir a tela com fonte grande | `pdf-unir-sem-espaco` |
+| Erro sem motivo conhecido | Mesmo formato, com "Não deu para concluir". O iOS nem sempre diz o motivo | `pdf-unir-falha` |
 | Pronto | Folhas desenhadas, páginas e tamanho, nome sugerido que pode ser trocado e "Salvar ou compartilhar". O app avisa que não guarda o PDF | `pdf-pronto`, `pdf-dividir-pronto`, `pdf-organizar-pronto`, `pdf-extrair-pronto`, `pdf-imagens-pronto` |
 
 Nos dois avisos de cor, a conferência antes de exportar avisa de novo, sem impedir.
@@ -232,7 +236,9 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 
 ### Dividir
 - "Por intervalos de páginas" ou "Uma página por arquivo". Abaixo do campo, "Vai gerar 2 arquivos" e a lista, até quatro itens e "E mais 8".
-- Hífen junta páginas e vírgula separa arquivos. Espaços e vírgulas sobrando não são erro. Intervalos que se repetem também não: cada um vira um arquivo.
+- Hífen junta páginas e vírgula separa arquivos. Travessão curto (–) e sinal de menos (−), que vêm de teclado ou texto colado, valem como hífen.
+- Espaços e vírgulas sobrando não são erro: partes vazias são ignoradas. Texto só com vírgulas ou espaços conta como vazio, com erro e ação desligada.
+- Intervalos que se repetem são aceitos, e cada um vira um arquivo, mas nunca mais arquivos do que o PDF tem páginas.
 - A ação diz quantos arquivos: "Dividir em 2 arquivos" ou "Criar 1 arquivo".
 
 ### Organizar
@@ -244,7 +250,7 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 
 ### Imagens para PDF
 - Lista igual à de arquivos, com a miniatura da foto. "Da galeria" e "Dos arquivos" para adicionar.
-- Tamanho da página: "A4", de pé ou deitada como a imagem, com margem, ou "Da imagem". A imagem nunca é cortada.
+- Tamanho da página: "A4" ou "Da imagem". No A4 não há margem: a folha fica de pé ou deitada como a imagem, e a imagem cresce ou encolhe até encostar em dois lados, centrada, sem corte nem distorção. "Da imagem" faz a página do tamanho da foto.
 - A tela avisa que a localização, a data e os outros dados das fotos não vão para o PDF.
 
 ### Pronto e nome sugerido
@@ -254,8 +260,7 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 | Função | Nome sugerido |
 |---|---|
 | Unir | Primeiro arquivo e `-unido`: `cardapio-verao-unido.pdf` |
-| Dividir por intervalos | `contrato-padaria-parte-1.pdf`, com zero à esquerda a partir de 10 partes (`-parte-01`) |
-| Uma página por arquivo | `contrato-padaria-pagina-01.pdf`, com tantos dígitos quanto o total |
+| Dividir, por intervalos ou uma página por arquivo | Começo do nome, editável, e o número: `contrato-padaria-1.pdf`, `contrato-padaria-2.pdf`. Os zeros à esquerda seguem o total: com 12 arquivos, `-01` a `-12` |
 | Organizar | `-organizado` |
 | Extrair | `-paginas-2-5`, ou `-paginas-escolhidas` se não forem seguidas |
 | Imagens | `imagens-29-12-2026.pdf` |
@@ -265,16 +270,21 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 - Danificado: "tabela-precos-antiga.pdf está danificado e não abre."
 - Restrição: "manual-forno.pdf não permite alterações. Quem criou o arquivo bloqueou mudanças."
 - Imagem que não abre: "foto.heic não abriu. Escolha outra imagem."
+- Mais intervalos que páginas: "São 13 intervalos, e o arquivo tem 12 páginas. Faça no máximo 12 arquivos."
 - Assinatura: "A de contrato-padaria.pdf deixa de valer no arquivo novo."
 - Formulário: "O que foi preenchido continua visível, mas os campos podem deixar de ser editáveis."
-- Marcadores: "Ficam só os de contrato-padaria.pdf, o primeiro da lista."
-- Links: "Os que levam a páginas que ficarem em outro arquivo são retirados." Em Organizar, "a páginas excluídas".
-- Texto: "Copiar o texto de cardapio-verao.pdf pode trazer espaços no meio das palavras."
+- Marcadores, na união: "Ficam só os do primeiro arquivo da lista. Os de cardapio-verao.pdf saem."
+- Marcadores e links, ao dividir: "Os que levam a páginas de outro arquivo são retirados." Ao organizar: "Os que levam a páginas excluídas são retirados."
+- Texto com fontes malformadas: **não é avisado**. O app não consegue detectar; copiar o texto desses PDFs pode trazer espaços no meio das palavras.
+- Mais de 5.000 páginas: "catalogo-completo.pdf tem mais de 5.000 páginas. O Open Tool abre até 5.000."
+- Imagem grande demais: "panorama-praia.jpg é grande demais para abrir neste aparelho. Use uma cópia menor da imagem." O limite é de 100 milhões de pixels.
+- Formato de imagem: "convite-animado.gif não é JPEG, PNG nem HEIC."
 - Arquivo muito grande: "Este arquivo é grande. Pode demorar e usar bastante memória."
 - Intervalo: "A página 15 não existe. O arquivo tem 12 páginas." / "Escreva do menor para o maior: 3-7, não 7-3." / "As páginas começam em 1." / "Use só números, hífen e vírgula. Exemplo: 1-3, 5." / "Escreva as páginas de cada arquivo. Exemplo: 1-3, 5."
 - Todas as páginas: "Não dá para excluir todas. Deixe pelo menos uma página."
 - Cancelar: "Se cancelar, nada é salvo. Os originais não mudam." Durante a gravação final: "Cancelando. O arquivo é descartado assim que a gravação terminar."
 - Falta de espaço: "Não deu para criar o PDF porque falta espaço no aparelho. Libere uns 110 MB e tente de novo."
+- Erro sem motivo conhecido: "Não deu para concluir. Os originais não mudaram. Tente de novo."
 - Falta de memória: "Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo."
 - Pronto: "O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela."
 

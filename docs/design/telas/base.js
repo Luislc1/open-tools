@@ -257,7 +257,17 @@
 
     // Lista de arquivos: tirar um atualiza a contagem e a ação
     const lista = um('.arquivos[data-ordenar]');
-    if (lista) ordenavel(lista, '.alca', 0);
+    // Cada aviso diz de qual arquivo vem; marcadores só se perdem fora do primeiro da lista
+    const avisosDaLista = () => {
+      const perdas = um('.perdas');
+      if (!perdas || !lista) return;
+      const linhas = [...lista.querySelectorAll('.arquivo')];
+      const nomes = linhas.map((l) => l.dataset.nome);
+      perdas.querySelectorAll('li[data-de]').forEach((li) => { li.hidden = !nomes.includes(li.dataset.de); });
+      perdas.querySelectorAll('li[data-marcadores]').forEach((li) => { li.hidden = !linhas.slice(1).some((l) => 'marcadores' in l.dataset); });
+      perdas.hidden = !perdas.querySelector('li:not([hidden])');
+    };
+    if (lista) ordenavel(lista, '.alca', 0, null, avisosDaLista);
     const gerar = um('#gerar[data-modelo]');
     const contar = () => {
       const n = todos('.arquivos .arquivo').length;
@@ -276,6 +286,7 @@
       anunciar(`${nome} saiu da lista`);
       if (!um('.arquivos .arquivo') && lista?.dataset.vazio) return ir(lista.dataset.vazio);
       contar();
+      avisosDaLista();
     }));
     um('#entendi')?.addEventListener('click', () => um('.recusados').remove());
 
@@ -285,13 +296,14 @@
       const total = Number(campo.dataset.total);
       const bloco = um('#bloco-intervalos'), erro = um('#erro-intervalo'), saida = um('#resultado'), botao = um('#gerar');
       let mostrarErro = 'erro' in campo.dataset;
+      // Travessão curto e sinal de menos valem como hífen; vírgulas sobrando não contam
       const ler = (texto) => {
-        const t = texto.trim();
-        if (!t) return { erro: 'Escreva as páginas de cada arquivo. Exemplo: 1-3, 5.' };
-        if (/[^\d\s,-]/.test(t)) return { erro: 'Use só números, hífen e vírgula. Exemplo: 1-3, 5.' };
+        const pedacos = texto.split(',').map((x) => x.trim()).filter(Boolean);
+        if (!pedacos.length) return { erro: 'Escreva as páginas de cada arquivo. Exemplo: 1-3, 5.' };
+        if (/[^\d\s,\-\u2013\u2212]/.test(texto)) return { erro: 'Use só números, hífen e vírgula. Exemplo: 1-3, 5.' };
         const partes = [];
-        for (const p of t.split(',').map((x) => x.trim()).filter(Boolean)) {
-          const m = p.match(/^(\d+)\s*-\s*(\d+)$|^(\d+)$/);
+        for (const p of pedacos) {
+          const m = p.match(/^(\d+)\s*[-\u2013\u2212]\s*(\d+)$|^(\d+)$/);
           if (!m) return { erro: `“${p}” não é um intervalo. Use o formato 1-3.` };
           const a = Number(m[1] ?? m[3]), b = Number(m[2] ?? m[3]);
           if (a === 0 || b === 0) return { erro: 'As páginas começam em 1.' };
@@ -299,6 +311,7 @@
           if (b > total) return { erro: `A página ${b} não existe. O arquivo tem ${total} páginas.` };
           partes.push([a, b]);
         }
+        if (partes.length > total) return { erro: `São ${partes.length} intervalos, e o arquivo tem ${total} páginas. Faça no máximo ${total} arquivos.` };
         return { partes };
       };
       const desenhar = () => {
@@ -312,6 +325,9 @@
         if (ruim) erro.querySelector('span').textContent = r.erro;
         saida.hidden = ruim;
         botao.disabled = ruim;
+        // Links e marcadores só se perdem quando algum arquivo deixa páginas de fora
+        const tira = !ruim && r.partes.some(([a, b]) => a !== 1 || b !== total);
+        todos('.perdas [data-se-tirar]').forEach((li) => { li.hidden = !tira; });
         if (ruim) { botao.textContent = 'Dividir'; return; }
         const n = r.partes.length;
         botao.textContent = n === 1 ? 'Criar 1 arquivo' : `Dividir em ${n} arquivos`;
@@ -343,6 +359,8 @@
         um('#com-escolha').hidden = n === 0;
         um('#excluir').disabled = tudo;
         um('#aviso-todas').hidden = !tudo;
+        const perdas = um('.perdas[data-ao-excluir]');
+        if (perdas) perdas.hidden = grade.children.length === todas.size;
         todas.forEach((li, id) => {
           const g = Number(li.dataset.giro || 0), b = li.querySelector('button');
           li.querySelector('span').textContent = g ? `${id}, girada` : id;
