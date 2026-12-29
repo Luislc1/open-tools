@@ -559,4 +559,206 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get privacySourceText =>
       'Qualquer pessoa pode conferir como o app funciona em github.com/Luislc1/open-tools.';
+
+  @override
+  String get historyLoading => 'Carregando o histórico';
+
+  @override
+  String get historyReadFailed =>
+      'Não deu para abrir o histórico. Nada foi apagado.';
+
+  @override
+  String get historyRetry => 'Tentar de novo';
+
+  @override
+  String get historyClearAll => 'Apagar tudo';
+
+  @override
+  String get historyToday => 'Hoje';
+
+  @override
+  String get historyYesterday => 'Ontem';
+
+  @override
+  String get historyLastDays => 'Últimos 7 dias';
+
+  @override
+  String get historyTypeLink => 'Link';
+
+  @override
+  String get historyTypeText => 'Texto';
+
+  @override
+  String get historyTypeContact => 'Contato';
+
+  @override
+  String get historyTypeWifi => 'Wi-Fi, senha não guardada';
+
+  @override
+  String get historyTypeWifiOpen => 'Wi-Fi, sem senha';
+
+  @override
+  String get historyFooter => 'Fica só neste aparelho.';
+
+  @override
+  String get historyDelete => 'Apagar';
+
+  @override
+  String get historyDeleteFailed =>
+      'Não deu para apagar. A lista foi atualizada.';
+
+  @override
+  String historyClearQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apagar os $count códigos?',
+      one: 'Apagar o código?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyClearAllQuestion => 'Apagar todos os códigos?';
+
+  @override
+  String get historyClearDetail =>
+      'Eles saem deste aparelho e não dá para recuperar.';
+
+  @override
+  String get historyKeep => 'Manter';
+
+  @override
+  String get historyOffTitle => 'O histórico está desligado';
+
+  @override
+  String get historyOffMessage =>
+      'Os códigos que você exportar não ficam guardados. Você pode ligar quando quiser.';
+
+  @override
+  String get historyTurnOn => 'Ligar histórico';
+
+  @override
+  String get historyOffBanner =>
+      'O histórico está desligado. Códigos novos não são guardados, e os que já estão aqui continuam.';
+
+  @override
+  String get historyTurnOnShort => 'Ligar';
+
+  @override
+  String get historyToggleFailed =>
+      'Não deu para mudar a opção do histórico. Tente de novo.';
+
+  @override
+  String get historyMoreFailed =>
+      'Não deu para carregar os códigos mais antigos.';
+
+  @override
+  String get historySection => 'Histórico';
+
+  @override
+  String get historyKeepHere => 'Guardar neste aparelho';
+
+  @override
+  String get historyOffKeeps => 'Desligar não apaga os códigos já guardados.';
+
+  @override
+  String get historyErase => 'Apagar histórico';
+
+  @override
+  String get historyEraseQuestion => 'Apagar o histórico?';
+
+  @override
+  String get historyEraseDone => 'Histórico apagado.';
+
+  @override
+  String get historyEraseFailed => 'Não deu para apagar. Tente de novo.';
+
+  @override
+  String get historySettingUnavailable =>
+      'Não deu para ler a opção do histórico neste aparelho.';
+
+  @override
+  String get exportTitle => 'Exportar';
+
+  @override
+  String get exportFormat => 'Formato';
+
+  @override
+  String get exportPng => 'PNG, para mensagens e documentos';
+
+  @override
+  String get exportSvg => 'SVG, para gráfica, em qualquer tamanho';
+
+  @override
+  String get exportWidth => 'Largura';
+
+  @override
+  String exportWidthOption(String pixels) {
+    return '$pixels px';
+  }
+
+  @override
+  String exportPrintSize(int cm) {
+    return 'até $cm cm';
+  }
+
+  @override
+  String get exportPrintNote => 'Tamanho impresso com boa nitidez';
+
+  @override
+  String get exportWifiWarning =>
+      'Quem ler este código consegue ver a senha da rede.';
+
+  @override
+  String get exportShare => 'Salvar ou compartilhar';
+
+  @override
+  String exportPreparing(String format) {
+    return 'Preparando o $format';
+  }
+
+  @override
+  String get exportCancelNote =>
+      'Se você voltar, a exportação é cancelada. Seus dados continuam aqui.';
+
+  @override
+  String get exportDone => 'Pronto';
+
+  @override
+  String get exportRetry => 'Tentar de novo';
+
+  @override
+  String get exportAnyway => 'Exportar mesmo assim';
+
+  @override
+  String get exportAdjust => 'Voltar e ajustar';
+
+  @override
+  String get exportOutOfSpace =>
+      'Não deu para criar o arquivo porque falta espaço no aparelho. Libere espaço ou escolha uma largura menor.';
+
+  @override
+  String get exportInvalidLogo =>
+      'Não deu para criar o arquivo com este logo. Volte e escolha outra imagem ou remova o logo.';
+
+  @override
+  String get exportWriteFailed =>
+      'Não deu para criar o arquivo. Tente de novo.';
+
+  @override
+  String get exportShareFailed =>
+      'Não deu para abrir o compartilhamento. Tente de novo.';
+
+  @override
+  String get exportHistoryFailed =>
+      'O arquivo foi exportado, mas não deu para guardar o código no histórico.';
+
+  @override
+  String exportKindWifi(String security) {
+    return 'Wi-Fi, $security';
+  }
+
+  @override
+  String get exportKindWifiOpen => 'Wi-Fi, sem senha';
 }
