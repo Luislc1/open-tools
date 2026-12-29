@@ -169,6 +169,7 @@ Verificados no pub.dev em 28/12/2026. Todos declaram suporte a iOS.
 | `flutter_localizations` e `intl` | Textos traduzíveis | Versões do SDK do Flutter | BSD-3 |
 | `pigeon` (desenvolvimento) | Ponte tipada com o Swift | 31.1.0, 18/12/2026 | BSD-3 |
 | `sqflite_common_ffi` (desenvolvimento) | Testes do banco sem simulador | 2.4.8, 11/12/2026 | BSD-2 |
+| `integration_test` (desenvolvimento) | Testes no simulador | Versão do SDK do Flutter | BSD-3 |
 | `flutter_lints` (desenvolvimento) | Análise, já no projeto | 6.0.0, 27/05/2025 | BSD-3 |
 
 **Descartados:** `qr_flutter` (última versão em maio de 2023) e `zxing2` (erro com acentos). OpenCV e FFI, previstos no PRD 1.0, só entram se o digitalizador precisar.
