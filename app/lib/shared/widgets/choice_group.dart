@@ -154,34 +154,28 @@ class ChoiceGroup extends StatelessWidget {
         button: true,
         selected: selected == null ? null : chosen,
         value: semanticValues?[index],
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: radius,
-          child: Pressable(
-            onTap: () => onSelected(index),
-            child: Container(
-              constraints: BoxConstraints(
-                minHeight: icon == null
-                    ? AppSizes.choiceHeight
-                    : AppSizes.iconChoiceHeight,
-              ),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(
-                horizontal: _padding,
-                vertical: 6,
-              ),
-              // Por cima, para o traço grosso não mudar o tamanho.
-              foregroundDecoration: BoxDecoration(
-                borderRadius: radius,
-                border: Border.all(
-                  color: chosen ? colors.ink : colors.control,
-                  width: chosen
-                      ? AppSizes.currentBorder
-                      : AppSizes.controlBorder,
-                ),
-              ),
-              child: _content(context, index, icon, chosen, large),
+        child: Pressable(
+          onTap: () => onSelected(index),
+          child: Container(
+            constraints: BoxConstraints(
+              minHeight: icon == null
+                  ? AppSizes.choiceHeight
+                  : AppSizes.iconChoiceHeight,
             ),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(
+              horizontal: _padding,
+              vertical: 6,
+            ),
+            // Por cima, para o traço grosso não mudar o tamanho.
+            foregroundDecoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: chosen ? colors.ink : colors.control,
+                width: chosen ? AppSizes.currentBorder : AppSizes.controlBorder,
+              ),
+            ),
+            child: _content(context, index, icon, chosen, large),
           ),
         ),
       ),

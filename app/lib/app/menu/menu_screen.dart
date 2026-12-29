@@ -242,13 +242,7 @@ class _ToolPlate extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Pressable(
-            onTap: () => context.push(module.path),
-            child: plate,
-          ),
-        ),
+        child: Pressable(onTap: () => context.push(module.path), child: plate),
       ),
     );
   }
@@ -267,34 +261,33 @@ class _Shortcut extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: Material(
+        child: Pressable(
           color: colors.shortcut,
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          clipBehavior: Clip.antiAlias,
-          child: Pressable(
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: AppPlate.shortcutHeight,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-              alignment: Alignment.center,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 7,
-                children: [
-                  LineIcon(
-                    shortcut.icon,
-                    color: colors.onShortcut,
-                    size: large ? AppSizes.largeIcon : AppSizes.icon,
-                  ),
-                  Text(
-                    shortcut.label(context),
-                    textAlign: TextAlign.center,
-                    style: AppText.shortcut.copyWith(color: colors.onShortcut),
-                  ),
-                ],
-              ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.control),
+          ),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: AppPlate.shortcutHeight,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+            alignment: Alignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 7,
+              children: [
+                LineIcon(
+                  shortcut.icon,
+                  color: colors.onShortcut,
+                  size: large ? AppSizes.largeIcon : AppSizes.icon,
+                ),
+                Text(
+                  shortcut.label(context),
+                  textAlign: TextAlign.center,
+                  style: AppText.shortcut.copyWith(color: colors.onShortcut),
+                ),
+              ],
             ),
           ),
         ),
@@ -317,46 +310,41 @@ class _OutlinePlate extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: Material(
+        child: Pressable(
           color: colors.background,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(color: colors.ink, width: AppSizes.outlineBorder),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Pressable(
-            onTap: () => context.push(module.path),
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: AppPlate.outlineMinHeight,
-              ),
-              padding: const EdgeInsets.all(AppPlate.outlinePadding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                spacing: AppPlate.outlineGap,
-                children: [
-                  LineIcon(
-                    module.icon,
-                    color: colors.ink,
-                    size: large ? AppSizes.largeIcon : AppSizes.icon,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 3,
-                    children: [
-                      ScaledText(module.name(context), style: AppText.tool),
-                      Text(
-                        module.description(context),
-                        style: AppText.support.copyWith(
-                          color: colors.secondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+          onTap: () => context.push(module.path),
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: AppPlate.outlineMinHeight,
+            ),
+            padding: const EdgeInsets.all(AppPlate.outlinePadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: AppPlate.outlineGap,
+              children: [
+                LineIcon(
+                  module.icon,
+                  color: colors.ink,
+                  size: large ? AppSizes.largeIcon : AppSizes.icon,
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 3,
+                  children: [
+                    ScaledText(module.name(context), style: AppText.tool),
+                    Text(
+                      module.description(context),
+                      style: AppText.support.copyWith(color: colors.secondary),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

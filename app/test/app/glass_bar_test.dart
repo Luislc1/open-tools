@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:app/app/navigation/glass_bar.dart';
 import 'package:app/shared/theme/tokens.dart';
+import 'package:app/shared/widgets/line_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,6 +62,24 @@ void main() {
       );
     });
   }
+
+  testWidgets('o item atual da barra usa o ícone cheio', (tester) async {
+    useScreen(tester);
+    await pumpApp(tester);
+    Color? fill(String label) => tester
+        .widget<LineIcon>(
+          find.descendant(
+            of: find
+                .ancestor(of: tab(label), matching: find.byType(Column))
+                .first,
+            matching: find.byType(LineIcon),
+          ),
+        )
+        .fill;
+
+    expect(fill('Menu'), isNotNull);
+    expect(fill('Perfil'), isNull);
+  });
 
   testWidgets('o VoiceOver lê os três itens e marca o atual', (tester) async {
     final handle = tester.ensureSemantics();
