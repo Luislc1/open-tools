@@ -2,7 +2,9 @@ name: CI
 
 on:
   pull_request:
-  # Também roda na main para o cache ficar disponível aos próximos PRs.
+  # Na main rodam só os jobs em Ubuntu, que assim deixam o cache deles disponível aos próximos PRs.
+  # O build do iOS não roda aqui (o PR já compilou o merge com a main da época), e o cache do macOS não é
+  # renovado na main: sem ele, o primeiro build de cada PR baixa o Flutter e os pacotes.
   push:
     branches: [main]
 
@@ -73,8 +75,45 @@ jobs:
       - name: Procurar segredos nos arquivos atuais
         run: '"$RUNNER_TEMP/gitleaks" dir --redact --verbose --no-banner --ignore-gitleaks-allow .'
 
+  # O GitHub nem sempre tem runner macOS livre. Este job decide em Ubuntu se o PR precisa de um.
+  mudancas:
+    name: Detectar mudanças no app
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.detectar.outputs.app }}
+    steps:
+      # O commit baixado é o merge do PR: o 1º pai é a base e o 2º é a ponta do PR.
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Ver se o PR muda o app ou o CI
+        id: detectar
+        run: |
+          if ! git rev-parse --verify --quiet HEAD^2 >/dev/null; then
+            echo "::error::O commit baixado não é o merge do PR."
+            exit 1
+          fi
+          codigo=0
+          git diff --quiet --no-renames HEAD^1 HEAD -- app .github/workflows .github/actions || codigo=$?
+          case "$codigo" in
+            0) echo "app=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "app=true" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "::error::Não foi possível comparar os arquivos (código $codigo)."
+              exit 1
+              ;;
+          esac
+
   ios:
     name: Build iOS (simulador)
+    needs: mudancas
+    # Job pulado conta como sucesso no check exigido. Por isso só é pulado com resposta "false":
+    # se a detecção falhar, o !cancelled() mantém o build. Não troque por filtro de "paths".
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.mudancas.outputs.app != 'false' }}
     # Runner macOS padrão, gratuito em repositório público. Não use "large" nem "xlarge".
     runs-on: macos-15
     timeout-minutes: 30

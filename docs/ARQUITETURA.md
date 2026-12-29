@@ -146,7 +146,7 @@ Se a verificação estiver indisponível, o app avisa que não conseguiu conferi
 - Nenhum log com conteúdo do QR Code ou do Perfil.
 - A barra de vidro usa fundo opaco quando o iOS pede mais contraste.
 - **Testes:** unidade para domínio, ViewModel e dados; widget para os fluxos principais; leitura de todos os tipos de QR Code no simulador.
-- **CI:** formatação, análise e testes em todo PR, além de compilação para o simulador do iOS. Sem assinatura nem envio a lojas.
+- **CI:** formatação, análise e testes em todo PR. A compilação para o simulador do iOS roda quando o PR muda `app/`, `.github/workflows/` ou `.github/actions/`. Sem assinatura nem envio a lojas.
 - **Proibido:** acesso à rede, telemetria, dependência fora da seção 9 e regra de negócio em widget.
 
 ## 9. Pacotes
