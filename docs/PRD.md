@@ -1,7 +1,9 @@
 # PRD - Open Tool
 
 Status: aprovado em 2026-12-28
-Versão 1.3 · 28/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+Versão 1.4 · 28/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+
+Mudança da 1.4, decidida pelo Luis: histórico e Perfil ficam fora do backup do iPhone.
 
 Mudanças da 1.3, com a interface aprovada pelo Luis: menu com todas as ferramentas, barra de navegação de vidro, Perfil local e cores em HEX ou RGB.
 
@@ -95,7 +97,7 @@ Digitalizador de documentos, ferramentas de imagem e ferramentas adicionais (tex
 - **Volume esperado:** uso individual. Sem servidor, não há limite de usuários a dimensionar.
 - **Acessibilidade:** VoiceOver, fonte ampliada, contraste WCAG AA e área de toque adequada.
 - **Idioma [suposição]:** português do Brasil, com textos preparados para tradução.
-- **Privacidade e LGPD:** nenhum dado é coletado ou enviado. Histórico e Perfil ficam só no aparelho, com opção de apagar. Arquivos temporários são removidos após o uso. A política de privacidade é acessível no app.
+- **Privacidade e LGPD:** nenhum dado é coletado ou enviado. Histórico e Perfil ficam só no aparelho, com opção de apagar, e não entram no backup do iPhone nem do iCloud. Por isso não acompanham a troca de aparelho. Arquivos temporários são removidos após o uso. A política de privacidade é acessível no app.
 - **Modularidade:** cada ferramenta é independente e pode ser adicionada sem alterar as demais.
 - **Código aberto:** licença Apache 2.0. README, LICENSE, CONTRIBUTING e CODE_OF_CONDUCT no repositório. As licenças das dependências precisam ser compatíveis.
 
