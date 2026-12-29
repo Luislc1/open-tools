@@ -7,6 +7,7 @@ import 'package:app/features/qr_generator/presentation/history/history_screen.da
 import 'package:app/features/qr_generator/presentation/history/history_section.dart';
 import 'package:app/features/qr_generator/presentation/history/history_view_model.dart';
 import 'package:app/l10n/app_localizations.dart';
+import 'package:app/shared/theme/tokens.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -251,6 +252,156 @@ void main() {
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       });
     }
+  }
+
+  Future<void> tapTwice(WidgetTester tester, Offset point, int gap) async {
+    await tester.tapAt(point);
+    await tester.pump();
+    await tester.pump(Duration(milliseconds: gap));
+    await tester.tapAt(point);
+    await tester.pumpAndSettle();
+  }
+
+  for (final size in [const Size(320, 568), const Size(390, 844)]) {
+    for (final gap in [40, 120, 180]) {
+      final name = '${size.width.toInt()}, com ${gap}ms';
+      testWidgets('Apagar tudo: toque duplo em "Manter" não passa ($name)', (
+        tester,
+      ) async {
+        useScreen(tester, size: size);
+        for (var i = 0; i < 12; i++) {
+          seed(repository, note('nota $i'));
+        }
+        await pump(tester);
+        await tester.tap(find.text('Apagar tudo'));
+        await tester.pumpAndSettle();
+
+        await tapTwice(tester, tester.getCenter(find.text('Manter')), gap);
+
+        expect(opened, isEmpty);
+        expect(repository.entries, hasLength(12));
+      });
+
+      testWidgets('Apagar tudo: toque duplo só apaga ($name)', (tester) async {
+        useScreen(tester, size: size);
+        seedAll();
+        await pump(tester);
+        await tester.tap(find.text('Apagar tudo'));
+        await tester.pumpAndSettle();
+
+        await tapTwice(
+          tester,
+          tester.getCenter(find.text('Apagar tudo').last),
+          gap,
+        );
+
+        expect(repository.entries, isEmpty);
+        expect(created, 0);
+        expect(opened, isEmpty);
+      });
+
+      testWidgets('Perfil: toque duplo no painel não passa ($name)', (
+        tester,
+      ) async {
+        useScreen(tester, size: size);
+        seedAll();
+        await pumpApp(
+          tester,
+          modules: [
+            FakeToolModule(
+              historySectionBuilder: (_) => HistorySection(
+                repository: repository,
+                preference: preference,
+                changes: HistoryChanges(),
+              ),
+            ),
+          ],
+        );
+        await tester.tap(tab('Perfil'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('Apagar histórico'),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.text('Apagar histórico'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Apagar histórico'));
+        await tester.pumpAndSettle();
+
+        // Sobre a barra de abas, que o painel cobre.
+        final keep = tester.getCenter(find.text('Manter'));
+        await tapTwice(tester, keep, gap);
+
+        expect(selectedTab(tester), 2);
+        expect(preference.enabled, isTrue);
+        expect(repository.entries, hasLength(5));
+      });
+    }
+  }
+
+  testWidgets('depois de fechar o painel, a lista volta a responder', (
+    tester,
+  ) async {
+    useScreen(tester);
+    seed(repository, contact());
+    await pump(tester);
+    await tester.tap(find.text('Apagar tudo'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 60));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ana Lima'));
+    await tester.pumpAndSettle();
+
+    expect(opened, hasLength(1));
+  });
+
+  for (final (from, to) in [
+    (Brightness.light, Brightness.dark),
+    (Brightness.dark, Brightness.light),
+  ]) {
+    testWidgets('o painel aberto acompanha o tema, de ${from.name}', (
+      tester,
+    ) async {
+      useScreen(tester, brightness: from);
+      seedAll();
+      await pumpApp(
+        tester,
+        modules: [
+          FakeToolModule(
+            historyBuilder: (_) => QrHistoryScreen(
+              repository: repository,
+              preference: preference,
+              encoder: FakeQrEncoder(),
+              changes: HistoryChanges(),
+              onCreate: (_) {},
+              onOpen: (_, _) {},
+              now: () => today,
+            ),
+          ),
+        ],
+      );
+      await tester.tap(tab('Histórico'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apagar tudo'));
+      await tester.pumpAndSettle();
+
+      tester.platformDispatcher.platformBrightnessTestValue = to;
+      await tester.pumpAndSettle();
+
+      final colors = to == Brightness.dark ? AppColors.dark : AppColors.light;
+      final panel = tester.widget<Material>(
+        find
+            .ancestor(
+              of: find.text('Apagar os 5 códigos?'),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(panel.color, colors.background);
+      await expectLater(tester, meetsGuideline(appliedContrast));
+    });
   }
 
   testWidgets('falha ao apagar tudo com a lista vazia oferece tentar de novo', (
