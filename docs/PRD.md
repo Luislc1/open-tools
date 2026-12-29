@@ -1,7 +1,9 @@
 # PRD - Open Tool
 
 Status: aprovado em 2026-12-28
-Versão 1.5 · 29/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+Versão 1.6 · 29/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+
+Mudança da 1.6, aguardando aprovação do Luis: critérios da primeira versão do PDF, com as funções que ele escolheu.
 
 Mudança da 1.5, aprovada pelo Luis: a placa do QR Code no início traz atalhos para Wi-Fi, Link, Texto e Contato.
 
@@ -59,8 +61,28 @@ Não há contas nem perfis de acesso. Todos usam as mesmas funções.
 | RF-15 | Barra de navegação com Menu, Histórico e Perfil | Obrigatório | Dada uma das três telas principais, quando o usuário toca em um item, então a tela troca e o item atual fica indicado. A barra tem efeito de vidro, continua legível sobre qualquer conteúdo e não aparece dentro de uma ferramenta. |
 | RF-16 | Perfil local, sem conta | Obrigatório | Dados o nome e o contato informados, quando o usuário toca em "Criar meu QR Code", então o formulário de contato abre preenchido. Os dados são opcionais, ficam só no aparelho e podem ser apagados. O Perfil também reúne tema, opções do histórico e Sobre. |
 
-### 4.2 Próxima etapa: PDF Tools
-Unir, dividir, comprimir e organizar PDFs; extrair, excluir e rotacionar páginas; proteger com senha; converter PDF em imagens e imagens em PDF; adicionar marca d'água e numeração. Os critérios de aceite serão escritos antes do início dessa etapa.
+### 4.2 Próxima etapa: PDF
+
+Status: funções escolhidas pelo Luis em 29/12/2026. Os critérios abaixo aguardam aprovação. A etapa começa quando o QR Code estiver completo.
+
+| ID | Requisito | Prioridade | Critério de aceite |
+|---|---|---|---|
+| RF-17 | Escolher arquivos | Obrigatório | Dado o seletor de arquivos do iOS, quando o usuário escolhe um ou mais PDFs, então cada um aparece com nome, número de páginas e tamanho. Cancelar não gera erro. O arquivo original nunca é alterado. |
+| RF-18 | Unir PDFs | Obrigatório | Dados dois ou mais PDFs, quando o usuário os une, então recebe um PDF com todas as páginas, na ordem que definiu na tela. O texto continua selecionável e as imagens não perdem qualidade. |
+| RF-19 | Dividir PDF | Obrigatório | Dado um PDF, quando o usuário escolhe os intervalos, como "1-3, 5", ou "uma página por arquivo", então recebe um PDF por intervalo ou por página, com nomes em ordem. Intervalo inválido mostra o motivo antes de gerar. |
+| RF-20 | Organizar páginas | Obrigatório | Dadas as miniaturas de um PDF, quando o usuário reordena, gira, exclui ou extrai páginas, então o arquivo gerado corresponde ao que está na tela. Dá para desfazer antes de gerar. Não é possível excluir todas as páginas. |
+| RF-21 | Criar PDF com imagens | Obrigatório | Dadas imagens JPEG, PNG ou HEIC da galeria ou dos arquivos, quando o usuário define a ordem e o tamanho da página (A4 ou o da imagem), então recebe um PDF com uma imagem por página, na orientação correta e sem corte. A localização da foto não vai no arquivo. |
+| RF-22 | Salvar e compartilhar o PDF | Obrigatório | Dado o arquivo pronto, quando o usuário toca em salvar ou compartilhar, então a folha do iOS abre com um nome sugerido, que pode ser trocado. Cancelar não gera erro, e os temporários são removidos. |
+| RF-23 | Avisar sobre arquivos que não dá para usar | Obrigatório | Dado um PDF com senha, corrompido ou com restrição de edição, quando ele é escolhido, então o app explica o motivo e mantém os outros arquivos. O app não contorna senha nem restrição. |
+| RF-24 | Processar arquivos grandes | Obrigatório | Dado um PDF de 300 páginas ou 100 MB **[suposição]**, quando ele é processado, então a tela mostra o andamento, continua respondendo e permite cancelar. Falta de espaço ou de memória gera uma mensagem clara. |
+
+RF-14 (favoritos) entra nesta etapa, porque passa a haver duas ferramentas.
+
+**Fora do histórico [suposição]:** PDFs não são guardados no app. O arquivo gerado vai para onde o usuário escolher.
+
+**O que pode se perder:** formulários, assinaturas digitais, marcadores e links internos podem não sobreviver à união e à divisão, conforme a biblioteca. O teste de viabilidade vai medir isso, e o app avisa antes de gerar quando houver perda. Uma assinatura digital sempre deixa de valer em um arquivo alterado.
+
+**Depois da primeira versão:** comprimir, proteger com senha, converter PDF em imagens, marca d'água e numeração.
 
 ### 4.3 Sem ordem definida
 Digitalizador de documentos, ferramentas de imagem e ferramentas adicionais (texto, calculadoras, unidades, geradores e utilitários para desenvolvedores). O Luis escolhe a próxima funcionalidade.
