@@ -1,0 +1,93 @@
+import 'dart:async';
+
+import 'package:app/core/result.dart';
+import 'package:app/features/pdf_tools/domain/pdf_writer.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fakes.dart';
+import '../support/results.dart';
+
+/// O contrato de `pdf_task.dart`, conferido no motor falso das próximas tasks.
+void main() {
+  test('cancelar avisa uma vez e não volta atrás', () async {
+    final cancellation = PdfCancellation();
+    var notices = 0;
+    unawaited(cancellation.whenCancelled.then((_) => notices++));
+    expect(cancellation.isCancelled, isFalse);
+
+    cancellation.cancel();
+    cancellation.cancel();
+    await cancellation.whenCancelled;
+
+    expect(cancellation.isCancelled, isTrue);
+    expect(notices, 1);
+  });
+
+  test('o andamento vai de 0 a 1', () {
+    expect(const PdfProcessing(completed: 0, total: 4).fraction, 0);
+    expect(const PdfProcessing(completed: 3, total: 4).fraction, 0.75);
+    expect(const PdfProcessing(completed: 4, total: 4).fraction, 1);
+  });
+
+  group('motor falso', () {
+    late FakePdfWriter writer;
+    late PdfCancellation cancellation;
+    late List<PdfProgress> events;
+
+    setUp(() {
+      writer = FakePdfWriter();
+      cancellation = PdfCancellation();
+      events = [];
+    });
+
+    Future<Result<List<PdfOutput>>> split() => writer.split(
+      fakeSource(pageCount: 2),
+      SplitPlan.everyPage(2),
+      onProgress: events.add,
+      cancellation: cancellation,
+    );
+
+    test('avisa a gravação final por último', () async {
+      final outputs = ok(await split());
+
+      expect(outputs.map((o) => o.name), ['contrato-1.pdf', 'contrato-2.pdf']);
+      expect(events.last, isA<PdfSaving>());
+      expect(events.whereType<PdfSaving>(), hasLength(1));
+      expect(writer.files, hasLength(2));
+    });
+
+    test('cancelado antes, não processa', () async {
+      cancellation.cancel();
+
+      expect(err(await split()), isA<PdfCancelled>());
+      expect(events, isEmpty);
+    });
+
+    test('cancelado durante a preparação, não grava', () async {
+      writer.gate = Completer();
+      final result = split();
+      cancellation.cancel();
+      writer.gate!.complete();
+
+      expect(err(await result), isA<PdfCancelled>());
+      expect(events.whereType<PdfSaving>(), isEmpty);
+      expect(writer.files, isEmpty);
+    });
+
+    test('cancelado na gravação final, espera e descarta', () async {
+      writer.savingGate = Completer();
+      var done = false;
+      final result = split().whenComplete(() => done = true);
+      await pumpEventQueue();
+      expect(events.last, isA<PdfSaving>());
+
+      cancellation.cancel();
+      await pumpEventQueue();
+      expect(done, isFalse);
+
+      writer.savingGate!.complete();
+      expect(err(await result), isA<PdfCancelled>());
+      expect(writer.files, isEmpty);
+    });
+  });
+}

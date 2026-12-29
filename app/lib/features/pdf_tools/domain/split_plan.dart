@@ -1,0 +1,49 @@
+import '../../../core/result.dart';
+import 'page_ranges.dart';
+import 'pdf_file_name.dart';
+
+export 'page_ranges.dart';
+
+/// Como dividir um PDF: um arquivo para cada item de [parts].
+final class SplitPlan {
+  const SplitPlan._(this.parts, this.pageCount);
+
+  /// [input] como `1-3, 5`. Falhas: [PageRangeFailure].
+  static Result<SplitPlan> byRanges(String input, {required int pageCount}) =>
+      switch (parsePageRanges(input, pageCount: pageCount)) {
+        Ok(:final value) => Ok(SplitPlan._(value, pageCount)),
+        Err(:final failure) => Err(failure),
+      };
+
+  /// Um arquivo por página.
+  factory SplitPlan.everyPage(int pageCount) {
+    if (pageCount < 1) {
+      throw RangeError.value(pageCount, 'pageCount', 'deve ser 1 ou mais');
+    }
+    return SplitPlan._(
+      List.unmodifiable([
+        for (var page = 1; page <= pageCount; page++) PageRange(page, page),
+      ]),
+      pageCount,
+    );
+  }
+
+  final List<PageRange> parts;
+
+  /// Total de páginas do documento de origem.
+  final int pageCount;
+
+  /// Se algum arquivo gerado deixa páginas de fora.
+  bool get removesPages => parts.any((part) => part.length < pageCount);
+
+  /// Um nome para cada item de [parts], na mesma ordem. O número tem zeros à
+  /// esquerda para a ordem alfabética ser a mesma.
+  List<String> fileNames(String sourceName) {
+    final base = pdfBaseName(sourceName);
+    final width = '${parts.length}'.length;
+    return [
+      for (var i = 1; i <= parts.length; i++)
+        '$base-${'$i'.padLeft(width, '0')}.pdf',
+    ];
+  }
+}
