@@ -71,15 +71,22 @@ flutter:
   # Gera o código das traduções de lib/l10n.
   generate: true
 
-  # Texto da licença da fonte, registrado em lib/main.dart.
+  # Texto da licença das fontes, registrado em lib/main.dart.
   assets:
     - assets/fonts/OFL.txt
 
-  # Fonte variável (400 a 900). Origem e conferência em docs/design/licencas.md.
+  # Fontes estáticas. Origem e conferência em docs/design/licencas.md.
   fonts:
-    - family: Schibsted Grotesk
+    - family: Barlow
       fonts:
-        - asset: assets/fonts/SchibstedGrotesk-wght.ttf
+        - asset: assets/fonts/Barlow-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Barlow-SemiBold.ttf
+          weight: 600
+    - family: Barlow Condensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+          weight: 700
 
 # O sqlite3 vem do sqflite_common_ffi, usado só nos testes, mas o Flutter
 # empacota a biblioteca dele no app. No iOS, apontar para o SQLite do sistema

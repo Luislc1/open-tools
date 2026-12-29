@@ -40,17 +40,9 @@ class TabsShell extends StatelessWidget {
                 initialLocation: index == shell.currentIndex,
               ),
               items: [
-                GlassBarItem(
-                  label: l10n.tabMenu,
-                  icon: LineIcons.menu,
-                  fillsWhenSelected: true,
-                ),
+                GlassBarItem(label: l10n.tabMenu, icon: LineIcons.menu),
                 GlassBarItem(label: l10n.tabHistory, icon: LineIcons.history),
-                GlassBarItem(
-                  label: l10n.tabProfile,
-                  icon: LineIcons.profile,
-                  fillsWhenSelected: true,
-                ),
+                GlassBarItem(label: l10n.tabProfile, icon: LineIcons.profile),
               ],
             ),
           ),

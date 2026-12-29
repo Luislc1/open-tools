@@ -9,7 +9,7 @@ import 'package:app/features/qr_generator/presentation/style/qr_style_screen.dar
 import 'package:app/l10n/app_localizations.dart';
 import 'package:app/shared/theme/tokens.dart';
 import 'package:app/shared/widgets/primary_button.dart';
-import 'package:app/shared/widgets/text_tabs.dart';
+import 'package:app/shared/widgets/choice_group.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,7 +90,7 @@ void main() {
 
   Future<void> tab(WidgetTester tester, String label) async {
     final finder = find.descendant(
-      of: find.byType(TextTabs),
+      of: find.byType(ChoiceGroup),
       matching: find.text(label),
     );
     await tester.ensureVisible(finder);
@@ -449,9 +449,9 @@ void main() {
     useScreen(tester);
     await open(tester);
 
-    expect(tester.getSize(find.byType(QrPreview)), const Size(236, 236));
-    expect(tester.getTopLeft(find.byType(QrPreview)).dx, 77);
-    expect(tester.getSize(find.byType(Slider).first).height, 44);
+    expect(tester.getSize(find.byType(QrPreview)), const Size(250, 250));
+    expect(tester.getTopLeft(find.byType(QrPreview)).dx, 70);
+    expect(tester.getSize(find.byType(Slider).first).height, 48);
     expect(
       tester.getSize(find.byType(PrimaryButton)).height,
       AppSizes.buttonHeight,

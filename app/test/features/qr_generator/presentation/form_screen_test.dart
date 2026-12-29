@@ -7,7 +7,7 @@ import 'package:app/features/qr_generator/presentation/form/qr_form_view_model.d
 import 'package:app/features/qr_generator/presentation/preview/appearance_actions.dart';
 import 'package:app/features/qr_generator/presentation/preview/qr_preview.dart';
 import 'package:app/shared/widgets/primary_button.dart';
-import 'package:app/shared/widgets/text_tabs.dart';
+import 'package:app/shared/widgets/choice_group.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,6 +38,34 @@ void main() {
     expect(find.bySemanticsLabel('Sem prévia'), findsOneWidget);
   });
 
+  testWidgets('a prévia vazia diz onde o código aparece', (tester) async {
+    useScreen(tester);
+    await pumpForm(tester, encoder);
+
+    expect(find.text('O código aparece aqui'), findsOneWidget);
+  });
+
+  testWidgets('o conteúdo fica inválido com o dedo em "Exportar"', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await pumpForm(tester, encoder);
+    await selectTab(tester, 'Texto');
+    await enter(tester, 'Mensagem', 'a');
+    await tester.pumpAndSettle();
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(PrimaryButton)),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // O outro polegar apaga a última letra.
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('os quatro tipos geram código e são entregues', (tester) async {
     useScreen(tester);
     final delivered = <QrFormResult>[];
@@ -50,7 +78,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await enter(tester, 'Rede', 'Visitantes');
+    await enter(tester, 'Nome da rede', 'Visitantes');
     await enter(tester, 'Senha', 'senha-ficticia');
     await export();
     await selectTab(tester, 'Link');
@@ -175,28 +203,28 @@ void main() {
     await expectError(QrFormType.text, {
       'Mensagem': '  ',
     }, 'Escreva a mensagem para gerar o código.');
-    await expectError(wifi, {'Rede': ''}, 'Escreva o nome da rede.');
+    await expectError(wifi, {'Nome da rede': ''}, 'Escreva o nome da rede.');
     await expectError(
       wifi,
-      {'Rede': 'a' * 33},
+      {'Nome da rede': 'a' * 33},
       'O nome da rede passa de 32 caracteres. Acentos e emojis contam mais. '
       'Confira o nome.',
     );
     await expectError(wifi, {
-      'Rede': 'Casa',
+      'Nome da rede': 'Casa',
       'Senha': '',
     }, 'Escreva a senha da rede.');
     await expectError(wifi, {
-      'Rede': 'Casa',
+      'Nome da rede': 'Casa',
       'Senha': '123',
     }, 'A senha WPA tem pelo menos 8 caracteres. Confira a senha.');
     await expectError(
       wifi,
-      {'Rede': 'Casa', 'Senha': 'a' * 65},
+      {'Nome da rede': 'Casa', 'Senha': 'a' * 65},
       'A senha WPA tem no máximo 63 caracteres. Acentos e emojis contam mais.',
     );
     await expectError(wifi, {
-      'Rede': 'Casa',
+      'Nome da rede': 'Casa',
       'Senha': 'g' * 64,
     }, 'Com 64 caracteres, a senha só aceita números e letras de A a F.');
     await expectError(contact, {'Nome': ''}, 'Escreva o nome do contato.');
@@ -257,11 +285,11 @@ void main() {
   ) async {
     useScreen(tester);
     await pumpForm(tester, encoder);
-    await enter(tester, 'Rede', 'Visitantes');
+    await enter(tester, 'Nome da rede', 'Visitantes');
     await selectTab(tester, 'Link');
     await enter(tester, 'Endereço', 'exemplo.com');
     await selectTab(tester, 'Wi-Fi');
-    expect(field(tester, 'Rede').controller!.text, 'Visitantes');
+    expect(field(tester, 'Nome da rede').controller!.text, 'Visitantes');
     await selectTab(tester, 'Link');
     expect(field(tester, 'Endereço').controller!.text, 'exemplo.com');
   });
@@ -298,7 +326,7 @@ void main() {
   testWidgets('rede aberta esconde a senha', (tester) async {
     useScreen(tester);
     await pumpForm(tester, encoder);
-    await enter(tester, 'Rede', 'Visitantes');
+    await enter(tester, 'Nome da rede', 'Visitantes');
 
     await tester.tap(find.text('WPA'));
     await tester.pumpAndSettle();
@@ -321,7 +349,7 @@ void main() {
       expect(input.autocorrect, isFalse, reason: label);
     }
 
-    expectInput('Rede', TextInputType.text);
+    expectInput('Nome da rede', TextInputType.text);
     expectInput('Senha', TextInputType.visiblePassword);
     await selectTab(tester, 'Link');
     expectInput('Endereço', TextInputType.url);
@@ -338,7 +366,7 @@ void main() {
       values: const QrFormValues(ssid: 'Casa', passwordNotStored: true),
     );
 
-    expect(field(tester, 'Rede').controller!.text, 'Casa');
+    expect(field(tester, 'Nome da rede').controller!.text, 'Casa');
     expect(
       find.text(
         'A senha não fica guardada. Escreva a senha para gerar o código.',
@@ -350,7 +378,7 @@ void main() {
   testWidgets('o VoiceOver lê o nome da rede e nunca a senha', (tester) async {
     useScreen(tester);
     await pumpForm(tester, encoder);
-    await enter(tester, 'Rede', 'Visitantes');
+    await enter(tester, 'Nome da rede', 'Visitantes');
     await enter(tester, 'Senha', 'senha-ficticia');
     await tester.pump(QrFormViewModel.previewDelay);
 
@@ -409,7 +437,7 @@ void main() {
     useScreen(tester);
     final gate = Completer<QrStyle?>();
     await pumpForm(tester, encoder, onCustomize: (_, _, _) => gate.future);
-    await enter(tester, 'Rede', 'Casa');
+    await enter(tester, 'Nome da rede', 'Casa');
     await tester.tap(find.text('Logo'));
 
     await tester.pumpWidget(const SizedBox());
@@ -430,6 +458,8 @@ void main() {
       values: const QrFormValues(type: QrFormType.link, link: 'exemplo.com'),
       onExport: (_) async => calls++,
     );
+    await tester.ensureVisible(find.byType(TextField));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(TextField));
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pumpAndSettle();
@@ -479,7 +509,7 @@ void main() {
           }
           final preview = tester.getSize(find.byType(QrPreview));
           expect(preview.width, preview.height);
-          expect(preview.width, inInclusiveRange(150, 262));
+          expect(preview.width, inInclusiveRange(150, 250));
           await tester.ensureVisible(find.byType(PrimaryButton));
           expect(tester.takeException(), isNull);
         });
@@ -493,11 +523,11 @@ void main() {
 
     expect(
       tester.getRect(find.byType(QrPreview)),
-      const Rect.fromLTWH(20, 116, 262, 262),
+      const Rect.fromLTWH(20, 123, 250, 250),
     );
     // As ações de aparência não passam da altura da prévia.
-    expect(tester.getBottomLeft(find.byType(AppearanceActions)).dy, 116 + 262);
-    expect(tester.getTopLeft(find.byType(TextTabs)).dy, 116 + 262 + 12);
+    expect(tester.getBottomLeft(find.byType(AppearanceActions)).dy, 123 + 250);
+    expect(tester.getTopLeft(find.byType(ChoiceGroup)).dy, 123 + 250 + 12);
   });
 
   testWidgets('o logo ocupa a parte pedida do código, sem a margem', (
@@ -517,9 +547,9 @@ void main() {
     final logo = tester.widget<Image>(
       find.descendant(of: find.byType(QrPreview), matching: find.byType(Image)),
     );
-    // Matriz falsa de 21 módulos, mais 2 de margem de cada lado, em 262.
+    // Matriz falsa de 21 módulos, mais 2 de margem de cada lado, em 250.
     // A área lisa tem 5 módulos, e a imagem, 3, como no arquivo exportado.
-    final side = 262 / 25 * 3;
+    final side = 250 / 25 * 3;
     expect(logo.width, closeTo(side, 0.01));
     // Decodificado no tamanho em que aparece.
     final provider = logo.image as ResizeImage;

@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
-import '../../../../shared/widgets/empty_state.dart';
-import '../../../../shared/widgets/pixel_grid.dart';
+import '../../../../shared/widgets/dashed_border.dart';
 import '../../domain/qr_matrix.dart';
 import '../../domain/qr_style.dart';
 
@@ -12,7 +12,8 @@ import '../../domain/qr_style.dart';
 /// usa 4.
 const qrPreviewMargin = 2;
 
-/// O código, quadrado, na largura disponível. Sem [matrix], os três cantos.
+/// O código, quadrado, na largura disponível. Sem [matrix], o contorno tracejado
+/// de onde ele vai aparecer.
 class QrPreview extends StatelessWidget {
   const QrPreview({
     super.key,
@@ -39,13 +40,7 @@ class QrPreview extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final side = constraints.maxWidth;
-            if (matrix == null) {
-              return PixelGrid(
-                finderCorners,
-                size: side,
-                color: context.colors.control,
-              );
-            }
+            if (matrix == null) return const _Empty();
             // A área lisa e a imagem, nas medidas do arquivo exportado.
             final module = side / (matrix.size + 2 * qrPreviewMargin);
             final area = logo == null
@@ -78,6 +73,36 @@ class QrPreview extends StatelessWidget {
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return CustomPaint(
+      painter: DashedBorderPainter(colors.control),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        // Encolhe se a fonte grande não couber no quadrado.
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              // Quebra depois de "código", em qualquer tamanho de fonte.
+              width: MediaQuery.textScalerOf(context).scale(112),
+              child: Text(
+                AppLocalizations.of(context).qrPreviewEmpty,
+                textAlign: TextAlign.center,
+                style: AppText.body.copyWith(color: colors.secondary),
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -1,6 +1,6 @@
 import '../../core/module/tool_module.dart';
 import '../../l10n/app_localizations.dart';
-import '../../shared/theme/tokens.dart';
+import '../../shared/widgets/line_icon.dart';
 
 /// Ferramenta ainda sem módulo: aparece no menu, mas não abre.
 final class PlannedTool {
@@ -14,44 +14,24 @@ final class PlannedTool {
 
 /// O menu aprovado, nesta ordem.
 final plannedTools = <PlannedTool>[
-  PlannedTool(
-    id: 'qr',
-    icon: const ToolIcon(AppGrids.qrCode),
-    name: (l) => l.toolQrCode,
-  ),
-  PlannedTool(
-    id: 'pdf',
-    icon: const ToolIcon(AppGrids.pdf),
-    name: (l) => l.toolPdf,
-  ),
+  PlannedTool(id: 'qr', icon: LineIcons.qrCode, name: (l) => l.toolQrCode),
+  PlannedTool(id: 'pdf', icon: LineIcons.pdf, name: (l) => l.toolPdf),
   PlannedTool(
     id: 'scanner',
-    icon: const ToolIcon(AppGrids.scanner),
+    icon: LineIcons.scanner,
     name: (l) => l.toolScanner,
   ),
-  PlannedTool(
-    id: 'image',
-    icon: const ToolIcon(AppGrids.image),
-    name: (l) => l.toolImage,
-  ),
+  PlannedTool(id: 'image', icon: LineIcons.image, name: (l) => l.toolImage),
   PlannedTool(
     id: 'converter',
-    icon: const ToolIcon(AppGrids.converter),
+    icon: LineIcons.converter,
     name: (l) => l.toolConverter,
   ),
-  PlannedTool(
-    id: 'media',
-    icon: const ToolIcon(AppGrids.media),
-    name: (l) => l.toolMedia,
-  ),
-  PlannedTool(
-    id: 'text',
-    icon: const ToolIcon(AppGrids.text),
-    name: (l) => l.toolText,
-  ),
+  PlannedTool(id: 'media', icon: LineIcons.media, name: (l) => l.toolMedia),
+  PlannedTool(id: 'text', icon: LineIcons.texts, name: (l) => l.toolText),
   PlannedTool(
     id: 'calculator',
-    icon: const ToolIcon(AppGrids.calculator),
+    icon: LineIcons.calculator,
     name: (l) => l.toolCalculators,
   ),
 ];

@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/module/tool_module.dart';
 import '../theme/tokens.dart';
 import 'line_icon.dart';
 
@@ -26,13 +29,15 @@ class Notice extends StatelessWidget {
   final String message;
   final _Kind _kind;
 
-  /// Mais perto do conteúdo, com o ícone no meio das linhas.
+  /// Mais perto do conteúdo.
   final bool tight;
   final bool title;
 
   /// Se o leitor de tela anuncia a frase quando ela aparece ou muda. Sem valor,
   /// só os erros. Quem anuncia por conta própria passa `false`.
   final bool? live;
+
+  static const _iconSize = 20.0;
 
   @override
   Widget build(BuildContext context) {
@@ -42,12 +47,20 @@ class Notice extends StatelessWidget {
       _Kind.error => colors.error,
       _Kind.neutral => colors.secondary,
     };
-    final icon = switch (_kind) {
-      _Kind.good => LineIcon(LineIcons.check, color: color),
-      _Kind.error => CustomPaint(
-        size: const Size.square(18),
-        painter: _ErrorIconPainter(color, colors.background),
-      ),
+    final style =
+        (title
+                ? AppText.bodyStrong
+                : AppText.support.copyWith(
+                    fontWeight: _kind == _Kind.error ? FontWeight.w600 : null,
+                  ))
+            .copyWith(color: color);
+    final size = _iconSize * min(AppTextScale.of(context), AppTextScale.large);
+    // O ícone fica no meio da primeira linha, em qualquer tamanho de fonte.
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    final ToolIcon? icon = switch (_kind) {
+      _Kind.good => LineIcons.ok,
+      _Kind.error => LineIcons.alert,
       _Kind.neutral => null,
     };
     return Semantics(
@@ -58,24 +71,27 @@ class Notice extends StatelessWidget {
             ? EdgeInsets.zero
             : EdgeInsets.fromLTRB(
                 AppSizes.screenMargin,
-                tight ? 10 : 14,
+                tight ? 8 : 12,
                 AppSizes.screenMargin,
                 0,
               ),
         child: Row(
-          crossAxisAlignment: _kind == _Kind.error && !tight
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (icon != null) ...[icon, const SizedBox(width: 10)],
-            Expanded(
-              child: Text(
-                message,
-                style: (title ? AppText.bodyStrong : AppText.support).copyWith(
+            if (icon != null) ...[
+              Padding(
+                padding: EdgeInsets.only(top: max(0, (line - size) / 2)),
+                // No erro o círculo é cheio, com a marca na cor do fundo.
+                child: LineIcon(
+                  icon,
                   color: color,
+                  size: size,
+                  fill: _kind == _Kind.error ? colors.background : null,
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(child: Text(message, style: style)),
           ],
         ),
       ),
@@ -84,23 +100,3 @@ class Notice extends StatelessWidget {
 }
 
 enum _Kind { good, error, neutral }
-
-/// Quadrado cheio com a exclamação recortada na cor do fundo.
-class _ErrorIconPainter extends CustomPainter {
-  const _ErrorIconPainter(this.color, this.background);
-
-  final Color color;
-  final Color background;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = color);
-    final mark = Paint()..color = background;
-    canvas.drawRect(const Rect.fromLTWH(8, 3, 2, 8), mark);
-    canvas.drawRect(const Rect.fromLTWH(8, 13, 2, 2), mark);
-  }
-
-  @override
-  bool shouldRepaint(_ErrorIconPainter old) =>
-      old.color != color || old.background != background;
-}

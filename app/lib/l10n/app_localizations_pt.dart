@@ -93,10 +93,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get qrTypeContact => 'Contato';
 
   @override
-  String get qrFieldNetwork => 'Rede';
-
-  @override
-  String get qrFieldNetworkHint => 'Nome da rede';
+  String get qrFieldNetwork => 'Nome da rede';
 
   @override
   String get qrFieldPassword => 'Senha';
@@ -160,6 +157,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get qrPreviewNone => 'Sem prévia';
+
+  @override
+  String get qrPreviewEmpty => 'O código aparece aqui';
 
   @override
   String get qrPreviewLink => 'QR Code do link';

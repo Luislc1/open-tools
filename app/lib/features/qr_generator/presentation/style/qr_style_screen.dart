@@ -5,9 +5,9 @@ import 'package:provider/provider.dart';
 import '../../../../core/result.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
+import '../../../../shared/widgets/choice_group.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
-import '../../../../shared/widgets/text_tabs.dart';
 import '../../../../shared/widgets/tool_header.dart';
 import '../../domain/logo_picker.dart';
 import '../../domain/qr_content.dart';
@@ -254,7 +254,7 @@ class _StyleFormState extends State<_StyleForm> {
                                 ),
                                 child: Center(
                                   child: SizedBox(
-                                    width: AppSizes.qrAppearance,
+                                    width: AppSizes.qrPreviewMax,
                                     child: QrPreview(
                                       matrix: widget.matrix ?? _sample,
                                       style: style,
@@ -263,15 +263,19 @@ class _StyleFormState extends State<_StyleForm> {
                                   ),
                                 ),
                               ),
-                              TextTabs(
-                                together: true,
-                                labels: [
-                                  l10n.qrColorCode,
-                                  l10n.qrColorBackground,
-                                  l10n.qrLogo,
-                                ],
-                                selected: viewModel.target.index,
-                                onSelected: _select,
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSizes.screenMargin,
+                                ),
+                                child: ChoiceGroup(
+                                  labels: [
+                                    l10n.qrColorCode,
+                                    l10n.qrColorBackground,
+                                    l10n.qrLogo,
+                                  ],
+                                  selected: viewModel.target.index,
+                                  onSelected: _select,
+                                ),
                               ),
                               if (onLogo)
                                 LogoPanel(

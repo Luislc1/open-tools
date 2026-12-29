@@ -3,7 +3,7 @@
 Direção **Placa de balcão**, aprovada pelo Luis em 29/12/2026. Substitui a interface só em preto e branco de 28/12.
 
 - Telas: [`telas/index.html`](telas/index.html). Animações: [`telas/movimento.html`](telas/movimento.html).
-- Valores: [`tokens.json`](tokens.json), no bloco `placaDeBalcao`. O resto do arquivo é o desenho anterior, que o app ainda lê.
+- Valores: [`tokens.json`](tokens.json).
 - Ícones: [`icones/`](icones/). Fontes: [`licencas.md`](licencas.md).
 
 ## Conceito
@@ -62,18 +62,20 @@ Não usar a condensada em campo, aviso ou texto corrido.
 - Toque mínimo de 48 x 48.
 
 ## Ícones
-Traço de 2,2 em grade de 24, pontas e cantos redondos, uma cor. Substituem os ícones em pixel. No item atual da barra, as formas ficam cheias. Uma ferramenta nova segue a mesma grade.
+Traço de 2,2 em grade de 24, pontas e cantos redondos, uma cor. Estão em [`icones/`](icones/), e o app os copia traço por traço. Substituem os ícones em pixel. No item atual da barra, as formas ficam cheias. Uma ferramenta nova segue a mesma grade.
 
 ## Símbolo
-O símbolo em pixel não combina com as formas novas. Há uma proposta em [`marca/`](marca/): a mesma ideia, o canto do QR Code com o lado direito aberto, com cantos redondos.
+A mesma ideia do anterior, o canto do QR Code com o lado direito aberto, agora com cantos redondos. Aprovado pelo Luis em 29/12/2026. Fica em [`app/assets/brand/`](../../app/assets/brand/).
 
 | Arquivo | Uso |
 |---|---|
-| `simbolo-proposta.svg` | Uma cor só (`currentColor`), a partir de 24 px |
-| `simbolo-proposta-16.svg` | 16 px |
-| `icone-proposta.svg` | Ícone do app, branco sobre o azul da placa |
+| `simbolo.svg` | Uma cor só (`currentColor`), a partir de 24 px |
+| `simbolo-16.svg` | 16 px |
+| `simbolo-mono.svg` | Na tinta `#121416`, sobre fundo claro |
+| `simbolo-claro.svg` | Branco, sobre fundo escuro ou sobre a placa |
+| `icone.svg` | Ícone do app, branco sobre o azul da placa |
 
-**Aguarda aprovação do Luis.** Até lá, vale o que está em `app/assets/brand/`. No início, o nome aparece só em texto, sem símbolo.
+No início, o nome aparece só em texto, sem símbolo. O logo com o nome desenhado na fonte anterior saiu; não há um novo.
 
 ## Barra de vidro
 - Só em Menu, Histórico e Perfil. Não aparece em ferramentas, Meu contato nem Privacidade.
@@ -189,7 +191,7 @@ Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. V
 ## Para o `flutter-dev`
 
 **Mudam**
-- `tokens.dart` e `tokens_test.dart`: passam a ler `placaDeBalcao`. Na mesma task, o bloco sobe para a raiz de `tokens.json` e o desenho anterior sai.
+- `tokens.dart` e `tokens_test.dart`: leem a raiz de `tokens.json`.
 - `tool_header`: vira o cabeçalho azul, com a versão neutra para Meu contato e Privacidade.
 - `labeled_field`: rótulo acima e borda em volta. "Rede" passa a "Nome da rede", sem o exemplo dentro do campo.
 - `text_tabs`: vira a escolha com borda, usada em tipo, segurança, aparência, formato, largura e tema.

@@ -90,6 +90,7 @@ class _Action extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: color,
+                  borderRadius: BorderRadius.circular(AppRadii.control),
                   border: Border.all(
                     color: colors.control,
                     width: AppSizes.controlBorder,
@@ -98,7 +99,7 @@ class _Action extends StatelessWidget {
                 child: child,
               ),
               const SizedBox(height: 5),
-              Text(label, style: AppText.caption.copyWith(height: 1.2)),
+              Text(label, style: AppText.support.copyWith(height: 1.2)),
             ],
           ),
         ),
