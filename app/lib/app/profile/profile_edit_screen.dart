@@ -10,6 +10,7 @@ import '../../shared/widgets/notice.dart';
 import '../../shared/widgets/primary_button.dart';
 import '../../shared/widgets/tool_header.dart';
 import '../navigation/app_router.dart';
+import 'delete_profile_sheet.dart';
 import 'profile.dart';
 import 'profile_view_model.dart';
 
@@ -96,7 +97,9 @@ class _FormState extends State<_Form> {
 
   Future<void> _delete() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    if (await context.read<ProfileFormViewModel>().delete()) _close();
+    final form = context.read<ProfileFormViewModel>();
+    if (!await confirmProfileDeletion(context) || !mounted) return;
+    if (await form.delete()) _close();
   }
 
   /// Se a pessoa já saiu enquanto gravava, não fecha outra tela.

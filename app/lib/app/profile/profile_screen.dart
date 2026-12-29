@@ -288,21 +288,20 @@ class _PlateButton extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: Material(
+        child: Pressable(
           color: colors.shortcut,
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          clipBehavior: Clip.antiAlias,
-          child: Pressable(
-            onTap: onPressed,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              alignment: Alignment.center,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: AppText.button.copyWith(color: colors.onShortcut),
-              ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.control),
+          ),
+          onTap: onPressed,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppText.button.copyWith(color: colors.onShortcut),
             ),
           ),
         ),

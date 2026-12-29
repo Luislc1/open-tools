@@ -857,6 +857,30 @@ abstract class AppLocalizations {
   /// **'Apagar meus dados'**
   String get profileDelete;
 
+  /// No description provided for @profileDeleteQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar seus dados?'**
+  String get profileDeleteQuestion;
+
+  /// No description provided for @profileDeleteDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu nome, telefone e e-mail saem deste aparelho e não dá para recuperar.'**
+  String get profileDeleteDetail;
+
+  /// No description provided for @profileDeleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar'**
+  String get profileDeleteConfirm;
+
+  /// No description provided for @profileKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter'**
+  String get profileKeep;
+
   /// No description provided for @profilePhoneError.
   ///
   /// In pt, this message translates to:

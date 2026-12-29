@@ -458,6 +458,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileDelete => 'Apagar meus dados';
 
   @override
+  String get profileDeleteQuestion => 'Apagar seus dados?';
+
+  @override
+  String get profileDeleteDetail =>
+      'Seu nome, telefone e e-mail saem deste aparelho e não dá para recuperar.';
+
+  @override
+  String get profileDeleteConfirm => 'Apagar';
+
+  @override
+  String get profileKeep => 'Manter';
+
+  @override
   String profilePhoneError(int min, int max) {
     return 'Confira o telefone. Use de $min a $max dígitos; +, espaços, traços e parênteses são aceitos.';
   }

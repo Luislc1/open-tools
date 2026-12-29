@@ -229,6 +229,10 @@
   "profileUse": "Usado só para preencher o seu QR Code de contato. Fica neste aparelho.",
   "profileSave": "Salvar",
   "profileDelete": "Apagar meus dados",
+  "profileDeleteQuestion": "Apagar seus dados?",
+  "profileDeleteDetail": "Seu nome, telefone e e-mail saem deste aparelho e não dá para recuperar.",
+  "profileDeleteConfirm": "Apagar",
+  "profileKeep": "Manter",
   "profilePhoneError": "Confira o telefone. Use de {min} a {max} dígitos; +, espaços, traços e parênteses são aceitos.",
   "@profilePhoneError": {
     "placeholders": {

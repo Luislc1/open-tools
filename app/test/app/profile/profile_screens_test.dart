@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../support/contrast.dart';
 import '../../support/fake_profile.dart';
 import '../../support/fake_tool_module.dart';
 import '../../support/pump_app.dart';
@@ -132,14 +133,46 @@ void main() {
     expect(find.text('Outro nome'), findsNothing);
   });
 
-  testWidgets('apagar meus dados volta ao vazio', (tester) async {
+  /// Toca em "Apagar meus dados" e confirma no painel.
+  Future<void> deleteData(WidgetTester tester) async {
+    await tapText(tester, 'Apagar meus dados');
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('apagar meus dados pede confirmação e volta ao vazio', (
+    tester,
+  ) async {
     final repository = await openProfile(tester, stored: _ana);
     await tapText(tester, 'Editar');
     await tapText(tester, 'Apagar meus dados');
+    expect(find.text('Apagar seus dados?'), findsOneWidget);
+    expect(repository.writes, 0);
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
 
     expect(repository.stored, Profile.empty);
     expect(find.text('Seu contato em um código'), findsOneWidget);
     expect(find.text('Ana Lima'), findsNothing);
+  });
+
+  testWidgets('"Manter" ou tocar fora não apaga', (tester) async {
+    final repository = await openProfile(tester, stored: _ana);
+    await tapText(tester, 'Editar');
+
+    await tapText(tester, 'Apagar meus dados');
+    await tester.tap(find.text('Manter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apagar seus dados?'), findsNothing);
+
+    await tapText(tester, 'Apagar meus dados');
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Apagar seus dados?'), findsNothing);
+    expect(find.text('Meu contato'), findsOneWidget);
+    expect(repository.writes, 0);
+    expect(repository.stored, _ana);
   });
 
   testWidgets('falha ao salvar ou apagar avisa e fica na tela', (tester) async {
@@ -149,7 +182,7 @@ void main() {
 
     await tapText(tester, 'Salvar');
     expect(find.textContaining('Nada foi gravado'), findsOneWidget);
-    await tapText(tester, 'Apagar meus dados');
+    await deleteData(tester);
     expect(find.textContaining('Não deu para apagar'), findsOneWidget);
     expect(find.text('Meu contato'), findsOneWidget);
     expect(repository.stored, _ana);
@@ -255,6 +288,26 @@ void main() {
     expect(background(), AppColors.dark.background);
   });
 
+  testWidgets('o tema escolhido e depois desfeito vale ao reabrir', (
+    tester,
+  ) async {
+    final theme = FakeThemePreference();
+    Future<ThemeMode?> reopen() async {
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, theme: theme);
+      return tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode;
+    }
+
+    await openProfile(tester, theme: theme);
+    await tapText(tester, 'Preto');
+    expect(await reopen(), ThemeMode.dark);
+
+    await tester.tap(tab('Perfil'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Sistema');
+    expect(await reopen(), ThemeMode.system);
+  });
+
   testWidgets('a primeira tela já sai no tema guardado', (tester) async {
     useScreen(tester);
     await pumpApp(tester, theme: FakeThemePreference(ThemeChoice.dark));
@@ -317,6 +370,30 @@ void main() {
     expect(find.text('seção do módulo'), findsOneWidget);
   });
 
+  for (final theme in [ThemeChoice.light, ThemeChoice.dark]) {
+    testWidgets('contraste no tema ${theme.name}', (tester) async {
+      await openProfile(
+        tester,
+        stored: _ana,
+        modules: const [FakeToolModule(contactPath: '/fake')],
+        theme: FakeThemePreference(theme),
+      );
+      await expectLater(tester, meetsGuideline(appliedContrast));
+
+      await tapText(tester, 'Editar');
+      await expectLater(tester, meetsGuideline(appliedContrast));
+      await tapText(tester, 'Apagar meus dados');
+      await expectLater(tester, meetsGuideline(appliedContrast));
+      await tester.tap(find.text('Manter'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Voltar'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Privacidade');
+      await expectLater(tester, meetsGuideline(appliedContrast));
+    });
+  }
+
   for (final (size, scale) in [
     (const Size(320, 568), 2.0),
     (const Size(375, 812), 1.3),
@@ -342,6 +419,11 @@ void main() {
 
       await tapText(tester, 'Editar');
       await tapText(tester, 'Apagar meus dados');
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await tester.ensureVisible(find.text('Apagar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apagar'));
+      await tester.pumpAndSettle();
       await tapText(tester, 'Privacidade');
       await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
       await tester.pumpAndSettle();
