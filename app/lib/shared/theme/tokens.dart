@@ -202,6 +202,16 @@ abstract final class AppText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
+  /// O valor HEX na tela de aparência.
+  static const hex = TextStyle(
+    fontFamily: family,
+    fontSize: 30,
+    fontWeight: FontWeight.w800,
+    height: 1.3,
+    letterSpacing: -0.3,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   static const header = TextStyle(
     fontFamily: family,
     fontSize: 17,
@@ -310,6 +320,17 @@ abstract final class AppSizes {
 
   /// Amostra de cor ao lado da prévia.
   static const colorSwatch = 48.0;
+
+  /// Amostra da cor em edição, na tela de aparência.
+  static const colorSwatchLarge = 60.0;
+
+  /// Lado do código na tela de aparência.
+  static const qrAppearance = 236.0;
+
+  /// Linha de um canal RGB, o cursor e o trilho.
+  static const channelRow = 48.0;
+  static const channelThumb = 22.0;
+  static const channelTrack = 2.0;
 
   /// Distância do topo seguro até o conteúdo.
   static const topMenuAndTools = 9.0;

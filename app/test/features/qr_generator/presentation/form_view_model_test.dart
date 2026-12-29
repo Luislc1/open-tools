@@ -17,7 +17,11 @@ void main() {
   setUp(() => encoder = FakeQrEncoder());
 
   QrFormViewModel build([QrFormValues values = const QrFormValues()]) {
-    final viewModel = QrFormViewModel(encoder, initialValues: values);
+    final viewModel = QrFormViewModel(
+      encoder,
+      FakeQrAppearanceCheck(),
+      initialValues: values,
+    );
     addTearDown(viewModel.dispose);
     return viewModel;
   }
@@ -291,7 +295,11 @@ void main() {
   });
 
   testWidgets('nada notifica depois do dispose', (tester) async {
-    final viewModel = QrFormViewModel(encoder, initialValues: link);
+    final viewModel = QrFormViewModel(
+      encoder,
+      FakeQrAppearanceCheck(),
+      initialValues: link,
+    );
     final gate = Completer<QrStyle?>();
     var notifications = 0;
     viewModel.addListener(() => notifications++);

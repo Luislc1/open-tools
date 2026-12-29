@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/theme/tokens.dart';
@@ -44,13 +46,12 @@ class QrPreview extends StatelessWidget {
                 color: context.colors.control,
               );
             }
-            // A largura do logo é uma parte do código, sem a margem.
-            final logoSide = logo == null
-                ? 0.0
-                : side *
-                      matrix.size /
-                      (matrix.size + 2 * qrPreviewMargin) *
-                      logo.widthFraction;
+            // A área lisa e a imagem, nas medidas do arquivo exportado.
+            final module = side / (matrix.size + 2 * qrPreviewMargin);
+            final area = logo == null
+                ? 0
+                : logoAreaModules(matrix.size, logo.widthFraction);
+            final logoSide = module * (area - 2);
             return Stack(
               alignment: Alignment.center,
               children: [
@@ -59,12 +60,16 @@ class QrPreview extends StatelessWidget {
                   painter: QrPainter(matrix, style),
                 ),
                 if (logo != null)
-                  ColoredBox(
+                  Container(
+                    width: module * area,
+                    height: module * area,
                     color: displayColor(style.backgroundColor),
+                    alignment: Alignment.center,
                     child: Image(
                       image: logoProvider(context, logo, logoSide),
                       width: logoSide,
                       height: logoSide,
+                      fit: BoxFit.contain,
                       gaplessPlayback: true,
                       errorBuilder: (_, _, _) =>
                           SizedBox.square(dimension: logoSide),
@@ -77,6 +82,15 @@ class QrPreview extends StatelessWidget {
       ),
     );
   }
+}
+
+/// O lado, em módulos, da área lisa do logo, com o módulo de respiro de cada
+/// lado. Repete a conta de `LogoArea`, do exportador, que a apresentação não
+/// pode importar; um teste compara as duas.
+int logoAreaModules(int matrixSize, double widthFraction) {
+  var side = (matrixSize * widthFraction).floor();
+  if ((matrixSize - side).isOdd) side--;
+  return max(side, matrixSize.isOdd ? 3 : 4);
 }
 
 /// O logo decodificado no tamanho em que aparece, e não no da foto.

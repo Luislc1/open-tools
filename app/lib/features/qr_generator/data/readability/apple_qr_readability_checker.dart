@@ -29,7 +29,11 @@ final class AppleQrReadabilityChecker implements QrReadabilityChecker {
       final found = List<String>.of(reply);
       // `==` do Dart compara unidade por unidade. O do Swift trataria como
       // iguais textos com acentos compostos de formas diferentes.
-      return Ok(found.contains(expectedText));
+      // Outro código junto, dentro do logo por exemplo, pode ser o lido pela
+      // câmera: só vale se tudo o que foi lido for o esperado.
+      return Ok(
+        found.isNotEmpty && found.every((text) => text == expectedText),
+      );
     } catch (_) {
       // Inclui `Error`: uma resposta malformada da ponte não derruba o app.
       return const Err(ReadabilityUnavailable());
