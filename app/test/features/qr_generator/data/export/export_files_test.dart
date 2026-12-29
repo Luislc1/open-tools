@@ -246,17 +246,29 @@ void main() {
     });
 
     test('o entregue a outro app só sai depois do prazo', () async {
-      final slow = QrFileExporter(
-        directory: () async => directory,
-        sharedFileGrace: const Duration(milliseconds: 300),
-      );
       final file = ok(await export());
+      // O temporizador é disparado à mão: nada aqui depende do relógio.
+      final timers = <(Duration, void Function())>[];
 
-      slow.discardLater(file.path);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      runZoned(
+        () => exporter.discardLater(file.path),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            timers.add((duration, callback));
+            return parent.createTimer(zone, Duration.zero, () {});
+          },
+        ),
+      );
+      await exporter.discard(file.path);
+
       expect(names(), hasLength(1));
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      expect(names(), isEmpty);
+      final (duration, expire) = timers.single;
+      expect(duration, exporter.sharedFileGrace);
+
+      expire();
+      while (names().isNotEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
     });
 
     test('ao voltar ao app, sai só o que já venceu', () async {

@@ -62,6 +62,23 @@ void main() {
     model.dispose();
   });
 
+  for (final (format, mimeType) in [
+    (QrExportFormat.png, 'image/png'),
+    (QrExportFormat.svg, 'image/svg+xml'),
+  ]) {
+    testWidgets('entrega o ${format.name} como $mimeType, sem outro nome', (
+      tester,
+    ) async {
+      final model = build()..selectFormat(format);
+
+      await model.export();
+
+      expect(sharer.shared.single.mimeType, mimeType);
+      expect(sharer.shared.single.name, isNull);
+      model.dispose();
+    });
+  }
+
   testWidgets('o andamento só aparece depois de 300 ms; toque duplo ignorado', (
     tester,
   ) async {

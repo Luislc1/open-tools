@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:app/core/sharing/named_copies.dart';
@@ -59,21 +60,32 @@ void main() {
   });
 
   test('entregue de novo, vale o prazo mais novo', () async {
-    final quick = TemporaryExportedFiles(
-      directory: () async => root,
-      owns: (name) => name.endsWith('.pdf'),
-      sharedFileGrace: const Duration(milliseconds: 500),
-    );
+    // Os temporizadores são disparados à mão: nada aqui depende do relógio.
+    final timers = <void Function()>[];
     final path = create('1.pdf');
+    void deliver() => runZoned(
+      () => files.discardLater(path),
+      zoneSpecification: ZoneSpecification(
+        createTimer: (self, parent, zone, duration, callback) {
+          timers.add(callback);
+          return parent.createTimer(zone, Duration.zero, () {});
+        },
+      ),
+    );
 
-    quick.discardLater(path);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    quick.discardLater(path);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    expect(names(), isNotEmpty);
+    deliver();
+    now = now.add(const Duration(minutes: 5));
+    deliver();
 
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    expect(names(), isEmpty);
+    timers.first();
+    // Se o antigo tivesse encerrado o prazo, `discard` apagaria agora.
+    await files.discard(path);
+    expect(names(), ['1.pdf', '1.pdf.share']);
+
+    timers.last();
+    while (names().isNotEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
   });
 
   test('a limpeza da pasta leva as cópias e poupa o que é de fora', () async {

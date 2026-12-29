@@ -128,6 +128,45 @@ void main() {
       expect(left(), containsAll(['1.pdf', '2.pdf', 'cardapio.pdf']));
     });
 
+    test(
+      'cancelar uma segunda entrega não apaga a cópia já entregue',
+      () async {
+        final delivered = <String>[];
+        var status = ShareResultStatus.success;
+        final sharer = SystemFileSharer(
+          share: (params) async {
+            delivered.add(params.files!.single.path);
+            return ShareResult('', status);
+          },
+        );
+        final file = pdf('1.pdf', name: 'contrato.pdf');
+
+        await sharer.share([file]);
+        status = ShareResultStatus.dismissed;
+        await sharer.share([file]);
+
+        expect(delivered.last, isNot(delivered.first));
+        expect(File(delivered.first).existsSync(), isTrue);
+        expect(File(delivered.last).existsSync(), isFalse);
+      },
+    );
+
+    test('nome igual ao do arquivo entrega o original, sem cópia', () async {
+      final delivered = <String>[];
+      final sharer = SystemFileSharer(
+        share: (params) async {
+          delivered.add(params.files!.single.path);
+          return const ShareResult('x', ShareResultStatus.success);
+        },
+      );
+      final file = pdf('contrato.pdf', name: 'contrato.pdf');
+
+      await sharer.share([file]);
+
+      expect(delivered, [file.path]);
+      expect(root.listSync(), hasLength(1));
+    });
+
     test('cancelado, indisponível ou com erro não sobra cópia', () async {
       final sharers = [
         answering(ShareResultStatus.dismissed),
