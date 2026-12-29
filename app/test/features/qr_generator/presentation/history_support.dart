@@ -28,6 +28,9 @@ class FakeHistoryPreference implements HistoryPreference {
 /// O fake, com falhas só de uma operação.
 class FlakyHistoryRepository extends FakeHistoryRepository {
   var deleteFails = false;
+
+  /// Só a primeira página é lida.
+  var nextPageFails = false;
   var clearFails = false;
   var logoFails = false;
   var listCalls = 0;
@@ -39,6 +42,9 @@ class FlakyHistoryRepository extends FakeHistoryRepository {
     HistoryEntry? after,
   }) {
     listCalls++;
+    if (after != null && nextPageFails) {
+      return Future.value(const Err(HistoryReadFailed()));
+    }
     return super.list(limit: limit, after: after);
   }
 

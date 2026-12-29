@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:app/app/composition.dart';
+import 'package:app/app/profile/profile.dart';
 import 'package:app/core/database/migration.dart';
 import 'package:app/core/failure.dart';
 import 'package:app/core/result.dart';
@@ -90,5 +91,23 @@ void main() {
     expect(opened, isA<Ok<Database>>());
     expect(File('${directory.path}/open_tool.db').existsSync(), isTrue);
     expect(composition.privateFolder, same(folder));
+  });
+
+  test('o app composto guarda o Perfil no banco de verdade', () async {
+    final directory = await Directory.systemTemp.createTemp('perfil');
+    addTearDown(() => directory.delete(recursive: true));
+    final composition = composeApp(
+      databaseFactory: databaseFactoryFfi,
+      privateFolder: FakePrivateFolder(Ok(directory.path)),
+      registry: (_, _) => const [],
+    );
+    addTearDown(composition.database.close);
+    const ana = Profile(name: 'Ana Lima', phone: '190');
+
+    final saved = await composition.profileRepository.save(ana);
+    final loaded = await composition.profileRepository.load();
+
+    expect(saved, isA<Ok<void>>());
+    expect((loaded as Ok<Profile>).value, ana);
   });
 }

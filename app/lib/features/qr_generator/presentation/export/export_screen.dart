@@ -73,6 +73,9 @@ class ExportScreen extends StatelessWidget {
   }
 }
 
+/// Os avisos que surgem durante a exportação, na ordem em que aparecem.
+enum _Appearing { reading, history, cancel, result }
+
 /// Abaixo desta altura útil, a ação rola junto com o conteúdo.
 const _minHeightForFixedAction = 420.0;
 
@@ -86,9 +89,9 @@ class _Export extends StatefulWidget {
 class _ExportState extends State<_Export> {
   late final ExportViewModel _viewModel;
 
-  /// Onde aparecem os avisos de resultado, para rolar até eles.
-  final _result = GlobalKey();
-  ExportState? _last;
+  /// Onde cada aviso aparece, para rolar até o que surgir.
+  final _keys = {for (final notice in _Appearing.values) notice: GlobalKey()};
+  var _shown = <_Appearing>{};
 
   @override
   void initState() {
@@ -102,19 +105,31 @@ class _ExportState extends State<_Export> {
     super.dispose();
   }
 
-  /// Um erro fora da vista é trazido para ela.
+  /// Um aviso novo fora da vista é trazido para ela.
   void _reveal() {
     final state = _viewModel.state;
-    if (state == _last) return;
-    _last = state;
-    if (state is! ExportFailed && state is! ExportUnreadable) return;
+    final visible = {
+      if (_viewModel.readingUnavailable) _Appearing.reading,
+      if (_viewModel.historyFailed) _Appearing.history,
+      if (state is ExportPreparing && state.slow) _Appearing.cancel,
+      if (state is ExportFailed || state is ExportUnreadable) _Appearing.result,
+    };
+    final fresh = visible.difference(_shown);
+    _shown = visible;
+    if (fresh.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _result.currentContext;
-      if (!mounted || target == null) return;
-      Scrollable.ensureVisible(
-        target,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      );
+      if (!mounted) return;
+      for (final notice in fresh) {
+        final target = _keys[notice]!.currentContext;
+        if (target == null) continue;
+        // Cada uma só rola em um sentido: o aviso pode estar acima ou abaixo.
+        for (final policy in const [
+          ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ]) {
+          Scrollable.ensureVisible(target, alignmentPolicy: policy);
+        }
+      }
     });
   }
 
@@ -211,12 +226,22 @@ class _ExportState extends State<_Export> {
       if (contrast is! GoodContrast)
         Notice.error(contrastMessage(l10n, contrast), live: false),
       if (viewModel.readingUnavailable)
-        Notice.neutral(l10n.qrReadingUnavailable, live: true),
-      if (viewModel.historyFailed) Notice.error(l10n.exportHistoryFailed),
+        KeyedSubtree(
+          key: _keys[_Appearing.reading],
+          child: Notice.neutral(l10n.qrReadingUnavailable, live: true),
+        ),
+      if (viewModel.historyFailed)
+        KeyedSubtree(
+          key: _keys[_Appearing.history],
+          child: Notice.error(l10n.exportHistoryFailed),
+        ),
       if (state is ExportPreparing && state.slow)
-        Notice.neutral(l10n.exportCancelNote),
+        KeyedSubtree(
+          key: _keys[_Appearing.cancel],
+          child: Notice.neutral(l10n.exportCancelNote),
+        ),
       KeyedSubtree(
-        key: _result,
+        key: _keys[_Appearing.result],
         child: switch (state) {
           ExportUnreadable() => Notice.error(l10n.qrReadingFailed),
           ExportFailed(:final failure) => Notice.error(switch (failure) {

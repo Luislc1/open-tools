@@ -178,6 +178,13 @@ class _HistoryState extends State<_History> {
               ),
       ),
       if (error != null) Notice.error(error),
+      // Sem itens não há "Apagar tudo" no alto, e pode ter sobrado um logo.
+      if (loaded == null &&
+          (viewModel.actionError == HistoryActionError.clear ||
+              viewModel.actionError == HistoryActionError.delete))
+        _Padded(
+          SecondaryButton(label: l10n.historyRetry, onPressed: viewModel.clear),
+        ),
     ];
     final body = switch (state) {
       HistoryLoading() => [const _Loading()],

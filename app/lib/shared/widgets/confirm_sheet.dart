@@ -9,6 +9,9 @@ import 'secondary_button.dart';
 const _barrierOpacity = 0.6;
 
 /// Painel que pergunta antes de apagar. Fechar sem escolher é manter.
+///
+/// Só responde depois que o painel sai da tela, e até lá nenhum toque passa: um
+/// painel saindo deixaria o segundo de um toque duplo cair na tela de baixo.
 Future<bool> confirmDeletion(
   BuildContext context, {
   required String question,
@@ -16,36 +19,49 @@ Future<bool> confirmDeletion(
   required String confirmLabel,
   required String keepLabel,
 }) async {
-  final colors = context.colors;
+  final overlay = Overlay.of(context, rootOverlay: true);
+  Future<void>? gone;
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
-    backgroundColor: colors.background,
+    // Quem pinta é o painel, que acompanha a troca de tema com ele aberto.
+    backgroundColor: Colors.transparent,
+    elevation: 0,
     barrierColor: Colors.black.withValues(alpha: _barrierOpacity),
     barrierLabel: keepLabel,
-    clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppRadii.plate),
-      ),
-      // No preto, o painel precisa de borda para se separar do fundo.
-      side: Theme.of(context).brightness == Brightness.dark
-          ? BorderSide(color: colors.control, width: AppSizes.controlBorder)
-          : BorderSide.none,
-    ),
     sheetAnimationStyle: reduceMotionOf(context)
         ? AnimationStyle.noAnimation
         : null,
-    builder: (_) => _ConfirmSheet(
-      question: question,
-      detail: detail,
-      confirmLabel: confirmLabel,
-      keepLabel: keepLabel,
-    ),
+    builder: (context) {
+      gone ??= _blockTouchesWhileLeaving(ModalRoute.of(context)!, overlay);
+      return _ConfirmSheet(
+        question: question,
+        detail: detail,
+        confirmLabel: confirmLabel,
+        keepLabel: keepLabel,
+      );
+    },
   );
+  await gone;
   return confirmed ?? false;
+}
+
+/// Do fechamento, por botão, toque fora ou arraste, até o painel sumir.
+Future<void> _blockTouchesWhileLeaving(
+  ModalRoute<Object?> route,
+  OverlayState overlay,
+) async {
+  final blocker = OverlayEntry(
+    builder: (_) => const AbsorbPointer(child: SizedBox.expand()),
+  );
+  await route.popped;
+  overlay.insert(blocker);
+  await route.completed;
+  blocker
+    ..remove()
+    ..dispose();
 }
 
 class _ConfirmSheet extends StatelessWidget {
@@ -64,6 +80,23 @@ class _ConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    return Material(
+      color: colors.background,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadii.plate),
+        ),
+        // No preto, o painel precisa de borda para se separar do fundo.
+        side: Theme.of(context).brightness == Brightness.dark
+            ? BorderSide(color: colors.control, width: AppSizes.controlBorder)
+            : BorderSide.none,
+      ),
+      child: _content(context, colors),
+    );
+  }
+
+  Widget _content(BuildContext context, AppColors colors) {
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSizes.screenMargin,
