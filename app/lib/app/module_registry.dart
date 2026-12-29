@@ -14,6 +14,7 @@ import '../features/qr_generator/data/logo/gallery_logo_picker.dart';
 import '../features/qr_generator/data/readability/apple_qr_readability_checker.dart';
 import '../features/qr_generator/data/readability/exporting_appearance_check.dart';
 import '../features/qr_generator/data/share/system_file_sharer.dart';
+import '../features/qr_generator/domain/file_sharer.dart';
 import '../features/qr_generator/qr_generator_module.dart';
 
 /// Monta os módulos, entregando a cada um o que ele precisa.
@@ -26,12 +27,19 @@ typedef ModuleRegistry = List<ToolModule> Function(
 );
 
 /// Único ponto a alterar para incluir um módulo. A ordem é a do menu.
+///
+/// [sharer] troca a folha do iPhone no teste de integração.
 List<ToolModule> registeredModules(
   AppDatabase database,
-  PrivateFolder folder,
-) => [_qrGenerator(database, folder)];
+  PrivateFolder folder, {
+  FileSharer? sharer,
+}) => [_qrGenerator(database, folder, sharer ?? SystemFileSharer())];
 
-ToolModule _qrGenerator(AppDatabase database, PrivateFolder folder) {
+ToolModule _qrGenerator(
+  AppDatabase database,
+  PrivateFolder folder,
+  FileSharer sharer,
+) {
   // Uma instância de cada: o repositório enfileira as operações e o seletor
   // impede dois pedidos ao mesmo tempo.
   final preference = SharedPreferencesHistoryPreference();
@@ -48,7 +56,7 @@ ToolModule _qrGenerator(AppDatabase database, PrivateFolder folder) {
     files: exporter,
     checker: checker,
     appearance: ExportingAppearanceCheck(exporter, checker),
-    sharer: SystemFileSharer(),
+    sharer: sharer,
     picker: picker,
     history: SqliteHistoryRepository(
       database: database,
