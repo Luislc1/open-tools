@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telas do Open Tool</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+body { margin: 0; padding: 32px; background: #E6E6E6; color: #000000; font: 17px/1.4 'Schibsted Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+h1 { margin: 0 0 16px; font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; }
+h2 { margin: 48px 0 16px; font-size: 26px; letter-spacing: -0.02em; }
+form { display: flex; flex-wrap: wrap; gap: 24px; }
+select { height: 44px; margin-left: 8px; padding: 0 8px; font: inherit; font-weight: 700; color: inherit; background: #FFFFFF; border: 1px solid #000000; border-radius: 0; }
+.telas { display: flex; flex-wrap: wrap; gap: 32px; }
+figure { margin: 0; }
+figcaption { margin-bottom: 8px; font-size: 15px; }
+figcaption a { color: inherit; font-weight: 700; }
+iframe { display: block; border: 0; width: 390px; height: 844px; }
+</style>
+</head>
+<body>
+<h1>Telas do Open Tool</h1>
+<form>
+<label>Tema<select name="tema"><option value="branco">Branco</option><option value="preto">Preto</option></select></label>
+<label>Fonte<select name="fonte"><option value="100">100%</option><option value="130">130%</option><option value="200">200%</option></select></label>
+<label>Contraste do iOS<select name="contraste"><option value="">Normal</option><option value="mais">Aumentado</option></select></label>
+</form>
+<section><h2>Menu</h2><div class="telas"><figure><figcaption><a href="inicio.html">Início, no lançamento</a></figcaption><iframe data-tela="inicio.html" title="Início, no lançamento" loading="lazy"></iframe></figure><figure><figcaption><a href="inicio-fim.html">Início, fim da rolagem</a> <span>estado novo</span></figcaption><iframe data-tela="inicio-fim.html" title="Início, fim da rolagem" loading="lazy"></iframe></figure><figure><figcaption><a href="inicio-completo.html">Início, futuro com tudo pronto</a></figcaption><iframe data-tela="inicio-completo.html" title="Início, futuro com tudo pronto" loading="lazy"></iframe></figure></div></section>
+<section><h2>Criar</h2><div class="telas"><figure><figcaption><a href="criar-vazio.html">Criar: Wi-Fi ainda vazio</a> <span>estado novo</span></figcaption><iframe data-tela="criar-vazio.html" title="Criar: Wi-Fi ainda vazio" loading="lazy"></iframe></figure><figure><figcaption><a href="criar-wifi.html">Criar: Wi-Fi</a></figcaption><iframe data-tela="criar-wifi.html" title="Criar: Wi-Fi" loading="lazy"></iframe></figure><figure><figcaption><a href="criar-link.html">Criar: link</a></figcaption><iframe data-tela="criar-link.html" title="Criar: link" loading="lazy"></iframe></figure><figure><figcaption><a href="criar-texto.html">Criar: texto</a></figcaption><iframe data-tela="criar-texto.html" title="Criar: texto" loading="lazy"></iframe></figure><figure><figcaption><a href="criar-contato.html">Criar: contato</a></figcaption><iframe data-tela="criar-contato.html" title="Criar: contato" loading="lazy"></iframe></figure><figure><figcaption><a href="criar-erro.html">Criar: link com erro</a></figcaption><iframe data-tela="criar-erro.html" title="Criar: link com erro" loading="lazy"></iframe></figure></div></section>
+<section><h2>Aparência</h2><div class="telas"><figure><figcaption><a href="personalizar.html">Aparência: HEX e RGB</a></figcaption><iframe data-tela="personalizar.html" title="Aparência: HEX e RGB" loading="lazy"></iframe></figure><figure><figcaption><a href="personalizar-invalido.html">Aparência: valor inválido</a> <span>estado novo</span></figcaption><iframe data-tela="personalizar-invalido.html" title="Aparência: valor inválido" loading="lazy"></iframe></figure><figure><figcaption><a href="personalizar-rgb-invalido.html">Aparência: canal inválido</a> <span>estado novo</span></figcaption><iframe data-tela="personalizar-rgb-invalido.html" title="Aparência: canal inválido" loading="lazy"></iframe></figure><figure><figcaption><a href="personalizar-contraste.html">Aparência: baixo contraste</a> <span>estado novo</span></figcaption><iframe data-tela="personalizar-contraste.html" title="Aparência: baixo contraste" loading="lazy"></iframe></figure><figure><figcaption><a href="personalizar-logo.html">Aparência: logo</a> <span>estado novo</span></figcaption><iframe data-tela="personalizar-logo.html" title="Aparência: logo" loading="lazy"></iframe></figure><figure><figcaption><a href="personalizar-imagem-invalida.html">Aparência: imagem que não abre</a> <span>estado novo</span></figcaption><iframe data-tela="personalizar-imagem-invalida.html" title="Aparência: imagem que não abre" loading="lazy"></iframe></figure><figure><figcaption><a href="personalizar-fotos-negadas.html">Aparência: sem acesso às fotos</a> <span>estado novo</span></figcaption><iframe data-tela="personalizar-fotos-negadas.html" title="Aparência: sem acesso às fotos" loading="lazy"></iframe></figure></div></section>
+<section><h2>Exportar</h2><div class="telas"><figure><figcaption><a href="exportar.html">Exportar</a></figcaption><iframe data-tela="exportar.html" title="Exportar" loading="lazy"></iframe></figure><figure><figcaption><a href="exportar-andamento.html">Exportar: em andamento</a> <span>estado novo</span></figcaption><iframe data-tela="exportar-andamento.html" title="Exportar: em andamento" loading="lazy"></iframe></figure><figure><figcaption><a href="exportar-falha.html">Exportar: falha</a> <span>estado novo</span></figcaption><iframe data-tela="exportar-falha.html" title="Exportar: falha" loading="lazy"></iframe></figure></div></section>
+<section><h2>Histórico</h2><div class="telas"><figure><figcaption><a href="historico.html">Histórico</a></figcaption><iframe data-tela="historico.html" title="Histórico" loading="lazy"></iframe></figure><figure><figcaption><a href="historico-vazio.html">Histórico vazio</a> <span>estado novo</span></figcaption><iframe data-tela="historico-vazio.html" title="Histórico vazio" loading="lazy"></iframe></figure><figure><figcaption><a href="historico-desativado.html">Histórico desativado</a> <span>estado novo</span></figcaption><iframe data-tela="historico-desativado.html" title="Histórico desativado" loading="lazy"></iframe></figure><figure><figcaption><a href="historico-desligado-com-itens.html">Histórico desligado, com itens</a> <span>estado novo</span></figcaption><iframe data-tela="historico-desligado-com-itens.html" title="Histórico desligado, com itens" loading="lazy"></iframe></figure><figure><figcaption><a href="historico-apagar-item.html">Histórico: apagar um item</a> <span>estado novo</span></figcaption><iframe data-tela="historico-apagar-item.html" title="Histórico: apagar um item" loading="lazy"></iframe></figure><figure><figcaption><a href="historico-apagar-tudo.html">Histórico: confirmar apagar tudo</a> <span>estado novo</span></figcaption><iframe data-tela="historico-apagar-tudo.html" title="Histórico: confirmar apagar tudo" loading="lazy"></iframe></figure></div></section>
+<section><h2>Perfil</h2><div class="telas"><figure><figcaption><a href="perfil.html">Perfil</a></figcaption><iframe data-tela="perfil.html" title="Perfil" loading="lazy"></iframe></figure><figure><figcaption><a href="perfil-fim.html">Perfil, fim da rolagem</a> <span>estado novo</span></figcaption><iframe data-tela="perfil-fim.html" title="Perfil, fim da rolagem" loading="lazy"></iframe></figure><figure><figcaption><a href="perfil-vazio.html">Perfil vazio</a> <span>estado novo</span></figcaption><iframe data-tela="perfil-vazio.html" title="Perfil vazio" loading="lazy"></iframe></figure><figure><figcaption><a href="perfil-editar.html">Perfil: editar contato</a> <span>estado novo</span></figcaption><iframe data-tela="perfil-editar.html" title="Perfil: editar contato" loading="lazy"></iframe></figure><figure><figcaption><a href="perfil-editar-vazio.html">Perfil: preencher contato</a> <span>estado novo</span></figcaption><iframe data-tela="perfil-editar-vazio.html" title="Perfil: preencher contato" loading="lazy"></iframe></figure><figure><figcaption><a href="privacidade.html">Privacidade</a> <span>estado novo</span></figcaption><iframe data-tela="privacidade.html" title="Privacidade" loading="lazy"></iframe></figure></div></section>
+<script>
+const form = document.querySelector('form');
+function abrir() {
+  const p = new URLSearchParams(new FormData(form)).toString();
+  document.querySelectorAll('iframe').forEach((f) => { f.src = f.dataset.tela + '?' + p; });
+}
+form.addEventListener('change', abrir);
+abrir();
+</script>
+</body>
+</html>
