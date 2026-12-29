@@ -8,7 +8,7 @@ import 'package:app/shared/widgets/scaled_text.dart';
 import 'package:app/shared/widgets/secondary_button.dart';
 import 'package:app/shared/widgets/section_title.dart';
 import 'package:app/shared/widgets/tab_title.dart';
-import 'package:app/shared/widgets/text_tabs.dart';
+import 'package:app/shared/widgets/choice_group.dart';
 import 'package:app/shared/widgets/tool_header.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,14 +34,13 @@ class _Gallery extends StatelessWidget {
             child: const Text('Apagar tudo'),
           ),
         ),
-        TextTabs(
+        ChoiceGroup(
           labels: const ['Wi-Fi', 'Link', 'Texto', 'Contato'],
           selected: 1,
           onSelected: (_) {},
         ),
         LabeledField(
           label: 'Endereço',
-          labelWidth: AppSizes.shortFieldLabelWidth,
           controller: controller,
           errorText: 'O endereço tem um espaço.',
           trailing: TextButton(onPressed: () {}, child: const Text('Mostrar')),
@@ -154,9 +153,7 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
-  testWidgets('campo: rótulo, erro e rótulo acima com fonte ampliada', (
-    tester,
-  ) async {
+  testWidgets('campo: rótulo acima, erro e valor mantido', (tester) async {
     final handle = tester.ensureSemantics();
     final field = LabeledField(
       label: 'Endereço',
@@ -164,36 +161,34 @@ void main() {
       errorText: 'Tire o espaço.',
     );
 
-    useScreen(tester);
-    await pumpThemed(tester, field);
-    expect(
-      tester.getTopLeft(find.byType(TextField)).dx,
-      greaterThanOrEqualTo(tester.getTopRight(find.text('Endereço')).dx),
-    );
+    for (final scale in [1.0, 2.0]) {
+      useScreen(tester, textScale: scale);
+      await pumpThemed(tester, field);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.byType(TextField)).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('Endereço')).dy),
+      );
+      expect(
+        tester.getSize(find.byType(TextField)).height,
+        greaterThanOrEqualTo(AppSizes.fieldHeight),
+      );
+    }
     expect(
       tester.getSemantics(find.byType(TextField)),
       isSemantics(label: 'Endereço', isTextField: true),
     );
     expect(find.text('Tire o espaço.'), findsOneWidget);
     expect(controller.text, 'open tools.com');
-
-    useScreen(tester, textScale: 1.3);
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.byType(TextField)).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(find.text('Endereço')).dy),
-    );
     handle.dispose();
   });
 
-  testWidgets('abas: tocam, marcam a atual e têm 44 de largura', (
-    tester,
-  ) async {
+  testWidgets('escolha: toca e marca a atual', (tester) async {
     final handle = tester.ensureSemantics();
     var selected = -1;
     await pumpThemed(
       tester,
-      TextTabs(
+      ChoiceGroup(
         labels: const ['Wi-Fi', 'Link'],
         selected: 0,
         onSelected: (index) => selected = index,
@@ -296,7 +291,7 @@ void main() {
     );
     await tester.tap(find.text('Manter'));
     expect(taps, 1);
-    expect(tester.getSize(find.byType(SecondaryButton)).height, 58);
+    expect(tester.getSize(find.byType(SecondaryButton)).height, 56);
     handle.dispose();
   });
 
@@ -350,10 +345,10 @@ void main() {
 
   testWidgets('o espaçamento entre letras acompanha a fonte', (tester) async {
     for (final (style, maxScale, scale, expected) in [
-      (AppText.title, AppTextScale.large, 1.0, -1.2),
-      (AppText.title, AppTextScale.large, 2.0, -1.8),
-      (AppText.headline, AppTextScale.large, 1.3, -0.52 * 1.3),
-      (AppText.tool, AppTextScale.max, 2.0, -0.4),
+      (AppText.title, AppTextScale.large, 1.0, -0.4),
+      (AppText.title, AppTextScale.large, 2.0, -0.6),
+      (AppText.headline, AppTextScale.large, 1.3, -0.28 * 1.3),
+      (AppText.plate, AppTextScale.max, 2.0, -0.68),
     ]) {
       useScreen(tester, textScale: scale);
       await tester.pumpWidget(const SizedBox());

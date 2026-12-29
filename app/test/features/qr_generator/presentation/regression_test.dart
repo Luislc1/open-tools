@@ -317,7 +317,7 @@ void main() {
     }
 
     expect(find.text('Mostrar'), findsNothing);
-    await enter(tester, 'Rede', 'Casa');
+    await enter(tester, 'Nome da rede', 'Casa');
     await enter(tester, 'Senha', 'senha-ficticia');
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -352,7 +352,7 @@ void main() {
     useScreen(tester);
     final handle = tester.ensureSemantics();
     await pumpForm(tester, encoder);
-    await enter(tester, 'Rede', 'Casa');
+    await enter(tester, 'Nome da rede', 'Casa');
     await enter(tester, 'Senha', 'segredo-ficticio');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
@@ -374,7 +374,7 @@ void main() {
   ) async {
     useScreen(tester);
     await pumpForm(tester, encoder);
-    await enter(tester, 'Rede', 'Casa 🏠');
+    await enter(tester, 'Nome da rede', 'Casa 🏠');
     await enter(tester, 'Senha', 'senha-ficticia');
     for (final (scale, brightness) in [
       (2.0, Brightness.dark),
@@ -384,7 +384,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       await pumpForm(tester, encoder, brightness: brightness);
       await tester.pumpAndSettle();
-      expect(field(tester, 'Rede').controller!.text, 'Casa 🏠');
+      expect(field(tester, 'Nome da rede').controller!.text, 'Casa 🏠');
       expect(field(tester, 'Senha').controller!.text, 'senha-ficticia');
       expect(field(tester, 'Senha').obscureText, isTrue);
       expect(find.byType(QrPreview), findsOneWidget);

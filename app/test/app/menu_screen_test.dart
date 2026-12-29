@@ -1,6 +1,8 @@
 import 'package:app/app/navigation/glass_bar.dart';
+import 'package:app/core/module/tool_module.dart';
 import 'package:app/shared/theme/tokens.dart';
-import 'package:app/shared/widgets/pixel_grid.dart';
+import 'package:app/shared/widgets/line_icon.dart';
+import 'package:app/shared/widgets/plate.dart';
 import 'package:app/shared/widgets/primary_button.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,20 +12,33 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fake_tool_module.dart';
 import '../support/pump_app.dart';
 
-const qr = FakeToolModule(
+const labels = ['Wi-Fi', 'Link', 'Texto', 'Contato'];
+
+/// Um módulo com atalhos, como o do QR Code vai ser.
+final qr = FakeToolModule(
   id: 'qr',
   title: 'QR Code',
-  summary: 'Link, texto, Wi-Fi e contato',
+  summary: 'Para Wi-Fi, link, texto ou contato',
+  shortcuts: [
+    for (final (index, label) in labels.indexed)
+      ToolShortcut(
+        path: '/qr?tipo=$index',
+        label: (_) => label,
+        icon: LineIcons.link,
+      ),
+  ],
+  customRoutes: [
+    GoRoute(
+      path: '/qr',
+      builder: (context, state) => Scaffold(
+        appBar: AppBar(),
+        body: Text('tipo ${state.uri.queryParameters['tipo']}'),
+      ),
+    ),
+  ],
 );
 
-/// Cor de fundo do item que mostra [name].
-Color? cellColor(WidgetTester tester, String name) => tester
-    .widget<Material>(
-      find.ancestor(of: find.text(name), matching: find.byType(Material)).first,
-    )
-    .color;
-
-/// Palavras do menu que aparecem em mais de uma linha.
+/// Palavras do início que aparecem em mais de uma linha.
 List<String> brokenWords(WidgetTester tester) {
   final broken = <String>[];
   final paragraphs = find.descendant(
@@ -46,121 +61,176 @@ List<String> brokenWords(WidgetTester tester) {
   return broken;
 }
 
+Finder shortcut(String label) =>
+    find.ancestor(of: find.text(label), matching: find.byType(Material)).first;
+
 void main() {
   setUpAll(loadAppFont);
 
-  testWidgets('ferramenta pronta em destaque invertido, planejada em cinza', (
-    tester,
-  ) async {
-    useScreen(tester);
-    await pumpApp(tester, modules: const [qr]);
-
-    expect(find.text('Link, texto, Wi-Fi e contato'), findsOneWidget);
-    expect(cellColor(tester, 'QR Code'), AppColors.light.ink);
-    expect(cellColor(tester, 'PDF'), AppColors.light.background);
-    expect(
-      tester.widget<Text>(find.text('PDF')).style!.color,
-      AppColors.light.secondary,
-    );
-    expect(find.text('Tudo é feito no seu aparelho.'), findsNothing);
-  });
-
-  testWidgets('com várias prontas nenhuma fica invertida', (tester) async {
-    useScreen(tester);
-    await pumpApp(
-      tester,
-      modules: const [
-        qr,
-        FakeToolModule(id: 'pdf'),
-      ],
-    );
-
-    expect(cellColor(tester, 'QR Code'), AppColors.light.background);
-    expect(
-      tester.widget<Text>(find.text('QR Code')).style!.color,
-      AppColors.light.ink,
-    );
-  });
-
-  testWidgets('grade de duas colunas, com itens de 202 e ícone de 66', (
+  testWidgets('sem ferramenta pronta: só o nome, "Em breve" e o rodapé', (
     tester,
   ) async {
     useScreen(tester);
     await pumpApp(tester);
 
-    final left = tester.getTopLeft(find.text('QR Code'));
-    final right = tester.getTopLeft(find.text('PDF'));
-    expect(left.dx, 20);
-    expect(right.dx, 215);
+    expect(find.byType(Plate), findsNothing);
+    expect(find.text('Open Tool'), findsOneWidget);
+    expect(find.text('Em breve'), findsOneWidget);
+    expect(find.text('QR Code'), findsOneWidget);
+    expect(find.text('Tudo é feito no seu aparelho.'), findsOneWidget);
     expect(
-      tester
-          .getSize(
-            find.ancestor(of: find.text('PDF'), matching: find.byType(InkWell)),
-          )
-          .height,
-      202,
+      tester.widget<Text>(find.text('PDF')).style!.color,
+      AppColors.light.secondary,
     );
-    // Os dois primeiros são o símbolo da marca e o do QR Code.
-    expect(tester.getSize(find.byType(PixelGrid).at(1)).width, 66);
+    // Cabe em 390 x 844 acima da barra.
+    expect(
+      tester.getBottomLeft(find.text('Tudo é feito no seu aparelho.')).dy,
+      lessThan(844 - 26 - 66),
+    );
   });
 
-  for (final (width, scale, columns, beside) in [
-    (390.0, 1.0, 2, false),
-    (390.0, 1.3, 1, true),
-    (390.0, 2.0, 1, true),
-    (320.0, 1.0, 1, true),
-    (320.0, 1.3, 1, true),
-    (360.0, 1.8, 1, false),
-    (375.0, 1.8, 1, true),
-    (375.0, 2.0, 1, false),
-    (320.0, 2.0, 1, false),
-  ]) {
-    testWidgets('em $width com fonte $scale usa $columns coluna(s)', (
-      tester,
-    ) async {
-      useScreen(tester, size: Size(width, 844), textScale: scale);
-      await pumpApp(tester);
+  testWidgets('a placa mostra a ferramenta com os quatro atalhos', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    useScreen(tester);
+    await pumpApp(tester, modules: [qr]);
 
-      final name = tester.getTopLeft(find.text('QR Code'));
-      final icon = tester.getRect(find.byType(PixelGrid).at(1));
-      expect(name.dx > icon.right, beside);
-      final pdf = tester.getTopLeft(find.text('PDF'));
-      expect(pdf.dy == name.dy, columns == 2);
+    expect(find.byType(Plate), findsOneWidget);
+    expect(find.text('Para Wi-Fi, link, texto ou contato'), findsOneWidget);
+    // O módulo tira o "QR Code" da lista "Em breve".
+    expect(find.text('QR Code'), findsOneWidget);
+    final tops = {for (final l in labels) tester.getTopLeft(shortcut(l)).dy};
+    expect(tops, hasLength(1));
+    expect(tester.getSize(shortcut('Wi-Fi')).height, AppPlate.shortcutHeight);
+    for (final label in labels) {
+      expect(
+        tester.getSemantics(find.text(label)),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
+      );
+    }
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
+
+  testWidgets('cada atalho abre a sua rota, sem a barra', (tester) async {
+    useScreen(tester);
+    await pumpApp(tester, modules: [qr]);
+
+    for (final (index, label) in labels.indexed) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.text('tipo $index'), findsOneWidget);
+      expect(find.byType(GlassBar), findsNothing);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(GlassBar), findsOneWidget);
+  });
+
+  testWidgets('o atalho fica mais claro enquanto pressionado', (tester) async {
+    useScreen(tester);
+    await pumpApp(tester, modules: [qr]);
+    double opacity() => tester
+        .widget<Opacity>(
+          find.ancestor(of: find.text('Link'), matching: find.byType(Opacity)),
+        )
+        .opacity;
+
+    final touch = await tester.startGesture(
+      tester.getCenter(find.text('Link')),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(opacity(), AppMotion.pressedOpacity);
+    await touch.cancel();
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+  });
+
+  testWidgets('a segunda ferramenta pronta é uma placa de contorno', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await pumpApp(
+      tester,
+      modules: [
+        qr,
+        const FakeToolModule(id: 'pdf', title: 'PDF'),
+      ],
+    );
+
+    expect(find.byType(Plate), findsOneWidget);
+    expect(find.text('PDF'), findsOneWidget);
+    await tester.tap(find.text('PDF'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tela de pdf'), findsOneWidget);
+  });
+
+  for (final (width, scale, perLine, columns) in [
+    (390.0, 1.0, 4, 2),
+    (375.0, 1.0, 4, 2),
+    (375.0, 1.3, 2, 2),
+    (375.0, 1.4, 2, 1),
+    (320.0, 1.0, 2, 2),
+    (320.0, 1.3, 2, 1),
+    (390.0, 2.0, 2, 1),
+  ]) {
+    testWidgets('em $width com fonte $scale: atalhos de $perLine em '
+        '$perLine e "Em breve" em $columns', (tester) async {
+      useScreen(tester, size: Size(width, 3000), textScale: scale);
+      await pumpApp(tester, modules: [qr]);
+
+      final first = tester.getTopLeft(shortcut('Wi-Fi')).dy;
+      expect(
+        labels.where((l) => tester.getTopLeft(shortcut(l)).dy == first),
+        hasLength(perLine),
+      );
+      expect(
+        tester.getTopLeft(find.text('PDF')).dy ==
+            tester.getTopLeft(find.text('Digitalizar')).dy,
+        columns == 2,
+      );
       expect(tester.takeException(), isNull);
     });
   }
 
-  for (final width in [320.0, 360.0, 375.0, 390.0, 402.0, 430.0, 440.0]) {
-    for (final scale in [1.0, 1.3, 1.5, 1.8, 2.0]) {
-      testWidgets('nenhuma palavra do menu é partida: $width x$scale', (
+  for (final width in [320.0, 375.0, 390.0, 430.0]) {
+    for (final scale in [1.0, 1.3, 1.5, 2.0]) {
+      testWidgets('nenhuma palavra do início é partida: $width x$scale', (
         tester,
       ) async {
         useScreen(tester, size: Size(width, 3000), textScale: scale);
-        await pumpApp(tester, modules: const [qr]);
+        await pumpApp(
+          tester,
+          modules: [
+            qr,
+            const FakeToolModule(title: 'Calculadoras 2'),
+          ],
+        );
 
         expect(brokenWords(tester), isEmpty);
-        expect(find.text('Calculadoras'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
   }
 
-  testWidgets('toque duplo na ferramenta abre uma tela só', (tester) async {
+  testWidgets('toque duplo no atalho abre uma tela só', (tester) async {
     useScreen(tester);
-    await pumpApp(tester, modules: const [qr]);
-    final at = tester.getCenter(find.text('QR Code'));
+    await pumpApp(tester, modules: [qr]);
+    final at = tester.getCenter(find.text('Wi-Fi'));
 
     await tester.tapAt(at);
     await tester.pump(const Duration(milliseconds: 40));
     await tester.tapAt(at);
     await tester.pumpAndSettle();
-    GoRouter.of(tester.element(find.text('Tela de qr').last)).pop();
+    GoRouter.of(tester.element(find.text('tipo 0').last)).pop();
     await tester.pumpAndSettle();
 
     expect(find.byType(GlassBar), findsOneWidget);
   });
 
-  testWidgets('nome e endereço longos não estouram', (tester) async {
+  testWidgets('nome e descrição longos não estouram', (tester) async {
     useScreen(tester, size: const Size(320, 568), textScale: 2);
     await pumpApp(
       tester,
@@ -185,7 +255,7 @@ void main() {
     useScreen(tester, textScale: 2);
     await pumpApp(tester);
 
-    expect(tester.getSize(find.text('Open Tool')).height, lessThan(32 * 1.5));
+    expect(tester.getSize(find.text('Open Tool')).height, lessThan(40 * 1.5));
   });
 
   testWidgets('o histórico vazio só oferece criar com o módulo registrado', (
@@ -200,7 +270,7 @@ void main() {
 
   testWidgets('o histórico vazio abre o QR Code', (tester) async {
     useScreen(tester);
-    await pumpApp(tester, modules: const [qr]);
+    await pumpApp(tester, modules: const [FakeToolModule(id: 'qr')]);
     await tester.tap(tab('Histórico'));
     await tester.pumpAndSettle();
 

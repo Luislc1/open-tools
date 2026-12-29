@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
+import '../../../../shared/widgets/labeled_field.dart';
 import '../../../../shared/widgets/line_icon.dart';
 import '../../domain/qr_content.dart';
 
@@ -20,7 +21,6 @@ class SecurityField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final stacked = AppTextScale.of(context) >= AppTextScale.stackedLabel;
     String name(WifiSecurity security) => switch (security) {
       WifiSecurity.wpa => l10n.qrSecurityWpa,
       WifiSecurity.wep => l10n.qrSecurityWep,
@@ -29,7 +29,7 @@ class SecurityField extends StatelessWidget {
 
     final label = Text(
       l10n.qrFieldSecurity,
-      style: AppText.body.copyWith(color: colors.secondary),
+      style: AppText.support.copyWith(color: colors.secondary),
     );
     final chosen = Row(
       children: [
@@ -39,7 +39,7 @@ class SecurityField extends StatelessWidget {
             style: AppText.bodyStrong.copyWith(color: colors.ink),
           ),
         ),
-        const LineIcon(LineIcons.down),
+        const LineIcon(LineIcons.down, size: 20),
       ],
     );
 
@@ -51,6 +51,7 @@ class SecurityField extends StatelessWidget {
         padding: const WidgetStatePropertyAll(EdgeInsets.zero),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.control),
             side: BorderSide(
               color: colors.control,
               width: AppSizes.controlBorder,
@@ -85,31 +86,24 @@ class SecurityField extends StatelessWidget {
           button: true,
           child: InkWell(
             onTap: () => menu.isOpen ? menu.close() : menu.open(),
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: AppSizes.fieldHeight,
-              ),
-              alignment: Alignment.center,
-              padding: stacked ? const EdgeInsets.fromLTRB(0, 10, 0, 14) : null,
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: colors.control,
-                    width: AppSizes.controlBorder,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                label,
+                const SizedBox(height: 4),
+                Container(
+                  constraints: const BoxConstraints(
+                    minHeight: AppSizes.fieldHeight,
                   ),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: fieldBorder(context),
+                  child: chosen,
                 ),
-              ),
-              child: stacked
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [label, const SizedBox(height: 10), chosen],
-                    )
-                  : Row(
-                      children: [
-                        SizedBox(width: AppSizes.fieldLabelWidth, child: label),
-                        Expanded(child: chosen),
-                      ],
-                    ),
+              ],
             ),
           ),
         ),

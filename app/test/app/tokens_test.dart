@@ -1,8 +1,10 @@
-// tokens.dart contra docs/design/tokens.json, a fonte dos valores.
+// tokens.dart e os ícones contra docs/design, a fonte dos valores.
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app/core/module/tool_module.dart';
 import 'package:app/shared/theme/tokens.dart';
+import 'package:app/shared/widgets/line_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,32 +32,80 @@ Color css(String v) {
 const styles = {
   'titulo': AppText.title,
   'marca': AppText.brand,
+  'placa': AppText.plate,
+  'cabecalho': AppText.header,
   'destaque': AppText.headline,
   'ferramenta': AppText.tool,
   'botao': AppText.button,
+  'item': AppText.item,
   'corpo': AppText.body,
   'corpoForte': AppText.bodyStrong,
-  'cabecalho': AppText.header,
+  'atalho': AppText.shortcut,
   'apoio': AppText.support,
-  'legenda': AppText.caption,
   'barra': AppText.bar,
-  'barraAtual': AppText.barSelected,
 };
 
+/// Os elementos de um SVG de ícone, na forma comparável.
+List<String> svgParts(String svg) => [
+  for (final match in RegExp(r'<(path|circle|rect) ([^>]*)/>').allMatches(svg))
+    () {
+      final a = {
+        for (final m in RegExp(r'([\w-]+)="([^"]*)"').allMatches(match[2]!))
+          m[1]!: m[2]!,
+      };
+      double n(String k) => double.parse(a[k]!);
+      final filled = a['fill'] == 'currentColor';
+      return switch (match[1]) {
+        'path' => 'path ${a['d']} $filled',
+        'circle' => 'circle ${n('cx')} ${n('cy')} ${n('r')} $filled',
+        _ => 'rect ${n('x')} ${n('y')} ${n('width')} ${n('height')} ${n('rx')}',
+      };
+    }(),
+];
+
+List<String> codeParts(ToolIcon icon) => [
+  for (final part in icon.parts)
+    switch (part) {
+      IconPath() => 'path ${part.data} ${part.filled}',
+      IconCircle() =>
+        'circle ${part.x} ${part.y} ${part.radius} ${part.filled}',
+      IconRect() =>
+        'rect ${part.x} ${part.y} ${part.width} ${part.height} ${part.radius}',
+    },
+];
+
 void main() {
+  test('o desenho anterior saiu do arquivo', () {
+    expect(json.keys, isNot(contains('placaDeBalcao')));
+    expect(json.keys, isNot(contains('espacamento')));
+    expect(jsonEncode(json), isNot(contains('Schibsted')));
+  });
+
   test('cores', () {
     for (final (name, c) in [
       ('branco', AppColors.light),
       ('preto', AppColors.dark),
     ]) {
       final t = json['temas'][name] as Map<String, dynamic>;
-      final cores = t['cores'];
-      expect(c.background, css(cores['fundo']));
-      expect(c.ink, css(cores['tinta']));
-      expect(c.secondary, css(cores['secundaria']));
-      expect(c.line, css(cores['linha']));
-      expect(c.control, css(cores['controle']));
-      expect(c.error, css(cores['erro']));
+      final cores = t['cores'] as Map<String, dynamic>;
+      expect(
+        {
+          'fundo': c.background,
+          'tinta': c.ink,
+          'secundaria': c.secondary,
+          'linha': c.line,
+          'controle': c.control,
+          'leve': c.soft,
+          'erro': c.error,
+          'placa': c.plate,
+          'sobrePlaca': c.onPlate,
+          'atalho': c.shortcut,
+          'sobreAtalho': c.onShortcut,
+          'desligado': c.disabled,
+        },
+        cores.map((k, v) => MapEntry(k, css(v as String))),
+        reason: name,
+      );
       for (final (g, v) in [
         (c.glass, t['vidro']),
         (c.opaqueBar, t['vidro']['opaca']),
@@ -63,6 +113,7 @@ void main() {
         expect(g.tint, css(v['tinta'] ?? v['fundo']), reason: name);
         expect(g.border, css(v['borda']), reason: name);
         expect(g.selected, css(v['itemAtual']), reason: name);
+        expect(g.onSelected, css(v['sobreItemAtual']), reason: name);
         final s = v['sombra'] as List;
         expect(g.shadows.length, s.length);
         for (var i = 0; i < s.length; i++) {
@@ -79,8 +130,10 @@ void main() {
 
   test('tipografia', () {
     final e = json['tipografia']['estilos'] as Map<String, dynamic>;
+    expect(styles.keys, unorderedEquals(e.keys));
     for (final MapEntry(:key, :value) in styles.entries) {
       final t = e[key];
+      expect(value.fontFamily, t['familia'], reason: key);
       expect(value.fontSize, t['tamanho'], reason: key);
       expect(value.fontWeight!.value, t['peso'], reason: key);
       expect(value.height, t['alturaLinha'], reason: key);
@@ -92,8 +145,157 @@ void main() {
     }
   });
 
-  test('vidro, ícones e medidas', () {
-    final m = json['medidas'];
+  test('raios, bordas, placa, medidas e movimento', () {
+    final r = json['raios'], b = json['bordas'], p = json['placa'];
+    final m = json['medidas'], bar = m['barra'];
+    expect(
+      [
+        AppRadii.plate,
+        AppRadii.thread,
+        AppRadii.control,
+        AppRadii.swatch,
+        AppBarGlass.radius,
+        AppBarGlass.itemRadius,
+      ],
+      [
+        r['placa'],
+        r['filete'],
+        r['controle'],
+        r['amostra'],
+        r['barra'],
+        r['itemBarra'],
+      ],
+    );
+    expect(
+      [
+        AppSizes.controlBorder,
+        AppSizes.currentBorder,
+        AppSizes.errorBorder,
+        AppSizes.outlineBorder,
+        AppSizes.divider,
+        AppPlate.threadStroke,
+        AppSizes.iconStroke,
+      ],
+      [
+        b['controle'],
+        b['controleAtual'],
+        b['controleComErro'],
+        b['botaoContorno'],
+        b['divisoria'],
+        b['filete'],
+        b['tracoIcone'],
+      ],
+    );
+    expect(
+      [
+        AppPlate.padding.top,
+        AppPlate.padding.left,
+        AppPlate.padding.right,
+        AppPlate.padding.bottom,
+        AppPlate.threadInset,
+        AppPlate.holeDiameter,
+        AppPlate.holeStroke,
+        AppPlate.holeGap,
+        AppPlate.shortcutHeight,
+        AppPlate.shortcutGap,
+        AppSizes.icon,
+        AppPlate.headerHeight,
+        AppPlate.outlineMinHeight,
+        AppPlate.outlinePadding,
+        AppPlate.outlineGap,
+      ],
+      [
+        p['margemInterna']['topo'],
+        p['margemInterna']['lados'],
+        p['margemInterna']['lados'],
+        p['margemInterna']['base'],
+        p['fileteDaBorda'],
+        p['furo']['diametro'],
+        p['furo']['traco'],
+        p['furo']['folga'],
+        p['atalho']['altura'],
+        p['atalho']['entre'],
+        p['atalho']['icone'],
+        60,
+        p['deContorno']['alturaMinima'],
+        p['deContorno']['margemInterna'],
+        p['deContorno']['entre'],
+      ],
+    );
+    expect(
+      [
+        AppSizes.minTouch,
+        AppSizes.screenMargin,
+        AppSizes.fieldHeight,
+        AppSizes.choiceHeight,
+        AppSizes.iconChoiceHeight,
+        AppSizes.choiceGap,
+        AppSizes.fieldGap,
+        AppSizes.buttonHeight,
+        AppSizes.listRowHeight,
+        AppSizes.comingSoonHeight,
+        AppSizes.channelRow,
+        AppSizes.channelTrack,
+        AppSizes.channelThumb,
+        AppSizes.colorSwatch,
+        AppSizes.qrPreviewMax,
+        AppSizes.largeIcon,
+      ],
+      [
+        m['toqueMinimo'],
+        m['margemTela'],
+        m['campo'],
+        m['opcao'],
+        m['tipo'],
+        m['entreOpcoes'],
+        m['entreCampos'],
+        m['botao'],
+        m['linhaPerfil'],
+        m['itemEmBreve'],
+        m['canalRgb'],
+        m['trilhoCanal'],
+        m['cursorCanal'],
+        m['amostraNoHex'],
+        m['qr']['previaMaxima'],
+        json['fonteAmpliada']['iconeGrande'],
+      ],
+    );
+    expect(
+      [
+        AppBarGlass.height,
+        AppBarGlass.itemHeight,
+        AppBarGlass.sideMargin,
+        AppBarGlass.narrowSideMargin,
+        AppBarGlass.padding,
+        AppBarGlass.icon,
+        AppBarGlass.iconGap,
+        AppBarGlass.scrollSlack,
+        AppBarGlass.largeTextScrollSlack,
+      ],
+      [
+        bar['altura'],
+        bar['altoItem'],
+        bar['margemLateral'],
+        bar['margemLateralFonteGrande'],
+        bar['margemInterna'],
+        bar['icone'],
+        bar['entreIconeERotulo'],
+        m['fimDaRolagemComBarra'],
+        m['fimDaRolagemComBarraFonteGrande'],
+      ],
+    );
+    final motion = json['movimento'];
+    expect(AppMotion.pressedOpacity, motion['toque']['opacidade']);
+    expect(AppMotion.progressSteps, motion['progresso']['passos']);
+    expect(
+      AppMotion.progressCycle.inMilliseconds,
+      motion['progresso']['ciclo'],
+    );
+    expect(AppTextScale.max, json['fonteAmpliada']['escalaMaxima']);
+    expect(AppTextScale.large, json['fonteAmpliada']['grande']);
+  });
+
+  test('vidro', () {
     expect(AppBarGlass.saturation, [
       for (final row in json['vidro']['matrizSaturacao'] as List) ...[
         ...row as List,
@@ -107,65 +309,43 @@ void main() {
       0,
     ]);
     expect(AppBarGlass.blurSigma, json['vidro']['desfoqueSigma']);
-    expect(
-      [
-        AppBarGlass.height,
-        AppBarGlass.itemHeight,
-        AppBarGlass.sideMargin,
-        AppBarGlass.padding,
-        AppBarGlass.icon,
-        AppBarGlass.iconGap,
-      ],
-      [
-        m['barra']['altura'],
-        m['barra']['altoItem'],
-        m['barra']['margemLateral'],
-        m['barra']['margemInterna'],
-        m['barra']['icone'],
-        m['barra']['entreIconeERotulo'],
-      ],
-    );
-    expect(
-      [
-        AppSizes.minTouch,
-        AppSizes.toolHeaderHeight,
-        AppSizes.menuHeaderHeight,
-        AppSizes.menuItemHeight,
-        AppSizes.menuIcon,
-        AppSizes.fieldHeight,
-        AppSizes.fieldLabelWidth,
-        AppSizes.shortFieldLabelWidth,
-        AppSizes.buttonHeight,
-        AppSizes.tabHeight,
-        AppSizes.listRowHeight,
-      ],
-      [
-        m['toqueMinimo'],
-        m['cabecalhoFerramenta'],
-        m['cabecalhoMenu'],
-        m['itemMenu'],
-        m['iconeMenu'],
-        m['campo'],
-        m['larguraRotuloCampo'],
-        m['larguraRotuloEndereco'],
-        m['botao'],
-        m['aba'],
-        m['linhaPerfil'],
-      ],
-    );
-    final icons = json['icones'];
-    for (final (k, v) in [
-      ('simbolo', AppGrids.symbol),
-      ('qr-code', AppGrids.qrCode),
-      ('pdf', AppGrids.pdf),
-      ('digitalizar', AppGrids.scanner),
-      ('imagens', AppGrids.image),
-      ('converter-arquivos', AppGrids.converter),
-      ('audio-e-video', AppGrids.media),
-      ('textos', AppGrids.text),
-      ('calculadoras', AppGrids.calculator),
-    ]) {
-      expect(v, icons[k], reason: k);
-    }
   });
+
+  for (final (file, icon) in [
+    ('abrir', LineIcons.forward),
+    ('alerta', LineIcons.alert),
+    ('audio-e-video', LineIcons.media),
+    ('calculadoras', LineIcons.calculator),
+    ('certo', LineIcons.ok),
+    ('contato', LineIcons.contact),
+    ('converter', LineIcons.converter),
+    ('digitalizar', LineIcons.scanner),
+    ('historico', LineIcons.history),
+    ('imagens', LineIcons.image),
+    ('informacao', LineIcons.info),
+    ('link', LineIcons.link),
+    ('mais', LineIcons.plus),
+    ('menu', LineIcons.menu),
+    ('pdf', LineIcons.pdf),
+    ('perfil', LineIcons.profile),
+    ('qr-code', LineIcons.qrCode),
+    ('texto', LineIcons.text),
+    ('textos', LineIcons.texts),
+    ('visto', LineIcons.check),
+    ('voltar', LineIcons.back),
+    ('wifi', LineIcons.wifi),
+  ]) {
+    test('o ícone $file é o do desenho e pode ser desenhado', () {
+      final svg = File('../docs/design/icones/$file.svg').readAsStringSync();
+
+      expect(codeParts(icon), svgParts(svg));
+      for (final part in icon.parts.whereType<IconPath>()) {
+        final bounds = iconPathFrom(part.data).getBounds();
+        expect(bounds.left, greaterThanOrEqualTo(0));
+        expect(bounds.top, greaterThanOrEqualTo(0));
+        expect(bounds.right, lessThanOrEqualTo(ToolIcon.size));
+        expect(bounds.bottom, lessThanOrEqualTo(ToolIcon.size));
+      }
+    });
+  }
 }

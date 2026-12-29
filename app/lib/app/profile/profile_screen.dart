@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../shared/theme/tokens.dart';
+import '../../shared/widgets/plate.dart';
 import '../../shared/widgets/scaled_text.dart';
 import '../../shared/widgets/tab_title.dart';
 
@@ -19,35 +20,32 @@ class ProfileScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(
             0,
-            AppSizes.topTabTitle,
+            AppSizes.topContent,
             0,
             MediaQuery.paddingOf(context).bottom,
           ),
           children: [
             TabTitle(l10n.tabProfile),
-            Container(
-              margin: const EdgeInsets.fromLTRB(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
                 AppSizes.screenMargin,
-                18,
+                12,
                 AppSizes.screenMargin,
                 0,
               ),
-              padding: const EdgeInsets.all(AppSizes.screenMargin),
-              color: colors.ink,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ScaledText(
-                    l10n.profileCardTitle,
-                    style: AppText.headline.copyWith(color: colors.background),
-                    maxScale: AppTextScale.large,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.profileCardMessage,
-                    style: AppText.support.copyWith(color: colors.background),
-                  ),
-                ],
+              child: Plate(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ScaledText(
+                      l10n.profileCardTitle,
+                      style: AppText.plate,
+                      maxScale: AppTextScale.large,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(l10n.profileCardMessage),
+                  ],
+                ),
               ),
             ),
             Padding(

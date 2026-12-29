@@ -4,20 +4,18 @@ import 'dart:ui';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/module/tool_module.dart';
 import '../../shared/theme/tokens.dart';
 import '../../shared/widgets/line_icon.dart';
 
 /// Um item da barra.
 final class GlassBarItem {
-  const GlassBarItem({
-    required this.label,
-    required this.icon,
-    this.fillsWhenSelected = false,
-  });
+  const GlassBarItem({required this.label, required this.icon});
 
   final String label;
-  final LineIcons icon;
-  final bool fillsWhenSelected;
+
+  /// Fica cheio no item atual.
+  final ToolIcon icon;
 }
 
 /// A barra de navegação de vidro, que flutua sobre o conteúdo. Com "Aumentar
@@ -76,7 +74,8 @@ class GlassBar extends StatelessWidget {
                 child: _Item(
                   item,
                   selected: index == selected,
-                  background: glass.selected,
+                  marker: glass.selected,
+                  onMarker: glass.onSelected,
                   onTap: () => onSelected(index),
                 ),
               ),
@@ -130,27 +129,29 @@ class _Item extends StatelessWidget {
   const _Item(
     this.item, {
     required this.selected,
-    required this.background,
+    required this.marker,
+    required this.onMarker,
     required this.onTap,
   });
 
   final GlassBarItem item;
   final bool selected;
-  final Color background;
+  final Color marker;
+  final Color onMarker;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppBarGlass.itemRadius);
-    final style = (selected ? AppText.barSelected : AppText.bar).copyWith(
-      color: context.colors.ink,
+    final style = AppText.bar.copyWith(
+      color: selected ? onMarker : context.colors.ink,
     );
     return MergeSemantics(
       child: Semantics(
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? background : Colors.transparent,
+          color: selected ? marker : Colors.transparent,
           borderRadius: radius,
           child: InkWell(
             onTap: onTap,
@@ -166,14 +167,21 @@ class _Item extends StatelessWidget {
                   LineIcon(
                     item.icon,
                     color: style.color,
-                    filled: selected && item.fillsWhenSelected,
+                    size: AppBarGlass.icon,
+                    fill: selected ? marker : null,
                   ),
                   // Em tela estreita com fonte grande, o rótulo passa um pouco
                   // do item, centralizado, em vez de encolher ou ser cortado.
                   OverflowBox(
                     maxWidth: double.infinity,
                     fit: OverflowBoxFit.deferToChild,
-                    child: Text(item.label, style: style, maxLines: 1),
+                    child: Text(
+                      item.label,
+                      style: style,
+                      maxLines: 1,
+                      textScaler: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: AppTextScale.large),
+                    ),
                   ),
                 ],
               ),

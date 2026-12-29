@@ -254,14 +254,8 @@ abstract class AppLocalizations {
   /// No description provided for @qrFieldNetwork.
   ///
   /// In pt, this message translates to:
-  /// **'Rede'**
-  String get qrFieldNetwork;
-
-  /// No description provided for @qrFieldNetworkHint.
-  ///
-  /// In pt, this message translates to:
   /// **'Nome da rede'**
-  String get qrFieldNetworkHint;
+  String get qrFieldNetwork;
 
   /// No description provided for @qrFieldPassword.
   ///
@@ -388,6 +382,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sem prévia'**
   String get qrPreviewNone;
+
+  /// No description provided for @qrPreviewEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código aparece aqui'**
+  String get qrPreviewEmpty;
 
   /// No description provided for @qrPreviewLink.
   ///

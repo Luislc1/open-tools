@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/theme/tokens.dart';
 
-/// Cursor de um canal de 0 a 255: trilho fino e cursor quadrado, como no
-/// desenho.
+/// Cursor de um canal de 0 a 255: trilho redondo e cursor em anel.
 class ChannelSlider extends StatelessWidget {
   const ChannelSlider({
     super.key,
@@ -37,8 +36,11 @@ class ChannelSlider extends StatelessWidget {
                 trackShape: const _LineTrack(),
                 activeTrackColor: colors.control,
                 inactiveTrackColor: colors.control,
-                thumbShape: const _SquareThumb(),
+                thumbShape: const _RingThumb(),
                 thumbColor: colors.ink,
+                disabledThumbColor: colors.background,
+                // O miolo do anel.
+                secondaryActiveTrackColor: colors.background,
                 overlayShape: SliderComponentShape.noOverlay,
                 padding: EdgeInsets.zero,
               ),
@@ -73,20 +75,25 @@ class _LineTrack extends RectangularSliderTrackShape {
     bool isDiscrete = false,
     bool isEnabled = false,
   }) {
-    context.canvas.drawRect(
-      Rect.fromLTWH(
-        offset.dx,
-        offset.dy + (parentBox.size.height - AppSizes.channelTrack) / 2,
-        parentBox.size.width,
-        AppSizes.channelTrack,
+    context.canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          offset.dx,
+          offset.dy + (parentBox.size.height - AppSizes.channelTrack) / 2,
+          parentBox.size.width,
+          AppSizes.channelTrack,
+        ),
+        const Radius.circular(AppSizes.channelTrack / 2),
       ),
       Paint()..color = sliderTheme.activeTrackColor!,
     );
   }
 }
 
-class _SquareThumb extends SliderComponentShape {
-  const _SquareThumb();
+class _RingThumb extends SliderComponentShape {
+  const _RingThumb();
+
+  static const _border = 3.0;
 
   @override
   Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
@@ -107,13 +114,13 @@ class _SquareThumb extends SliderComponentShape {
     required double textScaleFactor,
     required Size sizeWithOverflow,
   }) {
-    context.canvas.drawRect(
-      Rect.fromCenter(
-        center: center,
-        width: AppSizes.channelThumb,
-        height: AppSizes.channelThumb,
-      ),
-      Paint()..color = sliderTheme.thumbColor!,
-    );
+    const radius = AppSizes.channelThumb / 2;
+    context.canvas
+      ..drawCircle(center, radius, Paint()..color = sliderTheme.thumbColor!)
+      ..drawCircle(
+        center,
+        radius - _border,
+        Paint()..color = sliderTheme.secondaryActiveTrackColor!,
+      );
   }
 }

@@ -90,6 +90,8 @@ void main() {
     );
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(Slider).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(Slider).last);
     await tester.pumpAndSettle();
 

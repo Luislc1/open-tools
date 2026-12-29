@@ -24,7 +24,7 @@ class HistoryScreen extends StatelessWidget {
         bottom: false,
         child: ListView(
           padding: EdgeInsets.only(
-            top: AppSizes.topTabTitle,
+            top: AppSizes.topContent,
             bottom: MediaQuery.paddingOf(context).bottom,
           ),
           children: [

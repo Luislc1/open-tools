@@ -10,7 +10,7 @@ import 'package:app/features/qr_generator/presentation/preview/qr_preview.dart';
 import 'package:app/l10n/app_localizations.dart';
 import 'package:app/shared/widgets/labeled_field.dart';
 import 'package:app/shared/widgets/primary_button.dart';
-import 'package:app/shared/widgets/text_tabs.dart';
+import 'package:app/shared/widgets/choice_group.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -64,7 +64,7 @@ Future<void> enter(WidgetTester tester, String label, String text) async {
 
 Future<void> selectTab(WidgetTester tester, String label) async {
   final tab = find.descendant(
-    of: find.byType(TextTabs),
+    of: find.byType(ChoiceGroup),
     matching: find.text(label),
   );
   await tester.ensureVisible(tab);

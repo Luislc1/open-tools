@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 import 'line_icon.dart';
 
-/// Linha de lista, separada por uma linha em cima: rótulo, valor opcional e,
+/// Linha de lista, separada por uma linha embaixo: rótulo, valor opcional e,
 /// quando abre outra tela, a seta.
 class ListRow extends StatelessWidget {
   const ListRow({
@@ -43,7 +43,7 @@ class ListRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               border: Border(
-                top: BorderSide(color: colors.line, width: AppSizes.divider),
+                bottom: BorderSide(color: colors.line, width: AppSizes.divider),
               ),
             ),
             child: Row(
@@ -62,7 +62,11 @@ class ListRow extends StatelessWidget {
                 if (trailing != null) ...[const SizedBox(width: 16), trailing!],
                 if (opens) ...[
                   const SizedBox(width: 16),
-                  LineIcon(LineIcons.forward, color: colors.secondary),
+                  LineIcon(
+                    LineIcons.forward,
+                    color: colors.secondary,
+                    size: 20,
+                  ),
                 ],
               ],
             ),

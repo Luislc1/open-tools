@@ -11,9 +11,16 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Carrega a fonte do app. Sem isso os testes desenham com a fonte de teste.
 Future<void> loadAppFont() async {
-  final loader = FontLoader(AppText.family)
-    ..addFont(rootBundle.load('assets/fonts/SchibstedGrotesk-wght.ttf'));
-  await loader.load();
+  for (final (family, files) in [
+    (AppText.family, ['Barlow-Regular', 'Barlow-SemiBold']),
+    (AppText.condensed, ['BarlowCondensed-Bold']),
+  ]) {
+    final loader = FontLoader(family);
+    for (final file in files) {
+      loader.addFont(rootBundle.load('assets/fonts/$file.ttf'));
+    }
+    await loader.load();
+  }
 }
 
 /// Ajusta a tela simulada e desfaz no fim do teste.

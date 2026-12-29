@@ -41,13 +41,23 @@ class ToolCatalog {
       if (!ids.add(id)) {
         throw ArgumentError.value(id, 'id', 'Identificador repetido');
       }
-      if (!_isValidGrid(module.icon.rows)) {
-        throw ArgumentError.value(
-          module.icon.rows,
-          'icon',
-          'O ícone de "$id" deve ter ${ToolIcon.size} linhas de '
-              '${ToolIcon.size} caracteres "#" ou "."',
-        );
+      for (final icon in [
+        module.icon,
+        ...module.shortcuts.map((s) => s.icon),
+      ]) {
+        if (icon.parts.isEmpty) {
+          throw ArgumentError.value(icon, 'icon', 'Ícone vazio em "$id"');
+        }
+      }
+      for (final shortcut in module.shortcuts) {
+        final path = Uri.parse(shortcut.path).path;
+        if (path != module.path && !path.startsWith('${module.path}/')) {
+          throw ArgumentError.value(
+            shortcut.path,
+            'shortcuts',
+            'Os atalhos de "$id" devem ficar sob ${module.path}',
+          );
+        }
       }
       final paths = _topPaths(module.routes).toList();
       if (!paths.contains(module.path) ||
@@ -62,11 +72,6 @@ class ToolCatalog {
       }
     }
   }
-
-  static final _gridRow = RegExp('^[#.]{${ToolIcon.size}}\$');
-
-  static bool _isValidGrid(List<String> rows) =>
-      rows.length == ToolIcon.size && rows.every(_gridRow.hasMatch);
 
   static Iterable<String> _topPaths(List<RouteBase> routes) sync* {
     for (final route in routes) {

@@ -18,16 +18,19 @@ class TabTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenMargin),
-      child: _TitleRow(
-        title: Semantics(
-          header: true,
-          child: ScaledText(
-            title,
-            style: AppText.title,
-            maxScale: AppTextScale.large,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+        child: _TitleRow(
+          title: Semantics(
+            header: true,
+            child: ScaledText(
+              title,
+              style: AppText.title,
+              maxScale: AppTextScale.large,
+            ),
           ),
+          action: action,
         ),
-        action: action,
       ),
     );
   }

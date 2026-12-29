@@ -32,9 +32,9 @@ ThemeData buildAppTheme(Brightness brightness) {
       bodyLarge: AppText.body.copyWith(color: colors.ink),
       bodyMedium: AppText.body.copyWith(color: colors.ink),
     ),
-    // O desenho não tem ondulação; o toque só escurece a área.
+    // O desenho não tem ondulação.
     splashFactory: NoSplash.splashFactory,
-    highlightColor: colors.glass.selected,
+    highlightColor: colors.ink.withValues(alpha: 0.08),
     dividerTheme: DividerThemeData(
       color: colors.line,
       thickness: AppSizes.divider,
@@ -44,7 +44,9 @@ ThemeData buildAppTheme(Brightness brightness) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: colors.ink,
-        textStyle: AppText.body.copyWith(decoration: TextDecoration.underline),
+        textStyle: AppText.bodyStrong.copyWith(
+          decoration: TextDecoration.underline,
+        ),
         padding: EdgeInsets.zero,
         minimumSize: const Size.square(AppSizes.minTouch),
         shape: const RoundedRectangleBorder(),

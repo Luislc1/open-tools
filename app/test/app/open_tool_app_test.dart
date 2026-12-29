@@ -6,42 +6,29 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fake_tool_module.dart';
 import '../support/pump_app.dart';
 
-/// O item do menu que mostra [name].
-Finder cell(String name) =>
-    find.ancestor(of: find.text(name), matching: find.byType(InkWell));
-
-bool opens(WidgetTester tester, String name) =>
-    tester.widget<InkWell>(cell(name)).onTap != null;
-
 void main() {
-  testWidgets('menu sem módulos lista as planejadas, que não abrem', (
+  testWidgets('início sem módulos lista as planejadas, que não abrem', (
     tester,
   ) async {
     useScreen(tester);
     await pumpApp(tester);
 
-    expect(opens(tester, 'QR Code'), isFalse);
+    expect(find.text('Em breve'), findsOneWidget);
     expect(
-      find.descendant(of: cell('QR Code'), matching: find.text('Em breve')),
-      findsOneWidget,
+      find.ancestor(of: find.text('QR Code'), matching: find.byType(InkWell)),
+      findsNothing,
     );
-
     await tester.tap(find.text('QR Code'));
     await tester.pumpAndSettle();
     expect(find.byType(GlassBar), findsOneWidget);
     expect(find.text('Open Tool'), findsOneWidget);
   });
 
-  testWidgets('módulo registrado aparece primeiro e abre sem a barra', (
+  testWidgets('módulo registrado vira a placa e abre sem a barra', (
     tester,
   ) async {
     await pumpApp(tester, modules: const [FakeToolModule()]);
-
     final tile = find.text('Ferramenta de teste');
-    final first = tester.getTopLeft(cell('Ferramenta de teste'));
-    final second = tester.getTopLeft(cell('QR Code'));
-    expect(first.dy, second.dy);
-    expect(first.dx, lessThan(second.dx));
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
@@ -61,7 +48,9 @@ void main() {
     );
 
     expect(find.text('QR Code'), findsOneWidget);
-    expect(opens(tester, 'QR Code'), isTrue);
+    await tester.tap(find.text('QR Code'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tela de qr'), findsOneWidget);
   });
 
   testWidgets('as abas trocam a tela e indicam a atual', (tester) async {
@@ -147,7 +136,7 @@ void main() {
     expect(find.text('reabrir'), findsOneWidget);
   });
 
-  testWidgets('planejada é anunciada como desativada e sem ação', (
+  testWidgets('planejada não é botão, e "Em breve" é um título', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -155,13 +144,11 @@ void main() {
 
     expect(
       tester.getSemantics(find.text('QR Code')),
-      isSemantics(
-        label: 'QR Code\nEm breve',
-        isButton: true,
-        hasEnabledState: true,
-        isEnabled: false,
-        hasTapAction: false,
-      ),
+      isSemantics(label: 'QR Code', isButton: false, hasTapAction: false),
+    );
+    expect(
+      tester.getSemantics(find.text('Em breve')),
+      isSemantics(label: 'Em breve', isHeader: true),
     );
     handle.dispose();
   });
