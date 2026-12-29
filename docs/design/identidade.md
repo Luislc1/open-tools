@@ -9,7 +9,7 @@ Direção **Placa de balcão**, aprovada pelo Luis em 29/12/2026. Substitui a in
 ## Conceito
 O QR Code vai parar na parede do balcão, na porta e na mesa. O app parece a placa esmaltada que já está lá: azul chapado, filete branco, dois parafusos e letra condensada. O resto é papel branco ou fundo preto, com campos e botões simples.
 
-**A cor é da ferramenta.** Azul quer dizer QR Code. No início ele é a placa; dentro da ferramenta, o cabeçalho. Fora dela, a tela é neutra.
+**A cor é da ferramenta.** Azul quer dizer QR Code e verde quer dizer PDF. No início cada uma é uma placa; dentro da ferramenta, o cabeçalho. Fora dela, a tela é neutra.
 
 Não usar: gradiente, sombra fora da barra, vidro fora da barra, emoji como ícone, ilustração genérica, textura de metal ou parafuso com relevo.
 
@@ -21,10 +21,12 @@ Não usar: gradiente, sombra fora da barra, vidro fora da barra, emoji como íco
 | Criar, Aparência e Exportar | A placa virou cabeçalho: azul até o alto da tela, filete dos lados e embaixo |
 | Perfil | Placa com o contato da pessoa e "Criar meu QR Code" |
 | Histórico vazio ou desligado | Contorno tracejado de uma placa que ainda não existe |
-| Segunda ferramenta pronta | Placa só de contorno. A cor dela se decide quando for feita |
+| PDF | Placa verde com o nome e quatro atalhos: Unir, Dividir, Organizar e Imagens |
+| Unir, Dividir, Organizar e Imagens para PDF | Cabeçalho verde, igual ao do QR Code |
+| Ferramenta ainda não feita | Placa só de contorno. A cor dela se decide quando for feita |
 | Histórico, Meu contato e Privacidade | Sem placa |
 
-- No máximo uma superfície azul por tela.
+- No máximo uma superfície de cada cor por tela. Duas ferramentas nunca têm a mesma cor.
 - O filete fica a 7 da borda, com traço de 1,5. Os furos ficam sobre ele, no meio da altura.
 - Dentro da placa só entram branco e botões brancos. Erro e aviso ficam fora dela.
 - O azul não é usado em link, seleção, foco nem botão. Quem marca a escolha é a tinta.
@@ -40,10 +42,16 @@ Não usar: gradiente, sombra fora da barra, vidro fora da barra, emoji como íco
 | Controle: borda de campo e opção | `#7C838B` | 3,8 | `#7F868E` | 5,7 |
 | Placa, contra o fundo | `#0047AB` | 8,4 | `#1F62D0` | 3,7 |
 | Branco sobre a placa | `#FFFFFF` | 8,4 | `#FFFFFF` | 5,6 |
+| Placa do PDF, contra o fundo | `#00663A` | 7,0 | `#1B7A43` | 3,9 |
+| Branco sobre a placa do PDF | `#FFFFFF` | 7,0 | `#FFFFFF` | 5,3 |
 | Atalho da placa, texto `#121416` | `#FFFFFF` | 18,4 | `#FFFFFF` | 18,4 |
 | Botão desligado, texto em secundária | `#E4E6E8` | 5,0 | `#26292D` | 6,1 |
 | Leve: faixa de aviso, texto em tinta | `#F1F2F4` | 16,4 | `#1B1D20` | 16,8 |
 | Linha: só separa conteúdo | `#E1E4E7` | 1,2 | `#2B2E32` | 1,5 |
+
+O verde do PDF fica longe do vermelho de erro e não lembra marca de editor de PDF. Como o azul, clareia no tema preto.
+
+**Pendente em `tokens.json`** (fora dos arquivos da P-01): `temas.branco.cores.placaPdf` `#00663A`, `temas.preto.cores.placaPdf` `#1B7A43` e, em `contraste`, `placaPdfSobreFundo` (7,09 e 3,91), `sobrePlacaSobrePlacaPdf` (7,09 e 5,37) e `barraSobrePlacaPdf` (10,32 e 12,82). Os protótipos já usam `--placa-pdf`.
 
 Texto exige 4,5 e controle exige 3. Os valores foram calculados pela fórmula da WCAG e cortados para baixo. O azul é mais claro no tema preto para a placa não sumir no fundo.
 
@@ -63,6 +71,19 @@ Não usar a condensada em campo, aviso ou texto corrido.
 
 ## Ícones
 Traço de 2,2 em grade de 24, pontas e cantos redondos, uma cor. Estão em [`icones/`](icones/), e o app os copia traço por traço. Substituem os ícones em pixel. No item atual da barra, as formas ficam cheias. Uma ferramenta nova segue a mesma grade.
+
+Novos na etapa do PDF:
+
+| Ícone | Uso |
+|---|---|
+| `unir`, `dividir`, `organizar`, `imagens-em-pdf` | Atalhos da placa do PDF e folha vazia de cada função |
+| `favorito`, `favorito-marcado` | Estrela da placa. Marcada, a forma fica cheia: a diferença não é só de cor |
+| `arrastar` | Alça para mudar a ordem na lista |
+| `remover` | Tirar um arquivo da lista |
+| `girar`, `apagar`, `extrair` | Ações das páginas escolhidas em Organizar |
+| `desfazer` | Desfazer em Organizar |
+
+`imagens-em-pdf` é a folha com uma foto dentro, para não repetir o ícone da futura ferramenta Imagens, que continua em "Em breve".
 
 ## Símbolo
 A mesma ideia do anterior, o canto do QR Code com o lado direito aberto, agora com cantos redondos. Aprovado pelo Luis em 29/12/2026. Fica em [`app/assets/brand/`](../../app/assets/brand/).
@@ -87,6 +108,7 @@ No início, o nome aparece só em texto, sem símbolo. O logo com o nome desenha
 |---|---|---|
 | Sobre o pior fundo possível | 6,8 | 7,5 |
 | Sobre a placa azul | 9,7 | 13,2 |
+| Sobre a placa verde | 10,3 | 12,8 |
 | Item atual, sobre a marca | 18,4 | 21,0 |
 
 O pior caso foi buscado em 5.832 cores de fundo. Não reduza a opacidade da tinta.
@@ -112,7 +134,7 @@ Quatro animações, cada uma com uma função. Veja em [`telas/movimento.html`](
 - Nenhuma animação bloqueia o toque.
 
 ## Telas
-- **Início:** cabe em 375 x 812 sem rolar. "Em breve" é uma lista em cinza, sem cartão, para não parecer botão.
+- **Início:** só com o QR Code, cabe em 375 x 812 sem rolar. Com a placa do PDF, "Em breve" passa a precisar de rolagem; as duas placas continuam visíveis sem rolar. "Em breve" é uma lista em cinza, sem cartão, para não parecer botão.
 - **Criar:** em 375 x 812, a prévia, os campos e "Exportar" cabem sem rolagem nos quatro tipos. A prévia ocupa o que sobra, de 160 a 250. Se não couber, a tela rola e "Exportar" continua fixo.
 - **Segurança** mostra as três opções. Código, Fundo e Logo ficam perto do polegar e abrem a Aparência na aba certa.
 - **Aparência:** cada canal tem trilho com a cor que resulta dele e campo com o número.
@@ -132,6 +154,11 @@ Conferido em 100%, 130% e 200%, em telas de 390, 375 e 320. O app para em 200%; 
 | Nome ao lado do código na exportação | 150% | Desce para baixo do código |
 | Ação principal em duas linhas | Quando o texto não cabe | O botão cresce |
 | "Histórico" na marca da barra | 150% | O rótulo para de crescer, e a margem lateral cai de 20 para 12 |
+| Quatro atalhos do PDF na mesma linha | Até 430 de largura, em 100% | Duas linhas de dois. "Organizar" pede 72, contra 60 de "Contato": cada placa usa o seu maior atalho, e a do QR Code continua como está |
+| Dois atalhos do PDF na mesma linha | 200% em 320 | Uma coluna, com o ícone ao lado do nome e 56 de altura |
+| Miniaturas em Organizar | 320, ou fonte grande | De três para duas colunas: cada miniatura tem pelo menos 96 de largura |
+| Miniatura da foto na lista | 150% | Some, para sobrar largura para o nome |
+| Página da tela "Pronto" | 150% | O texto desce para baixo do desenho das folhas |
 
 Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela rola até ele e o VoiceOver o anuncia. Valor longo em campo rola dentro dele. No histórico, o nome longo quebra linha; no endereço, de preferência antes de ponto ou barra.
 
@@ -153,7 +180,17 @@ Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela ro
 | Histórico vazio e desligado | Frase curta e uma ação. Desligado com itens, aviso no topo da lista com "Ligar" | `historico-vazio`, `historico-desativado`, `historico-desligado-com-itens` |
 | Apagar | Um item: arrastar para a esquerda, e ação "Apagar" no VoiceOver. Tudo: pede confirmação | `historico-apagar-item`, `historico-apagar-tudo` |
 | Perfil vazio e edição | Tudo opcional; "Apagar meus dados" na edição | `perfil-vazio`, `perfil-editar`, `perfil-editar-vazio` |
-| Sem internet | Nada muda, nenhum aviso | |
+| Sem internet | Nada muda, nenhum aviso. Vale também para o PDF | |
+| PDF: nada escolhido | Folha tracejada com o ícone da função, uma frase do que fazer e o botão de escolher | `pdf-unir-vazio`, `pdf-dividir-vazio`, `pdf-organizar-vazio`, `pdf-imagens-vazio` |
+| PDF: lendo | Blocos de progresso no lugar das páginas e do tamanho; a ação espera | `pdf-unir-lendo`, `pdf-organizar-lendo` |
+| PDF: arquivo que não dá para usar | Não entra na lista. Uma caixa com borda de erro diz quantos ficaram de fora e o motivo de cada um; os outros continuam. "Entendi" fecha | `pdf-unir-recusados` |
+| PDF assinado | Entra, com a etiqueta "Assinado" e o aviso de que a assinatura deixa de valer | `pdf-unir-avisos`, `pdf-dividir` |
+| O que pode se perder | Faixa leve "Antes de unir", "Antes de dividir" ou "Antes de gerar", logo abaixo dos arquivos. Só os itens que o arquivo tem | `pdf-unir-avisos`, `pdf-dividir`, `pdf-organizar` |
+| Intervalo inválido | Erro no campo, sem "Vai gerar" e com a ação desligada. Aparece ao sair do campo; some assim que o texto fica válido | `pdf-dividir-erro` |
+| Todas as páginas escolhidas | "Excluir" desligado e o motivo acima das ações | `pdf-organizar-todas` |
+| Gerando | Após 300 ms: "Unindo as páginas: 120 de 300", a porcentagem, um trilho e "Cancelar". Alça, tirar e adicionar somem. Na gravação final, "Gravando o arquivo" com o trilho tracejado | `pdf-unir-andamento` |
+| Falta de espaço | Erro acima da ação, com quanto liberar, e "Tentar de novo"; a lista fica | `pdf-unir-sem-espaco` |
+| Pronto | Folhas desenhadas, páginas e tamanho, nome sugerido que pode ser trocado e "Salvar ou compartilhar". O app avisa que não guarda o PDF | `pdf-pronto`, `pdf-dividir-pronto`, `pdf-organizar-pronto`, `pdf-extrair-pronto`, `pdf-imagens-pronto` |
 
 Nos dois avisos de cor, a conferência antes de exportar avisa de novo, sem impedir.
 
@@ -178,6 +215,68 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 - Verificação indisponível: "Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir."
 - Texto longo demais: "O texto não cabe em um QR Code. Reduza o texto para gerar o código."
 - Wi-Fi reaberto do histórico: "A senha não fica guardada. Escreva a senha para gerar o código."
+
+## PDF
+
+### Menu e favoritos
+- Cada placa tem uma estrela no canto de cima, com toque de 48. Marcada, fica cheia. No VoiceOver é um botão "Favoritar PDF", com o estado "selecionado"; a placa também ganha essa ação.
+- Favoritas sobem para o topo, na ordem em que foram marcadas; as outras ficam na ordem de sempre. A placa desliza até o lugar novo em 220 ms, com `Cubic(0.2, 0, 0, 1)`; com Reduzir Movimento, troca direto. O VoiceOver diz "PDF nos favoritos, no topo do menu".
+- Não há título "Favoritos": com duas ferramentas, a estrela cheia basta. Reavaliar com quatro ou mais.
+
+### Lista de arquivos
+- Alça à esquerda, nome com páginas e tamanho, e tirar à direita, os dois com toque de 48. O nome longo quebra linha, de preferência no hífen.
+- Arrastar pela alça: a linha ganha borda de 2,5 em tinta e as outras abrem espaço. No VoiceOver, ações "Mover para cima" e "Mover para baixo".
+- O PDF sai na ordem da lista, e a tela diz isso. Tirar o último arquivo volta ao estado vazio.
+- Em Dividir e Organizar há um arquivo só, com "Trocar" no lugar da alça e do tirar.
+- Unir pede dois arquivos: com um, a ação fica desligada com "Escolha pelo menos dois PDFs".
+
+### Dividir
+- "Por intervalos de páginas" ou "Uma página por arquivo". Abaixo do campo, "Vai gerar 2 arquivos" e a lista, até quatro itens e "E mais 8".
+- Hífen junta páginas e vírgula separa arquivos. Espaços e vírgulas sobrando não são erro. Intervalos que se repetem também não: cada um vira um arquivo.
+- A ação diz quantos arquivos: "Dividir em 2 arquivos" ou "Criar 1 arquivo".
+
+### Organizar
+- Miniaturas de pelo menos 96 de largura. A página continua branca no tema preto, porque é o documento. O número embaixo é o da página no arquivo original; a ordem da grade é a do arquivo novo.
+- Tocar escolhe e tocar de novo tira. A escolhida tem borda de 2,5 em tinta e o visto. Segurar por 400 ms e arrastar muda a ordem.
+- Com páginas escolhidas, a ação principal dá lugar a Girar, Excluir e Extrair. Girar vira 90 graus para a direita a cada toque, e o rótulo diz "girada".
+- "Desfazer" volta um passo de cada vez: ordem, giro e exclusão. Escolher não conta como passo. Desligado quando não há o que desfazer.
+- Extrair cria um PDF só com as escolhidas e abre o "Pronto"; a organização da tela fica como estava.
+
+### Imagens para PDF
+- Lista igual à de arquivos, com a miniatura da foto. "Da galeria" e "Dos arquivos" para adicionar.
+- Tamanho da página: "A4", de pé ou deitada como a imagem, com margem, ou "Da imagem". A imagem nunca é cortada.
+- A tela avisa que a localização, a data e os outros dados das fotos não vão para o PDF.
+
+### Pronto e nome sugerido
+- O PDF não fica no app. Voltar descarta o arquivo criado e mantém as escolhas.
+- O nome aparece num campo, sem `.pdf`, que fica ao lado e não se apaga. Vazio ou com `/` ou `:`, erro no campo e ação desligada.
+
+| Função | Nome sugerido |
+|---|---|
+| Unir | Primeiro arquivo e `-unido`: `cardapio-verao-unido.pdf` |
+| Dividir por intervalos | `contrato-padaria-parte-1.pdf`, com zero à esquerda a partir de 10 partes (`-parte-01`) |
+| Uma página por arquivo | `contrato-padaria-pagina-01.pdf`, com tantos dígitos quanto o total |
+| Organizar | `-organizado` |
+| Extrair | `-paginas-2-5`, ou `-paginas-escolhidas` se não forem seguidas |
+| Imagens | `imagens-29-12-2026.pdf` |
+
+### Mensagens do PDF
+- Senha: "orcamento-2027.pdf tem senha. O Open Tool não abre arquivos com senha."
+- Danificado: "tabela-precos-antiga.pdf está danificado e não abre."
+- Restrição: "manual-forno.pdf não permite alterações. Quem criou o arquivo bloqueou mudanças."
+- Imagem que não abre: "foto.heic não abriu. Escolha outra imagem."
+- Assinatura: "A de contrato-padaria.pdf deixa de valer no arquivo novo."
+- Formulário: "O que foi preenchido continua visível, mas os campos podem deixar de ser editáveis."
+- Marcadores: "Ficam só os de contrato-padaria.pdf, o primeiro da lista."
+- Links: "Os que levam a páginas que ficarem em outro arquivo são retirados." Em Organizar, "a páginas excluídas".
+- Texto: "Copiar o texto de cardapio-verao.pdf pode trazer espaços no meio das palavras."
+- Arquivo muito grande: "Este arquivo é grande. Pode demorar e usar bastante memória."
+- Intervalo: "A página 15 não existe. O arquivo tem 12 páginas." / "Escreva do menor para o maior: 3-7, não 7-3." / "As páginas começam em 1." / "Use só números, hífen e vírgula. Exemplo: 1-3, 5." / "Escreva as páginas de cada arquivo. Exemplo: 1-3, 5."
+- Todas as páginas: "Não dá para excluir todas. Deixe pelo menos uma página."
+- Cancelar: "Se cancelar, nada é salvo. Os originais não mudam." Durante a gravação final: "Cancelando. O arquivo é descartado assim que a gravação terminar."
+- Falta de espaço: "Não deu para criar o PDF porque falta espaço no aparelho. Libere uns 110 MB e tente de novo."
+- Falta de memória: "Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo."
+- Pronto: "O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela."
 
 ## Tom de voz
 Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. Verbo na ação: "Exportar", "Tentar de novo". Sem exclamação, sem jargão, sem culpar o usuário e sem promessa vaga.
@@ -204,6 +303,11 @@ Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. V
 **Novos**
 - Placa (filete e furos em `CustomPainter`), atalhos, placa de contorno e transição de virar.
 - Prévia que ocupa o espaço que sobra e o código que se forma.
+
+**Novos na etapa do PDF**
+- Cor da placa do PDF e a regra de colunas por placa (`data-atalho-minimo` nos protótipos).
+- Estrela de favorito na placa e a reordenação do menu.
+- Linha de arquivo (alça, dados, etiqueta, tirar), faixa "Antes de...", caixa de arquivos recusados, trilho de andamento, grade de miniaturas com escolha, barra de ações de página e a tela "Pronto" com o nome.
 
 **Ordem sugerida**
 1. Fontes, tokens e teste.

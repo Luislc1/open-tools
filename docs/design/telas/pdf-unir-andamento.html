@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unir: em andamento · Open Tool</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<script src="base.js"></script>
+</head>
+<body>
+<div class="tela dentro pdf">
+  <div class="hora" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 25 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="21" height="11" rx="3"/><path d="M23.5 4v4" stroke-width="2"/><rect x="2" y="2" width="18" height="8" rx="1.8" fill="currentColor" stroke="none"/></svg></div>
+  <header class="topo-placa"><span class="furo e"></span><span class="furo d"></span><a class="voltar" href="inicio-pdf.html" aria-label="Voltar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7"/></svg></a><h1>Unir PDFs</h1></header>
+  <main class="rolagem corpo ocupado">
+    <div class="lista-titulo"><span class="rotulo" id="quantos" data-um="arquivo" data-varios="arquivos">3 arquivos</span></div>
+    <ul class="arquivos" data-ordenar aria-labelledby="quantos"><li class="arquivo"><button class="alca" type="button" aria-label="Mover cardapio-verao.pdf. Arraste para mudar a ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><span class="dados"><b>cardapio-<wbr>verao.pdf</b><small>4 páginas · 6,8 MB</small></span><button class="tirar" type="button" aria-label="Tirar cardapio-verao.pdf da lista"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></li><li class="arquivo"><button class="alca" type="button" aria-label="Mover relatorio-anual-associacao-de-moradores-2026.pdf. Arraste para mudar a ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><span class="dados"><b>relatorio-<wbr>anual-<wbr>associacao-<wbr>de-<wbr>moradores-<wbr>2026.pdf</b><small>284 páginas · 92,4 MB</small></span><button class="tirar" type="button" aria-label="Tirar relatorio-anual-associacao-de-moradores-2026.pdf da lista"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></li><li class="arquivo"><button class="alca" type="button" aria-label="Mover tabela-entregas.pdf. Arraste para mudar a ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><span class="dados"><b>tabela-<wbr>entregas.pdf</b><small>12 páginas · 0,9 MB</small></span><button class="tirar" type="button" aria-label="Tirar tabela-entregas.pdf da lista"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></li></ul>
+    <div class="adicionar"><button class="botao contorno" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar PDF</button></div>
+    <p class="aviso neutro"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.3v5M12 7.7h.01"/></svg><span>Se cancelar, nada é salvo. Os originais não mudam.</span></p>
+  </main>
+  <footer class="acao"><div class="andamento" role="status" data-total="300" data-feito="120" data-verbo="Unindo as páginas" data-pronto="pdf-pronto.html" style="--feito:40%"><p><span>Unindo as páginas: 120 de 300</span><span>40%</span></p><div class="trilho"><i></i></div></div><a class="botao contorno" href="pdf-unir.html">Cancelar</a></footer>
+  <p class="so-leitor" id="anuncio" aria-live="polite"></p>
+</div>
+</body>
+</html>
