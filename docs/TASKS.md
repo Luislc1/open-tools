@@ -147,7 +147,7 @@ RF-14 (favoritos) fica para a etapa de PDF, porque só faz sentido com duas ferr
 ## Onda 4
 
 ### T-12 Integrar o fluxo e compartilhar
-- **Arquivos:** `app/lib/app/**`, `app/lib/features/qr_generator/**`, `app/integration_test/**`, `app/ios/Runner/Info.plist`.
+- **Arquivos:** `app/lib/app/**`, `app/lib/features/qr_generator/**`, `app/integration_test/**`, `app/ios/Runner/Info.plist`, `app/ios/Runner/Assets.xcassets/**`.
 - **Critérios de aceite:**
   - [ ] Criar, personalizar, conferir, exportar em PNG e SVG e compartilhar funciona de ponta a ponta no simulador.
   - [ ] Cancelar o compartilhamento não gera erro, e temporários são removidos.
