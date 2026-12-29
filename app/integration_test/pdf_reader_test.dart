@@ -160,6 +160,14 @@ void main() {
       ], '3 0 R'),
       {PdfFeature.form},
     );
+    // O valor no pai e o tipo só no filho.
+    expect(
+      await features([
+        '<</T(pai)/V<</Type/Sig>>/Kids[4 0 R]>>',
+        '<</FT/Sig/T(filho)/Parent 3 0 R>>',
+      ], '3 0 R'),
+      {PdfFeature.signature},
+    );
     // Campos que apontam um para o outro não travam a leitura.
     expect(await features(['<</T(a)/Kids[3 0 R 3 0 R]>>'], '3 0 R'), isEmpty);
   }, timeout: timeout);
@@ -184,6 +192,70 @@ void main() {
     final free = await accepted(buildPdf(ownerPassword: 'dono'));
     final (_, _, red) = await thumbnail(free);
     expect(red(0.1, 0.9), isTrue, reason: 'o conteúdo foi decifrado');
+  }, timeout: timeout);
+
+  testWidgets('na revisão 3, lê as permissões do dicionário de cifra', (
+    _,
+  ) async {
+    Future<PickedFile> encrypted(int permissions, {int? updated}) => save(
+      buildPdf(
+        revision: 3,
+        ownerPassword: 'dono',
+        permissions: permissions,
+        updatedPermissions: updated,
+      ),
+    );
+
+    // Imprimir (-8), alterar (-12), copiar (-20), anotar (-36), acessibilidade
+    // (-516) e imprimir em alta qualidade (-2052).
+    for (final permissions in [-8, -12, -20, -36, -516, -2052]) {
+      expect(
+        await refused(await encrypted(permissions)),
+        isA<PdfRestricted>(),
+        reason: '$permissions',
+      );
+    }
+    final free = await accepted(buildPdf(revision: 3, ownerPassword: 'dono'));
+    final (_, _, red) = await thumbnail(free);
+    expect(red(0.1, 0.9), isTrue, reason: 'o conteúdo foi decifrado');
+
+    // Numa atualização incremental, vale o último dicionário.
+    expect(
+      await refused(await encrypted(-4, updated: -12)),
+      isA<PdfRestricted>(),
+    );
+    expect(
+      await reader.read(await encrypted(-12, updated: -4)),
+      isA<Ok<PdfSource>>(),
+    );
+  }, timeout: timeout);
+
+  testWidgets('certificação só em Perms é assinatura', (_) async {
+    final source = await accepted(
+      buildPdf(
+        catalogExtra: '/Perms<</DocMDP 3 0 R>>',
+        objects: const ['<</Type/Sig/Filter/Adobe.PPKLite>>'],
+      ),
+    );
+
+    expect(source.features, {PdfFeature.signature});
+  }, timeout: timeout);
+
+  testWidgets('limita as anotações lidas no documento', (_) async {
+    const web =
+        '<</Type/Annot/Subtype/Link/Rect[0 0 1 1]'
+        '/A<</S/URI/URI(https://example.com)>>>>';
+    final shared = List.filled(1000, '4 0 R').join(' ');
+    final source = await accepted(
+      buildPdf(
+        pages: 200,
+        objects: ['[$shared]', web],
+        sharedAnnotations: '3 0 R',
+      ),
+    );
+
+    // Passado o limite, avisa por precaução.
+    expect(source.features, {PdfFeature.links});
   }, timeout: timeout);
 
   testWidgets('recusa corrompido e sem páginas', (_) async {
@@ -266,5 +338,14 @@ void main() {
     final result = await reader.thumbnail(source, pageNumber: 1, maxSide: 100);
 
     expect((result as Err<Uint8List>).failure, isA<PdfCorrupted>());
+  }, timeout: timeout);
+
+  testWidgets('miniatura de arquivo que não existe mais', (_) async {
+    final source = await accepted(buildPdf());
+    await File(source.file.path).delete();
+
+    final result = await reader.thumbnail(source, pageNumber: 1, maxSide: 100);
+
+    expect((result as Err<Uint8List>).failure, isA<PdfOperationFailed>());
   }, timeout: timeout);
 }

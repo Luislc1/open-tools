@@ -9,10 +9,13 @@ import 'dart:typed_data';
 /// árvore de páginas, criados aqui.
 ///
 /// Cada página é um quadrado vermelho no canto inferior esquerdo de uma folha
-/// de [width] por [height].
+/// de [width] por [height]. [sharedAnnotations] é uma referência usada como
+/// `Annots` de todas as páginas.
 ///
 /// Com [userPassword] ou [ownerPassword], o arquivo é cifrado com o esquema
-/// padrão de 40 bits (revisão 2), e [permissions] é o campo `P`.
+/// padrão: [revision] 2 (40 bits) ou 3 (128 bits). [permissions] é o campo `P`.
+/// Com [updatedPermissions], uma atualização incremental troca o dicionário de
+/// cifra; o conteúdo das páginas não é cifrado de novo.
 Uint8List buildPdf({
   int pages = 1,
   int width = 200,
@@ -21,32 +24,19 @@ Uint8List buildPdf({
   String catalogExtra = '',
   Map<int, List<String>> annotations = const {},
   List<String> objects = const [],
+  String? sharedAnnotations,
   String? userPassword,
   String? ownerPassword,
   int permissions = -4,
+  int revision = 2,
+  int? updatedPermissions,
 }) {
   final encrypted = userPassword != null || ownerPassword != null;
   final id = List<int>.generate(16, (i) => i);
-  List<int>? key;
-  var encrypt = '';
-  if (encrypted) {
-    final user = _pad(userPassword ?? '');
-    final owner = _rc4(
-      _md5(_pad(ownerPassword ?? 'dono ficticio')).sublist(0, 5),
-      user,
-    );
-    key = _md5([
-      ...user,
-      ...owner,
-      ...(ByteData(
-        4,
-      )..setInt32(0, permissions, Endian.little)).buffer.asUint8List(),
-      ...id,
-    ]).sublist(0, 5);
-    encrypt =
-        '<</Filter/Standard/V 1/R 2/O<${_hex(owner)}>'
-        '/U<${_hex(_rc4(key, _padding))}>/P $permissions>>';
-  }
+  final security = encrypted
+      ? _security(userPassword, ownerPassword, permissions, revision, id)
+      : null;
+  final key = security?.key;
 
   // Os extras vêm logo depois das duas raízes, para as referências do teste
   // serem fixas: o primeiro é o objeto 3.
@@ -61,7 +51,7 @@ Uint8List buildPdf({
       latin1.encode(
         '<</Type/Page/Parent 2 0 R/MediaBox[0 0 $width $height]'
         '/Rotate $rotate/Resources<<>>/Contents $content 0 R'
-        '/Annots[${(annotations[i] ?? const []).join(' ')}]>>',
+        '/Annots ${sharedAnnotations ?? '[${(annotations[i] ?? const []).join(' ')}]'}>>',
       ),
   ];
   var stream = latin1.encode('1 0 0 rg 0 0 100 100 re f') as List<int>;
@@ -74,7 +64,7 @@ Uint8List buildPdf({
         (content >> 16) & 0xFF,
         0,
         0,
-      ]).sublist(0, 10),
+      ]).sublist(0, min(key.length + 5, 16)),
       stream,
     );
   }
@@ -99,13 +89,75 @@ Uint8List buildPdf({
   for (final offset in offsets) {
     write('${offset.toString().padLeft(10, '0')} 00000 n \n');
   }
+  final trailer =
+      '/Size ${bodies.length + 1}/Root 1 0 R/ID[<${_hex(id)}><${_hex(id)}>]';
   write(
-    'trailer\n<</Size ${bodies.length + 1}/Root 1 0 R'
-    '/ID[<${_hex(id)}><${_hex(id)}>]'
-    '${encrypted ? '/Encrypt$encrypt' : ''}>>\n'
+    'trailer\n<<$trailer'
+    '${security == null ? '' : '/Encrypt${security.dictionary}'}>>\n'
     'startxref\n$xref\n%%EOF\n',
   );
+  if (updatedPermissions != null) {
+    final update = _security(
+      userPassword,
+      ownerPassword,
+      updatedPermissions,
+      revision,
+      id,
+    );
+    final updatedXref = out.length;
+    write(
+      'xref\n0 1\n0000000000 65535 f \n'
+      'trailer\n<<$trailer/Prev $xref/Encrypt${update.dictionary}>>\n'
+      'startxref\n$updatedXref\n%%EOF\n',
+    );
+  }
   return out.takeBytes();
+}
+
+/// A chave do arquivo e o dicionário do esquema padrão de senha.
+({List<int> key, String dictionary}) _security(
+  String? userPassword,
+  String? ownerPassword,
+  int permissions,
+  int revision,
+  List<int> id,
+) {
+  assert(revision == 2 || revision == 3);
+  final size = revision == 2 ? 5 : 16;
+  final user = _pad(userPassword ?? '');
+
+  // Na revisão 3, cada cifra é repetida 20 vezes, com a chave alterada.
+  List<int> cipher(List<int> key, List<int> data) {
+    var result = data;
+    for (var i = 0; i < (revision == 2 ? 1 : 20); i++) {
+      result = _rc4([for (final b in key) b ^ i], result);
+    }
+    return result;
+  }
+
+  List<int> hash(List<int> data) {
+    var result = _md5(data);
+    for (var i = 0; i < (revision == 2 ? 0 : 50); i++) {
+      result = _md5(result.sublist(0, size));
+    }
+    return result.sublist(0, size);
+  }
+
+  final owner = cipher(hash(_pad(ownerPassword ?? 'dono ficticio')), user);
+  final p = ByteData(4)..setInt32(0, permissions, Endian.little);
+  final key = hash([...user, ...owner, ...p.buffer.asUint8List(), ...id]);
+  final check = revision == 2
+      ? cipher(key, _padding)
+      : [
+          ...cipher(key, _md5([..._padding, ...id])),
+          ...List.filled(16, 0),
+        ];
+  return (
+    key: key,
+    dictionary:
+        '<</Filter/Standard/V ${revision - 1}/R $revision/Length ${size * 8}'
+        '/O<${_hex(owner)}>/U<${_hex(check)}>/P $permissions>>',
+  );
 }
 
 String _hex(List<int> bytes) =>

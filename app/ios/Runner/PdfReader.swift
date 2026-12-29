@@ -40,7 +40,7 @@ final class PdfReader: PdfReaderApi {
     else { throw failure("failed") }
 
     let document = try open(path)
-    guard isUnrestricted(document) else { throw failure("restricted") }
+    guard isUnrestricted(document, path: path) else { throw failure("restricted") }
     let pageCount = document.pageCount
     guard pageCount > 0 else { throw failure("corrupted") }
     guard pageCount <= maxPages else { throw failure("too-many-pages") }
@@ -49,11 +49,16 @@ final class PdfReader: PdfReaderApi {
     }
 
     var internalLinks = false
+    // Total do documento: um arquivo hostil repete a mesma lista enorme em todas
+    // as páginas e prenderia a fila.
+    var annotationsLeft = 100_000
     for number in 1...pageCount {
       guard let page = cg.page(at: number), let dictionary = page.dictionary else {
         throw failure("corrupted")
       }
-      if !internalLinks { internalLinks = hasInternalLink(dictionary) }
+      if !internalLinks {
+        internalLinks = hasInternalLink(dictionary, annotationsLeft: &annotationsLeft)
+      }
     }
 
     let fields = formFields(catalog)
@@ -67,9 +72,13 @@ final class PdfReader: PdfReaderApi {
       internalLinks: internalLinks)
   }
 
+  private static let maxThumbnailSide = 2048
+
   private static func render(_ path: String, pageNumber: Int, maxSide: Int) throws -> Data {
     let document = try open(path)
-    guard maxSide > 0, pageNumber > 0, pageNumber <= document.pageCount else {
+    // O Dart já limita; repetido aqui porque é a memória que está em jogo.
+    let side = min(maxSide, maxThumbnailSide)
+    guard side > 0, pageNumber > 0, pageNumber <= document.pageCount else {
       throw failure("failed")
     }
     guard let page = document.page(at: pageNumber - 1) else { throw failure("corrupted") }
@@ -81,7 +90,7 @@ final class PdfReader: PdfReaderApi {
     guard width > 0, height > 0, width.isFinite, height.isFinite else {
       throw failure("corrupted")
     }
-    let scale = CGFloat(maxSide) / max(width, height)
+    let scale = CGFloat(side) / max(width, height)
     let size = CGSize(
       width: max(1, (width * scale).rounded()), height: max(1, (height * scale).rounded()))
 
@@ -101,6 +110,8 @@ final class PdfReader: PdfReaderApi {
   }
 
   private static func open(_ path: String) throws -> PDFDocument {
+    // Arquivo que sumiu não é arquivo corrompido.
+    guard FileManager.default.fileExists(atPath: path) else { throw failure("failed") }
     guard let document = PDFDocument(url: URL(fileURLWithPath: path)) else {
       throw failure("corrupted")
     }
@@ -109,16 +120,30 @@ final class PdfReader: PdfReaderApi {
     return document
   }
 
-  private static func isUnrestricted(_ document: PDFDocument) -> Bool {
-    document.allowsPrinting && document.allowsCopying && document.allowsDocumentChanges
+  /// Os `allows*` não bastam para um arquivo cifrado (ver `PdfEncryption`), mas
+  /// continuam valendo como segunda barreira.
+  private static func isUnrestricted(_ document: PDFDocument, path: String) -> Bool {
+    if document.isEncrypted {
+      guard
+        let data = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
+        PdfEncryption.grantsEverything(data)
+      else { return false }
+    }
+    return document.allowsPrinting && document.allowsCopying && document.allowsDocumentChanges
       && document.allowsDocumentAssembly && document.allowsContentAccessibility
       && document.allowsCommenting && document.allowsFormFieldEntry
   }
 
   /// Só as anotações do dicionário, sem criar um `PDFPage` por página.
-  private static func hasInternalLink(_ page: CGPDFDictionaryRef) -> Bool {
+  /// Esgotado o limite, responde que há links: avisar à toa é melhor que perder
+  /// um sem avisar.
+  private static func hasInternalLink(
+    _ page: CGPDFDictionaryRef, annotationsLeft: inout Int
+  ) -> Bool {
     guard let annotations = array(page, "Annots") else { return false }
     for index in 0..<CGPDFArrayGetCount(annotations) {
+      guard annotationsLeft > 0 else { return true }
+      annotationsLeft -= 1
       var item: CGPDFDictionaryRef?
       guard CGPDFArrayGetDictionary(annotations, index, &item), let annotation = item,
         name(annotation, "Subtype") == "Link"
@@ -142,25 +167,29 @@ final class PdfReader: PdfReaderApi {
     // O limite protege de um arquivo com campos que apontam uns para os outros.
     var remaining = 20_000
 
-    func walk(_ fields: CGPDFArrayRef, inheritedType: String?, depth: Int) {
+    func walk(_ fields: CGPDFArrayRef, inheritedType: String?, inheritedValue: Bool, depth: Int) {
       for index in 0..<CGPDFArrayGetCount(fields) {
         guard remaining > 0, !(signed && form) else { return }
         remaining -= 1
         var item: CGPDFDictionaryRef?
         guard CGPDFArrayGetDictionary(fields, index, &item), let field = item else { continue }
         let type = name(field, "FT") ?? inheritedType
+        // Como o tipo, o valor pode estar só no pai.
+        let hasValue = inheritedValue || dictionary(field, "V") != nil
         if type == "Sig" {
-          if dictionary(field, "V") != nil { signed = true }
+          if hasValue { signed = true }
         } else if type != nil {
           form = true
         }
         if depth < 32, let kids = array(field, "Kids") {
-          walk(kids, inheritedType: type, depth: depth + 1)
+          walk(kids, inheritedType: type, inheritedValue: hasValue, depth: depth + 1)
         }
       }
     }
 
-    if let fields = array(acroForm, "Fields") { walk(fields, inheritedType: nil, depth: 0) }
+    if let fields = array(acroForm, "Fields") {
+      walk(fields, inheritedType: nil, inheritedValue: false, depth: 0)
+    }
     return (signed, form)
   }
 

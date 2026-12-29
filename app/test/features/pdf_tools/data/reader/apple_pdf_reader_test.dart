@@ -152,7 +152,7 @@ void main() {
     test('limita o maior lado', () async {
       await reader.thumbnail(source(), pageNumber: 1, maxSide: 100000);
 
-      expect(api.thumbnails.single.$3, ApplePdfReader.maxThumbnailSide);
+      expect(api.thumbnails.single.$3, 2048);
     });
 
     test('página ou lado fora do intervalo é erro de programação', () async {
