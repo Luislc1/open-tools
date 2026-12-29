@@ -1,8 +1,8 @@
 # Tasks - Open Tool, etapa PDF
 
-Status: proposta em 2026-12-29, aguarda o ok do Luis
+Status: aprovado pelo Luis em 2026-12-29
 Requisitos: RF-14 e RF-17 a RF-24 do `docs/PRD.md`. Motor: PDFKit e CoreGraphics pela ponte do Pigeon, e `file_selector` para escolher arquivos (`docs/ARQUITETURA.md`, seção 9).
-Cada task terá uma issue no GitHub quando o plano for aprovado.
+Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andamento.
 
 ## Visão geral
 
