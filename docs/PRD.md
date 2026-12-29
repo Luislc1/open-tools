@@ -63,7 +63,7 @@ Não há contas nem perfis de acesso. Todos usam as mesmas funções.
 
 ### 4.2 Próxima etapa: PDF
 
-Status: funções escolhidas pelo Luis em 29/12/2026. Os critérios abaixo aguardam aprovação. A etapa começa quando o QR Code estiver completo.
+Status: funções e critérios aprovados pelo Luis em 29/12/2026 (PR 34). O QR Code foi concluído em 29/12/2026, e o plano de tasks está em `docs/TASKS.md`.
 
 | ID | Requisito | Prioridade | Critério de aceite |
 |---|---|---|---|
