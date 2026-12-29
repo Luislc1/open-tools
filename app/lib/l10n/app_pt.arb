@@ -135,5 +135,86 @@
     }
   },
   "qrLinkOtherAlphabet": "O endereço usa letras de outro alfabeto. Confira antes de usar.",
-  "qrLinkUnencrypted": "Com http://, a conexão não é criptografada."
+  "qrLinkUnencrypted": "Com http://, a conexão não é criptografada.",
+  "qrStyleTitle": "Aparência",
+  "qrStyleUse": "Usar esta aparência",
+  "qrStylePreview": "Prévia do QR Code",
+  "qrStyleHex": "HEX",
+  "qrStyleRedLetter": "R",
+  "qrStyleGreenLetter": "G",
+  "qrStyleBlueLetter": "B",
+  "qrStyleRed": "Vermelho",
+  "qrStyleGreen": "Verde",
+  "qrStyleBlue": "Azul",
+  "qrStyleCodeSwatch": "Cor atual do código: {hex}",
+  "@qrStyleCodeSwatch": {
+    "placeholders": {
+      "hex": {
+        "type": "String"
+      }
+    }
+  },
+  "qrStyleBackgroundSwatch": "Cor atual do fundo: {hex}",
+  "@qrStyleBackgroundSwatch": {
+    "placeholders": {
+      "hex": {
+        "type": "String"
+      }
+    }
+  },
+  "qrStyleHexError": "Use # e 6 caracteres, de 0 a 9 e de A a F. A cor continua {color}.",
+  "@qrStyleHexError": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "qrStyleChannelError": "Use um número de 0 a 255. A cor continua {color}.",
+  "@qrStyleChannelError": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "qrContrastGood": "Contraste de {ratio} para 1, bom para leitura",
+  "@qrContrastGood": {
+    "placeholders": {
+      "ratio": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "qrContrastLow": "Contraste de {ratio} para 1, pode não ser lido",
+  "@qrContrastLow": {
+    "placeholders": {
+      "ratio": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "qrContrastNotDarker": "O código precisa ser mais escuro que o fundo",
+  "qrLogoNone": "Sem logo",
+  "qrLogoChosen": "Seu logo",
+  "qrLogoChoose": "Escolher imagem",
+  "qrLogoReplace": "Trocar imagem",
+  "qrLogoRemove": "Remover",
+  "qrLogoRemoveLabel": "Remover logo",
+  "qrLogoDeniedTitle": "O Open Tool não tem acesso às fotos",
+  "qrLogoDeniedMessage": "Para usar um logo, abra os Ajustes do iPhone, entre em Open Tool e permita Fotos. Sem logo, o código funciona do mesmo jeito.",
+  "qrLogoRetry": "Tentar de novo",
+  "qrLogoInvalidTitle": "Não deu para usar esta imagem",
+  "qrLogoInvalidMessage": "O arquivo pode estar com defeito ou em um formato que o app não lê. Escolha outra imagem.",
+  "qrReadingOk": "Leitura conferida neste aparelho",
+  "qrReadingFailed": "Este código pode não ser lido. Aumente o contraste ou tire o logo.",
+  "qrReadingUnavailable": "Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir."
 }

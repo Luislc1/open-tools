@@ -598,6 +598,192 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Com http://, a conexão não é criptografada.'**
   String get qrLinkUnencrypted;
+
+  /// No description provided for @qrStyleTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparência'**
+  String get qrStyleTitle;
+
+  /// No description provided for @qrStyleUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar esta aparência'**
+  String get qrStyleUse;
+
+  /// No description provided for @qrStylePreview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prévia do QR Code'**
+  String get qrStylePreview;
+
+  /// No description provided for @qrStyleHex.
+  ///
+  /// In pt, this message translates to:
+  /// **'HEX'**
+  String get qrStyleHex;
+
+  /// No description provided for @qrStyleRedLetter.
+  ///
+  /// In pt, this message translates to:
+  /// **'R'**
+  String get qrStyleRedLetter;
+
+  /// No description provided for @qrStyleGreenLetter.
+  ///
+  /// In pt, this message translates to:
+  /// **'G'**
+  String get qrStyleGreenLetter;
+
+  /// No description provided for @qrStyleBlueLetter.
+  ///
+  /// In pt, this message translates to:
+  /// **'B'**
+  String get qrStyleBlueLetter;
+
+  /// No description provided for @qrStyleRed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vermelho'**
+  String get qrStyleRed;
+
+  /// No description provided for @qrStyleGreen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verde'**
+  String get qrStyleGreen;
+
+  /// No description provided for @qrStyleBlue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Azul'**
+  String get qrStyleBlue;
+
+  /// No description provided for @qrStyleCodeSwatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor atual do código: {hex}'**
+  String qrStyleCodeSwatch(String hex);
+
+  /// No description provided for @qrStyleBackgroundSwatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor atual do fundo: {hex}'**
+  String qrStyleBackgroundSwatch(String hex);
+
+  /// No description provided for @qrStyleHexError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use # e 6 caracteres, de 0 a 9 e de A a F. A cor continua {color}.'**
+  String qrStyleHexError(String color);
+
+  /// No description provided for @qrStyleChannelError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use um número de 0 a 255. A cor continua {color}.'**
+  String qrStyleChannelError(String color);
+
+  /// No description provided for @qrContrastGood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contraste de {ratio} para 1, bom para leitura'**
+  String qrContrastGood(double ratio);
+
+  /// No description provided for @qrContrastLow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contraste de {ratio} para 1, pode não ser lido'**
+  String qrContrastLow(double ratio);
+
+  /// No description provided for @qrContrastNotDarker.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código precisa ser mais escuro que o fundo'**
+  String get qrContrastNotDarker;
+
+  /// No description provided for @qrLogoNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem logo'**
+  String get qrLogoNone;
+
+  /// No description provided for @qrLogoChosen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu logo'**
+  String get qrLogoChosen;
+
+  /// No description provided for @qrLogoChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher imagem'**
+  String get qrLogoChoose;
+
+  /// No description provided for @qrLogoReplace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar imagem'**
+  String get qrLogoReplace;
+
+  /// No description provided for @qrLogoRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get qrLogoRemove;
+
+  /// No description provided for @qrLogoRemoveLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover logo'**
+  String get qrLogoRemoveLabel;
+
+  /// No description provided for @qrLogoDeniedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Open Tool não tem acesso às fotos'**
+  String get qrLogoDeniedTitle;
+
+  /// No description provided for @qrLogoDeniedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para usar um logo, abra os Ajustes do iPhone, entre em Open Tool e permita Fotos. Sem logo, o código funciona do mesmo jeito.'**
+  String get qrLogoDeniedMessage;
+
+  /// No description provided for @qrLogoRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get qrLogoRetry;
+
+  /// No description provided for @qrLogoInvalidTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para usar esta imagem'**
+  String get qrLogoInvalidTitle;
+
+  /// No description provided for @qrLogoInvalidMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo pode estar com defeito ou em um formato que o app não lê. Escolha outra imagem.'**
+  String get qrLogoInvalidMessage;
+
+  /// No description provided for @qrReadingOk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Leitura conferida neste aparelho'**
+  String get qrReadingOk;
+
+  /// No description provided for @qrReadingFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este código pode não ser lido. Aumente o contraste ou tire o logo.'**
+  String get qrReadingFailed;
+
+  /// No description provided for @qrReadingUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir.'**
+  String get qrReadingUnavailable;
 }
 
 class _AppLocalizationsDelegate

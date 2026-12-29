@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/result.dart';
+import '../../domain/qr_appearance_check.dart';
 import '../../domain/qr_content.dart';
 import '../../domain/qr_encoder.dart';
 import '../../domain/qr_matrix.dart';
 import '../../domain/qr_style.dart';
+import '../preview/reading_check.dart';
 import 'qr_form_values.dart';
 
 /// Os campos de texto do formulário.
@@ -44,7 +46,8 @@ final class QrFormResult {
 
 class QrFormViewModel extends ChangeNotifier {
   QrFormViewModel(
-    this._encoder, {
+    this._encoder,
+    QrAppearanceCheck check, {
     QrFormValues initialValues = const QrFormValues(),
     QrStyle initialStyle = const QrStyle(),
   }) : _type = initialValues.type,
@@ -60,6 +63,7 @@ class QrFormViewModel extends ChangeNotifier {
          QrInput.phone: initialValues.phone,
          QrInput.email: initialValues.email,
        } {
+    _reading = ReadingCheck(check, notifyListeners);
     // O que já vem preenchido é conferido como se a pessoa tivesse passado por
     // ali.
     for (final MapEntry(:key, :value) in _values.entries) {
@@ -80,6 +84,7 @@ class QrFormViewModel extends ChangeNotifier {
   final _edited = <QrInput>{};
   final _left = <QrInput>{};
   final bool _passwordNotStored;
+  late final ReadingCheck _reading;
 
   QrFormType _type;
   WifiSecurity _security;
@@ -95,6 +100,9 @@ class QrFormViewModel extends ChangeNotifier {
   QrStyle get style => _style;
   QrPreviewState get preview => _preview;
   bool get passwordNotStored => _passwordNotStored;
+
+  /// A conferência de leitura do código que está na tela.
+  QrReading get reading => _reading.reading;
 
   String value(QrInput input) => _values[input]!;
 
@@ -242,6 +250,7 @@ class QrFormViewModel extends ChangeNotifier {
       final style = await action(_style, result);
       if (style == null || _disposed) return;
       _style = style;
+      _watchReading();
       notifyListeners();
     } finally {
       _busy = false;
@@ -271,6 +280,7 @@ class QrFormViewModel extends ChangeNotifier {
       case Err():
         _timer?.cancel();
         _preview = const QrPreviewNone();
+        _watchReading();
       case Ok():
         if (now) {
           _encodeCurrent();
@@ -309,12 +319,23 @@ class QrFormViewModel extends ChangeNotifier {
         QrCapacityExceeded() => const QrPreviewOverCapacity(),
       },
     };
+    _watchReading();
   }
+
+  void _watchReading() => _reading.watch(switch (_preview) {
+    QrPreviewReady(:final content, :final matrix) => (
+      payload: content.payload,
+      matrix: matrix,
+      style: _style,
+    ),
+    QrPreviewNone() || QrPreviewOverCapacity() => null,
+  });
 
   @override
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    _reading.dispose();
     super.dispose();
   }
 }

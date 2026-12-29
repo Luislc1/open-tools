@@ -11,12 +11,14 @@ import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/text_tabs.dart';
 import '../../../../shared/widgets/tool_header.dart';
 import '../../domain/host_name.dart';
+import '../../domain/qr_appearance_check.dart';
 import '../../domain/qr_content.dart';
 import '../../domain/qr_encoder.dart';
 import '../../domain/qr_style.dart';
 import '../preview/appearance_actions.dart';
 import '../preview/preview_section.dart';
 import '../preview/qr_preview.dart';
+import '../preview/reading_notices.dart';
 import 'form_messages.dart';
 import 'length_limit.dart';
 import 'qr_form_values.dart';
@@ -32,6 +34,7 @@ class QrFormScreen extends StatelessWidget {
   const QrFormScreen({
     super.key,
     required this.encoder,
+    required this.check,
     required this.onExport,
     required this.onCustomize,
     this.initialValues = const QrFormValues(),
@@ -39,6 +42,9 @@ class QrFormScreen extends StatelessWidget {
   });
 
   final QrEncoder encoder;
+
+  /// A conferência de leitura mostrada abaixo dos campos.
+  final QrAppearanceCheck check;
 
   /// Toque em "Exportar". Enquanto o retorno não termina, outro toque é
   /// ignorado.
@@ -62,6 +68,7 @@ class QrFormScreen extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => QrFormViewModel(
         encoder,
+        check,
         initialValues: initialValues,
         initialStyle: initialStyle,
       ),
@@ -290,6 +297,12 @@ class _QrFormState extends State<_QrForm> {
                                 onSelected: _selectType,
                               ),
                               ..._fields(l10n, viewModel, error),
+                              if (result != null)
+                                ...readingNotices(
+                                  l10n,
+                                  result.style,
+                                  viewModel.reading,
+                                ),
                               if (result?.content case final LinkContent link)
                                 ..._linkNotices(l10n, link),
                               if (result == null && error == null)

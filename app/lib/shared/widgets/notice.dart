@@ -6,12 +6,29 @@ import 'line_icon.dart';
 /// Frase sob o conteúdo: confirmação, erro (com ícone, além da cor) ou
 /// orientação.
 class Notice extends StatelessWidget {
-  const Notice.good(this.message, {super.key}) : _kind = _Kind.good;
-  const Notice.error(this.message, {super.key}) : _kind = _Kind.error;
-  const Notice.neutral(this.message, {super.key}) : _kind = _Kind.neutral;
+  const Notice.good(this.message, {super.key, this.tight = false})
+    : _kind = _Kind.good,
+      title = false;
+  const Notice.error(this.message, {super.key, this.tight = false})
+    : _kind = _Kind.error,
+      title = false;
+  const Notice.neutral(this.message, {super.key})
+    : _kind = _Kind.neutral,
+      tight = false,
+      title = false;
+
+  /// Erro que abre um bloco, em destaque e sem a margem em volta.
+  const Notice.errorTitle(this.message, {super.key})
+    : _kind = _Kind.error,
+      tight = false,
+      title = true;
 
   final String message;
   final _Kind _kind;
+
+  /// Mais perto do conteúdo, com o ícone no meio das linhas.
+  final bool tight;
+  final bool title;
 
   @override
   Widget build(BuildContext context) {
@@ -33,14 +50,16 @@ class Notice extends StatelessWidget {
       container: true,
       liveRegion: _kind == _Kind.error,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSizes.screenMargin,
-          14,
-          AppSizes.screenMargin,
-          0,
-        ),
+        padding: title
+            ? EdgeInsets.zero
+            : EdgeInsets.fromLTRB(
+                AppSizes.screenMargin,
+                tight ? 10 : 14,
+                AppSizes.screenMargin,
+                0,
+              ),
         child: Row(
-          crossAxisAlignment: _kind == _Kind.error
+          crossAxisAlignment: _kind == _Kind.error && !tight
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
@@ -48,7 +67,9 @@ class Notice extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: AppText.support.copyWith(color: color),
+                style: (title ? AppText.bodyStrong : AppText.support).copyWith(
+                  color: color,
+                ),
               ),
             ),
           ],
