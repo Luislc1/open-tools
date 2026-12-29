@@ -115,7 +115,8 @@ class _MenuScreenState extends State<MenuScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _Brand(),
+                // Sem isto, o nó do nome engole o aviso e as placas.
+                Semantics(container: true, child: const _Brand()),
                 // O lugar existe sempre, para as placas não serem recriadas.
                 // Quem anuncia é [_toggle].
                 _favorites.saveFailed

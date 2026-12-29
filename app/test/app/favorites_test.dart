@@ -161,6 +161,19 @@ void main() {
       expect(model.saveFailed, isFalse);
     });
 
+    test('marcar ou desmarcar segue o que a pessoa via ao tocar', () async {
+      final stored = _Favorites(['pdf', 'b'])..failingLoads = 1;
+      final model = FavoritesViewModel(stored);
+      await model.load();
+      // Na tela, "pdf" está desmarcada, embora esteja guardada.
+      expect(model.isFavorite('pdf'), isFalse);
+
+      expect(await model.toggle('pdf'), isTrue);
+
+      expect(model.isFavorite('pdf'), isTrue);
+      expect(stored.saved, ['b', 'pdf']);
+    });
+
     test('sem conseguir ler, não grava por cima do guardado', () async {
       final stored = _Favorites(['b'])..failingLoads = 2;
       final model = FavoritesViewModel(stored);
@@ -305,7 +318,14 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(_star('Textos'));
-      await tester.pumpAndSettle();
+      if (reduced) {
+        // Só quadros, sem passar o tempo: uma animação não teria saído do
+        // lugar.
+        await tester.pump();
+        await tester.pump();
+      } else {
+        await tester.pumpAndSettle();
+      }
 
       final notice = tester.getRect(find.text(_notSaved));
       expect(notice.top, greaterThanOrEqualTo(47));
@@ -318,6 +338,16 @@ void main() {
       handle.dispose();
     });
   }
+
+  testWidgets('o nome do app é só o nome do app', (tester) async {
+    final handle = tester.ensureSemantics();
+    useScreen(tester, size: const Size(390, 1400));
+    await _pump(tester, _Favorites(), modules: [_qr, _pdf]);
+
+    final node = tester.getSemantics(find.text('Open Tool'));
+    expect(node.rect.height, lessThan(100));
+    handle.dispose();
+  });
 
   testWidgets('cada placa lê a sua descrição', (tester) async {
     final handle = tester.ensureSemantics();
