@@ -51,7 +51,7 @@ Não usar: gradiente, sombra fora da barra, vidro fora da barra, emoji como íco
 
 O verde do PDF fica longe do vermelho de erro e não lembra marca de editor de PDF. Como o azul, clareia no tema preto.
 
-**Pendente em `tokens.json`** (fora dos arquivos da P-01): `temas.branco.cores.placaPdf` `#00663A`, `temas.preto.cores.placaPdf` `#1B7A43` e, em `contraste`, `placaPdfSobreFundo` (7,09 e 3,91), `sobrePlacaSobrePlacaPdf` (7,09 e 5,37) e `barraSobrePlacaPdf` (10,32 e 12,82). Os protótipos já usam `--placa-pdf`.
+Em `tokens.json`: `cores.placaPdf` e, em `contraste`, `placaPdfSobreFundo`, `sobrePlacaSobrePlacaPdf` e `barraSobrePlacaPdf`. Nos protótipos, `--placa-pdf`.
 
 Texto exige 4,5 e controle exige 3. Os valores foram calculados pela fórmula da WCAG e cortados para baixo. O azul é mais claro no tema preto para a placa não sumir no fundo.
 
