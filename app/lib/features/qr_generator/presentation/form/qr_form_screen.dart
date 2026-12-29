@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
+import '../../../../shared/widgets/action_area.dart';
 import '../../../../shared/widgets/choice_group.dart';
 import '../../../../shared/widgets/flex_slot_column.dart';
 import '../../../../shared/widgets/labeled_field.dart';
@@ -23,6 +22,7 @@ import '../preview/appearance_actions.dart';
 import '../preview/qr_preview.dart';
 import '../preview/reading_check.dart';
 import '../preview/reading_notices.dart';
+import '../privacy_cover.dart';
 import 'form_messages.dart';
 import 'length_limit.dart';
 import 'qr_form_values.dart';
@@ -43,6 +43,7 @@ class QrFormScreen extends StatelessWidget {
     required this.onCustomize,
     this.initialValues = const QrFormValues(),
     this.initialStyle = const QrStyle(),
+    this.logoMissing = false,
   });
 
   final QrEncoder encoder;
@@ -67,6 +68,9 @@ class QrFormScreen extends StatelessWidget {
   final QrFormValues initialValues;
   final QrStyle initialStyle;
 
+  /// O logo de um item reaberto não pôde ser lido.
+  final bool logoMissing;
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -76,13 +80,23 @@ class QrFormScreen extends StatelessWidget {
         initialValues: initialValues,
         initialStyle: initialStyle,
       ),
-      child: _QrForm(onExport: onExport, onCustomize: onCustomize),
+      child: _QrForm(
+        onExport: onExport,
+        onCustomize: onCustomize,
+        logoMissing: logoMissing,
+      ),
     );
   }
 }
 
 class _QrForm extends StatefulWidget {
-  const _QrForm({required this.onExport, required this.onCustomize});
+  const _QrForm({
+    required this.onExport,
+    required this.onCustomize,
+    required this.logoMissing,
+  });
+
+  final bool logoMissing;
 
   final Future<void> Function(QrFormResult) onExport;
   final Future<QrStyle?> Function(QrStyleTarget, QrStyle, QrFormResult?)
@@ -303,14 +317,14 @@ class _QrFormState extends State<_QrForm> {
     final viewModel = context.watch<QrFormViewModel>();
     final error = _error(l10n);
 
-    final action = _ActionArea(
+    final action = ActionArea(
       child: PrimaryButton(
         label: l10n.qrExport,
         onPressed: viewModel.result == null ? null : _export,
       ),
     );
 
-    return Scaffold(
+    final screen = Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         excludeFromSemantics: true,
@@ -356,6 +370,14 @@ class _QrFormState extends State<_QrForm> {
           ],
         ),
       ),
+    );
+    // A rede leva a senha no código, mesmo com ela oculta no campo.
+    return PrivacyCover(
+      active:
+          viewModel.type == QrFormType.wifi &&
+          (viewModel.result != null ||
+              viewModel.value(QrInput.password).isNotEmpty),
+      child: screen,
     );
   }
 
@@ -422,6 +444,9 @@ class _QrFormState extends State<_QrForm> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Some quando a pessoa escolhe outro logo.
+            if (widget.logoMissing && viewModel.style.logo == null)
+              Notice.error(l10n.qrLogoNotLoaded, tight: true),
             if (result != null)
               ...readingNotices(l10n, result.style, viewModel.reading),
             if (empty && error == null)
@@ -602,26 +627,6 @@ class _QrFormState extends State<_QrForm> {
         TextContent() => l10n.qrPreviewText,
         ContactContent() => l10n.qrPreviewContact,
       };
-}
-
-class _ActionArea extends StatelessWidget {
-  const _ActionArea({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final safe = MediaQuery.paddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSizes.screenMargin,
-        10,
-        AppSizes.screenMargin,
-        max(AppSizes.actionMinBottom, safe + AppSizes.actionAboveSafeArea),
-      ),
-      child: child,
-    );
-  }
 }
 
 /// O `toString` padrão inclui o texto do campo, que não pode aparecer em

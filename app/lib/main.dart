@@ -30,4 +30,6 @@ Future<void> main() async {
   // iPhone mostra a tela de abertura.
   await composition.theme.load();
   runApp(OpenToolApp(composition: composition));
+  // Depois da primeira tela, sem a segurar.
+  unawaited(composition.cleanUp());
 }

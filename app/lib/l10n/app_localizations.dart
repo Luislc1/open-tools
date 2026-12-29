@@ -179,6 +179,24 @@ abstract class AppLocalizations {
   /// **'Voltar ao menu'**
   String get backToMenu;
 
+  /// No description provided for @qrCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criação de códigos'**
+  String get qrCategory;
+
+  /// No description provided for @qrDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para Wi-Fi, link, texto ou contato'**
+  String get qrDescription;
+
+  /// No description provided for @qrLogoNotLoaded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar o logo salvo. O código abre sem ele.'**
+  String get qrLogoNotLoaded;
+
   /// No description provided for @toolQrCode.
   ///
   /// In pt, this message translates to:

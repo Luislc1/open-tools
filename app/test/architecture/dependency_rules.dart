@@ -24,7 +24,9 @@ List<String> findViolations(Map<String, String> sources) {
     if (path.contains('/') && !_topFolders.contains(from.area)) {
       violations.add('$path: pasta não prevista no topo de lib/');
     }
-    if (from.area == 'features' && !_layers.contains(from.layer)) {
+    if (from.area == 'features' &&
+        !_layers.contains(from.layer) &&
+        !from.isModuleEntry) {
       violations.add('$path: fora de domain/, data/ e presentation/');
     }
     for (final uri in _directives(source)) {
@@ -59,6 +61,10 @@ String? _check(
       if (to.area == 'app') return 'um módulo não conhece app/';
       if (to.area == 'features' && to.module != from.module) {
         return 'um módulo não importa outro';
+      }
+      // O `ToolModule` recebe as implementações prontas de `app/`.
+      if (from.isModuleEntry && to.layer == 'data') {
+        return 'o módulo não importa data/';
       }
       if (from.layer == 'presentation' && to.layer == 'data') {
         return 'presentation/ não importa data/';
@@ -169,6 +175,13 @@ class _Location {
 
   String? get module =>
       area == 'features' && _parts.length > 2 ? _parts[1] : null;
+
+  /// `features/<módulo>/<módulo>_module.dart`, onde o contrato do módulo liga
+  /// domain/ e presentation/.
+  bool get isModuleEntry =>
+      area == 'features' &&
+      _parts.length == 3 &&
+      _parts.last.endsWith('_module.dart');
 
   String? get layer =>
       area == 'features' && _parts.length > 3 ? _parts[2] : null;

@@ -14,6 +14,9 @@
   "profilePrivacyNote": "Sem conta. Seus dados ficam só neste aparelho.",
   "pageNotFound": "Página não encontrada.",
   "backToMenu": "Voltar ao menu",
+  "qrCategory": "Criação de códigos",
+  "qrDescription": "Para Wi-Fi, link, texto ou contato",
+  "qrLogoNotLoaded": "Não deu para carregar o logo salvo. O código abre sem ele.",
   "toolQrCode": "QR Code",
   "createTitle": "Criar: {type}",
   "@createTitle": {

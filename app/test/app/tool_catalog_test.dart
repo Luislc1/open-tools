@@ -1,7 +1,7 @@
-import 'package:app/app/module_registry.dart';
 import 'package:app/app/composition.dart';
 import 'package:app/app/tool_catalog.dart';
 import 'package:app/core/module/tool_module.dart';
+import 'package:app/features/qr_generator/data/history/history_migrations.dart';
 import 'package:app/l10n/app_localizations.dart';
 import 'package:app/shared/widgets/line_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,12 +45,22 @@ void main() {
     });
   }
 
-  test('o app real ainda não registra módulos', () {
-    final composition = composeApp(databaseFactory: databaseFactoryFfi);
+  test('o app real registra o QR Code, que ocupa o lugar planejado', () {
+    final catalog = composeApp(databaseFactory: databaseFactoryFfi).catalog;
 
-    expect(registeredModules(composition.database), isEmpty);
-    expect(composition.catalog.modules, isEmpty);
-    expect(composition.catalog.historyBuilder, isNull);
+    final qr = catalog.modules.single;
+    expect(qr.id, 'qr');
+    expect(qr.contactPath, '/qr/contact');
+    expect(qr.migrations, qrHistoryMigrations);
+    expect(qr.shortcuts.map((s) => s.path), [
+      '/qr?tipo=wifi',
+      '/qr?tipo=link',
+      '/qr?tipo=text',
+      '/qr?tipo=contact',
+    ]);
+    expect(catalog.historyBuilder, isNotNull);
+    expect(qr.historySectionBuilder, isNotNull);
+    expect(catalog.planned.map((t) => t.id), isNot(contains('qr')));
   });
 
   test('as planejadas são as do menu aprovado, na ordem', () {

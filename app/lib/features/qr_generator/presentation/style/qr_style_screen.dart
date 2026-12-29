@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/result.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
+import '../../../../shared/widgets/action_area.dart';
 import '../../../../shared/widgets/choice_group.dart';
 import '../../../../shared/widgets/flex_slot_column.dart';
 import '../../../../shared/widgets/notice.dart';
@@ -20,6 +19,7 @@ import '../../domain/qr_style.dart';
 import '../preview/appearance_actions.dart';
 import '../preview/contrast_message.dart';
 import '../preview/qr_preview.dart';
+import '../privacy_cover.dart';
 import 'color_panel.dart';
 import 'logo_panel.dart';
 import 'qr_style_view_model.dart';
@@ -40,6 +40,7 @@ class QrStyleScreen extends StatelessWidget {
     required this.encoder,
     required this.picker,
     this.matrix,
+    this.sensitive = false,
   });
 
   /// A aba aberta primeiro.
@@ -52,11 +53,17 @@ class QrStyleScreen extends StatelessWidget {
   final QrMatrix? matrix;
   final QrEncoder encoder;
 
+  /// O código leva uma senha: a tela é coberta quando o app sai da frente.
+  final bool sensitive;
+
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => QrStyleViewModel(picker, style: style, target: target),
-      child: _StyleForm(matrix: matrix, encoder: encoder),
+    return PrivacyCover(
+      active: sensitive,
+      child: ChangeNotifierProvider(
+        create: (_) => QrStyleViewModel(picker, style: style, target: target),
+        child: _StyleForm(matrix: matrix, encoder: encoder),
+      ),
     );
   }
 }
@@ -228,7 +235,7 @@ class _StyleFormState extends State<_StyleForm> {
         ? null
         : _colorError(l10n);
 
-    final action = _ActionArea(
+    final action = ActionArea(
       child: PrimaryButton(
         label: l10n.qrStyleUse,
         // Enquanto a imagem é preparada, sair perderia a escolha.
@@ -369,25 +376,5 @@ class _StyleFormState extends State<_StyleForm> {
     return contrast is GoodContrast
         ? Notice.good(message, tight: true)
         : Notice.error(message, tight: true, live: false);
-  }
-}
-
-class _ActionArea extends StatelessWidget {
-  const _ActionArea({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final safe = MediaQuery.paddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSizes.screenMargin,
-        10,
-        AppSizes.screenMargin,
-        max(AppSizes.actionMinBottom, safe + AppSizes.actionAboveSafeArea),
-      ),
-      child: child,
-    );
   }
 }

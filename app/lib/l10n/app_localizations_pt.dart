@@ -57,6 +57,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get backToMenu => 'Voltar ao menu';
 
   @override
+  String get qrCategory => 'Criação de códigos';
+
+  @override
+  String get qrDescription => 'Para Wi-Fi, link, texto ou contato';
+
+  @override
+  String get qrLogoNotLoaded =>
+      'Não deu para carregar o logo salvo. O código abre sem ele.';
+
+  @override
   String get toolQrCode => 'QR Code';
 
   @override
