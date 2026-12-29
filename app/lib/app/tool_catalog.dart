@@ -50,14 +50,21 @@ class ToolCatalog {
         }
       }
       for (final shortcut in module.shortcuts) {
-        final path = Uri.parse(shortcut.path).path;
-        if (path != module.path && !path.startsWith('${module.path}/')) {
+        if (!_isUnder(module, shortcut.path)) {
           throw ArgumentError.value(
             shortcut.path,
             'shortcuts',
             'Os atalhos de "$id" devem ficar sob ${module.path}',
           );
         }
+      }
+      final contact = module.contactPath;
+      if (contact != null && !_isUnder(module, contact)) {
+        throw ArgumentError.value(
+          contact,
+          'contactPath',
+          'O caminho do contato de "$id" deve ficar sob ${module.path}',
+        );
       }
       final paths = _topPaths(module.routes).toList();
       if (!paths.contains(module.path) ||
@@ -71,6 +78,12 @@ class ToolCatalog {
         );
       }
     }
+  }
+
+  /// Se [location], com ou sem parâmetro, é a entrada do módulo ou está nela.
+  static bool _isUnder(ToolModule module, String location) {
+    final path = Uri.parse(location).path;
+    return path == module.path || path.startsWith('${module.path}/');
   }
 
   static Iterable<String> _topPaths(List<RouteBase> routes) sync* {

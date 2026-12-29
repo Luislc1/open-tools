@@ -67,6 +67,20 @@ final class ToolShortcut {
   final ToolIcon icon;
 }
 
+/// Um contato entregue a uma ferramenta, em memória: vai no `extra` da rota,
+/// nunca no caminho nem na query. Os campos vazios não foram informados.
+final class ContactData {
+  const ContactData({this.name = '', this.phone = '', this.email = ''});
+
+  final String name;
+  final String phone;
+  final String email;
+
+  // Sem os valores: nada disso vai para log.
+  @override
+  String toString() => 'ContactData';
+}
+
 /// Uma ferramenta do app. Para incluir uma, implemente este contrato e
 /// registre em `app/module_registry.dart`.
 ///
@@ -89,6 +103,10 @@ abstract class ToolModule {
 
   /// Rota de entrada, aberta pelo menu.
   String get path => '/$id';
+
+  /// Rota sob [path] que abre um código de contato preenchido com o
+  /// [ContactData] recebido em `extra`, ou `null` se a ferramenta não aceita.
+  String? get contactPath => null;
 
   /// Atalhos do menu. Sem eles, a placa inteira abre [path].
   List<ToolShortcut> get shortcuts => const [];

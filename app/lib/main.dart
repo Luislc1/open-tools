@@ -19,12 +19,15 @@ void registerFontLicense() {
   });
 }
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerFontLicense();
   final composition = composeApp(databaseFactory: databaseFactory);
   // Aplica as migrações já na abertura, sem segurar a primeira tela. Se
   // falhar, quem usar o banco recebe a falha e uma nova tentativa é feita.
   unawaited(composition.database.open());
+  // Lido antes da primeira tela, para ela não sair no tema errado. Até lá o
+  // iPhone mostra a tela de abertura.
+  await composition.theme.load();
   runApp(OpenToolApp(composition: composition));
 }
