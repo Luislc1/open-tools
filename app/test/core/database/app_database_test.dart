@@ -26,7 +26,7 @@ void main() {
   AppDatabase build(List<MigrationSet> sets) {
     final database = AppDatabase(
       factory: databaseFactoryFfi,
-      path: () async => '${directory.path}/test.db',
+      path: () async => Ok('${directory.path}/test.db'),
       migrations: () => sets,
     );
     addTearDown(database.close);
@@ -108,7 +108,7 @@ void main() {
       ];
       final database = AppDatabase(
         factory: databaseFactoryFfi,
-        path: () async => '${directory.path}/test.db',
+        path: () async => Ok('${directory.path}/test.db'),
         migrations: () => sets,
       );
       addTearDown(database.close);
@@ -155,7 +155,7 @@ void main() {
       factory: databaseFactoryFfi,
       path: () async {
         if (calls++ == 0) throw Exception('só na primeira vez');
-        return '${directory.path}/test.db';
+        return Ok('${directory.path}/test.db');
       },
       migrations: () => [first],
     );
@@ -246,7 +246,7 @@ void main() {
     test('recusa $reason', () async {
       final database = AppDatabase(
         factory: databaseFactoryFfi,
-        path: () async => '${directory.path}/test.db',
+        path: () async => Ok('${directory.path}/test.db'),
         migrations: () => sets,
       );
 

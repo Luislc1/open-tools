@@ -17,7 +17,7 @@ class AppDatabase {
   });
 
   final DatabaseFactory _factory;
-  final Future<String> Function() _path;
+  final Future<Result<String>> Function() _path;
   final List<MigrationSet> Function() _migrations;
 
   Future<Result<Database>>? _opening;
@@ -68,14 +68,20 @@ class AppDatabase {
     final sets = _migrations();
     validateMigrationSets(sets);
     try {
-      final database = await _factory.openDatabase(await _path());
-      try {
-        await runMigrations(database, sets);
-      } catch (_) {
-        await database.close();
-        rethrow;
+      // Sem um caminho seguro, o banco nem chega a ser criado.
+      switch (await _path()) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(value: final path):
+          final database = await _factory.openDatabase(path);
+          try {
+            await runMigrations(database, sets);
+          } catch (_) {
+            await database.close();
+            rethrow;
+          }
+          return Ok(database);
       }
-      return Ok(database);
     } on DatabaseException {
       return const Err(StorageFailure());
     } on SchemaTooNewException {
