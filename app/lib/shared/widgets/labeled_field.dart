@@ -25,6 +25,7 @@ class LabeledField extends StatefulWidget {
     this.ellipsize = false,
     this.inputFormatters,
     this.onChanged,
+    this.notes = const [],
   });
 
   final String label;
@@ -59,6 +60,9 @@ class LabeledField extends StatefulWidget {
   final bool ellipsize;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+
+  /// Avisos sobre o valor, logo abaixo dele. Trazem a própria margem lateral.
+  final List<Widget> notes;
 
   @override
   State<LabeledField> createState() => _LabeledFieldState();
@@ -206,6 +210,7 @@ class _LabeledFieldState extends State<LabeledField> {
             ),
           ),
           if (error != null) Notice.error(error, tight: true),
+          ...widget.notes,
         ],
       ),
     );

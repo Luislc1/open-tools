@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/module/tool_module.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/theme/motion.dart';
 import '../../shared/theme/tokens.dart';
 import '../../shared/widgets/line_icon.dart';
 import '../../shared/widgets/plate.dart';
 import '../../shared/widgets/pressable.dart';
 import '../../shared/widgets/scaled_text.dart';
 import '../../shared/widgets/section_title.dart';
+import '../navigation/plate_route.dart';
 import '../tool_catalog.dart';
 import 'planned_tools.dart';
 
@@ -169,6 +171,21 @@ class _Grid extends StatelessWidget {
 class _ToolPlate extends StatelessWidget {
   const _ToolPlate(this.module, {required this.width});
 
+  /// Abre um atalho, que entra com a placa virando.
+  void _open(BuildContext context, ToolShortcut shortcut) {
+    final box = context.findRenderObject()! as RenderBox;
+    context.push(
+      shortcut.path,
+      extra: PlateEntry(
+        rect: box.localToGlobal(Offset.zero) & box.size,
+        face: (_) => _ToolPlate(module, width: width),
+        title: AppLocalizations.of(context)
+            .createTitle(shortcut.label(context)),
+        reduced: reduceMotionOf(context),
+      ),
+    );
+  }
+
   final ToolModule module;
 
   /// Da tela.
@@ -208,7 +225,14 @@ class _ToolPlate extends StatelessWidget {
             _Grid(
               columns: columns,
               spacing: AppPlate.shortcutGap,
-              children: [for (final shortcut in shortcuts) _Shortcut(shortcut)],
+              children: [
+                for (final shortcut in shortcuts)
+                  _Shortcut(
+                    shortcut,
+                    // O contexto é o da placa, que dá o lugar de onde ela sai.
+                    onTap: () => _open(context, shortcut),
+                  ),
+              ],
             ),
           ],
         ],
@@ -225,9 +249,10 @@ class _ToolPlate extends StatelessWidget {
 }
 
 class _Shortcut extends StatelessWidget {
-  const _Shortcut(this.shortcut);
+  const _Shortcut(this.shortcut, {required this.onTap});
 
   final ToolShortcut shortcut;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +266,7 @@ class _Shortcut extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.control),
           ),
-          onTap: () => context.push(shortcut.path),
+          onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(
               minHeight: AppPlate.shortcutHeight,

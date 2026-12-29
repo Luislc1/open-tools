@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
-import '../../../../shared/widgets/labeled_field.dart';
-import '../../../../shared/widgets/line_icon.dart';
+import '../../../../shared/widgets/choice_group.dart';
 import '../../domain/qr_content.dart';
 
-/// A escolha da segurança da rede, com o mesmo formato dos campos.
+/// A escolha da segurança da rede, com as três opções à vista.
 class SecurityField extends StatelessWidget {
   const SecurityField({
     super.key,
@@ -20,98 +19,35 @@ class SecurityField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    String name(WifiSecurity security) => switch (security) {
-      WifiSecurity.wpa => l10n.qrSecurityWpa,
-      WifiSecurity.wep => l10n.qrSecurityWep,
-      WifiSecurity.open => l10n.qrSecurityOpen,
-    };
-
-    final label = Text(
-      l10n.qrFieldSecurity,
-      style: AppText.support.copyWith(color: colors.secondary),
-    );
-    final chosen = Row(
-      children: [
-        Expanded(
-          child: Text(
-            name(value),
-            style: AppText.bodyStrong.copyWith(color: colors.ink),
-          ),
-        ),
-        const LineIcon(LineIcons.down, size: 20),
-      ],
-    );
-
-    // A margem fica fora da âncora, para a lista abrir alinhada ao campo.
-    final anchor = MenuAnchor(
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(colors.background),
-        elevation: const WidgetStatePropertyAll(0),
-        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.control),
-            side: BorderSide(
-              color: colors.control,
-              width: AppSizes.controlBorder,
-            ),
-          ),
-        ),
-      ),
-      menuChildren: [
-        for (final security in WifiSecurity.values)
-          // Papel, seleção e texto em um só nó para o VoiceOver.
-          MergeSemantics(
-            child: Semantics(
-              button: true,
-              selected: security == value,
-              child: MenuItemButton(
-                onPressed: () => onChanged(security),
-                style: MenuItemButton.styleFrom(
-                  minimumSize: const Size(200, AppSizes.buttonHeight),
-                  shape: const RoundedRectangleBorder(),
-                  foregroundColor: colors.ink,
-                  textStyle: security == value
-                      ? AppText.bodyStrong
-                      : AppText.body,
-                ),
-                child: Text(name(security)),
-              ),
-            ),
-          ),
-      ],
-      builder: (context, menu, _) => MergeSemantics(
-        child: Semantics(
-          button: true,
-          child: InkWell(
-            onTap: () => menu.isOpen ? menu.close() : menu.open(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                label,
-                const SizedBox(height: 4),
-                Container(
-                  constraints: const BoxConstraints(
-                    minHeight: AppSizes.fieldHeight,
-                  ),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: fieldBorder(context),
-                  child: chosen,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.screenMargin),
-      child: anchor,
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.screenMargin,
+        0,
+        AppSizes.screenMargin,
+        AppSizes.fieldGap,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          Text(
+            l10n.qrFieldSecurity,
+            style: AppText.support.copyWith(color: context.colors.secondary),
+          ),
+          ChoiceGroup(
+            labels: [
+              for (final security in WifiSecurity.values)
+                switch (security) {
+                  WifiSecurity.wpa => l10n.qrSecurityWpa,
+                  WifiSecurity.wep => l10n.qrSecurityWep,
+                  WifiSecurity.open => l10n.qrSecurityOpen,
+                },
+            ],
+            selected: value.index,
+            onSelected: (index) => onChanged(WifiSecurity.values[index]),
+          ),
+        ],
+      ),
     );
   }
 }

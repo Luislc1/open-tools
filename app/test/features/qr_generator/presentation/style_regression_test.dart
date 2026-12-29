@@ -3,7 +3,6 @@ import 'package:app/features/qr_generator/domain/qr_style.dart';
 import 'package:app/features/qr_generator/presentation/preview/qr_preview.dart';
 import 'package:app/features/qr_generator/presentation/preview/reading_notices.dart';
 import 'package:app/l10n/app_localizations.dart';
-import 'package:app/shared/widgets/notice.dart';
 import 'package:app/features/qr_generator/presentation/preview/appearance_actions.dart';
 import 'package:app/features/qr_generator/presentation/preview/reading_check.dart';
 import 'package:app/features/qr_generator/presentation/style/qr_style_view_model.dart';
@@ -62,15 +61,15 @@ void main() {
     }
   });
 
-  test('o resultado da conferência é anunciado quando aparece', () {
+  test('a frase da conferência é a que está na tela', () {
     final l10n = lookupAppLocalizations(const Locale('pt'));
-    for (final reading in [QrReading.readable, QrReading.unavailable]) {
-      final notice = readingNotices(
-        l10n,
-        const QrStyle(),
-        reading,
-      ).whereType<Notice>().single;
-      expect(notice.live, isTrue, reason: '$reading');
+    for (final (reading, message) in [
+      (QrReading.readable, l10n.qrReadingOk),
+      (QrReading.unreadable, l10n.qrReadingFailed),
+      (QrReading.unavailable, l10n.qrReadingUnavailable),
+      (QrReading.none, null),
+    ]) {
+      expect(readingMessage(l10n, const QrStyle(), reading), message);
     }
   });
 

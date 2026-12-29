@@ -2,19 +2,30 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/theme/tokens.dart';
 
-/// Cursor de um canal de 0 a 255: trilho redondo e cursor em anel.
+/// Cursor de um canal de 0 a 255: o trilho mostra a cor que cada posição dá, e
+/// o cursor é um anel.
 class ChannelSlider extends StatelessWidget {
   const ChannelSlider({
     super.key,
     required this.label,
     required this.value,
     required this.onChanged,
+    required this.from,
+    required this.to,
   });
 
   /// O nome do canal, para o VoiceOver.
   final String label;
   final int value;
   final ValueChanged<int> onChanged;
+
+  /// A cor atual com este canal em 0 e em 255.
+  final Color from;
+  final Color to;
+
+  /// Quanto o toque passa, de cada lado, das pontas do trilho desenhado: o
+  /// que o anel precisa para ter 48 de área também em 0 e em 255.
+  static const overhang = (AppSizes.minTouch - AppSizes.channelThumb) / 2;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +44,8 @@ class ChannelSlider extends StatelessWidget {
             child: SliderTheme(
               data: SliderThemeData(
                 trackHeight: AppSizes.channelTrack,
-                trackShape: const _LineTrack(),
+                trackShape: _GradientTrack(from, to),
+                // O contorno do trilho.
                 activeTrackColor: colors.control,
                 inactiveTrackColor: colors.control,
                 thumbShape: const _RingThumb(),
@@ -58,9 +70,28 @@ class ChannelSlider extends StatelessWidget {
   }
 }
 
-/// O trilho vai de ponta a ponta; o cursor para antes, sem sair dele.
-class _LineTrack extends RectangularSliderTrackShape {
-  const _LineTrack();
+/// O centro do anel anda meio toque para dentro da área do [Slider], e o
+/// trilho desenhado acaba onde o anel encosta, em 0 e em 255.
+class _GradientTrack extends RectangularSliderTrackShape {
+  const _GradientTrack(this.from, this.to);
+
+  final Color from;
+  final Color to;
+
+  /// O caminho do centro do anel, que o [Slider] também usa para ler o toque.
+  @override
+  Rect getPreferredRect({
+    required RenderBox parentBox,
+    Offset offset = Offset.zero,
+    required SliderThemeData sliderTheme,
+    bool isEnabled = false,
+    bool isDiscrete = false,
+  }) => Rect.fromLTWH(
+    offset.dx + AppSizes.minTouch / 2,
+    offset.dy + (parentBox.size.height - AppSizes.channelTrack) / 2,
+    parentBox.size.width - AppSizes.minTouch,
+    AppSizes.channelTrack,
+  );
 
   @override
   void paint(
@@ -75,18 +106,35 @@ class _LineTrack extends RectangularSliderTrackShape {
     bool isDiscrete = false,
     bool isEnabled = false,
   }) {
-    context.canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          offset.dx,
-          offset.dy + (parentBox.size.height - AppSizes.channelTrack) / 2,
-          parentBox.size.width,
-          AppSizes.channelTrack,
-        ),
-        const Radius.circular(AppSizes.channelTrack / 2),
-      ),
-      Paint()..color = sliderTheme.activeTrackColor!,
+    final path = getPreferredRect(
+      parentBox: parentBox,
+      offset: offset,
+      sliderTheme: sliderTheme,
     );
+    final track = Rect.fromLTRB(
+      path.left - AppSizes.channelThumb / 2,
+      path.top,
+      path.right + AppSizes.channelThumb / 2,
+      path.bottom,
+    );
+    final shape = RRect.fromRectAndRadius(
+      track,
+      const Radius.circular(AppSizes.channelTrack / 2),
+    );
+    context.canvas
+      ..drawRRect(
+        shape,
+        Paint()
+          ..shader = LinearGradient(colors: [from, to]).createShader(track),
+      )
+      // Separa do fundo a ponta que tem a mesma cor dele.
+      ..drawRRect(
+        shape.deflate(AppSizes.controlBorder / 2),
+        Paint()
+          ..color = sliderTheme.activeTrackColor!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = AppSizes.controlBorder,
+      );
   }
 }
 
