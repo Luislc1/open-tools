@@ -1,7 +1,7 @@
 # Arquitetura - Open Tool
 
 Status: aprovado em 2026-12-28, com os componentes escolhidos pelo Luis
-Versão 1.3 · 28/12/2026 · atende ao `docs/PRD.md` 1.4
+Versão 1.4 · 29/12/2026 · atende ao `docs/PRD.md` 1.6
 
 ## 1. Fatores que decidem
 - Tudo funciona sem internet, sem conta e sem servidor.
@@ -165,6 +165,7 @@ Verificados no pub.dev em 28/12/2026. Todos declaram suporte a iOS.
 | `sqflite` | Banco SQLite | 2.4.8, 18/12/2026 | BSD-2 |
 | `shared_preferences` | Preferências | 2.5.6, 05/10/2026 | BSD-3 |
 | `path_provider` | Pastas do app | 2.1.7, 17/12/2026 | BSD-3 |
+| `file_selector` | Escolher PDFs e imagens (etapa do PDF) | 1.1.0 | BSD-3 |
 | `package_info_plus` | Versão na tela Sobre | 10.2.2, 01/10/2026 | BSD-3 |
 | `material_ui` | Componentes visuais, já no projeto | 1.14.0, 14/12/2026 | BSD-3 |
 | `flutter_localizations` e `intl` | Textos traduzíveis | Versões do SDK do Flutter | BSD-3 |
@@ -175,4 +176,28 @@ Verificados no pub.dev em 28/12/2026. Todos declaram suporte a iOS.
 
 **Descartados:** `qr_flutter` (última versão em maio de 2023) e `zxing2` (erro com acentos). OpenCV e FFI, previstos no PRD 1.0, só entram se o digitalizador precisar.
 
-**Motor de PDF:** será escolhido no início daquela etapa, com teste próprio.
+### Motor de PDF
+Decisão: **PDFKit e CoreGraphics, do próprio iOS**, pela ponte do Pigeon. O `file_selector` 1.1.0 (BSD-3, equipe do Flutter) entra para escolher os arquivos.
+
+Teste de viabilidade feito em 29/12/2026, com PDFs fictícios, no Mac e no simulador (iOS 18.2):
+
+| Critério | PDFKit e CoreGraphics | `pdfrx_engine` 0.11.1 (PDFium) |
+|---|---|---|
+| Tamanho a mais no app | 67 KB | 7,5 MB |
+| Dependência nova | Nenhuma | Pacote, binário de terceiro e `http` |
+| Unir, extrair, reordenar, girar e excluir | Funciona | A API pública salvou o arquivo sem a mudança ao reordenar e excluir; exige chamar o PDFium direto |
+| Unir 300 páginas (134 MB), no Mac | 1,9 s e 470 MB de memória | 2,3 s e 910 MB pela API pública; 0,23 s e 324 MB pelo PDFium direto |
+| Miniatura, no simulador | 12,6 ms por página | 8,9 ms por página |
+| Android | Precisa de outro motor | Atende, segundo o pacote |
+| Teste no CI (Linux) | Só com um motor falso | Deve funcionar, não testado |
+
+**Por quê:** o app sai primeiro no iOS, não ganha dependência e continua pequeno. **O que se paga:** o Android vai precisar de outro motor, atrás da mesma interface, e os testes do motor real rodam no Mac.
+
+**Cuidados da implementação:**
+- Editar uma cópia do documento original em vez de montar um novo, para manter marcadores, links e dados.
+- Retirar links e marcadores das páginas excluídas antes de gravar: o PDFKit os redireciona para a página 1.
+- Remover o EXIF das fotos antes de pôr no PDF, com teste automatizado: sem isso, a localização vai junto.
+- Conferir o espaço livre antes de gravar: o PDFKit só informa que falhou, sem o motivo.
+- Avisar em entradas muito grandes: 400 MB chegaram a usar 1,1 GB de memória no Mac.
+
+**Não medido:** iPhone real, falta de memória e PDFs reais de terceiros.
