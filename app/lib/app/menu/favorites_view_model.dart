@@ -12,6 +12,7 @@ class FavoritesViewModel extends ChangeNotifier {
   final FavoritesPreference _preference;
   List<String> _ids = const [];
   Future<void>? _loading;
+  bool _loaded = false;
   int _changes = 0;
   bool _saveFailed = false;
   bool _disposed = false;
@@ -38,28 +39,32 @@ class FavoritesViewModel extends ChangeNotifier {
   Future<void> load() => _loading ??= _load();
 
   Future<void> _load() async {
-    // Sem leitura, o menu segue na ordem de sempre.
-    if (await _preference.load() case Ok(:final value)) {
-      _ids = value.toSet().toList();
-      _notify();
+    switch (await _preference.load()) {
+      case Ok(:final value):
+        _ids = value.toSet().toList();
+        _loaded = true;
+        _notify();
+      case Err():
+        // O menu segue como está, e a próxima marcação tenta ler de novo.
+        _loading = null;
     }
   }
 
   /// Marca ou desmarca, e devolve como ficou.
   Future<bool> toggle(String id) async {
+    // O que a pessoa pediu vale pelo que ela via ao tocar.
+    final favorite = !_ids.contains(id);
     // Antes de gravar, a leitura precisa terminar, para nada se perder.
     await load();
-    final favorite = !_ids.contains(id);
-    _ids = favorite
-        ? [..._ids, id]
-        : [
-            for (final other in _ids)
-              if (other != id) other,
-          ];
+    _ids = [
+      for (final other in _ids)
+        if (other != id) other,
+      if (favorite) id,
+    ];
     _changes++;
     _notify();
-    final saved = await _preference.save(_ids);
-    _saveFailed = saved is Err;
+    // Sem ter lido, gravar apagaria o que está guardado.
+    _saveFailed = !_loaded || await _preference.save(_ids) is Err;
     _notify();
     return favorite;
   }

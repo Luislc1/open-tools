@@ -23,9 +23,14 @@ class _Favorites implements FavoritesPreference {
   List<String> saved;
   var broken = false;
 
+  /// Quantas leituras ainda falham.
+  var failingLoads = 0;
+
   @override
-  Future<Result<List<String>>> load() async =>
-      broken ? const Err(StorageFailure()) : Ok(saved);
+  Future<Result<List<String>>> load() async {
+    if (broken || failingLoads-- > 0) return const Err(StorageFailure());
+    return Ok(saved);
+  }
 
   @override
   Future<Result<void>> save(List<String> ids) async {
@@ -144,9 +149,35 @@ void main() {
       expect(stored.saved, ['b', 'pdf']);
     });
 
-    test('sem gravar, a escolha vale na tela e a falha aparece', () async {
-      final stored = _Favorites()..broken = true;
+    test('uma falha de leitura não fica guardada', () async {
+      final stored = _Favorites(['b'])..failingLoads = 1;
       final model = FavoritesViewModel(stored);
+      await model.load();
+      expect(model.isFavorite('b'), isFalse);
+
+      await model.toggle('pdf');
+
+      expect(stored.saved, ['b', 'pdf']);
+      expect(model.saveFailed, isFalse);
+    });
+
+    test('sem conseguir ler, não grava por cima do guardado', () async {
+      final stored = _Favorites(['b'])..failingLoads = 2;
+      final model = FavoritesViewModel(stored);
+      await model.load();
+
+      await model.toggle('pdf');
+
+      expect(stored.saved, ['b']);
+      expect(model.isFavorite('pdf'), isTrue);
+      expect(model.saveFailed, isTrue);
+    });
+
+    test('sem gravar, a escolha vale na tela e a falha aparece', () async {
+      final stored = _Favorites();
+      final model = FavoritesViewModel(stored);
+      await model.load();
+      stored.broken = true;
 
       await model.toggle('pdf');
       expect(model.isFavorite('pdf'), isTrue);
@@ -256,17 +287,127 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('sem poder gravar, a tela avisa', (tester) async {
+  for (final reduced in [false, true]) {
+    testWidgets('sem poder gravar, a tela rola até o aviso e o anuncia'
+        '${reduced ? ' sem animar' : ''}', (tester) async {
+      final handle = tester.ensureSemantics();
+      final spoken = _announcements(tester);
+      useScreen(tester, size: const Size(320, 568), textScale: 2);
+      if (reduced) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(reduceMotion: true);
+      }
+      final stored = _Favorites();
+      await _pump(tester, stored);
+      stored.broken = true;
+      expect(find.text(_notSaved), findsNothing);
+      await tester.scrollUntilVisible(_star('Textos'), 100);
+      await tester.pumpAndSettle();
+
+      await tester.tap(_star('Textos'));
+      await tester.pumpAndSettle();
+
+      final notice = tester.getRect(find.text(_notSaved));
+      expect(notice.top, greaterThanOrEqualTo(47));
+      expect(notice.bottom, lessThanOrEqualTo(568 - 34));
+      expect(
+        spoken.single,
+        'Textos nos favoritos, no topo do menu. $_notSaved',
+      );
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    });
+  }
+
+  testWidgets('cada placa lê a sua descrição', (tester) async {
     final handle = tester.ensureSemantics();
     useScreen(tester, size: const Size(390, 1400));
-    await _pump(tester, _Favorites()..broken = true);
-    expect(find.text(_notSaved), findsNothing);
+    await _pump(
+      tester,
+      _Favorites(),
+      modules: [
+        for (final id in ['qr', 'pdf'])
+          FakeToolModule(
+            id: id,
+            title: id.toUpperCase(),
+            summary: 'Descrição de $id',
+            shortcuts: [
+              ToolShortcut(
+                path: '/$id',
+                label: (_) => 'Abrir $id',
+                icon: LineIcons.link,
+              ),
+            ],
+          ),
+      ],
+    );
+
+    expect(find.semantics.byLabel('Descrição de qr'), findsOne);
+    expect(find.semantics.byLabel('Descrição de pdf'), findsOne);
+    handle.dispose();
+  });
+
+  testWidgets('marcada, a estrela fica cheia', (tester) async {
+    final handle = tester.ensureSemantics();
+    useScreen(tester, size: const Size(390, 1400));
+    await _pump(tester, _Favorites(), modules: [_qr, _pdf]);
+    bool filled(String name) {
+      // A estrela é o último ícone da pilha que junta a placa e ela.
+      final plate = find
+          .ancestor(of: find.text(name), matching: find.byType(Stack))
+          .first;
+      final icon = tester.widget<LineIcon>(
+        find.descendant(of: plate, matching: find.byType(LineIcon)).last,
+      );
+      return (icon.icon.parts.single as IconPath).filled;
+    }
+
+    expect(filled('PDF'), isFalse);
+    expect(filled('QR Code'), isFalse);
 
     await tester.tap(_star('PDF'));
     await tester.pumpAndSettle();
 
-    expect(find.text(_notSaved), findsOneWidget);
-    expect(_order(tester).first, 'PDF');
+    expect(filled('PDF'), isTrue);
+    expect(filled('QR Code'), isFalse);
+    handle.dispose();
+  });
+
+  testWidgets('cabendo, o nome fica ao lado da estrela', (tester) async {
+    final handle = tester.ensureSemantics();
+    useScreen(tester);
+    await _pump(tester, _Favorites(), modules: [_qr, _pdf]);
+
+    for (final name in ['QR Code', 'PDF']) {
+      final star = tester.getRect(_star(name));
+      final title = tester.getRect(find.text(name));
+      expect(title.top, lessThan(star.bottom));
+      expect(title.right, lessThanOrEqualTo(star.left));
+    }
+    handle.dispose();
+  });
+
+  testWidgets('tocar de novo no meio do deslize volta de onde está', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    useScreen(tester, size: const Size(390, 1400));
+    await _pump(tester, _Favorites());
+    final start = _top(tester, 'PDF');
+
+    await tester.tap(_star('PDF'));
+    await tester.pump();
+    // Cedo, antes de as duas placas se cruzarem e uma cobrir a outra.
+    await tester.pump(const Duration(milliseconds: 20));
+    final middle = _top(tester, 'PDF');
+    expect(middle, lessThan(start));
+
+    await tester.tap(_star('PDF'));
+    await tester.pump();
+    // Sem salto: parte do ponto em que estava.
+    expect(_top(tester, 'PDF'), moreOrLessEquals(middle, epsilon: 0.5));
+    await tester.pumpAndSettle();
+    expect(_top(tester, 'PDF'), moreOrLessEquals(start));
     handle.dispose();
   });
 

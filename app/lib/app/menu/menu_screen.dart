@@ -55,13 +55,32 @@ class _MenuScreenState extends State<MenuScreen> {
     final name = module.name(context);
     final view = View.of(context);
     final direction = Directionality.of(context);
+    // O da lista, que continua rolando ao toque na barra de status.
+    final scroll = PrimaryScrollController.maybeOf(context);
     final favorite = await _favorites.toggle(module.id);
     if (!mounted) return;
-    await SemanticsService.sendAnnouncement(
-      view,
-      favorite ? l10n.favoriteAdded(name) : l10n.favoriteRemoved(name),
-      direction,
-    );
+    var message = favorite
+        ? l10n.favoriteAdded(name)
+        : l10n.favoriteRemoved(name);
+    if (_favorites.saveFailed) {
+      message = '$message. ${l10n.favoritesNotSaved}';
+      _showTop(scroll);
+    }
+    await SemanticsService.sendAnnouncement(view, message, direction);
+  }
+
+  /// O aviso de falha fica no alto: a tela rola até ele.
+  void _showTop(ScrollController? scroll) {
+    if (scroll == null || !scroll.hasClients || scroll.offset <= 0) return;
+    if (reduceMotionOf(context)) {
+      scroll.jumpTo(0);
+    } else {
+      scroll.animateTo(
+        0,
+        duration: AppMotion.barMarker,
+        curve: AppMotion.barMarkerCurve,
+      );
+    }
   }
 
   @override
@@ -91,33 +110,49 @@ class _MenuScreenState extends State<MenuScreen> {
             bottom: MediaQuery.paddingOf(context).bottom,
           ),
           children: [
-            const _Brand(),
-            if (modules.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSizes.screenMargin,
-                  18,
-                  AppSizes.screenMargin,
-                  0,
-                ),
-                child: SlidingColumn(
-                  ids: [for (final module in modules) module.id],
-                  changes: _favorites.changes,
-                  spacing: AppPlate.outlineGap,
-                  children: [
-                    for (final module in modules)
-                      _ToolPlate(
-                        module,
-                        width: width,
-                        favorite: starred
-                            ? _favorites.isFavorite(module.id)
-                            : null,
-                        onFavorite: () => _toggle(module),
-                      ),
-                  ],
-                ),
-              ),
-            if (_favorites.saveFailed) Notice.error(l10n.favoritesNotSaved),
+            // Um item só: separados, a lista preguiçosa esquece a altura do
+            // aviso e a rolagem até ele para no meio.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _Brand(),
+                // O lugar existe sempre, para as placas não serem recriadas.
+                // Quem anuncia é [_toggle].
+                _favorites.saveFailed
+                    ? Notice.error(l10n.favoritesNotSaved, live: false)
+                    : const SizedBox.shrink(),
+                if (modules.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSizes.screenMargin,
+                      18,
+                      AppSizes.screenMargin,
+                      0,
+                    ),
+                    child: SlidingColumn(
+                      ids: [for (final module in modules) module.id],
+                      changes: _favorites.changes,
+                      spacing: AppPlate.outlineGap,
+                      children: [
+                        for (final module in modules)
+                          // O leitor de tela não junta o texto de duas placas.
+                          Semantics(
+                            container: true,
+                            explicitChildNodes: true,
+                            child: _ToolPlate(
+                              module,
+                              width: width,
+                              favorite: starred
+                                  ? _favorites.isFavorite(module.id)
+                                  : null,
+                              onFavorite: () => _toggle(module),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
             if (planned.isNotEmpty) ...[
               SectionTitle.large(l10n.comingSoon),
               Padding(
