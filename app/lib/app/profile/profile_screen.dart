@@ -26,7 +26,8 @@ import 'profile_view_model.dart';
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.historySection});
 
-  /// A seção "Histórico", de quem guarda um. Sem ela, nada aparece.
+  /// A seção "Histórico". Sem valor, a do primeiro módulo que tiver uma; sem
+  /// nenhuma, nada aparece.
   final WidgetBuilder? historySection;
 
   @override
@@ -57,7 +58,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final l10n = AppLocalizations.of(context);
     final state = context.watch<ProfileViewModel>().state;
     final theme = context.watch<ThemeController>().choice;
-    final history = widget.historySection;
+    final history =
+        widget.historySection ??
+        context
+            .read<ToolCatalog>()
+            .modules
+            .map((module) => module.historySectionBuilder)
+            .nonNulls
+            .firstOrNull;
     final filled = state is ProfileLoaded && !state.profile.isEmpty;
 
     return Scaffold(

@@ -118,4 +118,8 @@ abstract class ToolModule {
 
   /// Tela completa mostrada na aba Histórico, se o módulo tiver uma.
   WidgetBuilder? get historyBuilder => null;
+
+  /// A seção do histórico no Perfil, se o módulo guardar um. É parte de uma
+  /// lista que rola: não é uma tela.
+  WidgetBuilder? get historySectionBuilder => null;
 }
