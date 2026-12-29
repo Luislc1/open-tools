@@ -884,7 +884,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileDeleteDetail.
   ///
   /// In pt, this message translates to:
-  /// **'Seu nome, telefone e e-mail saem do Perfil e não dá para recuperar. Os códigos já criados continuam no Histórico.'**
+  /// **'Seu nome, telefone e e-mail saem do Perfil e não dá para recuperar. Os códigos que estão no Histórico continuam lá.'**
   String get profileDeleteDetail;
 
   /// No description provided for @profileDeleteConfirm.

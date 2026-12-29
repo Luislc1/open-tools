@@ -100,7 +100,7 @@ Regras de dependência:
 
 **Menu:** as ferramentas planejadas ficam em uma lista simples em `app/`, só com nome e ícone, sem rota. Quando o módulo é registrado, ele ocupa o lugar do item planejado.
 
-**Abas:** Menu, Histórico e Perfil. As telas de uma ferramenta abrem por cima, sem a barra. O `ToolModule` pode oferecer a sua tela de histórico, e a aba Histórico mostra a do módulo de QR Code enquanto ele for o único. Também pode oferecer a seção do histórico no Perfil e uma limpeza que `app/` chama depois da primeira tela, sem esperar por ela.
+**Abas:** Menu, Histórico e Perfil. As telas de uma ferramenta abrem por cima, sem a barra. O `ToolModule` pode oferecer a sua tela de histórico, e a aba Histórico mostra a do módulo de QR Code enquanto ele for o único. Também pode oferecer a seção do histórico no Perfil e uma limpeza que `app/` chama depois da primeira tela, sem esperar por ela. Quando o app volta à frente, `app/` chama o `onResume` de cada módulo, para o que venceu enquanto ele estava suspenso.
 
 **Perfil e QR Code:** os módulos não se conhecem. `app/` lê o Perfil e abre a rota de contato do QR Code já preenchida.
 

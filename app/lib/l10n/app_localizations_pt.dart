@@ -474,7 +474,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileDeleteDetail =>
-      'Seu nome, telefone e e-mail saem do Perfil e não dá para recuperar. Os códigos já criados continuam no Histórico.';
+      'Seu nome, telefone e e-mail saem do Perfil e não dá para recuperar. Os códigos que estão no Histórico continuam lá.';
 
   @override
   String get profileDeleteConfirm => 'Apagar';

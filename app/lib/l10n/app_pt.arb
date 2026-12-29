@@ -240,7 +240,7 @@
   "profileSave": "Salvar",
   "profileDelete": "Apagar meus dados",
   "profileDeleteQuestion": "Apagar seus dados?",
-  "profileDeleteDetail": "Seu nome, telefone e e-mail saem do Perfil e não dá para recuperar. Os códigos já criados continuam no Histórico.",
+  "profileDeleteDetail": "Seu nome, telefone e e-mail saem do Perfil e não dá para recuperar. Os códigos que estão no Histórico continuam lá.",
   "profileDeleteConfirm": "Apagar",
   "profileKeep": "Manter",
   "profilePhoneError": "Confira o telefone. Use de {min} a {max} dígitos; +, espaços, traços e parênteses são aceitos.",
