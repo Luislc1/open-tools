@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/core/result.dart';
 import 'package:app/features/qr_generator/data/readability/apple_qr_readability_checker.dart';
 import 'package:app/features/qr_generator/data/readability/qr_reader.g.dart';
@@ -126,6 +128,93 @@ void main() {
     expect(await check(timeout: const Duration(milliseconds: 10)), unavailable);
   });
 
+  test('duas conferências ao mesmo tempo não se misturam', () async {
+    final first = Completer<Object?>();
+    messenger.setMockDecodedMessageHandler<Object?>(_channel, (message) async {
+      final path = (message! as List<Object?>).single! as String;
+      if (path == '/a.png') return first.future;
+      return <Object?>[
+        ['B'],
+      ];
+    });
+    const a = ExportedFile(path: '/a.png', format: QrExportFormat.png);
+    const b = ExportedFile(path: '/b.png', format: QrExportFormat.png);
+
+    final pending = check(expected: 'A', image: a);
+
+    expect(await check(expected: 'B', image: b), ok(true));
+    first.complete(<Object?>[
+      ['A'],
+    ]);
+    expect(await pending, ok(true));
+  });
+
+  final lateReplies = <String, Object?>{
+    'de sucesso': <Object?>[
+      [_text],
+    ],
+    'de erro': <Object?>['unreadable-image', null, null],
+    'malformada': <Object?>[],
+  };
+  for (final MapEntry(key: name, value: late) in lateReplies.entries) {
+    test('resposta $name depois do prazo não vira erro solto', () async {
+      final reply = Completer<Object?>();
+      bridge(() => reply.future);
+
+      final result = await check(timeout: const Duration(milliseconds: 5));
+
+      expect(result, unavailable);
+      reply.complete(late);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+    });
+  }
+
+  test('o caminho com espaços, acentos e emoji vai intacto', () async {
+    const path = '/tmp/pasta com espaço/código ção 🚀 #%?.png';
+    found([_text]);
+
+    await check(
+      image: const ExportedFile(path: path, format: QrExportFormat.png),
+    );
+
+    expect(sent, [
+      [path],
+    ]);
+  });
+
+  final malformed = <String, Object?>{
+    'não é lista': 'x',
+    'lista vazia': <Object?>[],
+    'valor nulo': <Object?>[null],
+    'valor que não é lista': <Object?>['x'],
+    'lista de números': <Object?>[
+      [1, 2],
+    ],
+    'lista com nulo': <Object?>[
+      [null],
+    ],
+    'item inválido depois do esperado': <Object?>[
+      [_text, 1],
+    ],
+    'código de erro que não é texto': <Object?>[1, null, null],
+  };
+  for (final MapEntry(key: name, value: reply) in malformed.entries) {
+    test('resposta malformada ($name) é indisponível', () async {
+      bridge(() async => reply);
+
+      expect(await check(), unavailable);
+    });
+  }
+
+  test('indisponível quando o canal lança um Error', () async {
+    final checker = AppleQrReadabilityChecker(api: _BrokenApi());
+
+    expect(
+      await checker.check(image: _image, expectedText: _text),
+      unavailable,
+    );
+  });
+
   test('indisponível para SVG, sem chamar o detector', () async {
     found([_text]);
 
@@ -140,4 +229,9 @@ final class _MissingPluginApi extends QrReaderApi {
   @override
   Future<List<String>> readQrCodes(String path) async =>
       throw MissingPluginException();
+}
+
+final class _BrokenApi extends QrReaderApi {
+  @override
+  Future<List<String>> readQrCodes(String path) async => throw StateError('x');
 }

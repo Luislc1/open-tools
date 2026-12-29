@@ -24,11 +24,14 @@ final class AppleQrReadabilityChecker implements QrReadabilityChecker {
       return const Err(ReadabilityUnavailable());
     }
     try {
-      final found = await _api.readQrCodes(image.path).timeout(timeout);
+      final reply = await _api.readQrCodes(image.path).timeout(timeout);
+      // A lista do Pigeon só confere o tipo de cada item na leitura.
+      final found = List<String>.of(reply);
       // `==` do Dart compara unidade por unidade. O do Swift trataria como
       // iguais textos com acentos compostos de formas diferentes.
       return Ok(found.contains(expectedText));
-    } on Exception {
+    } catch (_) {
+      // Inclui `Error`: uma resposta malformada da ponte não derruba o app.
       return const Err(ReadabilityUnavailable());
     }
   }

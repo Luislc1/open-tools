@@ -103,6 +103,16 @@ void main() {
     expect(await check(file, 'qualquer'), ok(false));
   });
 
+  testWidgets('aceita até 4096 de lado e recusa acima disso', (tester) async {
+    final file = File('${folder.path}/grande.png');
+
+    await writeBlankPng(file, side: 4096);
+    expect(await check(file, 'qualquer'), ok(false), reason: 'no limite');
+
+    await writeBlankPng(file, side: 4097);
+    expect(await check(file, 'qualquer'), unavailable, reason: 'acima');
+  });
+
   testWidgets('arquivo inexistente é verificação indisponível', (tester) async {
     final file = File('${folder.path}/nao_existe.png');
 

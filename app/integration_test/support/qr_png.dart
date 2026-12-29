@@ -59,9 +59,10 @@ Future<void> writeQrPng(
 }
 
 /// Uma imagem válida, sem nenhum código.
-Future<void> writeBlankPng(File file) => _writePng(file, 400, (canvas) {
-  canvas.drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
-});
+Future<void> writeBlankPng(File file, {int side = 400}) =>
+    _writePng(file, side, (canvas) {
+      canvas.drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
+    });
 
 Future<void> _writePng(
   File file,

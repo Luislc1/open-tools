@@ -24,6 +24,7 @@ final class QrReader: QrReaderApi {
       guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
         isWholePng(data),
         let source = CGImageSourceCreateWithData(data as CFData, nil),
+        fitsLimit(source),
         let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
       else { throw failure("unreadable-image") }
 
@@ -37,6 +38,21 @@ final class QrReader: QrReaderApi {
       return detector.features(in: CIImage(cgImage: image))
         .compactMap { ($0 as? CIQRCodeFeature)?.messageString }
     }
+  }
+
+  /// O maior lado que o app exporta. Acima disso a decodificação gasta memória
+  /// demais (753 MB de pico em 8192).
+  private static let maxSide = 4096
+
+  /// Lê as dimensões do cabeçalho, sem decodificar a imagem.
+  private static func fitsLimit(_ source: CGImageSource) -> Bool {
+    guard
+      let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+        as? [CFString: Any],
+      let width = properties[kCGImagePropertyPixelWidth] as? Int,
+      let height = properties[kCGImagePropertyPixelHeight] as? Int
+    else { return false }
+    return width <= maxSide && height <= maxSide
   }
 
   /// O ImageIO aceita um PNG cortado ao meio e entrega a parte que falta em
