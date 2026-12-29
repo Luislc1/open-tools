@@ -130,7 +130,7 @@ Na abertura, o banco liga `secure_delete`, para o apagado não continuar no arqu
 Migrações são numeradas a partir de 1 para cada dono (um módulo ou `app/`), nunca editadas depois de publicadas, e cada uma tem teste. A tabela `schema_migrations` guarda o que cada dono já aplicou, então um módulo novo entra a qualquer momento. Banco mais novo que o código não é aberto. Consultas são parametrizadas e com limite de página. Apagar um item também apaga o logo salvo.
 
 ## 7. Contratos
-Ficam em `domain/` e retornam `Result<T>`.
+Ficam em `domain/` de cada módulo, ou em `core/` quando vários módulos usam, e retornam `Result<T>`.
 
 | Interface | Operação | Falhas esperadas |
 |---|---|---|
@@ -138,8 +138,8 @@ Ficam em `domain/` e retornam `Result<T>`.
 | `QrExporter` | `export(QrMatrix, QrStyle, formato, tamanho)` → arquivo | Falta de espaço, logo inválido |
 | `QrReadabilityChecker` | `check(imagem, texto esperado)` → legível ou não | Verificação indisponível |
 | `LogoPicker` | `pick()` → imagem ou cancelado | Permissão negada, formato não aceito |
-| `FileSharer` | `share(arquivo)` → concluído ou cancelado | Compartilhamento indisponível |
-| `ExportedFiles` | `discard` (apaga já) e `discardLater` (apaga depois do compartilhamento) | Nenhuma: o que sobrar sai na próxima abertura |
+| `FileSharer` (`core/sharing`) | `share(arquivos)` → concluído ou cancelado, numa só folha, com nome sugerido opcional | Compartilhamento indisponível, falta de espaço para a cópia com o nome |
+| `ExportedFiles` (`core/sharing`) | `discard(caminho)` (apaga já) e `discardLater(caminho)` (apaga depois do compartilhamento) | Nenhuma: o que sobrar sai na próxima abertura |
 | `HistoryRepository` | `list` (página a partir do último item, sem logos), `loadLogo`, `save`, `delete`, `clear` | Leitura ou gravação |
 | `HistoryPreference` | `isEnabled`, `setEnabled` | Leitura ou gravação |
 
