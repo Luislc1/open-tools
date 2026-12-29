@@ -126,11 +126,12 @@ class _LabeledFieldState extends State<LabeledField> {
         ),
       ),
     );
-    Widget buildInput(Color color) => Semantics(
+    Widget buildInput(Color color, [ScrollController? scroll]) => Semantics(
       label: label,
       child: TextField(
         controller: controller,
         focusNode: _focusNode,
+        scrollController: scroll,
         keyboardType: keyboardType,
         textInputAction: textInputAction,
         obscureText: obscureText,
@@ -221,7 +222,7 @@ class _LabeledFieldState extends State<LabeledField> {
 /// O `TextField` não faz reticências. Fora de edição, o texto dele fica
 /// transparente e um [Text] igual aparece no lugar. O VoiceOver continua lendo
 /// o campo, com o valor inteiro.
-class _Ellipsized extends StatelessWidget {
+class _Ellipsized extends StatefulWidget {
   const _Ellipsized({
     required this.controller,
     required this.focusNode,
@@ -232,17 +233,54 @@ class _Ellipsized extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final Color color;
-  final Widget Function(Color color) builder;
+  final Widget Function(Color color, ScrollController scroll) builder;
+
+  @override
+  State<_Ellipsized> createState() => _EllipsizedState();
+}
+
+class _EllipsizedState extends State<_Ellipsized> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.focusNode.addListener(_rewind);
+  }
+
+  @override
+  void didUpdateWidget(_Ellipsized oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode == widget.focusNode) return;
+    oldWidget.focusNode.removeListener(_rewind);
+    widget.focusNode.addListener(_rewind);
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode.removeListener(_rewind);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Fora de edição aparece o começo do valor. O campo transparente volta para
+  /// lá também, para o próximo toque cair onde a pessoa vê.
+  void _rewind() {
+    if (!widget.focusNode.hasFocus && _scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([controller, focusNode]),
+      listenable: Listenable.merge([widget.controller, widget.focusNode]),
       builder: (context, _) {
-        final editing = focusNode.hasFocus;
+        final editing = widget.focusNode.hasFocus;
         return Stack(
           children: [
-            builder(editing ? color : Colors.transparent),
+            widget.builder(
+              editing ? widget.color : Colors.transparent,
+              _scroll,
+            ),
             if (!editing)
               Positioned.fill(
                 child: IgnorePointer(
@@ -250,10 +288,10 @@ class _Ellipsized extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        controller.text,
+                        widget.controller.text,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.bodyStrong.copyWith(color: color),
+                        style: AppText.bodyStrong.copyWith(color: widget.color),
                       ),
                     ),
                   ),

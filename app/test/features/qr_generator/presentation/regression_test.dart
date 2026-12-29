@@ -199,6 +199,58 @@ void main() {
     expect(field(tester, 'Endereço').style!.color, isNot(Colors.transparent));
   });
 
+  testWidgets(
+    'o toque no link longo que saiu de edição cai onde a pessoa tocou',
+    (tester) async {
+      useScreen(tester);
+      final address = 'exemplo.com/inicio/${'abcdefghij/' * 8}fim';
+      await pumpForm(tester, encoder, values: _link);
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      await enter(tester, 'Endereço', address);
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      final box = tester.getRect(find.byType(EditableText));
+      await tester.tapAt(Offset(box.left + 30, box.center.dy));
+      await tester.pumpAndSettle();
+
+      final selection = field(tester, 'Endereço').controller!.selection;
+      expect(selection.baseOffset, inInclusiveRange(0, 20));
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('as reticências não entram na semântica', (tester) async {
+    useScreen(tester);
+    final handle = tester.ensureSemantics();
+    final address = 'exemplo.com/${'a' * 80}';
+    await pumpForm(
+      tester,
+      encoder,
+      values: QrFormValues(type: QrFormType.link, link: address),
+    );
+
+    // O endereço é lido uma vez só, como valor do campo.
+    expect(find.semantics.byValue(address), findsOne);
+    expect(find.semantics.byLabel(RegExp(address)), findsNothing);
+    handle.dispose();
+  });
+
+  test('campo cheio não perde o fim ao escrever no meio', () {
+    final full = TextEditingValue(
+      text: '${'a' * (maxFieldLength - 1)}z',
+      selection: const TextSelection.collapsed(offset: 10),
+    );
+    final typed = TextEditingValue(
+      text: full.text.replaceRange(10, 10, 'b'),
+      selection: const TextSelection.collapsed(offset: 11),
+    );
+
+    expect(const LengthLimit().formatEditUpdate(full, typed), full);
+  });
+
   testWidgets('cada campo para em 4096 unidades, sem partir um par', (
     tester,
   ) async {
