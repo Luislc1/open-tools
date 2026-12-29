@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      app: ${{ steps.detectar.outputs.app }}
+      compilar: ${{ steps.detectar.outputs.compilar }}
     steps:
       # O commit baixado é o merge do PR: o 1º pai é a base e o 2º é a ponta do PR.
       - name: Baixar o código
@@ -90,7 +90,11 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Ver se o PR muda o app ou o CI
+      # O build só é dispensado se tudo o que mudou estiver na lista de caminhos inofensivos, que
+      # vale apenas na raiz e diferencia maiúsculas. Não a troque por uma lista do que compilar:
+      # "App/" colide com "app/" no macOS e o .gitattributes da raiz muda o conteúdo baixado.
+      # O --ignore-submodules=none impede o .gitmodules de esconder um submódulo.
+      - name: Ver se o PR muda algo além de documentação
         id: detectar
         run: |
           if ! git rev-parse --verify --quiet HEAD^2 >/dev/null; then
@@ -98,10 +102,16 @@ jobs:
             exit 1
           fi
           codigo=0
-          git diff --quiet --no-renames HEAD^1 HEAD -- app .github/workflows .github/actions || codigo=$?
+          git diff --quiet --no-renames --ignore-submodules=none HEAD^1 HEAD -- . \
+            ':(top,exclude,literal)docs' \
+            ':(top,exclude,literal)README.md' \
+            ':(top,exclude,literal)CLAUDE.md' \
+            ':(top,exclude,literal)LICENSE' \
+            ':(top,exclude,literal)CONTRIBUTING.md' \
+            ':(top,exclude,literal)CODE_OF_CONDUCT.md' || codigo=$?
           case "$codigo" in
-            0) echo "app=false" >> "$GITHUB_OUTPUT" ;;
-            1) echo "app=true" >> "$GITHUB_OUTPUT" ;;
+            0) echo "compilar=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "compilar=true" >> "$GITHUB_OUTPUT" ;;
             *)
               echo "::error::Não foi possível comparar os arquivos (código $codigo)."
               exit 1
@@ -113,7 +123,10 @@ jobs:
     needs: mudancas
     # Job pulado conta como sucesso no check exigido. Por isso só é pulado com resposta "false":
     # se a detecção falhar, o !cancelled() mantém o build. Não troque por filtro de "paths".
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.mudancas.outputs.app != 'false' }}
+    # Fora da main o build sempre roda, porque trocar a base do PR não executa o CI de novo.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request' &&
+      (needs.mudancas.outputs.compilar != 'false' || github.base_ref != 'main') }}
     # Runner macOS padrão, gratuito em repositório público. Não use "large" nem "xlarge".
     runs-on: macos-15
     timeout-minutes: 30
