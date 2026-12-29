@@ -21,5 +21,119 @@
   "toolConverter": "Converter arquivos",
   "toolMedia": "Áudio e vídeo",
   "toolText": "Textos",
-  "toolCalculators": "Calculadoras"
+  "toolCalculators": "Calculadoras",
+  "qrTypeWifi": "Wi-Fi",
+  "qrTypeLink": "Link",
+  "qrTypeText": "Texto",
+  "qrTypeContact": "Contato",
+  "qrFieldNetwork": "Rede",
+  "qrFieldNetworkHint": "Nome da rede",
+  "qrFieldPassword": "Senha",
+  "qrFieldPasswordHint": "Senha da rede",
+  "qrFieldSecurity": "Segurança",
+  "qrSecurityWpa": "WPA",
+  "qrSecurityWep": "WEP",
+  "qrSecurityOpen": "Sem senha",
+  "qrShowPassword": "Mostrar",
+  "qrShowPasswordLabel": "Mostrar senha",
+  "qrHidePassword": "Ocultar",
+  "qrHidePasswordLabel": "Ocultar senha",
+  "qrFieldAddress": "Endereço",
+  "qrFieldMessage": "Mensagem",
+  "qrFieldName": "Nome",
+  "qrFieldPhone": "Telefone",
+  "qrFieldEmail": "E-mail",
+  "qrFieldOptional": "Opcional",
+  "qrExport": "Exportar",
+  "qrColorCode": "Código",
+  "qrColorBackground": "Fundo",
+  "qrLogo": "Logo",
+  "qrPreviewNone": "Sem prévia",
+  "qrPreviewLink": "QR Code do link",
+  "qrPreviewText": "QR Code da mensagem",
+  "qrPreviewContact": "QR Code do contato",
+  "qrPreviewWifi": "QR Code da rede {name}",
+  "@qrPreviewWifi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "qrGuideWifi": "Escreva o nome da rede e a senha para gerar o código.",
+  "qrGuideWifiOpen": "Escreva o nome da rede para gerar o código.",
+  "qrGuideWifiReopened": "A senha não fica guardada. Escreva a senha para gerar o código.",
+  "qrGuideLink": "Escreva o endereço para gerar o código.",
+  "qrGuideText": "Escreva a mensagem para gerar o código.",
+  "qrGuideContact": "Escreva o nome e um telefone ou e-mail para gerar o código.",
+  "qrErrorLinkEmpty": "Escreva o endereço para gerar o código.",
+  "qrErrorLinkSpaceAfter": "O endereço tem um espaço. Tire o espaço depois de “{text}” para gerar o código.",
+  "@qrErrorLinkSpaceAfter": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "qrErrorLinkSpace": "O endereço tem um espaço. Tire o espaço para gerar o código.",
+  "qrErrorLinkHidden": "O endereço tem um caractere que não aparece. Apague e escreva o endereço de novo.",
+  "qrErrorLinkUserInfo": "O endereço tem um usuário antes do @. Tire o usuário e o @ para gerar o código.",
+  "qrErrorLinkScheme": "O código de link só aceita endereços http ou https. Troque o começo do endereço.",
+  "qrErrorLinkDomain": "O endereço não parece certo. Confira o domínio, como em exemplo.com.",
+  "qrErrorTextEmpty": "Escreva a mensagem para gerar o código.",
+  "qrErrorWifiNameEmpty": "Escreva o nome da rede.",
+  "qrErrorWifiNameTooLong": "O nome da rede passa de {max} caracteres. Acentos e emojis contam mais. Confira o nome.",
+  "@qrErrorWifiNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "qrErrorWifiPasswordEmpty": "Escreva a senha da rede.",
+  "qrErrorWpaTooShort": "A senha WPA tem pelo menos {min} caracteres. Confira a senha.",
+  "@qrErrorWpaTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "qrErrorWpaTooLong": "A senha WPA tem no máximo {max} caracteres. Acentos e emojis contam mais.",
+  "@qrErrorWpaTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "qrErrorWpaKey": "Com 64 caracteres, a senha só aceita números e letras de A a F.",
+  "qrErrorContactName": "Escreva o nome do contato.",
+  "qrErrorContactWithoutPhoneOrEmail": "Escreva um telefone ou um e-mail.",
+  "qrErrorContactPhone": "Confira o telefone. Use de {min} a {max} dígitos; +, espaços, traços e parênteses são aceitos.",
+  "qrErrorContactEmail": "Confira o e-mail, como em nome@exemplo.com.",
+  "qrTooLongText": "O texto não cabe em um QR Code. Reduza o texto para gerar o código.",
+  "qrTooLongLink": "O endereço não cabe em um QR Code. Use um endereço menor para gerar o código.",
+  "qrTooLongContact": "O contato não cabe em um QR Code. Reduza os dados para gerar o código.",
+  "qrTooLongWifi": "Os dados da rede não cabem em um QR Code. Confira o nome e a senha.",
+  "@qrErrorContactPhone": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "qrLinkOpens": "O código abre {host}",
+  "@qrLinkOpens": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "qrLinkOtherAlphabet": "O endereço usa letras de outro alfabeto. Confira antes de usar.",
+  "qrLinkUnencrypted": "Com http://, a conexão não é criptografada."
 }

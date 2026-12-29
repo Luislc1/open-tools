@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
@@ -20,6 +21,10 @@ class LabeledField extends StatefulWidget {
     this.obscureText = false,
     this.autocorrect = true,
     this.secret = false,
+    this.multiline = false,
+    this.textCapitalization = TextCapitalization.none,
+    this.ellipsize = false,
+    this.inputFormatters,
     this.onChanged,
   });
 
@@ -47,6 +52,16 @@ class LabeledField extends StatefulWidget {
   /// Conteúdo secreto, como uma senha, mesmo enquanto está à mostra: o teclado
   /// não corrige, não sugere e não troca aspas nem travessões.
   final bool secret;
+
+  /// Texto de várias linhas, sempre com o rótulo em cima. O valor longo rola
+  /// dentro do campo.
+  final bool multiline;
+  final TextCapitalization textCapitalization;
+
+  /// Fora de edição, o valor que não cabe termina em reticências. Só para campo
+  /// de uma linha e sem segredo.
+  final bool ellipsize;
+  final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -77,13 +92,18 @@ class _LabeledFieldState extends State<LabeledField> {
       :keyboardType,
       :textInputAction,
       :obscureText,
+      :multiline,
+      :textCapitalization,
+      :ellipsize,
+      :inputFormatters,
       :onChanged,
     ) = widget;
     final secret = widget.secret || obscureText;
     final plain = secret || !widget.autocorrect;
     final colors = context.colors;
     final error = errorText;
-    final stacked = AppTextScale.of(context) >= AppTextScale.stackedLabel;
+    final stacked =
+        multiline || AppTextScale.of(context) >= AppTextScale.stackedLabel;
 
     // O rótulo visível sai da árvore de acessibilidade e vira o nome do campo.
     // Tocar nele foca o campo.
@@ -106,14 +126,18 @@ class _LabeledFieldState extends State<LabeledField> {
         ),
       ),
     );
-    final input = Semantics(
+    Widget buildInput(Color color, [ScrollController? scroll]) => Semantics(
       label: label,
       child: TextField(
         controller: controller,
         focusNode: _focusNode,
+        scrollController: scroll,
         keyboardType: keyboardType,
         textInputAction: textInputAction,
         obscureText: obscureText,
+        minLines: multiline ? 3 : null,
+        maxLines: multiline ? 3 : 1,
+        textCapitalization: textCapitalization,
         autocorrect: !plain,
         enableSuggestions: !plain,
         smartDashesType: plain
@@ -124,7 +148,8 @@ class _LabeledFieldState extends State<LabeledField> {
             : SmartQuotesType.enabled,
         enableIMEPersonalizedLearning: !secret,
         onChanged: onChanged,
-        style: AppText.bodyStrong.copyWith(color: colors.ink),
+        inputFormatters: inputFormatters,
+        style: AppText.bodyStrong.copyWith(color: color),
         cursorColor: colors.ink,
         decoration: InputDecoration(
           isCollapsed: true,
@@ -132,13 +157,24 @@ class _LabeledFieldState extends State<LabeledField> {
           hintText: hint,
           hintStyle: AppText.bodyStrong.copyWith(color: colors.secondary),
           // A área de toque tem a altura mínima, não só a linha do texto.
-          contentPadding: const EdgeInsets.symmetric(vertical: 11),
+          contentPadding: multiline
+              ? const EdgeInsets.only(top: 6)
+              : const EdgeInsets.symmetric(vertical: 11),
         ),
       ),
     );
     final value = Row(
       children: [
-        Expanded(child: input),
+        Expanded(
+          child: ellipsize
+              ? _Ellipsized(
+                  controller: controller,
+                  focusNode: _focusNode,
+                  color: colors.ink,
+                  builder: buildInput,
+                )
+              : buildInput(colors.ink),
+        ),
         if (trailing != null) ...[const SizedBox(width: 8), trailing],
       ],
     );
@@ -150,7 +186,11 @@ class _LabeledFieldState extends State<LabeledField> {
           margin: const EdgeInsets.symmetric(horizontal: AppSizes.screenMargin),
           constraints: const BoxConstraints(minHeight: AppSizes.fieldHeight),
           alignment: Alignment.center,
-          padding: stacked ? const EdgeInsets.fromLTRB(0, 10, 0, 4) : null,
+          padding: multiline
+              ? const EdgeInsets.fromLTRB(0, 16, 0, 12)
+              : stacked
+              ? const EdgeInsets.fromLTRB(0, 10, 0, 4)
+              : null,
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -175,6 +215,91 @@ class _LabeledFieldState extends State<LabeledField> {
         ),
         if (error != null) Notice.error(error),
       ],
+    );
+  }
+}
+
+/// O `TextField` não faz reticências. Fora de edição, o texto dele fica
+/// transparente e um [Text] igual aparece no lugar. O VoiceOver continua lendo
+/// o campo, com o valor inteiro.
+class _Ellipsized extends StatefulWidget {
+  const _Ellipsized({
+    required this.controller,
+    required this.focusNode,
+    required this.color,
+    required this.builder,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final Color color;
+  final Widget Function(Color color, ScrollController scroll) builder;
+
+  @override
+  State<_Ellipsized> createState() => _EllipsizedState();
+}
+
+class _EllipsizedState extends State<_Ellipsized> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.focusNode.addListener(_rewind);
+  }
+
+  @override
+  void didUpdateWidget(_Ellipsized oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode == widget.focusNode) return;
+    oldWidget.focusNode.removeListener(_rewind);
+    widget.focusNode.addListener(_rewind);
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode.removeListener(_rewind);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Fora de edição aparece o começo do valor. O campo transparente volta para
+  /// lá também, para o próximo toque cair onde a pessoa vê.
+  void _rewind() {
+    if (!widget.focusNode.hasFocus && _scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.controller, widget.focusNode]),
+      builder: (context, _) {
+        final editing = widget.focusNode.hasFocus;
+        return Stack(
+          children: [
+            widget.builder(
+              editing ? widget.color : Colors.transparent,
+              _scroll,
+            ),
+            if (!editing)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        widget.controller.text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.bodyStrong.copyWith(color: widget.color),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
