@@ -27,7 +27,7 @@ void main() {
         password: 'senha-ficticia',
       ),
     );
-    final saved = HistoryContent.from(wifi) as HistoryWifi;
+    final saved = HistoryContent.from(wifi)! as HistoryWifi;
 
     expect((saved.ssid, saved.security), ('Casa', WifiSecurity.wpa));
     expect(saved.title, 'Casa');
@@ -57,15 +57,36 @@ void main() {
     ];
 
     for (final content in contents) {
-      expect(HistoryContent.from(content).title, content.title);
+      expect(HistoryContent.from(content)!.title, content.title);
     }
+  });
+
+  test('texto que começa com WIFI: não se guarda', () {
+    for (final text in [
+      'WIFI:T:WPA;S:Casa;P:senha-ficticia;;',
+      'wifi:s:Casa;;',
+      '  \n\tWiFi:P:x',
+      '\u200B\uFEFF \u202E\u0085WIFI:P:x',
+    ]) {
+      final content = ok(TextContent.create(text));
+
+      expect(HistoryContent.from(content), isNull, reason: text);
+      expect(err(HistoryText.restore(text)), isA<TextNotStorable>());
+    }
+  });
+
+  test('outros textos se guardam e voltam idênticos', () {
+    for (final text in ['Senha do WIFI: pergunte', 'WIFI :x', ' oi\n']) {
+      expect(ok(HistoryText.restore(text)).content.text, text);
+    }
+    expect(err(HistoryText.restore(' \u200B')), isA<TextEmpty>());
   });
 
   test('a data do item fica em UTC', () {
     final entry = HistoryEntry(
       id: '1',
       createdAt: DateTime(2026, 12, 28, 10),
-      content: HistoryContent.from(ok(TextContent.create('oi'))),
+      content: HistoryContent.from(ok(TextContent.create('oi')))!,
       style: const QrStyle(),
     );
 
@@ -77,7 +98,7 @@ void main() {
     final history = FakeHistoryRepository();
     for (final text in ['um', 'dois', 'três']) {
       await history.save(
-        content: HistoryContent.from(ok(TextContent.create(text))),
+        content: HistoryContent.from(ok(TextContent.create(text)))!,
         style: const QrStyle(),
       );
     }

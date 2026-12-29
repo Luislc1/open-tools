@@ -35,6 +35,21 @@ void main() {
     expect(contact.payload, contains('FN:a\\\\b\\;c\\,d\\ne\\nf\\ng\r\n'));
   });
 
+  test('outros separadores de linha no nome viram espaço', () {
+    final contact = ok(
+      create(name: 'a\u0085b\u2028c\u2029d\u000Be\u000Cf', phone: '190'),
+    );
+
+    expect(decodeVCard(contact.payload)['FN'], ['a b c d e f']);
+    expect(contact.title, 'a b c d e f');
+  });
+
+  test('nome só com invisíveis conta como vazio', () {
+    for (final name in ['\u200B', ' \u202E\u2060 ', '\u3164']) {
+      expect(err(create(name: name, phone: '190')), isA<ContactNameEmpty>());
+    }
+  });
+
   test('ida e volta com acentos, emojis e especiais', () {
     for (final name in [
       'João D\'Ávila 🎉',
@@ -117,6 +132,8 @@ void main() {
     'ana @exemplo.com',
     'a@b@exemplo.com',
     'ana@exemplo.com;x',
+    'a\u0085b@exemplo.com',
+    'ana@exem\u0085plo.com',
   ]) {
     test('recusa o e-mail "$email"', () {
       expect(err(create(email: email)), isA<ContactInvalidEmail>());

@@ -79,16 +79,24 @@ void main() {
     }
   });
 
-  test('senha WPA de 8 a 63 caracteres ou 64 hexadecimais', () {
+  test('senha WPA de 8 a 63 bytes ou 64 hexadecimais', () {
     ok(create(password: 'a' * 8));
-    ok(create(password: 'á' * 63));
+    ok(create(password: 'a' * 63));
+    ok(create(password: 'é' * 4));
+    ok(create(password: '${'é' * 31}a'));
     ok(create(password: 'aF09' * 16));
 
-    final short = err(create(password: 'a' * 7)) as WpaPasswordTooShort;
-    expect((short.length, short.minLength), (7, 8));
-    expect(err(create(password: 'g' * 64)), isA<WpaKeyNotHexadecimal>());
-    final long = err(create(password: 'a' * 65)) as WpaPasswordTooLong;
-    expect((long.length, long.maxLength), (65, 63));
+    for (final (password, bytes) in [('a' * 7, 7), ('${'é' * 3}a', 7)]) {
+      final short = err(create(password: password)) as WpaPasswordTooShort;
+      expect((short.bytes, short.minBytes), (bytes, 8));
+    }
+    for (final password in ['g' * 64, 'é' * 32]) {
+      expect(err(create(password: password)), isA<WpaKeyNotHexadecimal>());
+    }
+    for (final (password, bytes) in [('a' * 65, 65), ('é' * 33, 66)]) {
+      final long = err(create(password: password)) as WpaPasswordTooLong;
+      expect((long.bytes, long.maxBytes), (bytes, 63));
+    }
   });
 
   test('WEP não usa os limites do WPA', () {
