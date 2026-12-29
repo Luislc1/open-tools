@@ -286,6 +286,127 @@ void main() {
     });
   });
 
+  test('página pedida durante a recarga não pula itens', () async {
+    seedNotes(12);
+    final model = build();
+    await pumpEventQueue();
+    await model.loadMore();
+    repository.gate = Completer();
+    changes.announce();
+    await pumpEventQueue();
+    final more = model.loadMore();
+    repository.gate!.complete();
+    await more;
+    await pumpEventQueue();
+    await model.loadMore();
+    final shown = titles(model);
+    expect(shown, [for (var i = 0; i < shown.length; i++) 'nota $i']);
+    expect(shown, hasLength(6));
+  });
+
+  test('o aviso de uma falha sai quando o histórico muda por fora', () async {
+    seedNotes(1);
+    repository.deleteFails = true;
+    final model = build();
+    await pumpEventQueue();
+    await model.delete(loaded(model).entries.single);
+    await pumpEventQueue();
+    expect(model.actionError, HistoryActionError.delete);
+
+    repository.entries.clear();
+    changes.announce();
+    await pumpEventQueue();
+
+    expect(model.actionError, isNull);
+    expect(loaded(model).entries, isEmpty);
+  });
+
+  test('tentar de novo também limpa o aviso', () async {
+    seedNotes(1);
+    repository.deleteFails = true;
+    final model = build();
+    await pumpEventQueue();
+    await model.delete(loaded(model).entries.single);
+    await model.load();
+    expect(model.actionError, isNull);
+  });
+
+  test('apagar tudo durante um apagar espera a vez, e não se perde', () async {
+    seedNotes(3);
+    final model = build();
+    await pumpEventQueue();
+    repository.gate = Completer();
+    final one = model.delete(loaded(model).entries.first);
+    final all = model.clear();
+    repository.gate!.complete();
+    await Future.wait([one, all]);
+    expect(repository.entries, isEmpty);
+    expect(loaded(model).entries, isEmpty);
+  });
+
+  test('apagar durante uma recarga pede a recarga de novo', () async {
+    seedNotes(2);
+    final model = build(pageSize: 10);
+    await pumpEventQueue();
+    repository.gate = Completer();
+    seed(repository, note('nova'));
+    changes.announce();
+    await pumpEventQueue();
+    final deletion = model.delete(loaded(model).entries.first);
+    repository.gate!.complete();
+    await deletion;
+    await pumpEventQueue();
+    expect(titles(model), ['nota 1', 'nova']);
+  });
+
+  test('apagar não faz a própria tela recarregar', () async {
+    seedNotes(3);
+    final model = build(pageSize: 10);
+    await pumpEventQueue();
+    final calls = repository.listCalls;
+    await model.delete(loaded(model).entries.first);
+    await pumpEventQueue();
+    expect(repository.listCalls, calls);
+  });
+
+  test('apagar tudo descarta as miniaturas guardadas', () async {
+    seed(repository, link());
+    final encoder = FakeQrEncoder();
+    final model = HistoryViewModel(
+      repository: repository,
+      preference: preference,
+      encoder: encoder,
+      changes: changes,
+    );
+    await pumpEventQueue();
+    final entry = loaded(model).entries.single;
+    model.thumbnail(entry);
+    await model.clear();
+    model.thumbnail(entry);
+    expect(encoder.encoded, hasLength(2));
+  });
+
+  test('apagar e a chave do Perfil avisam a aba', () async {
+    final model = HistorySettingsViewModel(
+      repository: repository,
+      preference: preference,
+      changes: changes,
+    );
+    await pumpEventQueue();
+    var told = 0;
+    changes.addListener(() => told++);
+    await model.toggle();
+    expect(told, 1);
+    await model.erase();
+    expect(told, 2);
+    expect(model.message, HistorySettingsMessage.erased);
+
+    // Uma mudança de outra tela tira a mensagem antiga.
+    changes.announce();
+    await pumpEventQueue();
+    expect(model.message, isNull);
+  });
+
   test('os grupos contam dias do calendário', () {
     final now = DateTime(2026, 12, 29, 0, 10);
     HistoryGroup group(DateTime at) => historyGroupOf(at.toUtc(), now);

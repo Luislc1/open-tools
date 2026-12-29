@@ -154,6 +154,7 @@ void main() {
     model.dispose();
     exporter.gate!.complete();
     await run;
+    expect(checker.expectedTexts, isEmpty, reason: 'nem chega a conferir');
     expect(sharer.shared, isEmpty);
     expect(discarded, hasLength(1));
     expect(exported, 0);

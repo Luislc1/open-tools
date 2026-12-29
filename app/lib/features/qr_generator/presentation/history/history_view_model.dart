@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/result.dart';
@@ -64,7 +66,7 @@ class HistoryViewModel extends ChangeNotifier {
     this.pageSize = 30,
   }) {
     _changes.addListener(_onChange);
-    load();
+    _reload();
   }
 
   final HistoryRepository _repository;
@@ -80,7 +82,9 @@ class HistoryViewModel extends ChangeNotifier {
   bool _loadingMore = false;
   bool _reloading = false;
   bool _moreFailed = false;
-  bool _busy = false;
+
+  /// A ação em andamento, se houver.
+  Completer<void>? _working;
   bool _opening = false;
   bool _disposed = false;
 
@@ -108,9 +112,15 @@ class HistoryViewModel extends ChangeNotifier {
         };
       });
 
+  /// Tenta ler de novo, a pedido da pessoa.
+  Future<void> load() {
+    _actionError = null;
+    return _reload();
+  }
+
   /// Lê a primeira página e a opção. Com a lista já na tela, ela fica até a
   /// nova chegar.
-  Future<void> load() async {
+  Future<void> _reload() async {
     final generation = ++_generation;
     _loadingMore = false;
     _moreFailed = false;
@@ -132,7 +142,10 @@ class HistoryViewModel extends ChangeNotifier {
 
   Future<void> loadMore() async {
     final current = _state;
+    // Durante uma recarga a lista vai ser trocada: a página pedida a partir
+    // dela pularia itens.
     if (_loadingMore ||
+        _reloading ||
         current is! HistoryLoaded ||
         !current.hasMore ||
         current.entries.isEmpty) {
@@ -167,7 +180,7 @@ class HistoryViewModel extends ChangeNotifier {
   Future<void> delete(HistoryEntry entry) async {
     final current = _state;
     if (_busy || current is! HistoryLoaded) return;
-    _busy = true;
+    _begin();
     _actionError = null;
     // Uma página pedida antes ainda traria o item apagado. Se era uma recarga,
     // ela é pedida de novo depois.
@@ -184,37 +197,41 @@ class HistoryViewModel extends ChangeNotifier {
       ),
     );
     final result = await _repository.delete(entry.id);
-    _busy = false;
+    _end();
     _changes.announce(this);
     if (_disposed) return;
     final left = _state;
     if (result is Err) {
       _actionError = HistoryActionError.delete;
-      await load();
+      await _reload();
     } else if (stale ||
         (left is HistoryLoaded && left.entries.isEmpty && left.hasMore)) {
-      await load();
+      await _reload();
     }
   }
 
   Future<void> clear() async {
-    if (_busy) return;
-    _busy = true;
+    // Já confirmado pela pessoa: espera a ação em andamento, em vez de ser
+    // ignorado.
+    while (_working != null) {
+      await _working!.future;
+    }
+    _begin();
     _actionError = null;
     final result = await _repository.clear();
-    _busy = false;
+    _end();
     _changes.announce(this);
     if (result is Err) _actionError = HistoryActionError.clear;
     _matrices.clear();
-    await load();
+    await _reload();
   }
 
   Future<void> enable() async {
     if (_busy) return;
-    _busy = true;
+    _begin();
     _actionError = null;
     final result = await _preference.setEnabled(true);
-    _busy = false;
+    _end();
     final current = _state;
     switch (result) {
       case Ok():
@@ -248,6 +265,15 @@ class HistoryViewModel extends ChangeNotifier {
 
   void _onChange() {
     if (_changes.source != this) load();
+  }
+
+  bool get _busy => _working != null;
+
+  void _begin() => _working = Completer<void>();
+
+  void _end() {
+    _working?.complete();
+    _working = null;
   }
 
   void _set(HistoryState state) {

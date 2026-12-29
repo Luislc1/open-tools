@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/app/theme/app_theme.dart';
 import 'package:app/features/qr_generator/domain/history_repository.dart';
 import 'package:app/features/qr_generator/presentation/history/history_changes.dart';
@@ -34,6 +36,8 @@ void main() {
     WidgetTester tester, {
     Brightness brightness = Brightness.light,
     int pageSize = 30,
+    DateTime Function()? now,
+    bool settle = true,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -50,12 +54,12 @@ void main() {
           changes: HistoryChanges(),
           onCreate: (_) => created++,
           onOpen: (_, reopen) => opened.add(reopen),
-          now: () => today,
+          now: now ?? () => today,
           pageSize: pageSize,
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
   }
 
   void seedAll() {
@@ -249,6 +253,126 @@ void main() {
     }
   }
 
+  testWidgets('falha ao apagar tudo com a lista vazia oferece tentar de novo', (
+    tester,
+  ) async {
+    useScreen(tester);
+    seed(repository, contact());
+    await pump(tester);
+    // Os itens saem, mas um logo fica: o repositório devolve falha.
+    repository.clearFails = true;
+    repository.entries.clear();
+    await tester.tap(find.text('Apagar tudo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar tudo').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tente de novo'), findsOneWidget);
+
+    repository.clearFails = false;
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Tente de novo'), findsNothing);
+    expect(find.text('Tentar de novo'), findsNothing);
+  });
+
+  testWidgets('voltar ao app em outro dia reagrupa', (tester) async {
+    useScreen(tester);
+    var now = today;
+    seed(repository, contact());
+    await pump(tester, now: () => now);
+    expect(find.text('Hoje'), findsOneWidget);
+
+    now = today.add(const Duration(days: 1));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ontem'), findsOneWidget);
+  });
+
+  testWidgets('o carregando só aparece depois de 300 ms', (tester) async {
+    useScreen(tester);
+    repository.gate = Completer();
+    await pump(tester, settle: false);
+    await tester.pump(const Duration(milliseconds: 299));
+    expect(find.text('Carregando o histórico'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 2));
+    expect(find.text('Carregando o histórico'), findsOneWidget);
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('depois de uma falha, a página só é pedida pelo botão', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(390, 1600));
+    for (var i = 0; i < 12; i++) {
+      seed(repository, note('nota $i'));
+    }
+    repository.nextPageFails = true;
+    await pump(tester, pageSize: 10);
+    final calls = repository.listCalls;
+
+    await tester.drag(find.byType(ListView), const Offset(0, -100));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 100));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('mais antigos'), findsOneWidget);
+    expect(repository.listCalls, calls);
+  });
+
+  testWidgets('o rodapé só aparece no fim da lista', (tester) async {
+    useScreen(tester, size: const Size(390, 1600));
+    for (var i = 0; i < 12; i++) {
+      seed(repository, note('nota $i'));
+    }
+    // A segunda página falha: a lista não está no fim.
+    repository.nextPageFails = true;
+    await pump(tester, pageSize: 10);
+    expect(find.text('Fica só neste aparelho.'), findsNothing);
+
+    repository.nextPageFails = false;
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fica só neste aparelho.'), findsOneWidget);
+  });
+
+  testWidgets('o leitor de tela lê o endereço sem as quebras invisíveis', (
+    tester,
+  ) async {
+    useScreen(tester);
+    final semantics = tester.ensureSemantics();
+    seed(repository, link('padaria.example/pao'));
+    await pump(tester);
+
+    expect(
+      find.semantics.byPredicate(
+        (node) => node.label.contains('padaria.example/pao\nLink'),
+      ),
+      findsOne,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('com Reduzir Movimento, o arrastar assenta sem animação', (
+    tester,
+  ) async {
+    useScreen(tester);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    seed(repository, contact());
+    await pump(tester);
+
+    await tester.drag(find.text('Ana Lima'), const Offset(-80, 0));
+    await tester.pump();
+
+    expect(find.text('Apagar'), findsOneWidget);
+    expect(tester.getTopRight(find.text('Apagar')).dx, lessThanOrEqualTo(390));
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('a seção do Perfil desliga, avisa e apaga', (tester) async {
     useScreen(tester, size: const Size(390, 1400));
     final semantics = tester.ensureSemantics();
@@ -287,6 +411,15 @@ void main() {
     expect(preference.enabled, isFalse);
     expect(repository.entries, hasLength(5));
     expect(find.textContaining('não apaga'), findsOneWidget);
+
+    await tester.tap(find.text('Apagar histórico'));
+    await tester.pumpAndSettle();
+    // Nada é apagado antes de confirmar.
+    expect(find.text('Apagar o histórico?'), findsOneWidget);
+    expect(repository.entries, hasLength(5));
+    await tester.tap(find.text('Manter'));
+    await tester.pumpAndSettle();
+    expect(repository.entries, hasLength(5));
 
     await tester.tap(find.text('Apagar histórico'));
     await tester.pumpAndSettle();
