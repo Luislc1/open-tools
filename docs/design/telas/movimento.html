@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movimento do Open Tool</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<style>
+body { margin: 0; padding: 32px; background: #E4E6E8; color: #121416; font: 16px/1.45 Barlow, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+h1, h2 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; }
+h1 { margin: 0 0 16px; font-size: 40px; }
+h2 { margin: 48px 0 16px; font-size: 28px; }
+a { color: inherit; font-weight: 600; }
+form { display: flex; flex-wrap: wrap; gap: 24px; }
+select, button { min-height: 48px; padding: 0 12px; font: 600 16px Barlow, sans-serif; color: inherit; background: #FFFFFF; border: 1px solid #5B6168; border-radius: 10px; }
+select { margin-left: 8px; }
+iframe { display: block; border: 0; }
+.pecas { display: grid; gap: 48px; margin-top: 32px; }
+section { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+section h2 { margin: 0 0 16px; }
+.texto { width: 380px; }
+dl { margin: 0 0 20px; } dt { font-weight: 600; } dd { margin: 0 0 10px; }
+.moldura { width: 300px; height: 650px; overflow: hidden; } iframe { width: 375px; height: 812px; transform: scale(0.8); transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<h1>Movimento</h1>
+<p>As telas são as mesmas do <a href="index.html">índice</a>.</p>
+<form>
+<label>Tema<select name="tema"><option value="branco">Branco</option><option value="preto">Preto</option></select></label>
+<label>Reduzir Movimento<select name="movimento"><option value="">Desligado</option><option value="reduzido">Ligado</option></select></label>
+</form>
+<div class="pecas">
+<section><div class="moldura"><iframe data-tela="inicio.html?demo=virar" title="Virar a placa"></iframe></div><div class="texto"><h2>Virar a placa</h2><dl><dt>Quando</dt><dd>Tocar em um atalho da placa</dd><dt>O que muda</dt><dd>A placa gira no eixo horizontal, troca de face no meio e vira o cabeçalho azul. O conteúdo aparece no fim.</dd><dt>Duração</dt><dd>360 ms, mais 160 ms do conteúdo</dd><dt>Curva</dt><dd>cubic-bezier(0.4, 0, 0.1, 1)</dd><dt>Com Reduzir Movimento</dt><dd>Troca por transparência, 120 ms</dd></dl><button type="button">Repetir</button></div></section>
+<section><div class="moldura"><iframe data-tela="criar-wifi.html?demo=formar" title="Formar o código"></iframe></div><div class="texto"><h2>Formar o código</h2><dl><dt>Quando</dt><dd>O conteúdo fica válido pela primeira vez</dd><dt>O que muda</dt><dd>Os módulos aparecem dos três cantos para o centro. Nas edições seguintes o código troca direto.</dd><dt>Duração</dt><dd>240 ms, em 8 passos</dd><dt>Curva</dt><dd>Linear, em passos</dd><dt>Com Reduzir Movimento</dt><dd>O código aparece inteiro</dd></dl><button type="button">Repetir</button></div></section>
+<section><div class="moldura"><iframe data-tela="historico.html?de=0&demo=barra" title="Deslizar a marca da barra"></iframe></div><div class="texto"><h2>Deslizar a marca da barra</h2><dl><dt>Quando</dt><dd>Tocar em outra aba</dd><dt>O que muda</dt><dd>A marca corre até a aba nova. A tela troca na hora, sem esperar.</dd><dt>Duração</dt><dd>220 ms</dd><dt>Curva</dt><dd>cubic-bezier(0.2, 0, 0, 1)</dd><dt>Com Reduzir Movimento</dt><dd>A marca muda de lugar direto</dd></dl><button type="button">Repetir</button></div></section>
+<section><div class="moldura"><iframe data-tela="exportar.html?demo=exportar" title="Confirmar a exportação"></iframe></div><div class="texto"><h2>Confirmar a exportação</h2><dl><dt>Quando</dt><dd>O iOS informa que o arquivo foi salvo ou enviado</dd><dt>O que muda</dt><dd>O botão mostra um visto que se desenha e "Pronto", com um toque tátil leve. Se a pessoa cancelar, nada aparece.</dd><dt>Duração</dt><dd>200 ms do visto; fica 1500 ms</dd><dt>Curva</dt><dd>ease-out</dd><dt>Com Reduzir Movimento</dt><dd>O visto aparece pronto</dd></dl><button type="button">Repetir</button></div></section>
+</div>
+<script>
+const form = document.querySelector('form');
+const tocar = (s) => {
+  const f = s.querySelector('iframe'), p = new URLSearchParams([...new FormData(form)].filter(([, v]) => v));
+  const novo = f.cloneNode();
+  novo.src = f.dataset.tela + '&tamanho=375x812&' + p;
+  f.replaceWith(novo);
+};
+const secoes = document.querySelectorAll('section');
+secoes.forEach((s) => s.querySelector('button').addEventListener('click', () => tocar(s)));
+form.addEventListener('change', () => secoes.forEach(tocar));
+secoes.forEach(tocar);
+</script>
+</body>
+</html>
