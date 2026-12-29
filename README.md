@@ -2,7 +2,18 @@
 
 Uma caixa de ferramentas digital, gratuita e de código aberto, que processa seus arquivos no próprio aparelho. Sem cadastro, sem anúncios e sem telemetria.
 
-> **Status:** em planejamento. O produto e a arquitetura estão definidos, e o código das ferramentas ainda não começou. O que está em `app/` é o projeto inicial do Flutter.
+> **Status:** o módulo de QR Code está pronto e roda no simulador do iOS. O próximo é o de PDF.
+
+<p align="center">
+  <img src="docs/capturas/menu.png" width="200" alt="Menu com a placa do QR Code e as ferramentas em breve">
+  <img src="docs/capturas/criar.png" width="200" alt="Criação de um QR Code de link, com a leitura conferida">
+  <img src="docs/capturas/aparencia.png" width="200" alt="Escolha da cor do código em HEX e RGB, com o contraste">
+</p>
+<p align="center">
+  <img src="docs/capturas/exportar.png" width="200" alt="Exportação em PNG ou SVG, com a largura">
+  <img src="docs/capturas/historico.png" width="200" alt="Histórico com um Wi-Fi sem a senha guardada e um link">
+  <img src="docs/capturas/menu-escuro.png" width="200" alt="Menu no tema escuro">
+</p>
 
 ## Por que este projeto existe
 
@@ -12,11 +23,25 @@ Gerar um QR Code ou unir PDFs é simples, mas muitas opções pedem cadastro, mo
 
 | Etapa | Módulo | Situação |
 |---|---|---|
-| 1 | **QR Code:** link, texto, Wi-Fi e contato, com cores, logo e exportação em PNG e SVG | Planejado |
-| 2 | **PDF:** unir, dividir, comprimir, organizar, proteger e converter em imagens | Planejado |
+| 1 | **QR Code:** link, texto, Wi-Fi e contato, com cores, logo e exportação em PNG e SVG | Pronto |
+| 2 | **PDF:** unir, dividir, organizar páginas e criar PDF com imagens | Planejado |
 | Depois | Digitalizador, imagens e utilitários | Sem ordem definida |
 
 A primeira versão é para iOS e roda localmente no simulador. Ainda não há publicação em lojas.
+
+## O que o QR Code faz
+
+- Cria códigos de link, texto, Wi-Fi e contato, com prévia enquanto você digita.
+- Cor do código e do fundo em HEX ou RGB, com aviso de contraste, e logo da galeria.
+- Antes de exportar, lê o próprio código com o detector da Apple para conferir que ele funciona.
+- Exporta em PNG (512 a 4096 px) ou SVG e entrega pela folha de compartilhamento do iOS.
+- Guarda um histórico no aparelho, que pode ser desligado. A senha de Wi-Fi nunca é gravada.
+- O Perfil gera o seu cartão de contato em QR Code.
+- Tema branco ou preto, fixo ou seguindo o sistema, com suporte a fonte grande, VoiceOver e Reduzir Movimento.
+
+## Privacidade
+
+Nada sai do aparelho sem você pedir. O app não acessa a internet, não tem conta nem telemetria. O banco e os logos ficam numa pasta fora do backup, os arquivos exportados são apagados depois do compartilhamento, e a tela fica coberta no seletor de apps quando mostra uma senha de rede.
 
 ## Decisões de arquitetura
 
@@ -63,18 +88,18 @@ Assim, uma pessoa pode criar uma ferramenta sem alterar as existentes, e as regr
 **O que aceito em troca:** não há sincronização entre aparelhos, e QR Codes dinâmicos ficam de fora por enquanto.
 
 ### Swift e Pigeon para conferir o QR Code
-**Por que escolhi:** cores e logo podem deixar um código ilegível. Antes de exportar, o app vai tentar ler o próprio código com o detector da Apple. Em um teste de viabilidade no Mac, esse detector leu corretamente 25 de 25 códigos, com e sem logo. O pacote `zxing2` errou acentos e emojis. O Pigeon gera uma ponte tipada entre Dart e Swift, o que evita erros de nome e de tipo.
+**Por que escolhi:** cores e logo podem deixar um código ilegível. Antes de exportar, o app tenta ler o próprio código com o detector da Apple. Em um teste de viabilidade no Mac, esse detector leu corretamente 25 de 25 códigos, com e sem logo. O pacote `zxing2` errou acentos e emojis. O Pigeon gera uma ponte tipada entre Dart e Swift, o que evita erros de nome e de tipo.
 
 **O que aceito em troca:** a versão para Android vai precisar de uma implementação própria.
 
 A comparação completa, os contratos e os pacotes estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md). Os requisitos estão em [docs/PRD.md](docs/PRD.md).
 
-## Estrutura planejada
+## Estrutura
 
 ```
 app/lib/
-├── app/         # composição, rotas, tema e tela inicial
-├── core/        # contratos comuns e banco de dados
+├── app/         # composição, registro de módulos, rotas, tema, menu e Perfil
+├── core/        # Result, banco de dados, contrato ToolModule e pasta protegida
 ├── shared/      # componentes reutilizados
 └── features/
     └── qr_generator/
@@ -82,6 +107,8 @@ app/lib/
         ├── data/
         └── presentation/
 ```
+
+Cada ferramenta é um módulo que implementa `ToolModule` e é registrado em `app/lib/app/module_registry.dart`. O passo a passo, com o QR Code de exemplo, está no [guia de contribuição](CONTRIBUTING.md#como-criar-uma-ferramenta).
 
 ## Como rodar
 
@@ -94,9 +121,11 @@ open -a Simulator
 flutter run
 ```
 
+Para os testes, rode `flutter test` dentro de `app/`. Os testes de integração, em `app/integration_test/`, precisam do simulador.
+
 ## Como contribuir
 
-O projeto ainda está no começo. Por enquanto, a melhor forma de participar é abrir uma [issue](https://github.com/Luislc1/open-tools/issues) com uma ideia ou sugestão. O guia de contribuição será publicado com a primeira ferramenta.
+Ideias, defeitos e código são bem-vindos. O [guia de contribuição](CONTRIBUTING.md) explica o fluxo de trabalho, as regras de SOLID, camadas e estado, e como criar uma ferramenta nova. Ao participar, você concorda com o [Código de Conduta](CODE_OF_CONDUCT.md).
 
 ## Licença
 
