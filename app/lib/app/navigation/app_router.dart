@@ -8,6 +8,8 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/primary_button.dart';
 import '../history/history_screen.dart';
 import '../menu/menu_screen.dart';
+import '../profile/privacy_screen.dart';
+import '../profile/profile_edit_screen.dart';
 import '../profile/profile_screen.dart';
 import '../tool_catalog.dart';
 import 'tabs_shell.dart';
@@ -16,6 +18,8 @@ abstract final class AppPaths {
   static const menu = '/';
   static const history = '/history';
   static const profile = '/profile';
+  static const editContact = '/profile/contact';
+  static const privacy = '/profile/privacy';
 }
 
 GoRouter buildAppRouter(ToolCatalog catalog) {
@@ -42,6 +46,14 @@ GoRouter buildAppRouter(ToolCatalog catalog) {
         ],
       ),
       // Fora das abas: cobrem a barra.
+      GoRoute(
+        path: AppPaths.editContact,
+        builder: (context, state) => const ProfileEditScreen(),
+      ),
+      GoRoute(
+        path: AppPaths.privacy,
+        builder: (context, state) => const PrivacyScreen(),
+      ),
       for (final module in catalog.modules) ...module.routes,
     ],
     errorBuilder: (context, state) {

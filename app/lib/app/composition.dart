@@ -7,6 +7,10 @@ import '../core/storage/backup_excluded_folder.dart';
 import '../core/storage/private_folder.dart';
 import 'app_migrations.dart';
 import 'module_registry.dart';
+import 'profile/profile.dart';
+import 'profile/sqlite_profile_repository.dart';
+import 'settings/theme_controller.dart';
+import 'settings/theme_preference.dart';
 import 'tool_catalog.dart';
 
 const _databaseName = 'open_tool.db';
@@ -17,6 +21,8 @@ class AppComposition {
     required this.database,
     required this.privateFolder,
     required this.catalog,
+    required this.profileRepository,
+    required this.theme,
   });
 
   final AppDatabase database;
@@ -24,12 +30,16 @@ class AppComposition {
   /// Onde todo arquivo com dado pessoal é gravado.
   final PrivateFolder privateFolder;
   final ToolCatalog catalog;
+  final ProfileRepository profileRepository;
+  final ThemeController theme;
 }
 
 AppComposition composeApp({
   required DatabaseFactory databaseFactory,
   ModuleRegistry registry = registeredModules,
   PrivateFolder? privateFolder,
+  ProfileRepository? profileRepository,
+  ThemePreference? themePreference,
 }) {
   late final ToolCatalog catalog;
   final folder = privateFolder ?? BackupExcludedFolder();
@@ -50,5 +60,11 @@ AppComposition composeApp({
     database: database,
     privateFolder: folder,
     catalog: catalog,
+    profileRepository:
+        profileRepository ??
+        SqliteProfileRepository(database: database, folder: folder),
+    theme: ThemeController(
+      themePreference ?? SharedPreferencesThemePreference(),
+    ),
   );
 }

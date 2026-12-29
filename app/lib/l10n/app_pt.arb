@@ -216,5 +216,53 @@
   "qrLogoInvalidMessage": "O arquivo pode ser grande demais, estar com defeito ou em um formato que o app não lê. Escolha outra imagem.",
   "qrReadingOk": "Leitura conferida neste aparelho",
   "qrReadingFailed": "Este código pode não ser lido. Aumente o contraste ou tire o logo.",
-  "qrReadingUnavailable": "Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir."
+  "qrReadingUnavailable": "Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir.",
+  "profileEdit": "Editar",
+  "profileFill": "Preencher contato",
+  "profileCreateQrCode": "Criar meu QR Code",
+  "profileCardLabel": "Seu contato",
+  "profileMine": "Meu contato",
+  "profileName": "Nome",
+  "profilePhone": "Telefone",
+  "profileEmail": "E-mail",
+  "profileOptional": "Opcional",
+  "profileUse": "Usado só para preencher o seu QR Code de contato. Fica neste aparelho.",
+  "profileSave": "Salvar",
+  "profileDelete": "Apagar meus dados",
+  "profilePhoneError": "Confira o telefone. Use de {min} a {max} dígitos; +, espaços, traços e parênteses são aceitos.",
+  "@profilePhoneError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "profileEmailError": "Confira o e-mail, como em nome@exemplo.com.",
+  "profileNotSaved": "Não deu para guardar. Nada foi gravado. Tente de novo.",
+  "profileNotDeleted": "Não deu para apagar. Tente de novo.",
+  "profileUnavailable": "Não deu para abrir seu contato neste aparelho. Nada foi alterado.",
+  "profileRetry": "Tentar de novo",
+  "profileTheme": "Tema",
+  "themeSystem": "Sistema",
+  "themeLight": "Branco",
+  "themeDark": "Preto",
+  "themeNotSaved": "Não deu para guardar o tema. Ele volta ao anterior quando o app reabrir.",
+  "profileAbout": "Sobre",
+  "aboutVersion": "Versão",
+  "aboutLicense": "Licença",
+  "aboutThirdParty": "Licenças de terceiros",
+  "aboutPrivacy": "Privacidade",
+  "privacyCollectTitle": "O Open Tool não coleta nada",
+  "privacyCollectText": "O app não tem conta, anúncios nem rastreamento e não envia seus dados para nenhum servidor.",
+  "privacyStoredTitle": "O que fica no aparelho",
+  "privacyStoredText": "Os códigos do histórico, o logo que você escolher, seu contato no Perfil e o tema. A senha de Wi-Fi não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema entra no backup.",
+  "privacyDeleteTitle": "Como apagar",
+  "privacyDeleteText": "Apague um código ou todos no Histórico e seu contato no Perfil. Remover o app apaga tudo do aparelho.",
+  "privacyShareTitle": "Quando algo sai do aparelho",
+  "privacyShareText": "Só quando você compartilha ou salva um arquivo.",
+  "privacySourceTitle": "Código aberto",
+  "privacySourceText": "Qualquer pessoa pode conferir como o app funciona em github.com/Luislc1/open-tools."
 }

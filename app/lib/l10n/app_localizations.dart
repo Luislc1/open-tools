@@ -784,6 +784,234 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir.'**
   String get qrReadingUnavailable;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get profileEdit;
+
+  /// No description provided for @profileFill.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencher contato'**
+  String get profileFill;
+
+  /// No description provided for @profileCreateQrCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar meu QR Code'**
+  String get profileCreateQrCode;
+
+  /// No description provided for @profileCardLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu contato'**
+  String get profileCardLabel;
+
+  /// No description provided for @profileMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu contato'**
+  String get profileMine;
+
+  /// No description provided for @profileName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get profileName;
+
+  /// No description provided for @profilePhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Telefone'**
+  String get profilePhone;
+
+  /// No description provided for @profileEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail'**
+  String get profileEmail;
+
+  /// No description provided for @profileOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opcional'**
+  String get profileOptional;
+
+  /// No description provided for @profileUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usado só para preencher o seu QR Code de contato. Fica neste aparelho.'**
+  String get profileUse;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar'**
+  String get profileSave;
+
+  /// No description provided for @profileDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar meus dados'**
+  String get profileDelete;
+
+  /// No description provided for @profilePhoneError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o telefone. Use de {min} a {max} dígitos; +, espaços, traços e parênteses são aceitos.'**
+  String profilePhoneError(int min, int max);
+
+  /// No description provided for @profileEmailError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o e-mail, como em nome@exemplo.com.'**
+  String get profileEmailError;
+
+  /// No description provided for @profileNotSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para guardar. Nada foi gravado. Tente de novo.'**
+  String get profileNotSaved;
+
+  /// No description provided for @profileNotDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para apagar. Tente de novo.'**
+  String get profileNotDeleted;
+
+  /// No description provided for @profileUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir seu contato neste aparelho. Nada foi alterado.'**
+  String get profileUnavailable;
+
+  /// No description provided for @profileRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get profileRetry;
+
+  /// No description provided for @profileTheme.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema'**
+  String get profileTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Branco'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preto'**
+  String get themeDark;
+
+  /// No description provided for @themeNotSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para guardar o tema. Ele volta ao anterior quando o app reabrir.'**
+  String get themeNotSaved;
+
+  /// No description provided for @profileAbout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobre'**
+  String get profileAbout;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão'**
+  String get aboutVersion;
+
+  /// No description provided for @aboutLicense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Licença'**
+  String get aboutLicense;
+
+  /// No description provided for @aboutThirdParty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Licenças de terceiros'**
+  String get aboutThirdParty;
+
+  /// No description provided for @aboutPrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade'**
+  String get aboutPrivacy;
+
+  /// No description provided for @privacyCollectTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Open Tool não coleta nada'**
+  String get privacyCollectTitle;
+
+  /// No description provided for @privacyCollectText.
+  ///
+  /// In pt, this message translates to:
+  /// **'O app não tem conta, anúncios nem rastreamento e não envia seus dados para nenhum servidor.'**
+  String get privacyCollectText;
+
+  /// No description provided for @privacyStoredTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que fica no aparelho'**
+  String get privacyStoredTitle;
+
+  /// No description provided for @privacyStoredText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os códigos do histórico, o logo que você escolher, seu contato no Perfil e o tema. A senha de Wi-Fi não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema entra no backup.'**
+  String get privacyStoredText;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como apagar'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDeleteText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apague um código ou todos no Histórico e seu contato no Perfil. Remover o app apaga tudo do aparelho.'**
+  String get privacyDeleteText;
+
+  /// No description provided for @privacyShareTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando algo sai do aparelho'**
+  String get privacyShareTitle;
+
+  /// No description provided for @privacyShareText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só quando você compartilha ou salva um arquivo.'**
+  String get privacyShareText;
+
+  /// No description provided for @privacySourceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código aberto'**
+  String get privacySourceTitle;
+
+  /// No description provided for @privacySourceText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer pessoa pode conferir como o app funciona em github.com/Luislc1/open-tools.'**
+  String get privacySourceText;
 }
 
 class _AppLocalizationsDelegate
