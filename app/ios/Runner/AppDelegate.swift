@@ -16,5 +16,7 @@ import UIKit
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: QrReader())
     PrivateFolderApiSetup.setUp(
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PrivateFolder())
+    PdfReaderApiSetup.setUp(
+      binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PdfReader())
   }
 }

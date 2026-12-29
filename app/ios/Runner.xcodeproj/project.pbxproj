@@ -9,8 +9,10 @@
 /* Begin PBXBuildFile section */
 		A7C10001000000000000B002 /* QrReader.g.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C10001000000000000F002 /* QrReader.g.swift */; };
 		A7C14001000000000000B002 /* PrivateFolder.g.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C14001000000000000F002 /* PrivateFolder.g.swift */; };
+		A7C15001000000000000B002 /* Pdf.g.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15001000000000000F002 /* Pdf.g.swift */; };
 		A7C10001000000000000B001 /* QrReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C10001000000000000F001 /* QrReader.swift */; };
 		A7C14001000000000000B001 /* PrivateFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C14001000000000000F001 /* PrivateFolder.swift */; };
+		A7C15001000000000000B001 /* PdfReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15001000000000000F001 /* PdfReader.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
@@ -48,8 +50,10 @@
 /* Begin PBXFileReference section */
 		A7C10001000000000000F002 /* QrReader.g.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrReader.g.swift; sourceTree = "<group>"; };
 		A7C14001000000000000F002 /* PrivateFolder.g.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateFolder.g.swift; sourceTree = "<group>"; };
+		A7C15001000000000000F002 /* Pdf.g.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pdf.g.swift; sourceTree = "<group>"; };
 		A7C10001000000000000F001 /* QrReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrReader.swift; sourceTree = "<group>"; };
 		A7C14001000000000000F001 /* PrivateFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateFolder.swift; sourceTree = "<group>"; };
+		A7C15001000000000000F001 /* PdfReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfReader.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
@@ -133,8 +137,10 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				A7C10001000000000000F002 /* QrReader.g.swift */,
 				A7C14001000000000000F002 /* PrivateFolder.g.swift */,
+				A7C15001000000000000F002 /* Pdf.g.swift */,
 				A7C10001000000000000F001 /* QrReader.swift */,
 				A7C14001000000000000F001 /* PrivateFolder.swift */,
+				A7C15001000000000000F001 /* PdfReader.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -298,8 +304,10 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				A7C10001000000000000B002 /* QrReader.g.swift in Sources */,
 				A7C14001000000000000B002 /* PrivateFolder.g.swift in Sources */,
+				A7C15001000000000000B002 /* Pdf.g.swift in Sources */,
 				A7C10001000000000000B001 /* QrReader.swift in Sources */,
 				A7C14001000000000000B001 /* PrivateFolder.swift in Sources */,
+				A7C15001000000000000B001 /* PdfReader.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
