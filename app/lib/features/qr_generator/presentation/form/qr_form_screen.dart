@@ -10,6 +10,7 @@ import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/text_tabs.dart';
 import '../../../../shared/widgets/tool_header.dart';
+import '../../domain/host_name.dart';
 import '../../domain/qr_content.dart';
 import '../../domain/qr_encoder.dart';
 import '../../domain/qr_style.dart';
@@ -17,6 +18,7 @@ import '../preview/appearance_actions.dart';
 import '../preview/preview_section.dart';
 import '../preview/qr_preview.dart';
 import 'form_messages.dart';
+import 'length_limit.dart';
 import 'qr_form_values.dart';
 import 'qr_form_view_model.dart';
 import 'security_field.dart';
@@ -85,6 +87,7 @@ class _QrFormState extends State<_QrForm> {
   final _focusNodes = <QrInput, FocusNode>{};
   final _fieldKeys = {for (final input in QrInput.values) input: GlobalKey()};
   bool _passwordShown = false;
+  late final AppLifecycleListener _lifecycle;
 
   /// O último erro mostrado, para anunciar e rolar só quando ele muda, e o
   /// tipo em que a tela estava.
@@ -95,6 +98,8 @@ class _QrFormState extends State<_QrForm> {
   void initState() {
     super.initState();
     _viewModel = context.read<QrFormViewModel>();
+    // Ao sair da frente, a senha não fica à mostra na miniatura do app.
+    _lifecycle = AppLifecycleListener(onInactive: _hidePassword);
     for (final input in QrInput.values) {
       _controllers[input] = _PrivateController(_viewModel.value(input));
       final node = FocusNode();
@@ -109,6 +114,7 @@ class _QrFormState extends State<_QrForm> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _viewModel.removeListener(_reportError);
     for (final node in _focusNodes.values) {
       node.dispose();
@@ -190,25 +196,31 @@ class _QrFormState extends State<_QrForm> {
 
   void _unfocus() => FocusManager.instance.primaryFocus?.unfocus();
 
+  void _hidePassword() {
+    if (_passwordShown) setState(() => _passwordShown = false);
+  }
+
   void _selectType(int index) {
     _unfocus();
-    setState(() => _passwordShown = false);
+    _hidePassword();
     _viewModel.selectType(QrFormType.values[index]);
   }
 
   void _selectSecurity(WifiSecurity security) {
     _unfocus();
-    setState(() => _passwordShown = false);
+    _hidePassword();
     _viewModel.selectSecurity(security);
   }
 
   void _export() {
     _unfocus();
+    _hidePassword();
     _viewModel.export(widget.onExport);
   }
 
   void _customize(QrStyleTarget target) {
     _unfocus();
+    _hidePassword();
     _viewModel.customize(
       (style, result) => widget.onCustomize(target, style, result),
     );
@@ -278,6 +290,8 @@ class _QrFormState extends State<_QrForm> {
                                 onSelected: _selectType,
                               ),
                               ..._fields(l10n, viewModel, error),
+                              if (result?.content case final LinkContent link)
+                                ..._linkNotices(l10n, link),
                               if (result == null && error == null)
                                 Notice.neutral(_guide(l10n, viewModel)),
                               const SizedBox(height: 12),
@@ -314,6 +328,7 @@ class _QrFormState extends State<_QrForm> {
       bool multiline = false,
       bool secret = false,
       bool obscured = false,
+      bool ellipsize = false,
       double labelWidth = AppSizes.fieldLabelWidth,
       Widget? trailing,
     }) => KeyedSubtree(
@@ -333,7 +348,13 @@ class _QrFormState extends State<_QrForm> {
         secret: secret,
         obscureText: obscured,
         trailing: trailing,
-        onChanged: (value) => _viewModel.edit(input, value),
+        ellipsize: ellipsize,
+        inputFormatters: const [LengthLimit()],
+        onChanged: (value) {
+          // Sem senha escrita não há "Mostrar", e a próxima começa oculta.
+          if (input == QrInput.password && value.isEmpty) _hidePassword();
+          _viewModel.edit(input, value);
+        },
       ),
     );
 
@@ -349,15 +370,20 @@ class _QrFormState extends State<_QrForm> {
             action: TextInputAction.done,
             secret: true,
             obscured: !_passwordShown,
-            trailing: TextButton(
-              onPressed: () => setState(() => _passwordShown = !_passwordShown),
-              child: Text(
-                _passwordShown ? l10n.qrHidePassword : l10n.qrShowPassword,
-                semanticsLabel: _passwordShown
-                    ? l10n.qrHidePasswordLabel
-                    : l10n.qrShowPasswordLabel,
-              ),
-            ),
+            trailing: viewModel.value(QrInput.password).isEmpty
+                ? null
+                : TextButton(
+                    onPressed: () =>
+                        setState(() => _passwordShown = !_passwordShown),
+                    child: Text(
+                      _passwordShown
+                          ? l10n.qrHidePassword
+                          : l10n.qrShowPassword,
+                      semanticsLabel: _passwordShown
+                          ? l10n.qrHidePasswordLabel
+                          : l10n.qrShowPasswordLabel,
+                    ),
+                  ),
           ),
         SecurityField(value: viewModel.security, onChanged: _selectSecurity),
       ],
@@ -368,6 +394,7 @@ class _QrFormState extends State<_QrForm> {
           keyboard: TextInputType.url,
           action: TextInputAction.done,
           labelWidth: AppSizes.shortFieldLabelWidth,
+          ellipsize: true,
         ),
       ],
       QrFormType.text => [
@@ -400,6 +427,16 @@ class _QrFormState extends State<_QrForm> {
       ],
     };
   }
+
+  /// Para onde o link leva e o que conferir nele. Nada disso impede exportar.
+  List<Widget> _linkNotices(AppLocalizations l10n, LinkContent link) => [
+    // Isolado, para um domínio escrito da direita para a esquerda não
+    // reordenar a frase.
+    Notice.neutral(l10n.qrLinkOpens('\u2068${link.host}\u2069')),
+    if (hasNonLatinLetter(link.host)) Notice.neutral(l10n.qrLinkOtherAlphabet),
+    if (link.address.toLowerCase().startsWith('http://'))
+      Notice.neutral(l10n.qrLinkUnencrypted),
+  ];
 
   String _guide(AppLocalizations l10n, QrFormViewModel viewModel) =>
       switch (viewModel.type) {

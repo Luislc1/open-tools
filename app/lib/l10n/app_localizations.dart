@@ -488,7 +488,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrErrorLinkDomain.
   ///
   /// In pt, this message translates to:
-  /// **'O endereço parece incompleto. Confira o domínio, como em exemplo.com.'**
+  /// **'O endereço não parece certo. Confira o domínio, como em exemplo.com.'**
   String get qrErrorLinkDomain;
 
   /// No description provided for @qrErrorTextEmpty.
@@ -548,8 +548,8 @@ abstract class AppLocalizations {
   /// No description provided for @qrErrorContactPhone.
   ///
   /// In pt, this message translates to:
-  /// **'Confira o telefone. Use números; +, espaços, traços e parênteses são aceitos.'**
-  String get qrErrorContactPhone;
+  /// **'Confira o telefone. Use de {min} a {max} dígitos; +, espaços, traços e parênteses são aceitos.'**
+  String qrErrorContactPhone(int min, int max);
 
   /// No description provided for @qrErrorContactEmail.
   ///
@@ -580,6 +580,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Os dados da rede não cabem em um QR Code. Confira o nome e a senha.'**
   String get qrTooLongWifi;
+
+  /// No description provided for @qrLinkOpens.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código abre {host}'**
+  String qrLinkOpens(String host);
+
+  /// No description provided for @qrLinkOtherAlphabet.
+  ///
+  /// In pt, this message translates to:
+  /// **'O endereço usa letras de outro alfabeto. Confira antes de usar.'**
+  String get qrLinkOtherAlphabet;
+
+  /// No description provided for @qrLinkUnencrypted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com http://, a conexão não é criptografada.'**
+  String get qrLinkUnencrypted;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
@@ -22,6 +23,8 @@ class LabeledField extends StatefulWidget {
     this.secret = false,
     this.multiline = false,
     this.textCapitalization = TextCapitalization.none,
+    this.ellipsize = false,
+    this.inputFormatters,
     this.onChanged,
   });
 
@@ -54,6 +57,11 @@ class LabeledField extends StatefulWidget {
   /// dentro do campo.
   final bool multiline;
   final TextCapitalization textCapitalization;
+
+  /// Fora de edição, o valor que não cabe termina em reticências. Só para campo
+  /// de uma linha e sem segredo.
+  final bool ellipsize;
+  final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -86,6 +94,8 @@ class _LabeledFieldState extends State<LabeledField> {
       :obscureText,
       :multiline,
       :textCapitalization,
+      :ellipsize,
+      :inputFormatters,
       :onChanged,
     ) = widget;
     final secret = widget.secret || obscureText;
@@ -116,7 +126,7 @@ class _LabeledFieldState extends State<LabeledField> {
         ),
       ),
     );
-    final input = Semantics(
+    Widget buildInput(Color color) => Semantics(
       label: label,
       child: TextField(
         controller: controller,
@@ -137,7 +147,8 @@ class _LabeledFieldState extends State<LabeledField> {
             : SmartQuotesType.enabled,
         enableIMEPersonalizedLearning: !secret,
         onChanged: onChanged,
-        style: AppText.bodyStrong.copyWith(color: colors.ink),
+        inputFormatters: inputFormatters,
+        style: AppText.bodyStrong.copyWith(color: color),
         cursorColor: colors.ink,
         decoration: InputDecoration(
           isCollapsed: true,
@@ -153,7 +164,16 @@ class _LabeledFieldState extends State<LabeledField> {
     );
     final value = Row(
       children: [
-        Expanded(child: input),
+        Expanded(
+          child: ellipsize
+              ? _Ellipsized(
+                  controller: controller,
+                  focusNode: _focusNode,
+                  color: colors.ink,
+                  builder: buildInput,
+                )
+              : buildInput(colors.ink),
+        ),
         if (trailing != null) ...[const SizedBox(width: 8), trailing],
       ],
     );
@@ -194,6 +214,54 @@ class _LabeledFieldState extends State<LabeledField> {
         ),
         if (error != null) Notice.error(error),
       ],
+    );
+  }
+}
+
+/// O `TextField` não faz reticências. Fora de edição, o texto dele fica
+/// transparente e um [Text] igual aparece no lugar. O VoiceOver continua lendo
+/// o campo, com o valor inteiro.
+class _Ellipsized extends StatelessWidget {
+  const _Ellipsized({
+    required this.controller,
+    required this.focusNode,
+    required this.color,
+    required this.builder,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final Color color;
+  final Widget Function(Color color) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller, focusNode]),
+      builder: (context, _) {
+        final editing = focusNode.hasFocus;
+        return Stack(
+          children: [
+            builder(editing ? color : Colors.transparent),
+            if (!editing)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        controller.text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.bodyStrong.copyWith(color: color),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

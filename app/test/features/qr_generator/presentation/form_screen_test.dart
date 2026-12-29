@@ -111,7 +111,7 @@ void main() {
       values: const QrFormValues(type: QrFormType.link),
     );
     const message =
-        'O endereço parece incompleto. Confira o domínio, como em exemplo.com.';
+        'O endereço não parece certo. Confira o domínio, como em exemplo.com.';
 
     await enter(tester, 'Endereço', 'exemplo');
     await tester.pump();
@@ -207,8 +207,8 @@ void main() {
     await expectError(
       contact,
       {'Nome': 'Ana', 'Telefone': 'abc'},
-      'Confira o telefone. Use números; +, espaços, traços e parênteses são '
-      'aceitos.',
+      'Confira o telefone. Use de 3 a 20 dígitos; +, espaços, traços e '
+      'parênteses são aceitos.',
     );
     await expectError(contact, {
       'Nome': 'Ana',
@@ -279,6 +279,7 @@ void main() {
       expect(input.enableIMEPersonalizedLearning, isFalse);
     }
 
+    await tester.pump();
     expectSecret(obscured: true);
     await tester.tap(find.text('Mostrar'));
     await tester.pump();
@@ -516,8 +517,13 @@ void main() {
     final logo = tester.widget<Image>(
       find.descendant(of: find.byType(QrPreview), matching: find.byType(Image)),
     );
-    // Matriz falsa de 21 módulos, mais 4 de margem de cada lado, em 262.
-    expect(logo.width, closeTo(262 * 21 / 29 * 0.25, 0.01));
+    // Matriz falsa de 21 módulos, mais 2 de margem de cada lado, em 262.
+    final side = 262 * 21 / 25 * 0.25;
+    expect(logo.width, closeTo(side, 0.01));
+    // Decodificado no tamanho em que aparece.
+    final provider = logo.image as ResizeImage;
+    expect(provider.width, side.ceil());
+    expect(provider.height, side.ceil());
   });
 
   testWidgets('a prévia pinta margem, cores e módulos sem frestas', (
@@ -528,25 +534,25 @@ void main() {
       Center(
         child: RepaintBoundary(
           child: CustomPaint(
-            size: const Size.square(110),
+            size: const Size.square(70),
             painter: QrPainter(matrix, blueStyle),
           ),
         ),
       ),
     );
 
-    // 3 módulos mais 4 de cada lado: 11 módulos de 10.
+    // 3 módulos mais 2 de cada lado: 7 módulos de 10.
     expect(
       find.byType(CustomPaint),
       paints
         ..rect(
-          rect: const Rect.fromLTWH(0, 0, 110, 110),
+          rect: const Rect.fromLTWH(0, 0, 70, 70),
           color: const Color(0xFFFFFFFF),
         )
         ..path(
           color: const Color(0xFF1A3FD4),
-          includes: const [Offset(45, 45), Offset(65, 45)],
-          excludes: const [Offset(55, 45), Offset(35, 45), Offset(5, 5)],
+          includes: const [Offset(25, 25), Offset(45, 25)],
+          excludes: const [Offset(35, 25), Offset(15, 25), Offset(5, 5)],
         ),
     );
   });

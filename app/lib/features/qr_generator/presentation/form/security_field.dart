@@ -60,19 +60,23 @@ class SecurityField extends StatelessWidget {
       ),
       menuChildren: [
         for (final security in WifiSecurity.values)
-          Semantics(
-            selected: security == value,
-            child: MenuItemButton(
-              onPressed: () => onChanged(security),
-              style: MenuItemButton.styleFrom(
-                minimumSize: const Size(200, AppSizes.buttonHeight),
-                shape: const RoundedRectangleBorder(),
-                foregroundColor: colors.ink,
-                textStyle: security == value
-                    ? AppText.bodyStrong
-                    : AppText.body,
+          // Papel, seleção e texto em um só nó para o VoiceOver.
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              selected: security == value,
+              child: MenuItemButton(
+                onPressed: () => onChanged(security),
+                style: MenuItemButton.styleFrom(
+                  minimumSize: const Size(200, AppSizes.buttonHeight),
+                  shape: const RoundedRectangleBorder(),
+                  foregroundColor: colors.ink,
+                  textStyle: security == value
+                      ? AppText.bodyStrong
+                      : AppText.body,
+                ),
+                child: Text(name(security)),
               ),
-              child: Text(name(security)),
             ),
           ),
       ],

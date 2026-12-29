@@ -6,8 +6,9 @@ import '../../../../shared/widgets/pixel_grid.dart';
 import '../../domain/qr_matrix.dart';
 import '../../domain/qr_style.dart';
 
-/// Margem clara em volta do código, em módulos.
-const qrPreviewMargin = 4;
+/// Margem clara em volta do código na tela, em módulos. O arquivo exportado
+/// usa 4.
+const qrPreviewMargin = 2;
 
 /// O código, quadrado, na largura disponível. Sem [matrix], os três cantos.
 class QrPreview extends StatelessWidget {
@@ -60,8 +61,8 @@ class QrPreview extends StatelessWidget {
                 if (logo != null)
                   ColoredBox(
                     color: displayColor(style.backgroundColor),
-                    child: Image.memory(
-                      logo.image.bytes,
+                    child: Image(
+                      image: logoProvider(context, logo, logoSide),
                       width: logoSide,
                       height: logoSide,
                       gaplessPlayback: true,
@@ -76,6 +77,17 @@ class QrPreview extends StatelessWidget {
       ),
     );
   }
+}
+
+/// O logo decodificado no tamanho em que aparece, e não no da foto.
+ImageProvider logoProvider(BuildContext context, QrLogo logo, double side) {
+  final pixels = (side * MediaQuery.devicePixelRatioOf(context)).ceil();
+  return ResizeImage(
+    MemoryImage(logo.image.bytes),
+    width: pixels,
+    height: pixels,
+    policy: ResizeImagePolicy.fit,
+  );
 }
 
 /// A cor escolhida pela pessoa, que não muda com o tema.

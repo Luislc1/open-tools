@@ -79,7 +79,7 @@
   "qrErrorLinkHidden": "O endereço tem um caractere que não aparece. Apague e escreva o endereço de novo.",
   "qrErrorLinkUserInfo": "O endereço tem um usuário antes do @. Tire o usuário e o @ para gerar o código.",
   "qrErrorLinkScheme": "O código de link só aceita endereços http ou https. Troque o começo do endereço.",
-  "qrErrorLinkDomain": "O endereço parece incompleto. Confira o domínio, como em exemplo.com.",
+  "qrErrorLinkDomain": "O endereço não parece certo. Confira o domínio, como em exemplo.com.",
   "qrErrorTextEmpty": "Escreva a mensagem para gerar o código.",
   "qrErrorWifiNameEmpty": "Escreva o nome da rede.",
   "qrErrorWifiNameTooLong": "O nome da rede passa de {max} caracteres. Acentos e emojis contam mais. Confira o nome.",
@@ -110,10 +110,30 @@
   "qrErrorWpaKey": "Com 64 caracteres, a senha só aceita números e letras de A a F.",
   "qrErrorContactName": "Escreva o nome do contato.",
   "qrErrorContactWithoutPhoneOrEmail": "Escreva um telefone ou um e-mail.",
-  "qrErrorContactPhone": "Confira o telefone. Use números; +, espaços, traços e parênteses são aceitos.",
+  "qrErrorContactPhone": "Confira o telefone. Use de {min} a {max} dígitos; +, espaços, traços e parênteses são aceitos.",
   "qrErrorContactEmail": "Confira o e-mail, como em nome@exemplo.com.",
   "qrTooLongText": "O texto não cabe em um QR Code. Reduza o texto para gerar o código.",
   "qrTooLongLink": "O endereço não cabe em um QR Code. Use um endereço menor para gerar o código.",
   "qrTooLongContact": "O contato não cabe em um QR Code. Reduza os dados para gerar o código.",
-  "qrTooLongWifi": "Os dados da rede não cabem em um QR Code. Confira o nome e a senha."
+  "qrTooLongWifi": "Os dados da rede não cabem em um QR Code. Confira o nome e a senha.",
+  "@qrErrorContactPhone": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "qrLinkOpens": "O código abre {host}",
+  "@qrLinkOpens": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "qrLinkOtherAlphabet": "O endereço usa letras de outro alfabeto. Confira antes de usar.",
+  "qrLinkUnencrypted": "Com http://, a conexão não é criptografada."
 }

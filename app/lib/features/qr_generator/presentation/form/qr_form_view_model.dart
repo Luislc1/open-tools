@@ -71,7 +71,8 @@ class QrFormViewModel extends ChangeNotifier {
     _evaluate(now: true);
   }
 
-  /// Espera a digitação parar antes de gerar o código.
+  /// Espera antes de gerar o código. Conta da primeira letra ainda não gerada e
+  /// não recomeça a cada tecla, para a prévia não parar durante a digitação.
   static const previewDelay = Duration(milliseconds: 200);
 
   final QrEncoder _encoder;
@@ -111,7 +112,44 @@ class QrFormViewModel extends ChangeNotifier {
   QrContentFailure? get visibleFailure {
     final content = _content;
     if (content is! Err<QrContent>) return null;
-    final failure = content.failure as QrContentFailure;
+    for (final failure in [
+      content.failure as QrContentFailure,
+      ..._failuresOfSingleFields(),
+    ]) {
+      if (_isVisible(failure)) return failure;
+    }
+    return null;
+  }
+
+  /// O domínio aponta só a primeira recusa. Para um campo ainda em digitação
+  /// não esconder o erro de outro, cada um é conferido também sozinho, com os
+  /// demais preenchidos por um valor válido.
+  Iterable<QrContentFailure> _failuresOfSingleFields() sync* {
+    switch (_type) {
+      case QrFormType.contact:
+        if (ContactContent.create(name: 'x', phone: value(QrInput.phone))
+            case Err(failure: final ContactInvalidPhone failure)) {
+          yield failure;
+        }
+        if (ContactContent.create(name: 'x', email: value(QrInput.email))
+            case Err(failure: final ContactInvalidEmail failure)) {
+          yield failure;
+        }
+      case QrFormType.wifi:
+        if (WifiContent.create(
+              ssid: 'x',
+              security: _security,
+              password: value(QrInput.password),
+            )
+            case Err(:final failure)) {
+          yield failure as QrContentFailure;
+        }
+      case QrFormType.link || QrFormType.text:
+        break;
+    }
+  }
+
+  bool _isVisible(QrContentFailure failure) {
     final immediate = switch (failure) {
       LinkHasSpace() ||
       LinkHasHiddenCharacter() ||
@@ -141,7 +179,7 @@ class QrFormViewModel extends ChangeNotifier {
       QrField.contactPhone => const [QrInput.phone],
       QrField.contactEmail => const [QrInput.email],
     };
-    return immediate || inputs.any(_left.contains) ? failure : null;
+    return immediate || inputs.any(_left.contains);
   }
 
   void edit(QrInput input, String value) {
@@ -161,15 +199,21 @@ class QrFormViewModel extends ChangeNotifier {
   void selectType(QrFormType type) {
     if (_disposed || type == _type) return;
     _type = type;
-    _evaluate(now: true);
-    notifyListeners();
+    try {
+      _evaluate(now: true);
+    } finally {
+      notifyListeners();
+    }
   }
 
   void selectSecurity(WifiSecurity security) {
     if (_disposed || security == _security) return;
     _security = security;
-    _evaluate(now: true);
-    notifyListeners();
+    try {
+      _evaluate(now: true);
+    } finally {
+      notifyListeners();
+    }
   }
 
   /// Entrega o código do que está escrito agora. Ignora um segundo toque
@@ -219,37 +263,48 @@ class QrFormViewModel extends ChangeNotifier {
     ),
   };
 
-  /// Conteúdo inválido tira o código na hora. O válido é gerado depois de
+  /// Conteúdo inválido tira o código na hora. O válido é gerado em até
   /// [previewDelay], ou já, se [now].
   void _evaluate({required bool now}) {
-    _timer?.cancel();
     _content = _build();
     switch (_content) {
       case Err():
+        _timer?.cancel();
         _preview = const QrPreviewNone();
-      case Ok(:final value):
+      case Ok():
         if (now) {
-          _encode(value);
-        } else {
+          _encodeCurrent();
+        } else if (!(_timer?.isActive ?? false)) {
           _timer = Timer(previewDelay, () {
-            _encode(value);
-            notifyListeners();
+            try {
+              _encodeCurrent();
+            } finally {
+              notifyListeners();
+            }
           });
         }
     }
   }
 
+  /// Gera já o código que estiver esperando o prazo.
   void _flush() {
-    final content = _content;
-    if (!(_timer?.isActive ?? false) || content is! Ok<QrContent>) return;
-    _timer!.cancel();
-    _encode(content.value);
-    notifyListeners();
+    if (!(_timer?.isActive ?? false)) return;
+    try {
+      _encodeCurrent();
+    } finally {
+      notifyListeners();
+    }
   }
 
-  void _encode(QrContent content) {
-    _preview = switch (_encoder.encode(content)) {
-      Ok(:final value) => QrPreviewReady(content, value),
+  void _encodeCurrent() {
+    _timer?.cancel();
+    // Sai antes de codificar: se isso falhar, o código antigo não fica para ser
+    // exportado.
+    _preview = const QrPreviewNone();
+    final content = _content;
+    if (content is! Ok<QrContent>) return;
+    _preview = switch (_encoder.encode(content.value)) {
+      Ok(:final value) => QrPreviewReady(content.value, value),
       Err(:final failure) => switch (failure as QrEncodingFailure) {
         QrCapacityExceeded() => const QrPreviewOverCapacity(),
       },

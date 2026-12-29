@@ -34,7 +34,7 @@ void main() {
     expect(viewModel.visibleFailure, isNull);
   });
 
-  testWidgets('a prévia sai até 300 ms depois de parar de digitar', (
+  testWidgets('a prévia sai em até 300 ms, sem recomeçar a cada tecla', (
     tester,
   ) async {
     expect(_delay, lessThanOrEqualTo(const Duration(milliseconds: 300)));
@@ -43,7 +43,7 @@ void main() {
     viewModel.edit(QrInput.link, 'exemplo.co');
     await tester.pump(const Duration(milliseconds: 100));
     viewModel.edit(QrInput.link, 'exemplo.com');
-    await tester.pump(_delay - const Duration(milliseconds: 1));
+    await tester.pump(_delay - const Duration(milliseconds: 101));
     expect(encoder.encoded, isEmpty);
 
     await tester.pump(const Duration(milliseconds: 1));

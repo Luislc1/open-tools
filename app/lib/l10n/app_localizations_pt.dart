@@ -222,7 +222,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get qrErrorLinkDomain =>
-      'O endereço parece incompleto. Confira o domínio, como em exemplo.com.';
+      'O endereço não parece certo. Confira o domínio, como em exemplo.com.';
 
   @override
   String get qrErrorTextEmpty => 'Escreva a mensagem para gerar o código.';
@@ -260,8 +260,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escreva um telefone ou um e-mail.';
 
   @override
-  String get qrErrorContactPhone =>
-      'Confira o telefone. Use números; +, espaços, traços e parênteses são aceitos.';
+  String qrErrorContactPhone(int min, int max) {
+    return 'Confira o telefone. Use de $min a $max dígitos; +, espaços, traços e parênteses são aceitos.';
+  }
 
   @override
   String get qrErrorContactEmail =>
@@ -282,4 +283,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get qrTooLongWifi =>
       'Os dados da rede não cabem em um QR Code. Confira o nome e a senha.';
+
+  @override
+  String qrLinkOpens(String host) {
+    return 'O código abre $host';
+  }
+
+  @override
+  String get qrLinkOtherAlphabet =>
+      'O endereço usa letras de outro alfabeto. Confira antes de usar.';
+
+  @override
+  String get qrLinkUnencrypted => 'Com http://, a conexão não é criptografada.';
 }

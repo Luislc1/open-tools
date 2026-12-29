@@ -42,8 +42,8 @@ class AppearanceActions extends StatelessWidget {
         onTap: () => onSelected(QrStyleTarget.logo),
         child: logo == null
             ? const LineIcon(LineIcons.plus)
-            : Image.memory(
-                logo.image.bytes,
+            : Image(
+                image: logoProvider(context, logo, AppSizes.colorSwatch),
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => const LineIcon(LineIcons.plus),
               ),

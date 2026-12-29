@@ -28,7 +28,10 @@ String failureMessage(AppLocalizations l10n, QrContentFailure failure) =>
       WpaKeyNotHexadecimal() => l10n.qrErrorWpaKey,
       ContactNameEmpty() => l10n.qrErrorContactName,
       ContactWithoutPhoneOrEmail() => l10n.qrErrorContactWithoutPhoneOrEmail,
-      ContactInvalidPhone() => l10n.qrErrorContactPhone,
+      ContactInvalidPhone() => l10n.qrErrorContactPhone(
+        ContactContent.minPhoneDigits,
+        ContactContent.maxPhoneDigits,
+      ),
       ContactInvalidEmail() => l10n.qrErrorContactEmail,
     };
 
