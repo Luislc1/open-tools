@@ -1,52 +1,35 @@
-import 'package:app/app/composition.dart';
-import 'package:app/app/open_tool_app.dart';
-import 'package:app/core/module/tool_module.dart';
+import 'package:app/app/navigation/glass_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/fake_tool_module.dart';
+import '../support/pump_app.dart';
 
-Future<void> pumpApp(
-  WidgetTester tester, {
-  List<ToolModule> modules = const [],
-}) async {
-  await tester.pumpWidget(
-    OpenToolApp(
-      composition: composeApp(
-        databaseFactory: databaseFactoryFfi,
-        registry: (_) => modules,
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+/// O item do menu que mostra [name].
+Finder cell(String name) =>
+    find.ancestor(of: find.text(name), matching: find.byType(InkWell));
 
-Finder tab(String label) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
-
-int selectedTab(WidgetTester tester) =>
-    tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+bool opens(WidgetTester tester, String name) =>
+    tester.widget<InkWell>(cell(name)).onTap != null;
 
 void main() {
   testWidgets('menu sem módulos lista as planejadas, que não abrem', (
     tester,
   ) async {
+    useScreen(tester);
     await pumpApp(tester);
 
-    final qr = find.widgetWithText(ListTile, 'QR Code');
-    expect(tester.widget<ListTile>(qr).enabled, isFalse);
-    expect(tester.widget<ListTile>(qr).onTap, isNull);
+    expect(opens(tester, 'QR Code'), isFalse);
     expect(
-      find.descendant(of: qr, matching: find.text('Em breve')),
+      find.descendant(of: cell('QR Code'), matching: find.text('Em breve')),
       findsOneWidget,
     );
 
-    await tester.tap(qr);
+    await tester.tap(find.text('QR Code'));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.widgetWithText(AppBar, 'Open Tool'), findsOneWidget);
+    expect(find.byType(GlassBar), findsOneWidget);
+    expect(find.text('Open Tool'), findsOneWidget);
   });
 
   testWidgets('módulo registrado aparece primeiro e abre sem a barra', (
@@ -54,20 +37,20 @@ void main() {
   ) async {
     await pumpApp(tester, modules: const [FakeToolModule()]);
 
-    final tile = find.widgetWithText(ListTile, 'Ferramenta de teste');
-    expect(
-      tester.getTopLeft(tile).dy,
-      lessThan(tester.getTopLeft(find.widgetWithText(ListTile, 'QR Code')).dy),
-    );
+    final tile = find.text('Ferramenta de teste');
+    final first = tester.getTopLeft(cell('Ferramenta de teste'));
+    final second = tester.getTopLeft(cell('QR Code'));
+    expect(first.dy, second.dy);
+    expect(first.dx, lessThan(second.dx));
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.text('Tela de fake'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(GlassBar), findsNothing);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(GlassBar), findsOneWidget);
     expect(tile, findsOneWidget);
   });
 
@@ -77,9 +60,8 @@ void main() {
       modules: const [FakeToolModule(id: 'qr', title: 'QR Code')],
     );
 
-    final qr = find.widgetWithText(ListTile, 'QR Code');
-    expect(qr, findsOneWidget);
-    expect(tester.widget<ListTile>(qr).enabled, isTrue);
+    expect(find.text('QR Code'), findsOneWidget);
+    expect(opens(tester, 'QR Code'), isTrue);
   });
 
   testWidgets('as abas trocam a tela e indicam a atual', (tester) async {
@@ -89,12 +71,12 @@ void main() {
     await tester.tap(tab('Histórico'));
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 1);
-    expect(find.text('Nada no histórico ainda.'), findsOneWidget);
+    expect(find.text('Nenhum código ainda'), findsOneWidget);
 
     await tester.tap(tab('Perfil'));
     await tester.pumpAndSettle();
     expect(selectedTab(tester), 2);
-    expect(find.text('Seu perfil ainda está vazio.'), findsOneWidget);
+    expect(find.text('Seu contato em um código'), findsOneWidget);
   });
 
   testWidgets('as abas mantêm o estado', (tester) async {
@@ -157,7 +139,7 @@ void main() {
 
     await tester.tap(find.text('reabrir'));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(GlassBar), findsNothing);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -175,6 +157,7 @@ void main() {
       tester.getSemantics(find.text('QR Code')),
       isSemantics(
         label: 'QR Code\nEm breve',
+        isButton: true,
         hasEnabledState: true,
         isEnabled: false,
         hasTapAction: false,
@@ -192,7 +175,7 @@ void main() {
 
     await tester.tap(find.text('Voltar ao menu'));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(GlassBar), findsOneWidget);
   });
 
   testWidgets('textos do sistema em português', (tester) async {

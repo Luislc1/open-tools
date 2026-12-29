@@ -125,17 +125,47 @@ abstract class AppLocalizations {
   /// **'Em breve'**
   String get comingSoon;
 
-  /// No description provided for @historyEmpty.
+  /// No description provided for @menuFooter.
   ///
   /// In pt, this message translates to:
-  /// **'Nada no histórico ainda.'**
-  String get historyEmpty;
+  /// **'Tudo é feito no seu aparelho.'**
+  String get menuFooter;
 
-  /// No description provided for @profileEmpty.
+  /// No description provided for @historyEmptyTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Seu perfil ainda está vazio.'**
-  String get profileEmpty;
+  /// **'Nenhum código ainda'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada código que você exportar aparece aqui, para usar de novo.'**
+  String get historyEmptyMessage;
+
+  /// No description provided for @createQrCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar QR Code'**
+  String get createQrCode;
+
+  /// No description provided for @profileCardTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu contato em um código'**
+  String get profileCardTitle;
+
+  /// No description provided for @profileCardMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preencha uma vez e gere seu QR Code com um toque. Tudo é opcional.'**
+  String get profileCardMessage;
+
+  /// No description provided for @profilePrivacyNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem conta. Seus dados ficam só neste aparelho.'**
+  String get profilePrivacyNote;
 
   /// No description provided for @pageNotFound.
   ///

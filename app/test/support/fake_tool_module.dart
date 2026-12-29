@@ -1,5 +1,6 @@
 import 'package:app/core/database/migration.dart';
 import 'package:app/core/module/tool_module.dart';
+import 'package:app/shared/theme/tokens.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,8 @@ class FakeToolModule extends ToolModule {
   const FakeToolModule({
     this.id = 'fake',
     this.title = 'Ferramenta de teste',
+    this.summary = 'Descrição de teste',
+    this.icon = const ToolIcon(AppGrids.qrCode),
     this.migrations = const [],
     this.historyBuilder,
     this.customRoutes,
@@ -16,6 +19,7 @@ class FakeToolModule extends ToolModule {
   @override
   final String id;
   final String title;
+  final String summary;
   final List<RouteBase>? customRoutes;
 
   @override
@@ -31,7 +35,10 @@ class FakeToolModule extends ToolModule {
   String category(BuildContext context) => 'Categoria de teste';
 
   @override
-  IconData get icon => Icons.build;
+  String description(BuildContext context) => summary;
+
+  @override
+  final ToolIcon icon;
 
   @override
   List<RouteBase> get routes =>

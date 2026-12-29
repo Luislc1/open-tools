@@ -41,6 +41,14 @@ class ToolCatalog {
       if (!ids.add(id)) {
         throw ArgumentError.value(id, 'id', 'Identificador repetido');
       }
+      if (!_isValidGrid(module.icon.rows)) {
+        throw ArgumentError.value(
+          module.icon.rows,
+          'icon',
+          'O ícone de "$id" deve ter ${ToolIcon.size} linhas de '
+              '${ToolIcon.size} caracteres "#" ou "."',
+        );
+      }
       final paths = _topPaths(module.routes).toList();
       if (!paths.contains(module.path) ||
           paths.any(
@@ -54,6 +62,11 @@ class ToolCatalog {
       }
     }
   }
+
+  static final _gridRow = RegExp('^[#.]{${ToolIcon.size}}\$');
+
+  static bool _isValidGrid(List<String> rows) =>
+      rows.length == ToolIcon.size && rows.every(_gridRow.hasMatch);
 
   static Iterable<String> _topPaths(List<RouteBase> routes) sync* {
     for (final route in routes) {

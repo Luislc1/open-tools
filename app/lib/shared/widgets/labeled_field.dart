@@ -1,0 +1,180 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/tokens.dart';
+import 'notice.dart';
+
+/// Campo de formulário com o rótulo ao lado, ou acima com fonte ampliada, e o
+/// erro logo abaixo. O controller é de quem usa.
+class LabeledField extends StatefulWidget {
+  const LabeledField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.labelWidth = AppSizes.fieldLabelWidth,
+    this.hint,
+    this.errorText,
+    this.trailing,
+    this.focusNode,
+    this.keyboardType,
+    this.textInputAction,
+    this.obscureText = false,
+    this.autocorrect = true,
+    this.secret = false,
+    this.onChanged,
+  });
+
+  final String label;
+  final TextEditingController controller;
+
+  /// [AppSizes.shortFieldLabelWidth] quando o valor precisa de mais espaço.
+  final double labelWidth;
+  final String? hint;
+
+  /// Diz o que houve e como corrigir. Os dados digitados continuam no campo.
+  final String? errorText;
+
+  /// Ação ao lado do valor, como "Mostrar".
+  final Widget? trailing;
+  final FocusNode? focusNode;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final bool obscureText;
+
+  /// Desligue para link, telefone e e-mail: o teclado não troca palavras, aspas
+  /// nem travessões.
+  final bool autocorrect;
+
+  /// Conteúdo secreto, como uma senha, mesmo enquanto está à mostra: o teclado
+  /// não corrige, não sugere e não troca aspas nem travessões.
+  final bool secret;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  State<LabeledField> createState() => _LabeledFieldState();
+}
+
+class _LabeledFieldState extends State<LabeledField> {
+  FocusNode? _ownFocusNode;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_ownFocusNode ??= FocusNode());
+
+  @override
+  void dispose() {
+    _ownFocusNode?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final LabeledField(
+      :label,
+      :controller,
+      :labelWidth,
+      :hint,
+      :errorText,
+      :trailing,
+      :keyboardType,
+      :textInputAction,
+      :obscureText,
+      :onChanged,
+    ) = widget;
+    final secret = widget.secret || obscureText;
+    final plain = secret || !widget.autocorrect;
+    final colors = context.colors;
+    final error = errorText;
+    final stacked = AppTextScale.of(context) >= AppTextScale.stackedLabel;
+
+    // O rótulo visível sai da árvore de acessibilidade e vira o nome do campo.
+    // Tocar nele foca o campo.
+    final name = ExcludeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _focusNode.requestFocus,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: stacked ? 0 : AppSizes.minTouch,
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: Text(
+              label,
+              style: AppText.body.copyWith(color: colors.secondary),
+            ),
+          ),
+        ),
+      ),
+    );
+    final input = Semantics(
+      label: label,
+      child: TextField(
+        controller: controller,
+        focusNode: _focusNode,
+        keyboardType: keyboardType,
+        textInputAction: textInputAction,
+        obscureText: obscureText,
+        autocorrect: !plain,
+        enableSuggestions: !plain,
+        smartDashesType: plain
+            ? SmartDashesType.disabled
+            : SmartDashesType.enabled,
+        smartQuotesType: plain
+            ? SmartQuotesType.disabled
+            : SmartQuotesType.enabled,
+        enableIMEPersonalizedLearning: !secret,
+        onChanged: onChanged,
+        style: AppText.bodyStrong.copyWith(color: colors.ink),
+        cursorColor: colors.ink,
+        decoration: InputDecoration(
+          isCollapsed: true,
+          border: InputBorder.none,
+          hintText: hint,
+          hintStyle: AppText.bodyStrong.copyWith(color: colors.secondary),
+          // A área de toque tem a altura mínima, não só a linha do texto.
+          contentPadding: const EdgeInsets.symmetric(vertical: 11),
+        ),
+      ),
+    );
+    final value = Row(
+      children: [
+        Expanded(child: input),
+        if (trailing != null) ...[const SizedBox(width: 8), trailing],
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: AppSizes.screenMargin),
+          constraints: const BoxConstraints(minHeight: AppSizes.fieldHeight),
+          alignment: Alignment.center,
+          padding: stacked ? const EdgeInsets.fromLTRB(0, 10, 0, 4) : null,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: error == null ? colors.control : colors.error,
+                width: error == null
+                    ? AppSizes.controlBorder
+                    : AppSizes.errorBorder,
+              ),
+            ),
+          ),
+          child: stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [name, value],
+                )
+              : Row(
+                  children: [
+                    SizedBox(width: labelWidth, child: name),
+                    Expanded(child: value),
+                  ],
+                ),
+        ),
+        if (error != null) Notice.error(error),
+      ],
+    );
+  }
+}
