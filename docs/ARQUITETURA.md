@@ -94,7 +94,7 @@ Regras de dependência:
 - Um módulo não importa outro.
 - Um teste automatizado lê os imports e falha se uma dessas regras for quebrada.
 
-**Módulo novo sem alterar os existentes:** cada um expõe um `ToolModule` (nome, categoria, ícone, rotas e migrações do banco). O menu lista o que estiver registrado em `app/`.
+**Módulo novo sem alterar os existentes:** cada um expõe um `ToolModule` (nome, categoria, ícone, rotas e migrações do banco). O menu lista o que estiver registrado em `app/`. O módulo também pode declarar `shortcuts` (caminho, nome e ícone), que aparecem na placa do início e abrem a rota com a placa virando.
 
 **Menu:** as ferramentas planejadas ficam em uma lista simples em `app/`, só com nome e ícone, sem rota. Quando o módulo é registrado, ele ocupa o lugar do item planejado.
 

@@ -362,8 +362,18 @@ abstract final class AppSizes {
   /// Amostra ao lado do HEX.
   static const colorSwatch = 48.0;
 
-  /// Lado máximo da prévia do código.
+  /// A prévia do código ocupa o que sobra, entre o mínimo e o máximo.
   static const qrPreviewMax = 250.0;
+  static const qrPreviewMin = 160.0;
+  static const qrPreviewMinEmpty = 144.0;
+  static const qrPreviewMinLarge = 240.0;
+
+  /// Amostra dentro de Código e Fundo.
+  static const optionSwatch = 24.0;
+
+  /// A ação principal: acima da área segura e, no mínimo, da borda.
+  static const actionAboveSafeArea = 8.0;
+  static const actionMinBottom = 16.0;
 
   /// Distância do topo seguro até o conteúdo das telas sem cabeçalho.
   static const topContent = 14.0;
@@ -457,4 +467,26 @@ abstract final class AppMotion {
 
   /// Opacidade de botão, opção e atalho enquanto pressionados.
   static const pressedOpacity = 0.8;
+
+  /// A placa que vira: a volta, o começo do sumiço do início e, depois da
+  /// volta, a entrada do conteúdo.
+  static const flip = Duration(milliseconds: 360);
+  static const flipCurve = Cubic(0.4, 0, 0.1, 1);
+  static const flipExit = Duration(milliseconds: 140);
+  static const flipContent = Duration(milliseconds: 160);
+  static const flipPerspective = 1100.0;
+
+  /// A transparência que troca a virada com "Reduzir Movimento".
+  static const flipReduced = Duration(milliseconds: 120);
+
+  static const formCode = Duration(milliseconds: 240);
+  static const formCodeSteps = 8;
+
+  static const barMarker = Duration(milliseconds: 220);
+  static const barMarkerCurve = Cubic(0.2, 0, 0, 1);
+
+  /// O visto da exportação pronta e quanto ele fica na tela.
+  static const doneStroke = Duration(milliseconds: 200);
+  static const doneStrokeCurve = Curves.easeOut;
+  static const doneHold = Duration(milliseconds: 1500);
 }

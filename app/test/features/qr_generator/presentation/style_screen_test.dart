@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/app/theme/app_theme.dart';
 import 'package:app/features/qr_generator/domain/logo_picker.dart';
 import 'package:app/features/qr_generator/domain/qr_style.dart';
+import 'package:app/features/qr_generator/presentation/style/channel_slider.dart';
 import 'package:app/features/qr_generator/presentation/preview/appearance_actions.dart';
 import 'package:app/features/qr_generator/presentation/preview/qr_preview.dart';
 import 'package:app/features/qr_generator/presentation/style/qr_style_screen.dart';
@@ -176,6 +177,58 @@ void main() {
     }
 
     expect(tester.takeAnnouncements(), hasLength(1));
+  });
+
+  testWidgets('arrastar um canal com outro inválido não repete o anúncio', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await open(tester);
+    await enter(tester, 'Vermelho', '300');
+    await tester.pumpAndSettle();
+    expect(tester.takeAnnouncements(), hasLength(1));
+
+    final green = find.byType(Slider).at(1);
+    await tester.ensureVisible(green);
+    await tester.pumpAndSettle();
+    final drag = await tester.startGesture(tester.getCenter(green));
+    for (var i = 0; i < 8; i++) {
+      await drag.moveBy(const Offset(8, 0));
+      await tester.pumpAndSettle();
+    }
+    await drag.up();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeAnnouncements(), isEmpty);
+    // A frase na tela segue a cor atual.
+    expect(preview(tester).codeColor.green, greaterThan(0));
+    expect(
+      find.textContaining('A cor continua ${preview(tester).codeColor.hex}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('cada trilho vai da cor sem o canal até a cor com ele todo', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await open(tester);
+    await enter(tester, 'HEX', '#1F5C4A');
+    await tester.pumpAndSettle();
+
+    expect(
+      [
+        for (final slider in tester.widgetList<ChannelSlider>(
+          find.byType(ChannelSlider),
+        ))
+          (slider.from.toARGB32(), slider.to.toARGB32()),
+      ],
+      [
+        (0xFF005C4A, 0xFFFF5C4A),
+        (0xFF1F004A, 0xFF1FFF4A),
+        (0xFF1F5C00, 0xFF1F5CFF),
+      ],
+    );
   });
 
   testWidgets('o contraste só é anunciado quando muda de bom para baixo', (

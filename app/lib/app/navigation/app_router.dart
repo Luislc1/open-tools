@@ -10,6 +10,7 @@ import '../history/history_screen.dart';
 import '../menu/menu_screen.dart';
 import '../profile/profile_screen.dart';
 import '../tool_catalog.dart';
+import 'plate_route.dart';
 import 'tabs_shell.dart';
 
 abstract final class AppPaths {
@@ -42,7 +43,8 @@ GoRouter buildAppRouter(ToolCatalog catalog) {
         ],
       ),
       // Fora das abas: cobrem a barra.
-      for (final module in catalog.modules) ...module.routes,
+      for (final module in catalog.modules)
+        ...module.routes.map(withPlateEntry),
     ],
     errorBuilder: (context, state) {
       final l10n = AppLocalizations.of(context);

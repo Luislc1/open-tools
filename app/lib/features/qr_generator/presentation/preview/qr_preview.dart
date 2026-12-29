@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/theme/motion.dart';
 import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/dashed_border.dart';
 import '../../domain/qr_matrix.dart';
@@ -14,7 +15,7 @@ const qrPreviewMargin = 2;
 
 /// O código, quadrado, na largura disponível. Sem [matrix], o contorno tracejado
 /// de onde ele vai aparecer.
-class QrPreview extends StatelessWidget {
+class QrPreview extends StatefulWidget {
   const QrPreview({
     super.key,
     required this.matrix,
@@ -27,8 +28,51 @@ class QrPreview extends StatelessWidget {
   final String semanticLabel;
 
   @override
+  State<QrPreview> createState() => _QrPreviewState();
+}
+
+class _QrPreviewState extends State<QrPreview>
+    with SingleTickerProviderStateMixin {
+  late final _formation = AnimationController(
+    vsync: this,
+    duration: AppMotion.formCode,
+    value: 1,
+    animationBehavior: AnimationBehavior.preserve,
+  );
+
+  /// Se o código já apareceu: depois da primeira vez, troca direto.
+  late bool _formed;
+
+  @override
+  void initState() {
+    super.initState();
+    // Aqui, e não no primeiro uso, quando o widget já pode ser outro.
+    _formed = widget.matrix != null;
+  }
+
+  @override
+  void didUpdateWidget(QrPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_formed || widget.matrix == null) return;
+    _formed = true;
+    if (!reduceMotionOf(context)) _formation.forward(from: 0);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (reduceMotionOf(context)) _formation.value = 1;
+  }
+
+  @override
+  void dispose() {
+    _formation.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final matrix = this.matrix;
+    final QrPreview(:matrix, :style, :semanticLabel) = widget;
     final logo = style.logo;
     return Semantics(
       container: true,
@@ -52,7 +96,7 @@ class QrPreview extends StatelessWidget {
               children: [
                 CustomPaint(
                   size: Size.square(side),
-                  painter: QrPainter(matrix, style),
+                  painter: QrPainter(matrix, style, formation: _formation),
                 ),
                 if (logo != null)
                   Container(
@@ -135,10 +179,14 @@ Color displayColor(QrColor color) =>
 
 /// Fundo, margem de [qrPreviewMargin] módulos e os módulos escuros.
 class QrPainter extends CustomPainter {
-  const QrPainter(this.matrix, this.style);
+  const QrPainter(this.matrix, this.style, {this.formation})
+    : super(repaint: formation);
 
   final QrMatrix matrix;
   final QrStyle style;
+
+  /// De 0 a 1, o quanto do código já se formou. Sem valor, o código inteiro.
+  final Animation<double>? formation;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -151,10 +199,18 @@ class QrPainter extends CustomPainter {
     // Um só caminho, com os vizinhos da linha unidos, para não sobrar fresta
     // entre os módulos.
     final path = Path();
+    final progress = formation?.value ?? 1;
+    // O último passo em exibição; no fim, todos.
+    final step = progress >= 1
+        ? AppMotion.formCodeSteps
+        : (progress * AppMotion.formCodeSteps).floor();
     for (var row = 0; row < matrix.size; row++) {
       var start = -1;
       for (var column = 0; column <= matrix.size; column++) {
-        final dark = column < matrix.size && matrix.isDark(row, column);
+        final dark =
+            column < matrix.size &&
+            matrix.isDark(row, column) &&
+            formationStep(matrix.size, row, column) <= step;
         if (dark && start < 0) start = column;
         if (!dark && start >= 0) {
           path.addRect(
@@ -174,5 +230,24 @@ class QrPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(QrPainter old) =>
-      old.matrix != matrix || old.style != style;
+      old.matrix != matrix || old.style != style || old.formation != formation;
+}
+
+/// Em que passo o módulo aparece: primeiro os três cantos com marca, depois o
+/// centro. A conta é a do desenho, na distância até o canto mais próximo.
+int formationStep(int size, int row, int column) {
+  // Do canto da área ao meio da marca, em módulos.
+  const mark = qrPreviewMargin + 3.5;
+  final side = size + 2 * qrPreviewMargin;
+  final x = column + qrPreviewMargin + 0.5;
+  final y = row + qrPreviewMargin + 0.5;
+  double distance(double cx, double cy) => max((x - cx).abs(), (y - cy).abs());
+  final nearest = min(
+    distance(mark, mark),
+    min(distance(side - mark, mark), distance(mark, side - mark)),
+  );
+  return min(
+    AppMotion.formCodeSteps - 1,
+    (nearest / (side * 0.56) * AppMotion.formCodeSteps).floor(),
+  );
 }

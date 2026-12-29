@@ -2,19 +2,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/theme/tokens.dart';
 
-/// Cursor de um canal de 0 a 255: trilho redondo e cursor em anel.
+/// Cursor de um canal de 0 a 255: o trilho mostra a cor que cada posição dá, e
+/// o cursor é um anel.
 class ChannelSlider extends StatelessWidget {
   const ChannelSlider({
     super.key,
     required this.label,
     required this.value,
     required this.onChanged,
+    required this.from,
+    required this.to,
   });
 
   /// O nome do canal, para o VoiceOver.
   final String label;
   final int value;
   final ValueChanged<int> onChanged;
+
+  /// A cor atual com este canal em 0 e em 255.
+  final Color from;
+  final Color to;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +40,8 @@ class ChannelSlider extends StatelessWidget {
             child: SliderTheme(
               data: SliderThemeData(
                 trackHeight: AppSizes.channelTrack,
-                trackShape: const _LineTrack(),
+                trackShape: _GradientTrack(from, to),
+                // O contorno do trilho.
                 activeTrackColor: colors.control,
                 inactiveTrackColor: colors.control,
                 thumbShape: const _RingThumb(),
@@ -59,8 +67,11 @@ class ChannelSlider extends StatelessWidget {
 }
 
 /// O trilho vai de ponta a ponta; o cursor para antes, sem sair dele.
-class _LineTrack extends RectangularSliderTrackShape {
-  const _LineTrack();
+class _GradientTrack extends RectangularSliderTrackShape {
+  const _GradientTrack(this.from, this.to);
+
+  final Color from;
+  final Color to;
 
   @override
   void paint(
@@ -75,18 +86,30 @@ class _LineTrack extends RectangularSliderTrackShape {
     bool isDiscrete = false,
     bool isEnabled = false,
   }) {
-    context.canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          offset.dx,
-          offset.dy + (parentBox.size.height - AppSizes.channelTrack) / 2,
-          parentBox.size.width,
-          AppSizes.channelTrack,
-        ),
-        const Radius.circular(AppSizes.channelTrack / 2),
-      ),
-      Paint()..color = sliderTheme.activeTrackColor!,
+    final track = Rect.fromLTWH(
+      offset.dx,
+      offset.dy + (parentBox.size.height - AppSizes.channelTrack) / 2,
+      parentBox.size.width,
+      AppSizes.channelTrack,
     );
+    final shape = RRect.fromRectAndRadius(
+      track,
+      const Radius.circular(AppSizes.channelTrack / 2),
+    );
+    context.canvas
+      ..drawRRect(
+        shape,
+        Paint()
+          ..shader = LinearGradient(colors: [from, to]).createShader(track),
+      )
+      // Separa do fundo a ponta que tem a mesma cor dele.
+      ..drawRRect(
+        shape.deflate(AppSizes.controlBorder / 2),
+        Paint()
+          ..color = sliderTheme.activeTrackColor!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = AppSizes.controlBorder,
+      );
   }
 }
 

@@ -60,6 +60,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get toolQrCode => 'QR Code';
 
   @override
+  String createTitle(String type) {
+    return 'Criar: $type';
+  }
+
+  @override
   String get toolPdf => 'PDF';
 
   @override
@@ -97,9 +102,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get qrFieldPassword => 'Senha';
-
-  @override
-  String get qrFieldPasswordHint => 'Senha da rede';
 
   @override
   String get qrFieldSecurity => 'Segurança';

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/module/tool_module.dart';
+import '../../shared/theme/motion.dart';
 import '../../shared/theme/tokens.dart';
 import '../../shared/widgets/line_icon.dart';
 
@@ -32,6 +33,8 @@ class GlassBar extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelected;
 
+  static const markerKey = ValueKey('glass-bar-marker');
+
   /// Distância entre a barra e a base da tela.
   static double bottomOf(BuildContext context) => max(
     AppBarGlass.minBottom,
@@ -57,6 +60,10 @@ class GlassBar extends StatelessWidget {
     final radius = BorderRadius.circular(AppBarGlass.radius);
     final safe = MediaQuery.viewPaddingOf(context);
 
+    final motion = reduceMotionOf(context)
+        ? Duration.zero
+        : AppMotion.barMarker;
+
     Widget bar = Container(
       constraints: const BoxConstraints(minHeight: AppBarGlass.height),
       padding: const EdgeInsets.all(AppBarGlass.padding),
@@ -65,22 +72,49 @@ class GlassBar extends StatelessWidget {
         borderRadius: radius,
         border: Border.all(color: glass.border, width: AppBarGlass.borderWidth),
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (index, item) in items.indexed)
-              Expanded(
-                child: _Item(
-                  item,
-                  selected: index == selected,
-                  marker: glass.selected,
-                  onMarker: glass.onSelected,
-                  onTap: () => onSelected(index),
+      child: Stack(
+        children: [
+          // A marca do item atual, que corre até o novo. A tela troca na hora.
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: motion,
+              curve: AppMotion.barMarkerCurve,
+              alignment: Alignment(
+                items.length < 2 ? 0 : 2 * selected / (items.length - 1) - 1,
+                0,
+              ),
+              child: FractionallySizedBox(
+                widthFactor: 1 / items.length,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  key: GlassBar.markerKey,
+                  decoration: BoxDecoration(
+                    color: glass.selected,
+                    borderRadius: BorderRadius.circular(AppBarGlass.itemRadius),
+                  ),
                 ),
               ),
-          ],
-        ),
+            ),
+          ),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, item) in items.indexed)
+                  Expanded(
+                    child: _Item(
+                      item,
+                      selected: index == selected,
+                      marker: glass.selected,
+                      onMarker: glass.onSelected,
+                      motion: motion,
+                      onTap: () => onSelected(index),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
     if (!opaque) {
@@ -131,6 +165,7 @@ class _Item extends StatelessWidget {
     required this.selected,
     required this.marker,
     required this.onMarker,
+    required this.motion,
     required this.onTap,
   });
 
@@ -138,21 +173,18 @@ class _Item extends StatelessWidget {
   final bool selected;
   final Color marker;
   final Color onMarker;
+  final Duration motion;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppBarGlass.itemRadius);
-    final style = AppText.bar.copyWith(
-      color: selected ? onMarker : context.colors.ink,
-    );
     return MergeSemantics(
       child: Semantics(
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? marker : Colors.transparent,
-          borderRadius: radius,
+          type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
             borderRadius: radius,
@@ -160,35 +192,47 @@ class _Item extends StatelessWidget {
               constraints: const BoxConstraints(
                 minHeight: AppBarGlass.itemHeight,
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: AppBarGlass.iconGap,
-                children: [
-                  LineIcon(
-                    item.icon,
-                    color: style.color,
-                    size: AppBarGlass.icon,
-                    fill: selected ? marker : null,
-                  ),
-                  // Em tela estreita com fonte grande, o rótulo passa um pouco
-                  // do item, centralizado, em vez de encolher ou ser cortado.
-                  OverflowBox(
-                    maxWidth: double.infinity,
-                    fit: OverflowBoxFit.deferToChild,
-                    child: Text(
-                      item.label,
-                      style: style,
-                      maxLines: 1,
-                      textScaler: MediaQuery.textScalerOf(context)
-                          .clamp(maxScaleFactor: AppTextScale.large),
-                    ),
-                  ),
-                ],
+              // A cor acompanha a marca, para o item não sumir no caminho.
+              child: TweenAnimationBuilder<Color?>(
+                duration: motion,
+                curve: AppMotion.barMarkerCurve,
+                tween: ColorTween(
+                  end: selected ? onMarker : context.colors.ink,
+                ),
+                builder: (context, color, _) => _content(context, color!),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _content(BuildContext context, Color color) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppBarGlass.iconGap,
+      children: [
+        LineIcon(
+          item.icon,
+          color: color,
+          size: AppBarGlass.icon,
+          fill: selected ? marker : null,
+        ),
+        // Em tela estreita com fonte grande, o rótulo passa um pouco do item,
+        // centralizado, em vez de encolher ou ser cortado.
+        OverflowBox(
+          maxWidth: double.infinity,
+          fit: OverflowBoxFit.deferToChild,
+          child: Text(
+            item.label,
+            style: AppText.bar.copyWith(color: color),
+            maxLines: 1,
+            textScaler: MediaQuery.textScalerOf(context)
+                .clamp(maxScaleFactor: AppTextScale.large),
+          ),
+        ),
+      ],
     );
   }
 }

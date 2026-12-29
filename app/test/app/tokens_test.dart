@@ -239,6 +239,10 @@ void main() {
         AppSizes.channelThumb,
         AppSizes.colorSwatch,
         AppSizes.qrPreviewMax,
+        AppSizes.qrPreviewMin,
+        AppSizes.qrPreviewMinEmpty,
+        AppSizes.actionAboveSafeArea,
+        AppSizes.actionMinBottom,
         AppSizes.largeIcon,
       ],
       [
@@ -257,6 +261,10 @@ void main() {
         m['cursorCanal'],
         m['amostraNoHex'],
         m['qr']['previaMaxima'],
+        m['qr']['previaMinimaNaCriacao'],
+        m['qr']['previaMinimaVazia'],
+        m['acaoAcimaDaBase'],
+        m['acaoMinimoDaBorda'],
         json['fonteAmpliada']['iconeGrande'],
       ],
     );
@@ -285,6 +293,28 @@ void main() {
       ],
     );
     final motion = json['movimento'];
+    List<double> curve(Cubic c) => [c.a, c.b, c.c, c.d];
+    final flip = motion['virarPlaca'];
+    expect(AppMotion.flip.inMilliseconds, flip['duracao']);
+    expect(curve(AppMotion.flipCurve), flip['curva']);
+    expect(AppMotion.flipExit.inMilliseconds, flip['saidaDoInicio']);
+    expect(AppMotion.flipContent.inMilliseconds, flip['entradaDoConteudo']);
+    expect(AppMotion.flipPerspective, flip['perspectiva']);
+    expect(
+      flip['reduzido'],
+      contains('${AppMotion.flipReduced.inMilliseconds}'),
+    );
+    final form = motion['formarCodigo'];
+    expect(AppMotion.formCode.inMilliseconds, form['duracao']);
+    expect(AppMotion.formCodeSteps, form['passos']);
+    final marker = motion['marcaDaBarra'];
+    expect(AppMotion.barMarker.inMilliseconds, marker['duracao']);
+    expect(curve(AppMotion.barMarkerCurve), marker['curva']);
+    final done = motion['exportacaoPronta'];
+    expect(AppMotion.doneStroke.inMilliseconds, done['tracoDoVisto']);
+    expect(AppMotion.doneStrokeCurve, Curves.easeOut);
+    expect(done['curva'], 'easeOut');
+    expect(AppMotion.doneHold.inMilliseconds, done['permanencia']);
     expect(AppMotion.pressedOpacity, motion['toque']['opacidade']);
     expect(AppMotion.progressSteps, motion['progresso']['passos']);
     expect(

@@ -70,6 +70,14 @@ void main() {
     });
   }
 
+  testWidgets('o corte não parte um emoji no 64º caractere', (tester) async {
+    final text = '${'a' * 63}\u{1F35E}\u{1F35E}';
+    expect((await paste(tester, 'HEX', text)).hex, '#000000');
+    expect(tester.takeException(), isNull);
+    final kept = tester.widget<TextField>(input('HEX')).controller!.text;
+    expect(kept, '${'a' * 63}\u{1F35E}…');
+  });
+
   testWidgets('colar canal com espaço antes vale', (tester) async {
     expect((await paste(tester, 'Vermelho', ' 200')).hex, '#C80000');
   });

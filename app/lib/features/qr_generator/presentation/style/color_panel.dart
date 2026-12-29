@@ -131,6 +131,8 @@ class ColorPanel extends StatelessWidget {
                       RgbChannel.blue => color.blue,
                     },
                     onChanged: (value) => onSlid(channel, value),
+                    from: _with(channel, 0),
+                    to: _with(channel, 255),
                   ),
                 ),
                 SizedBox(
@@ -148,6 +150,16 @@ class ColorPanel extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// A cor atual com [value] no [channel].
+  Color _with(RgbChannel channel, int value) {
+    final current = displayColor(color);
+    return switch (channel) {
+      RgbChannel.red => current.withValues(red: value / 255),
+      RgbChannel.green => current.withValues(green: value / 255),
+      RgbChannel.blue => current.withValues(blue: value / 255),
+    };
   }
 
   /// A largura de uma cor com os algarismos mais largos, mais o cursor e a
@@ -233,8 +245,10 @@ class _PasteLimit extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    if (newValue.text.length <= max) return newValue;
-    final text = '${newValue.text.substring(0, max)}…';
+    // Conta e corta por caractere visível: um emoji não é partido ao meio.
+    final characters = newValue.text.characters;
+    if (characters.length <= max) return newValue;
+    final text = '${characters.take(max)}…';
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),

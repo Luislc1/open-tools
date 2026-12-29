@@ -300,9 +300,10 @@ void main() {
     await pumpForm(tester, encoder);
     await enter(tester, 'Nome da rede', 'Visitantes');
 
-    await tester.tap(find.text('WPA'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Sem senha').last);
+    expect(find.text('WPA'), findsOneWidget);
+    expect(find.text('WEP'), findsOneWidget);
+    await tester.ensureVisible(find.text('Sem senha'));
+    await tester.tap(find.text('Sem senha'));
     await tester.pumpAndSettle();
 
     expect(find.text('Senha'), findsNothing);
@@ -372,7 +373,7 @@ void main() {
       },
     );
 
-    for (final label in ['Logo', 'Fundo\n#FFFFFF', 'Código\n#000000']) {
+    for (final label in ['Logo', 'Fundo', 'Código']) {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
     }
@@ -382,7 +383,11 @@ void main() {
       QrStyleTarget.background,
       QrStyleTarget.code,
     ]);
-    expect(find.text('Código\n#1A3FD4'), findsOneWidget);
+    // A cor, para quem não vê a amostra.
+    expect(
+      tester.getSemantics(find.text('Código')),
+      isSemantics(label: 'Código', value: '#1A3FD4', isButton: true),
+    );
   });
 
   testWidgets('toque duplo entrega uma vez', (tester) async {
@@ -481,7 +486,7 @@ void main() {
           }
           final preview = tester.getSize(find.byType(QrPreview));
           expect(preview.width, preview.height);
-          expect(preview.width, inInclusiveRange(150, 250));
+          expect(preview.width, inInclusiveRange(144, 250));
           await tester.ensureVisible(find.byType(PrimaryButton));
           expect(tester.takeException(), isNull);
         });
@@ -491,15 +496,94 @@ void main() {
 
   testWidgets('em 390, as medidas do desenho', (tester) async {
     useScreen(tester);
+    await pumpForm(
+      tester,
+      encoder,
+      values: const QrFormValues(type: QrFormType.link, link: 'exemplo.com'),
+    );
+    await tester.pumpAndSettle();
+
+    final types = tester.getRect(find.byType(ChoiceGroup).first);
+    final preview = tester.getRect(find.byType(QrPreview));
+    expect(types.top, 47 + 60 + 12);
+    expect(preview.size, const Size.square(250));
+    expect(preview.top, types.bottom + 12);
+    expect(preview.center.dx, 195);
+    // A ação a 8 da área segura, e Código, Fundo e Logo em uma linha.
+    expect(tester.getRect(find.byType(PrimaryButton)).bottom, 844 - 34 - 8);
+    final actions = tester.getRect(find.byType(AppearanceActions));
+    expect(actions.height, 48);
+    expect(actions.width, 350);
+  });
+
+  testWidgets('a base da ação nunca fica a menos de 16 da borda', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(375, 667));
+    tester.view.padding = FakeViewPadding.zero;
+    tester.view.viewPadding = FakeViewPadding.zero;
     await pumpForm(tester, encoder);
 
-    expect(
-      tester.getRect(find.byType(QrPreview)),
-      const Rect.fromLTWH(20, 123, 250, 250),
-    );
-    // As ações de aparência não passam da altura da prévia.
-    expect(tester.getBottomLeft(find.byType(AppearanceActions)).dy, 123 + 250);
-    expect(tester.getTopLeft(find.byType(ChoiceGroup)).dy, 123 + 250 + 12);
+    expect(tester.getRect(find.byType(PrimaryButton)).bottom, 667 - 16);
+  });
+
+  for (final (name, values) in const [
+    ('Wi-Fi', QrFormValues(ssid: 'Padaria Sol Nascente')),
+    ('Link', QrFormValues(type: QrFormType.link, link: 'exemplo.com')),
+    ('Texto', QrFormValues(type: QrFormType.text, text: 'Volto às 14h')),
+    (
+      'Contato',
+      QrFormValues.contact(name: 'Ana Lima', phone: '+55 11 5550-1234'),
+    ),
+  ]) {
+    testWidgets('em 375 x 812, $name cabe sem rolar', (tester) async {
+      useScreen(tester, size: const Size(375, 812));
+      await pumpForm(tester, encoder, values: values);
+      if (name == 'Wi-Fi') await enter(tester, 'Senha', 'senha da padaria');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Criar: $name'), findsOneWidget);
+      final scroll = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(scroll.position.maxScrollExtent, 0);
+      expect(
+        tester.getSize(find.byType(QrPreview)).width,
+        inInclusiveRange(160, 250),
+      );
+      expect(
+        tester.getRect(find.byType(AppearanceActions)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(PrimaryButton)).top),
+      );
+    });
+  }
+
+  testWidgets('com o teclado aberto, o campo em foco e o erro ficam à vista', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(375, 812));
+    await pumpForm(tester, encoder);
+    await enter(tester, 'Nome da rede', 'Padaria');
+    await enter(tester, 'Senha', 'pão');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(TextField).at(1));
+    await tester.tap(find.byType(TextField).at(1));
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+
+    final input = tester.getRect(find.byType(TextField).at(1));
+    final error = tester.getRect(find.textContaining('pelo menos 8'));
+    final action = tester.getRect(find.byType(PrimaryButton));
+    expect(input.top, greaterThanOrEqualTo(47 + 60));
+    expect(error.bottom, lessThanOrEqualTo(action.top));
   });
 
   testWidgets('o logo ocupa a parte pedida do código, sem a margem', (
