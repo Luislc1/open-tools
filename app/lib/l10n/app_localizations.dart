@@ -884,7 +884,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileDeleteDetail.
   ///
   /// In pt, this message translates to:
-  /// **'Seu nome, telefone e e-mail saem deste aparelho e não dá para recuperar.'**
+  /// **'Seu nome, telefone e e-mail saem do Perfil e não dá para recuperar. Os códigos já criados continuam no Histórico.'**
   String get profileDeleteDetail;
 
   /// No description provided for @profileDeleteConfirm.
@@ -1016,7 +1016,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyStoredText.
   ///
   /// In pt, this message translates to:
-  /// **'Os códigos do histórico, o logo que você escolher, seu contato no Perfil e o tema. A senha de Wi-Fi não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema entra no backup.'**
+  /// **'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup.'**
   String get privacyStoredText;
 
   /// No description provided for @privacyDeleteTitle.
