@@ -359,8 +359,9 @@
         um('#com-escolha').hidden = n === 0;
         um('#excluir').disabled = tudo;
         um('#aviso-todas').hidden = !tudo;
+        // Links e marcadores se perdem com página excluída, ou ao extrair parte das páginas
         const perdas = um('.perdas[data-ao-excluir]');
-        if (perdas) perdas.hidden = grade.children.length === todas.size;
+        if (perdas) perdas.hidden = grade.children.length === todas.size && !(n > 0 && n < total);
         todas.forEach((li, id) => {
           const g = Number(li.dataset.giro || 0), b = li.querySelector('button');
           li.querySelector('span').textContent = g ? `${id}, girada` : id;
@@ -372,6 +373,7 @@
         const b = e.target.closest('.pagina > button');
         if (!b || 'arrastou' in grade.dataset) return;
         b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+        delete um('.perdas[data-ao-excluir]')?.dataset.visto;
         estado();
       });
       um('#girar').addEventListener('click', () => {
@@ -396,7 +398,20 @@
         anunciar('Desfeito');
         estado();
       });
-      um('#extrair').addEventListener('click', () => ir('pdf-extrair-pronto.html'));
+      // Se a faixa de perdas está fora da vista, o primeiro toque a mostra; o segundo extrai
+      um('#extrair').addEventListener('click', () => {
+        const perdas = um('.perdas[data-ao-excluir]');
+        if (perdas && !perdas.hidden && !('visto' in perdas.dataset)) {
+          const r = perdas.getBoundingClientRect(), area = um('.rolagem').getBoundingClientRect();
+          if (r.top < area.top || r.bottom > area.bottom) {
+            perdas.dataset.visto = '';
+            perdas.scrollIntoView({ block: 'nearest', behavior: reduzir ? 'auto' : 'smooth' });
+            anunciar('Antes de extrair: links e marcadores que levam a páginas de fora são retirados. Toque em Extrair de novo para continuar.');
+            return;
+          }
+        }
+        ir('pdf-extrair-pronto.html');
+      });
       // As telas de exemplo já chegam com mudanças: o desfazer volta ao arquivo como veio
       if ('historico' in grade.dataset) pilha.push({ ordem: [...todas.keys()], giros: [...todas.keys()].map((id) => [id, '0']) });
       grade.querySelectorAll('[data-fora]').forEach((li) => li.remove());

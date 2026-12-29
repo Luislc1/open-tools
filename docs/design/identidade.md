@@ -188,7 +188,7 @@ Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela ro
 | PDF: lendo | Blocos de progresso no lugar das páginas e do tamanho; a ação espera | `pdf-unir-lendo`, `pdf-organizar-lendo` |
 | PDF ou imagem que não dá para usar | Não entra na lista. Uma caixa com borda de erro diz quantos ficaram de fora e o motivo de cada um; os outros continuam. "Entendi" fecha | `pdf-unir-recusados`, `pdf-imagens-recusadas` |
 | PDF assinado | Entra, com a etiqueta "Assinado" e o aviso de que a assinatura deixa de valer | `pdf-unir-avisos`, `pdf-dividir` |
-| O que pode se perder | Faixa leve "Antes de unir", "Antes de dividir" ou "Antes de gerar", logo abaixo dos arquivos. Só os itens que o arquivo tem, e segue o estado: tirar o arquivo assinado tira o aviso; marcadores na união só quando um arquivo que não é o primeiro os tem; links e marcadores ao dividir e organizar só quando alguma página fica de fora. Sem nenhum item, a faixa some | `pdf-unir-avisos`, `pdf-dividir`, `pdf-organizar` |
+| O que pode se perder | Faixa leve "Antes de unir", "Antes de dividir" ou "Antes de gerar", logo abaixo dos arquivos. Só os itens que o arquivo tem, e segue o estado: tirar o arquivo assinado tira o aviso; marcadores na união só quando um arquivo que não é o primeiro os tem; links e marcadores ao dividir e organizar só quando alguma página fica de fora, inclusive ao extrair parte das páginas. Sem nenhum item, a faixa some | `pdf-unir-avisos`, `pdf-dividir`, `pdf-organizar` |
 | Intervalo inválido | Erro no campo, sem "Vai gerar" e com a ação desligada. Aparece ao sair do campo; some assim que o texto fica válido | `pdf-dividir-erro` |
 | Todas as páginas escolhidas | "Excluir" desligado e o motivo no fim da área que rola, logo acima das ações | `pdf-organizar-todas` |
 | Gerando | Após 300 ms: "Unindo as páginas: 120 de 300", a porcentagem, um trilho e "Cancelar". Alça, tirar e adicionar somem. Na gravação final, "Gravando o arquivo" com o trilho tracejado | `pdf-unir-andamento` |
@@ -247,6 +247,8 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 - Com páginas escolhidas, a ação principal dá lugar a Girar, Excluir e Extrair. Girar vira 90 graus para a direita a cada toque, e o rótulo diz "girada".
 - "Desfazer" volta um passo de cada vez: ordem, giro e exclusão. Escolher não conta como passo. Desligado quando não há o que desfazer.
 - Extrair cria um PDF só com as escolhidas e abre o "Pronto"; a organização da tela fica como estava.
+- A faixa "Antes de gerar" aparece com página excluída e também com páginas escolhidas que não são todas, porque Extrair deixaria páginas de fora. O texto serve aos dois casos: "os que levam a páginas que ficarem de fora são retirados".
+- Se a faixa está fora da vista, o primeiro toque em Extrair rola até ela e o VoiceOver a lê; o segundo extrai. Mudar a escolha volta a pedir os dois toques. Com a faixa à vista, um toque basta.
 
 ### Imagens para PDF
 - Lista igual à de arquivos, com a miniatura da foto. "Da galeria" e "Dos arquivos" para adicionar.
@@ -274,7 +276,7 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 - Assinatura: "A de contrato-padaria.pdf deixa de valer no arquivo novo."
 - Formulário: "O que foi preenchido continua visível, mas os campos podem deixar de ser editáveis."
 - Marcadores, na união: "Ficam só os do primeiro arquivo da lista. Os de cardapio-verao.pdf saem."
-- Marcadores e links, ao dividir: "Os que levam a páginas de outro arquivo são retirados." Ao organizar: "Os que levam a páginas excluídas são retirados."
+- Marcadores e links, ao dividir: "Os que levam a páginas de outro arquivo são retirados." Ao organizar e extrair: "Os que levam a páginas que ficarem de fora são retirados."
 - Texto com fontes malformadas: **não é avisado**. O app não consegue detectar; copiar o texto desses PDFs pode trazer espaços no meio das palavras.
 - Mais de 5.000 páginas: "catalogo-completo.pdf tem mais de 5.000 páginas. O Open Tool abre até 5.000."
 - Imagem grande demais: "panorama-praia.jpg é grande demais para abrir neste aparelho. Use uma cópia menor da imagem." O limite é de 100 milhões de pixels.
