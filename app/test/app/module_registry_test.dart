@@ -56,7 +56,7 @@ void main() {
       width: 512,
     );
     final file = (result as Ok<ExportedFile>).value;
-    exporter.discardLater(file);
+    exporter.discardLater(file.path);
     return File(file.path);
   }
 

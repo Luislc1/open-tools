@@ -4,6 +4,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../core/database/app_database.dart';
 import '../core/module/tool_module.dart';
+import '../core/sharing/file_sharer.dart';
+import '../core/sharing/system_file_sharer.dart';
 import '../core/storage/private_folder.dart';
 import '../features/qr_generator/data/encoding/qr_package_encoder.dart';
 import '../features/qr_generator/data/export/qr_file_exporter.dart';
@@ -13,8 +15,6 @@ import '../features/qr_generator/data/history/sqlite_history_repository.dart';
 import '../features/qr_generator/data/logo/gallery_logo_picker.dart';
 import '../features/qr_generator/data/readability/apple_qr_readability_checker.dart';
 import '../features/qr_generator/data/readability/exporting_appearance_check.dart';
-import '../features/qr_generator/data/share/system_file_sharer.dart';
-import '../features/qr_generator/domain/file_sharer.dart';
 import '../features/qr_generator/qr_generator_module.dart';
 
 /// Monta os módulos, entregando a cada um o que ele precisa.

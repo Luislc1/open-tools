@@ -9,8 +9,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:app/core/result.dart';
-import 'package:app/features/qr_generator/domain/exported_files.dart';
-import 'package:app/features/qr_generator/domain/file_sharer.dart';
+import 'package:app/core/sharing/exported_files.dart';
+import 'package:app/core/sharing/file_sharer.dart';
 import 'package:app/features/qr_generator/domain/history_repository.dart';
 import 'package:app/features/qr_generator/domain/logo_picker.dart';
 import 'package:app/features/qr_generator/domain/qr_appearance_check.dart';
@@ -117,10 +117,10 @@ class FakeExportedFiles implements ExportedFiles {
   final later = <String>[];
 
   @override
-  Future<void> discard(ExportedFile file) async => discarded.add(file.path);
+  Future<void> discard(String path) async => discarded.add(path);
 
   @override
-  void discardLater(ExportedFile file) => later.add(file.path);
+  void discardLater(String path) => later.add(path);
 }
 
 class FakeFileSharer implements FileSharer {
@@ -129,11 +129,11 @@ class FakeFileSharer implements FileSharer {
   ShareOutcome outcome = ShareOutcome.completed;
   FileShareFailure? failure;
   Completer<void>? gate;
-  final shared = <ExportedFile>[];
+  final shared = <SharedFile>[];
 
   @override
-  Future<Result<ShareOutcome>> share(ExportedFile file) async {
-    shared.add(file);
+  Future<Result<ShareOutcome>> share(List<SharedFile> files) async {
+    shared.addAll(files);
     await gate?.future;
     if (thrown case final thrown?) throw thrown;
     final failure = this.failure;

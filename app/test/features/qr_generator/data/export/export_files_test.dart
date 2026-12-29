@@ -239,8 +239,8 @@ void main() {
     test('apaga já o arquivo, e repetir não falha', () async {
       final file = ok(await export());
 
-      await exporter.discard(file);
-      await exporter.discard(file);
+      await exporter.discard(file.path);
+      await exporter.discard(file.path);
 
       expect(names(), isEmpty);
     });
@@ -252,7 +252,7 @@ void main() {
       );
       final file = ok(await export());
 
-      slow.discardLater(file);
+      slow.discardLater(file.path);
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(names(), hasLength(1));
       await Future<void>.delayed(const Duration(milliseconds: 600));
@@ -266,7 +266,7 @@ void main() {
         now: () => now,
       );
       final file = ok(await export());
-      waiting.discardLater(file);
+      waiting.discardLater(file.path);
 
       now = now.add(const Duration(minutes: 9));
       await waiting.deleteExpiredFiles();
@@ -315,9 +315,7 @@ void main() {
     test('não apaga o que o exportador não criou', () async {
       final other = File('${root.path}/foto.png')..writeAsStringSync('x');
 
-      await exporter.discard(
-        ExportedFile(path: other.path, format: QrExportFormat.png),
-      );
+      await exporter.discard(other.path);
 
       expect(other.existsSync(), isTrue);
     });
