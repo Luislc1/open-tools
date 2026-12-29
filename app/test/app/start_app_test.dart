@@ -48,16 +48,19 @@ void main() {
   testWidgets('limpa na abertura, sem segurar a primeira tela', (tester) async {
     final module = _SlowCleanUp();
 
-    await startApp(
-      composeApp(
-        databaseFactory: databaseFactoryFfi,
-        registry: (_, _) => [module],
-        privateFolder: _NoFolder(),
-        profileRepository: FakeProfileRepository(),
-        themePreference: FakeThemePreference(),
+    // Sem esperar: se a abertura aguardar a limpeza, a tela não aparece.
+    unawaited(
+      startApp(
+        composeApp(
+          databaseFactory: databaseFactoryFfi,
+          registry: (_, _) => [module],
+          privateFolder: _NoFolder(),
+          profileRepository: FakeProfileRepository(),
+          themePreference: FakeThemePreference(),
+        ),
       ),
-    ).timeout(const Duration(seconds: 1), onTimeout: () {});
-    await tester.pump(const Duration(seconds: 1));
+    );
+    await tester.pumpAndSettle();
 
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(module.asked, 1);
