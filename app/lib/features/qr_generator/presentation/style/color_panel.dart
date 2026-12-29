@@ -243,6 +243,7 @@ class ColorPanel extends StatelessWidget {
 class _PasteLimit extends TextInputFormatter {
   const _PasteLimit();
 
+  /// Em unidades UTF-16: um só caractere visível pode ter milhares delas.
   static const max = 64;
 
   @override
@@ -250,10 +251,14 @@ class _PasteLimit extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    // Conta e corta por caractere visível: um emoji não é partido ao meio.
-    final characters = newValue.text.characters;
-    if (characters.length <= max) return newValue;
-    final text = '${characters.take(max)}…';
+    if (newValue.text.length <= max) return newValue;
+    // Fica só com caracteres visíveis inteiros: um emoji não é partido ao meio.
+    final kept = StringBuffer();
+    for (final character in newValue.text.characters) {
+      if (kept.length + character.length > max) break;
+      kept.write(character);
+    }
+    final text = '$kept…';
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
