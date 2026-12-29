@@ -111,8 +111,9 @@ class _HistoryState extends State<_History> {
     final viewModel = context.read<HistoryViewModel>();
     final confirmed = await confirmDeletion(
       context,
-      // Com páginas por vir, o total não é conhecido.
-      question: loaded.hasMore
+      // Com páginas por vir, o total não é conhecido. Na lista vazia, o que
+      // sobrou não se conta.
+      question: loaded.hasMore || loaded.entries.isEmpty
           ? l10n.historyClearAllQuestion
           : l10n.historyClearQuestion(loaded.entries.length),
       detail: l10n.historyClearDetail,
@@ -179,11 +180,13 @@ class _HistoryState extends State<_History> {
       ),
       if (error != null) Notice.error(error),
       // Sem itens não há "Apagar tudo" no alto, e pode ter sobrado um logo.
-      if (loaded == null &&
-          (viewModel.actionError == HistoryActionError.clear ||
-              viewModel.actionError == HistoryActionError.delete))
+      if (state case HistoryLoaded(entries: [])
+          when viewModel.actionError == HistoryActionError.clear)
         _Padded(
-          SecondaryButton(label: l10n.historyRetry, onPressed: viewModel.clear),
+          SecondaryButton(
+            label: l10n.historyRetry,
+            onPressed: () => _clear(state),
+          ),
         ),
     ];
     final body = switch (state) {

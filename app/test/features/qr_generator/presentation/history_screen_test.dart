@@ -404,27 +404,81 @@ void main() {
     });
   }
 
-  testWidgets('falha ao apagar tudo com a lista vazia oferece tentar de novo', (
-    tester,
-  ) async {
+  Future<void> clearAll(WidgetTester tester) async {
+    await tester.tap(find.text('Apagar tudo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar tudo').last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('apagar tudo que falhou com a lista vazia: repete só depois de '
+      'confirmar', (tester) async {
     useScreen(tester);
     seed(repository, contact());
     await pump(tester);
     // Os itens saem, mas um logo fica: o repositório devolve falha.
     repository.clearFails = true;
     repository.entries.clear();
+    await clearAll(tester);
+    expect(find.textContaining('Tente de novo'), findsOneWidget);
+    repository.clearFails = false;
+
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apagar todos os códigos?'), findsOneWidget);
+    expect(repository.clearCalls, 1, reason: 'nada antes de confirmar');
+    await tester.tap(find.text('Manter'));
+    await tester.pumpAndSettle();
+    expect(repository.clearCalls, 1);
+
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Apagar tudo'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apagar tudo').last);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Tente de novo'), findsOneWidget);
+    expect(repository.clearCalls, 2);
+    expect(find.text('Tentar de novo'), findsNothing);
+  });
 
-    repository.clearFails = false;
+  testWidgets('apagar um item e não conseguir reler: o único "Tentar de novo" '
+      'só lê', (tester) async {
+    useScreen(tester);
+    seed(repository, contact());
+    seed(repository, link());
+    await pump(tester);
+    repository.deleteFails = true;
+    repository.failure = const HistoryReadFailed();
+    await tester.drag(find.text('Ana Lima'), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Não deu para abrir'), findsOneWidget);
+    expect(find.text('Tentar de novo'), findsOneWidget);
+    repository.failure = null;
+
     await tester.tap(find.text('Tentar de novo'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tente de novo'), findsNothing);
+    expect(repository.clearCalls, 0);
+    expect(repository.entries, hasLength(2));
+    expect(find.text('Ana Lima'), findsOneWidget);
+  });
+
+  testWidgets('falha ao apagar um item nunca oferece apagar tudo', (
+    tester,
+  ) async {
+    useScreen(tester);
+    seed(repository, contact());
+    await pump(tester);
+    repository.deleteFails = true;
+    repository.entries.clear();
+    await tester.drag(find.text('Ana Lima'), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('A lista foi atualizada'), findsOneWidget);
     expect(find.text('Tentar de novo'), findsNothing);
+    expect(repository.clearCalls, 0);
   });
 
   testWidgets('voltar ao app em outro dia reagrupa', (tester) async {

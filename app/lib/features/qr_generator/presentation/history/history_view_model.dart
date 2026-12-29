@@ -182,6 +182,7 @@ class HistoryViewModel extends ChangeNotifier {
     if (_busy || current is! HistoryLoaded) return;
     _begin();
     _actionError = null;
+    final Result<void> result;
     // Uma página pedida antes ainda traria o item apagado. Se era uma recarga,
     // ela é pedida de novo depois.
     final stale = _reloading;
@@ -196,17 +197,45 @@ class HistoryViewModel extends ChangeNotifier {
         ],
       ),
     );
-    final result = await _repository.delete(entry.id);
-    _end();
+    try {
+      result = await _repository.delete(entry.id);
+    } finally {
+      _end();
+    }
     _changes.announce(this);
     if (_disposed) return;
     final left = _state;
     if (result is Err) {
       _actionError = HistoryActionError.delete;
       await _reload();
+      await _finishDelete(entry);
     } else if (stale ||
         (left is HistoryLoaded && left.entries.isEmpty && left.hasMore)) {
       await _reload();
+    }
+  }
+
+  /// O item pode ter saído da lista e o logo dele ter ficado: o mesmo apagar é
+  /// repetido uma vez. Nunca apaga outro item.
+  Future<void> _finishDelete(HistoryEntry entry) async {
+    final current = _state;
+    if (_disposed ||
+        _busy ||
+        current is! HistoryLoaded ||
+        current.entries.any((other) => other.id == entry.id)) {
+      return;
+    }
+    _begin();
+    final Result<void> result;
+    try {
+      result = await _repository.delete(entry.id);
+    } finally {
+      _end();
+    }
+    _changes.announce(this);
+    if (result is Ok) {
+      _actionError = null;
+      _notify();
     }
   }
 
@@ -218,8 +247,12 @@ class HistoryViewModel extends ChangeNotifier {
     }
     _begin();
     _actionError = null;
-    final result = await _repository.clear();
-    _end();
+    final Result<void> result;
+    try {
+      result = await _repository.clear();
+    } finally {
+      _end();
+    }
     _changes.announce(this);
     if (result is Err) _actionError = HistoryActionError.clear;
     _matrices.clear();
@@ -230,8 +263,12 @@ class HistoryViewModel extends ChangeNotifier {
     if (_busy) return;
     _begin();
     _actionError = null;
-    final result = await _preference.setEnabled(true);
-    _end();
+    final Result<void> result;
+    try {
+      result = await _preference.setEnabled(true);
+    } finally {
+      _end();
+    }
     final current = _state;
     switch (result) {
       case Ok():

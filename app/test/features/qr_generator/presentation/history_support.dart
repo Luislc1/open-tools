@@ -32,6 +32,12 @@ class FlakyHistoryRepository extends FakeHistoryRepository {
   /// Só a primeira página é lida.
   var nextPageFails = false;
   var clearFails = false;
+
+  /// Lançado por apagar e apagar tudo, no lugar da resposta.
+  Object? thrown;
+  var clearCalls = 0;
+  var deleteCalls = 0;
+  var failOnce = false;
   var logoFails = false;
   var listCalls = 0;
   var logoCalls = 0;
@@ -55,12 +61,22 @@ class FlakyHistoryRepository extends FakeHistoryRepository {
   }
 
   @override
-  Future<Result<void>> delete(String id) async =>
-      deleteFails ? const Err(HistoryWriteFailed()) : super.delete(id);
+  Future<Result<void>> delete(String id) async {
+    deleteCalls++;
+    if (thrown case final thrown?) throw thrown;
+    if (failOnce) {
+      failOnce = false;
+      return const Err(HistoryWriteFailed());
+    }
+    return deleteFails ? const Err(HistoryWriteFailed()) : super.delete(id);
+  }
 
   @override
-  Future<Result<void>> clear() async =>
-      clearFails ? const Err(HistoryWriteFailed()) : super.clear();
+  Future<Result<void>> clear() async {
+    clearCalls++;
+    if (thrown case final thrown?) throw thrown;
+    return clearFails ? const Err(HistoryWriteFailed()) : super.clear();
+  }
 }
 
 /// Meio-dia de 29/12/2026, no fuso de quem roda o teste.

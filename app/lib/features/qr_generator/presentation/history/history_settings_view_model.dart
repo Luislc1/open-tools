@@ -50,8 +50,12 @@ class HistorySettingsViewModel extends ChangeNotifier {
     if (_busy || current == null) return;
     _busy = true;
     _message = null;
-    final result = await _preference.setEnabled(!current);
-    _busy = false;
+    final Result<void> result;
+    try {
+      result = await _preference.setEnabled(!current);
+    } finally {
+      _busy = false;
+    }
     switch (result) {
       case Ok():
         _enabled = !current;
@@ -66,8 +70,12 @@ class HistorySettingsViewModel extends ChangeNotifier {
     if (_busy) return;
     _busy = true;
     _message = null;
-    final result = await _repository.clear();
-    _busy = false;
+    final Result<void> result;
+    try {
+      result = await _repository.clear();
+    } finally {
+      _busy = false;
+    }
     _message = result is Err
         ? HistorySettingsMessage.eraseFailed
         : HistorySettingsMessage.erased;
