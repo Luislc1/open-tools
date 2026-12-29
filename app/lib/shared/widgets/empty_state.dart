@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import 'pixel_grid.dart';
+import 'scaled_text.dart';
 
 /// Os três cantos de um QR Code, na grade de 33 módulos do desenho.
 final List<String> _finderCorners = _buildFinderCorners();
@@ -48,9 +49,10 @@ class EmptyState extends StatelessWidget {
             color: colors.control,
           ),
           const SizedBox(height: 24),
-          MediaQuery.withClampedTextScaling(
-            maxScaleFactor: AppTextScale.large,
-            child: Text(title, style: AppText.headline),
+          ScaledText(
+            title,
+            style: AppText.headline,
+            maxScale: AppTextScale.large,
           ),
           if (message != null) ...[
             const SizedBox(height: 6),

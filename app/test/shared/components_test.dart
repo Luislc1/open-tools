@@ -4,9 +4,13 @@ import 'package:app/shared/widgets/labeled_field.dart';
 import 'package:app/shared/widgets/list_row.dart';
 import 'package:app/shared/widgets/notice.dart';
 import 'package:app/shared/widgets/primary_button.dart';
+import 'package:app/shared/widgets/scaled_text.dart';
+import 'package:app/shared/widgets/secondary_button.dart';
+import 'package:app/shared/widgets/section_title.dart';
 import 'package:app/shared/widgets/tab_title.dart';
 import 'package:app/shared/widgets/text_tabs.dart';
 import 'package:app/shared/widgets/tool_header.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +49,8 @@ class _Gallery extends StatelessWidget {
         const Notice.good('Leitura conferida neste aparelho'),
         const Notice.neutral('Escreva o nome da rede.'),
         ListRow(label: 'Versão', value: '1.0.0', onTap: () {}, opens: true),
+        const SectionTitle('Hoje'),
+        SecondaryButton(label: 'Manter', onPressed: () {}),
         const EmptyState(title: 'Nenhum código ainda', message: 'Nada aqui.'),
         PrimaryButton(label: 'Exportar', onPressed: () {}),
         const PrimaryButton(label: 'Exportar mais', onPressed: null),
@@ -222,5 +228,144 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Voltar'));
     expect(backs, 1);
     handle.dispose();
+  });
+
+  testWidgets('campo: tocar no rótulo foca o campo', (tester) async {
+    for (final scale in [1.0, 2.0]) {
+      useScreen(tester, textScale: scale);
+      await tester.pumpWidget(const SizedBox());
+      await pumpThemed(
+        tester,
+        LabeledField(label: 'Rede', controller: controller),
+      );
+
+      await tester.tap(find.text('Rede'));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+    }
+  });
+
+  for (final (name, secret, obscure, autocorrect, plain) in [
+    ('senha oculta', true, true, true, true),
+    ('senha revelada', true, false, true, true),
+    ('campo oculto', false, true, true, true),
+    ('link, telefone e e-mail', false, false, false, true),
+    ('texto comum', false, false, true, false),
+  ]) {
+    testWidgets('teclado em $name', (tester) async {
+      await pumpThemed(
+        tester,
+        LabeledField(
+          label: 'Valor',
+          controller: controller,
+          secret: secret,
+          obscureText: obscure,
+          autocorrect: autocorrect,
+        ),
+      );
+      await tester.showKeyboard(find.byType(TextField));
+
+      final keyboard = tester.testTextInput.setClientArgs!;
+      expect(keyboard['obscureText'], obscure);
+      expect(keyboard['autocorrect'], !plain);
+      expect(keyboard['enableSuggestions'], !plain);
+      final smart = plain ? '0' : '1';
+      expect(keyboard['smartDashesType'], smart);
+      expect(keyboard['smartQuotesType'], smart);
+    });
+  }
+
+  testWidgets('ação de contorno toca e é anunciada como botão', (tester) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    await pumpThemed(
+      tester,
+      SecondaryButton(label: 'Manter', onPressed: () => taps++),
+    );
+
+    expect(
+      tester.getSemantics(find.text('Manter')),
+      isSemantics(label: 'Manter', isButton: true, hasTapAction: true),
+    );
+    await tester.tap(find.text('Manter'));
+    expect(taps, 1);
+    expect(tester.getSize(find.byType(SecondaryButton)).height, 58);
+    handle.dispose();
+  });
+
+  testWidgets('título de seção é um cabeçalho', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpThemed(tester, const SectionTitle('Tema'));
+
+    expect(
+      tester.getSemantics(find.text('Tema')),
+      isSemantics(label: 'Tema', isHeader: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('título de aba: ação na linha de base ou na linha de baixo', (
+    tester,
+  ) async {
+    var taps = 0;
+    final title = TabTitle(
+      'Histórico',
+      action: TextButton(
+        onPressed: () => taps++,
+        child: const Text('Apagar tudo'),
+      ),
+    );
+    double baseline(String text) {
+      final box = tester.renderObject<RenderBox>(find.text(text));
+      final data = tester.renderObject<RenderParagraph>(find.text(text));
+      return box.localToGlobal(Offset.zero).dy +
+          data.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    }
+
+    useScreen(tester);
+    await pumpThemed(tester, title);
+    expect(
+      baseline('Apagar tudo'),
+      moreOrLessEquals(baseline('Histórico'), epsilon: 0.5),
+    );
+    await tester.tap(find.text('Apagar tudo'));
+
+    useScreen(tester, size: const Size(320, 844), textScale: 2);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Apagar tudo')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('Histórico')).dy),
+    );
+    expect(tester.getTopLeft(find.byType(TextButton)).dx, 20);
+    await tester.tap(find.text('Apagar tudo'));
+    expect(taps, 2);
+  });
+
+  testWidgets('o espaçamento entre letras acompanha a fonte', (tester) async {
+    for (final (style, maxScale, scale, expected) in [
+      (AppText.title, AppTextScale.large, 1.0, -1.2),
+      (AppText.title, AppTextScale.large, 2.0, -1.8),
+      (AppText.headline, AppTextScale.large, 1.3, -0.52 * 1.3),
+      (AppText.tool, AppTextScale.max, 2.0, -0.4),
+    ]) {
+      useScreen(tester, textScale: scale);
+      await tester.pumpWidget(const SizedBox());
+      await pumpThemed(
+        tester,
+        ScaledText('Nome', style: style, maxScale: maxScale),
+      );
+
+      expect(
+        tester.widget<Text>(find.text('Nome')).style!.letterSpacing,
+        moreOrLessEquals(expected, epsilon: 1e-9),
+      );
+    }
   });
 }

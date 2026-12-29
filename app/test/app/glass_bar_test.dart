@@ -147,9 +147,21 @@ void main() {
 
       final bottom = tester.getRect(footer).bottom;
       expect(bottom, lessThan(tester.getRect(inBar(ClipRRect)).top));
-      expect(bottom, moreOrLessEquals(844 - slack - 20, epsilon: 1));
+      expect(bottom, moreOrLessEquals(844 - slack, epsilon: 1));
     });
   }
+
+  testWidgets('em paisagem respeita a área segura dos lados', (tester) async {
+    useScreen(tester, size: const Size(844, 390));
+    const safe = FakeViewPadding(left: 47, right: 47, bottom: 21);
+    tester.view.padding = safe;
+    tester.view.viewPadding = safe;
+    await pumpApp(tester);
+
+    final bar = tester.getRect(inBar(ClipRRect));
+    expect(bar.left, 47 + AppBarGlass.sideMargin);
+    expect(bar.right, 844 - 47 - AppBarGlass.sideMargin);
+  });
 
   testWidgets('o conteúdo passa por trás da barra', (tester) async {
     useScreen(tester);

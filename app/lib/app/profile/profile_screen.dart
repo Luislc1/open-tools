@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../shared/theme/tokens.dart';
+import '../../shared/widgets/scaled_text.dart';
 import '../../shared/widgets/tab_title.dart';
 
 /// O Perfil vazio. O preenchimento, o tema, o histórico e o Sobre são da T-11.
@@ -36,14 +37,10 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: AppTextScale.large,
-                    child: Text(
-                      l10n.profileCardTitle,
-                      style: AppText.headline.copyWith(
-                        color: colors.background,
-                      ),
-                    ),
+                  ScaledText(
+                    l10n.profileCardTitle,
+                    style: AppText.headline.copyWith(color: colors.background),
+                    maxScale: AppTextScale.large,
                   ),
                   const SizedBox(height: 6),
                   Text(

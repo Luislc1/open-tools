@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../shared/theme/tokens.dart';
 import '../../shared/widgets/pixel_grid.dart';
+import '../../shared/widgets/scaled_text.dart';
 import '../tool_catalog.dart';
 
 class MenuScreen extends StatelessWidget {
@@ -35,17 +38,29 @@ class MenuScreen extends StatelessWidget {
         ),
     ];
 
-    final width = MediaQuery.sizeOf(context).width;
+    final width =
+        MediaQuery.sizeOf(context).width -
+        MediaQuery.paddingOf(context).horizontal;
     final scale = AppTextScale.of(context);
+    final word = _longestWordWidth(context, tools);
+    // Duas colunas pela regra do desenho e só se nenhuma palavra for partida.
+    final half = width / 2 - 2 * AppSizes.screenMargin;
     final columns =
-        width / 2 - 2 * AppSizes.screenMargin < AppSizes.longestToolName * scale
+        half < AppSizes.longestToolName * scale ||
+            half - AppSizes.divider < word
         ? 1
         : 2;
-    // Em uma coluna o ícone fica ao lado do nome, exceto em tela estreita com
-    // fonte grande.
+    // Em uma coluna o ícone fica ao lado do nome, se a maior palavra couber ali.
+    // Em tela estreita com fonte grande o desenho sempre o põe acima.
     final side =
         columns == 1 &&
-        !(width < AppSizes.narrowScreen && scale >= AppTextScale.singleColumn);
+        !(width < AppSizes.narrowScreen &&
+            scale >= AppTextScale.singleColumn) &&
+        word <=
+            width -
+                2 * AppSizes.screenMargin -
+                AppSizes.menuIcon -
+                AppSizes.menuIconGap;
     final rows = (tools.length / columns).ceil();
 
     return Scaffold(
@@ -60,8 +75,14 @@ class MenuScreen extends StatelessWidget {
           itemBuilder: (context, index) {
             if (index == 0) return const _Brand();
             if (index == rows + 1) {
+              // Sem folga embaixo: a lista já termina com a da barra.
               return Padding(
-                padding: const EdgeInsets.all(AppSizes.screenMargin),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.screenMargin,
+                  AppSizes.screenMargin,
+                  AppSizes.screenMargin,
+                  0,
+                ),
                 child: Text(
                   l10n.menuFooter,
                   style: AppText.support.copyWith(color: colors.secondary),
@@ -97,6 +118,35 @@ class MenuScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Largura da maior palavra do menu, como será desenhada. É o que não pode ser
+/// partido.
+double _longestWordWidth(BuildContext context, List<_Tool> tools) {
+  final scaler = MediaQuery.textScalerOf(context);
+  final bold = MediaQuery.boldTextOf(context)
+      ? const TextStyle(fontWeight: FontWeight.bold)
+      : null;
+  final painter = TextPainter(
+    textDirection: Directionality.of(context),
+    textScaler: scaler,
+  );
+  var longest = 0.0;
+  for (final tool in tools) {
+    for (final (text, style) in [
+      (tool.name, scaledStyle(AppText.tool, scaler)),
+      (tool.description, AppText.caption),
+    ]) {
+      for (final word in text.split(RegExp(r'\s+'))) {
+        painter
+          ..text = TextSpan(text: word, style: style.merge(bold))
+          ..layout();
+        longest = max(longest, painter.width);
+      }
+    }
+  }
+  painter.dispose();
+  return longest;
 }
 
 class _Brand extends StatelessWidget {
@@ -196,7 +246,7 @@ class _ToolCell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tool.name, style: AppText.tool.copyWith(color: foreground)),
+        ScaledText(tool.name, style: AppText.tool.copyWith(color: foreground)),
         const SizedBox(height: 3),
         Text(
           tool.description,
@@ -236,7 +286,7 @@ class _ToolCell extends StatelessWidget {
                       ? Row(
                           children: [
                             icon,
-                            const SizedBox(width: 20),
+                            const SizedBox(width: AppSizes.menuIconGap),
                             Expanded(child: text),
                           ],
                         )

@@ -33,6 +33,7 @@ class _OpenToolAppState extends State<OpenToolApp> {
     return Provider<ToolCatalog>.value(
       value: widget.composition.catalog,
       child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         localizationsDelegates: const [
           AppLocalizations.delegate,

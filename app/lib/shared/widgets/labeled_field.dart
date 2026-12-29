@@ -5,7 +5,7 @@ import 'notice.dart';
 
 /// Campo de formulário com o rótulo ao lado, ou acima com fonte ampliada, e o
 /// erro logo abaixo. O controller é de quem usa.
-class LabeledField extends StatelessWidget {
+class LabeledField extends StatefulWidget {
   const LabeledField({
     super.key,
     required this.label,
@@ -19,6 +19,7 @@ class LabeledField extends StatelessWidget {
     this.textInputAction,
     this.obscureText = false,
     this.autocorrect = true,
+    this.secret = false,
     this.onChanged,
   });
 
@@ -38,29 +39,90 @@ class LabeledField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final bool obscureText;
+
+  /// Desligue para link, telefone e e-mail: o teclado não troca palavras, aspas
+  /// nem travessões.
   final bool autocorrect;
+
+  /// Conteúdo secreto, como uma senha, mesmo enquanto está à mostra: o teclado
+  /// não corrige, não sugere e não troca aspas nem travessões.
+  final bool secret;
   final ValueChanged<String>? onChanged;
 
   @override
+  State<LabeledField> createState() => _LabeledFieldState();
+}
+
+class _LabeledFieldState extends State<LabeledField> {
+  FocusNode? _ownFocusNode;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_ownFocusNode ??= FocusNode());
+
+  @override
+  void dispose() {
+    _ownFocusNode?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final LabeledField(
+      :label,
+      :controller,
+      :labelWidth,
+      :hint,
+      :errorText,
+      :trailing,
+      :keyboardType,
+      :textInputAction,
+      :obscureText,
+      :onChanged,
+    ) = widget;
+    final secret = widget.secret || obscureText;
+    final plain = secret || !widget.autocorrect;
     final colors = context.colors;
     final error = errorText;
     final stacked = AppTextScale.of(context) >= AppTextScale.stackedLabel;
 
     // O rótulo visível sai da árvore de acessibilidade e vira o nome do campo.
+    // Tocar nele foca o campo.
     final name = ExcludeSemantics(
-      child: Text(label, style: AppText.body.copyWith(color: colors.secondary)),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _focusNode.requestFocus,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: stacked ? 0 : AppSizes.minTouch,
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: Text(
+              label,
+              style: AppText.body.copyWith(color: colors.secondary),
+            ),
+          ),
+        ),
+      ),
     );
     final input = Semantics(
       label: label,
       child: TextField(
         controller: controller,
-        focusNode: focusNode,
+        focusNode: _focusNode,
         keyboardType: keyboardType,
         textInputAction: textInputAction,
         obscureText: obscureText,
-        autocorrect: autocorrect,
-        enableSuggestions: autocorrect,
+        autocorrect: !plain,
+        enableSuggestions: !plain,
+        smartDashesType: plain
+            ? SmartDashesType.disabled
+            : SmartDashesType.enabled,
+        smartQuotesType: plain
+            ? SmartQuotesType.disabled
+            : SmartQuotesType.enabled,
+        enableIMEPersonalizedLearning: !secret,
         onChanged: onChanged,
         style: AppText.bodyStrong.copyWith(color: colors.ink),
         cursorColor: colors.ink,
@@ -77,7 +139,7 @@ class LabeledField extends StatelessWidget {
     final value = Row(
       children: [
         Expanded(child: input),
-        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+        if (trailing != null) ...[const SizedBox(width: 8), trailing],
       ],
     );
 

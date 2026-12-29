@@ -57,6 +57,7 @@ class GlassBar extends StatelessWidget {
         ? AppBarGlass.narrowSideMargin
         : AppBarGlass.sideMargin;
     final radius = BorderRadius.circular(AppBarGlass.radius);
+    final safe = MediaQuery.viewPaddingOf(context);
 
     Widget bar = Container(
       constraints: const BoxConstraints(minHeight: AppBarGlass.height),
@@ -102,7 +103,13 @@ class GlassBar extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(side, 0, side, bottomOf(context)),
+      // Em paisagem, a margem conta a partir da área segura dos lados.
+      padding: EdgeInsets.fromLTRB(
+        safe.left + side,
+        0,
+        safe.right + side,
+        bottomOf(context),
+      ),
       child: Semantics(
         container: true,
         explicitChildNodes: true,

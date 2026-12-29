@@ -286,6 +286,9 @@ abstract final class AppSizes {
   /// Item do menu em uma coluna.
   static const menuRowHeight = 106.0;
   static const menuIcon = 66.0;
+
+  /// Entre o ícone e o nome, no item de uma coluna.
+  static const menuIconGap = 20.0;
   static const brandSymbol = 35.0;
 
   /// Largura de "Calculadoras" em 20, usada para decidir o menu em uma coluna.
