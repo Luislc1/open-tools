@@ -107,7 +107,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 
 ### P-08 a P-11 Telas de unir, dividir, organizar e imagens para PDF
 - **Objetivo:** cada função com a sua tela e o seu ViewModel, seguindo o P-01.
-- **Arquivos:** `app/lib/features/pdf_tools/presentation/<função>/**`, `app/lib/l10n/**` (só as chaves novas da função), testes correspondentes.
+- **Arquivos:** `app/lib/features/pdf_tools/presentation/<função>/**` (`merge`, `split`, `organize` ou `images`), `app/lib/l10n/**` (só as chaves novas da função), testes correspondentes.
 - **Critérios de aceite (cada tela):**
   - [ ] Os critérios do RF da função, mais RF-22 (salvar e compartilhar com nome sugerido) e RF-23 (aviso de arquivo que não dá para usar, mantendo os outros).
   - [ ] Avisa antes de gerar só o que pode se perder naquele arquivo.
