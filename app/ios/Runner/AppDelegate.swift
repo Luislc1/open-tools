@@ -14,5 +14,7 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     QrReaderApiSetup.setUp(
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: QrReader())
+    PrivateFolderApiSetup.setUp(
+      binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PrivateFolder())
   }
 }

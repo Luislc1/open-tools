@@ -2,20 +2,31 @@ import 'dart:io';
 
 import 'package:app/app/composition.dart';
 import 'package:app/core/database/migration.dart';
+import 'package:app/core/failure.dart';
 import 'package:app/core/result.dart';
+import 'package:app/core/storage/private_folder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/fake_tool_module.dart';
 
+class FakePrivateFolder implements PrivateFolder {
+  FakePrivateFolder(this.result);
+
+  Result<String> result;
+
+  @override
+  Future<Result<String>> path() async => result;
+}
+
 void main() {
   test('um módulo pode abrir o banco enquanto é montado', () async {
     final directory = await Directory.systemTemp.createTemp('registro');
     addTearDown(() => directory.delete(recursive: true));
-    await databaseFactoryFfi.setDatabasesPath(directory.path);
     late Future<Result<Database>> opened;
     final composition = composeApp(
       databaseFactory: databaseFactoryFfi,
+      privateFolder: FakePrivateFolder(Ok(directory.path)),
       registry: (database) {
         opened = database.open();
         return const [
@@ -37,9 +48,9 @@ void main() {
   test('o banco aplica as migrações dos módulos registrados', () async {
     final directory = await Directory.systemTemp.createTemp('composicao');
     addTearDown(() => directory.delete(recursive: true));
-    await databaseFactoryFfi.setDatabasesPath(directory.path);
     final composition = composeApp(
       databaseFactory: databaseFactoryFfi,
+      privateFolder: FakePrivateFolder(Ok(directory.path)),
       registry: (_) => const [
         FakeToolModule(
           migrations: [
@@ -55,5 +66,29 @@ void main() {
     final database = (result as Ok<Database>).value;
     expect(database.path, '${directory.path}/open_tool.db');
     expect(await database.query('fake_item'), isEmpty);
+  });
+
+  test('sem a pasta protegida o banco não é criado, e depois é', () async {
+    final directory = await Directory.systemTemp.createTemp('sem_marca');
+    addTearDown(() => directory.delete(recursive: true));
+    final folder = FakePrivateFolder(const Err(StorageFailure()));
+    final composition = composeApp(
+      databaseFactory: databaseFactoryFfi,
+      privateFolder: folder,
+      registry: (_) => const [],
+    );
+    addTearDown(composition.database.close);
+
+    final failed = await composition.database.open();
+
+    expect((failed as Err<Database>).failure, isA<StorageFailure>());
+    expect(directory.listSync(), isEmpty);
+
+    folder.result = Ok(directory.path);
+    final opened = await composition.database.open();
+
+    expect(opened, isA<Ok<Database>>());
+    expect(File('${directory.path}/open_tool.db').existsSync(), isTrue);
+    expect(composition.privateFolder, same(folder));
   });
 }
