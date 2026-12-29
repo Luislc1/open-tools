@@ -1,6 +1,145 @@
+# Tasks - Open Tool, etapa PDF
+
+Status: proposta em 2026-12-29, aguarda o ok do Luis
+Requisitos: RF-14 e RF-17 a RF-24 do `docs/PRD.md`. Motor: PDFKit e CoreGraphics pela ponte do Pigeon, e `file_selector` para escolher arquivos (`docs/ARQUITETURA.md`, seção 9).
+Cada task terá uma issue no GitHub quando o plano for aprovado.
+
+## Visão geral
+
+| Onda | Task | Agente | Depende de | Requisitos |
+|---|---|---|---|---|
+| 0, em paralelo | P-01 Desenhar as telas do PDF e dos favoritos | `ux-ui` | | RF-14, RF-17 a RF-24 |
+| 0, em paralelo | P-02 Criar o domínio do PDF | `flutter-dev` | | RF-17 a RF-24 |
+| 1, uma por vez | P-03 Levar o compartilhamento para `core/` | `flutter-dev` | P-02 | RF-22 |
+| 1, uma por vez | P-04 Ler PDFs e gerar miniaturas no Swift | `flutter-dev` | P-02 | RF-17, RF-20, RF-23 |
+| 2, uma por vez | P-05 Gravar: unir, dividir e organizar | `flutter-dev` | P-04 | RF-18 a RF-20, RF-24 |
+| 2, uma por vez | P-06 Criar PDF com imagens | `flutter-dev` | P-04 | RF-21, RF-24 |
+| 2, em paralelo | P-07 Escolher arquivos e cuidar dos temporários | `flutter-dev` | P-02, P-03 | RF-17, RF-22 |
+| 3, em paralelo | P-08 Tela de unir | `flutter-dev` | P-01, P-05, P-07 | RF-18, RF-22 a RF-24 |
+| 3, em paralelo | P-09 Tela de dividir | `flutter-dev` | P-01, P-05, P-07 | RF-19, RF-22 a RF-24 |
+| 3, em paralelo | P-10 Tela de organizar páginas | `flutter-dev` | P-01, P-05, P-07 | RF-20, RF-22 a RF-24 |
+| 3, em paralelo | P-11 Tela de imagens para PDF | `flutter-dev` | P-01, P-06, P-07 | RF-21, RF-22, RF-24 |
+| 3, em paralelo | P-12 Favoritos no menu | `flutter-dev` | P-01 | RF-14 |
+| 4, uma por vez | P-13 Integrar o módulo e documentar | `flutter-dev` | Ondas 2 e 3 | RF-17 a RF-24 |
+
+**Em todo PR:** CI verde, validação do `qa`, revisão do `cybersec` e ok do Luis antes do merge.
+
+**Compilação:** os agentes não compilam o app a cada rodada. Só as tasks com código Swift (P-04, P-05 e P-06) compilam e rodam o teste de integração no simulador, uma vez por entrega. Eu compilo uma vez antes de cada merge.
+
+**PDFs de teste:** só arquivos gerados pelos próprios testes, com conteúdo fictício. Nenhum PDF real de terceiros no repositório.
+
+## Onda 0
+
+### P-01 Desenhar as telas do PDF e dos favoritos
+- **Objetivo:** as telas do PDF seguirem a direção Placa de balcão antes do código.
+- **Arquivos:** `docs/design/telas/**`, `docs/design/icones/**`, `docs/design/identidade.md`.
+- **Critérios de aceite:**
+  - [ ] Placa do PDF no menu, com os atalhos Unir, Dividir, Organizar e Imagens.
+  - [ ] Lista de arquivos escolhidos (nome, páginas, tamanho), ordem por arrastar, remover.
+  - [ ] Dividir com intervalos e "uma página por arquivo", com o erro do intervalo inválido.
+  - [ ] Organizar com miniaturas: reordenar, girar, excluir, extrair e desfazer.
+  - [ ] Imagens para PDF com ordem e tamanho da página (A4 ou da imagem).
+  - [ ] Avisos do que pode se perder (assinatura, formulário, marcadores, links), andamento com cancelar, falta de espaço e arquivo que não dá para usar.
+  - [ ] Favoritar uma ferramenta e o menu com favoritos no topo.
+  - [ ] Telas claras e escuras, com fonte em 200% e 320 pontos de largura.
+
+### P-02 Criar o domínio do PDF
+- **Objetivo:** regras do PDF em Dart puro, testáveis sem o iOS.
+- **Arquivos:** `app/lib/features/pdf_tools/domain/**`, testes e fakes correspondentes.
+- **Critérios de aceite:**
+  - [ ] `PdfSource` (nome, páginas, tamanho e o que pode se perder: assinatura, formulário, marcadores, links).
+  - [ ] Intervalos como "1-3, 5" com validação e motivo do erro; "uma página por arquivo"; nomes em ordem.
+  - [ ] Plano de páginas para organizar: reordenar, girar, excluir e extrair, com desfazer e sem permitir excluir todas.
+  - [ ] Página de imagem: A4 ou tamanho da imagem, orientação correta e sem corte.
+  - [ ] Interfaces `PdfReader`, `PdfWriter`, `PdfFilePicker` e `ImagePdfBuilder`, com falhas tipadas: senha, corrompido, restrição, falta de espaço, falta de memória e cancelado.
+  - [ ] Andamento e cancelamento descritos no contrato, inclusive "a gravação final já começou".
+- **Testes:** unidade, com intervalos inválidos, limites e desfazer.
+
+## Onda 1
+
+### P-03 Levar o compartilhamento para `core/`
+- **Objetivo:** o PDF usar a mesma folha do iOS e a mesma limpeza de temporários do QR Code, sem um módulo importar o outro. É o segundo uso real, como pede a regra de `shared/` e `core/`.
+- **Arquivos:** `app/lib/core/sharing/**`, `app/lib/features/qr_generator/**` (só os imports e as classes movidas), `app/lib/app/module_registry.dart`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] `FileSharer` e `ExportedFiles` saem do domínio do QR Code para `core/`, sem mudar o comportamento.
+  - [ ] O nome sugerido do arquivo pode ser trocado na folha (RF-22).
+  - [ ] A suíte do QR Code continua passando sem mudar os testes de comportamento.
+
+### P-04 Ler PDFs e gerar miniaturas no Swift
+- **Objetivo:** abrir um PDF escolhido e mostrar suas páginas.
+- **Arquivos:** `app/pigeons/pdf.dart`, `app/ios/Runner/Pdf*.swift`, `app/lib/features/pdf_tools/data/reader/**`, `app/integration_test/pdf_*`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Informa páginas, tamanho e o que pode se perder, sem alterar o original.
+  - [ ] Recusa com motivo: senha, corrompido e restrição de uso. PDF assinado é aceito, com aviso.
+  - [ ] Miniaturas sob demanda, sem carregar o documento inteiro na memória.
+- **Testes:** unidade com motor falso no CI; integração no simulador com PDFs gerados no teste.
+
+## Onda 2
+
+### P-05 Gravar: unir, dividir e organizar
+- **Objetivo:** gerar os PDFs de RF-18 a RF-20 sobre uma cópia do original.
+- **Arquivos:** `app/pigeons/pdf.dart`, `app/ios/Runner/Pdf*.swift`, `app/lib/features/pdf_tools/data/writer/**`, `app/integration_test/pdf_*`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Unir mantém o texto selecionável, as imagens e os dados do primeiro arquivo.
+  - [ ] Dividir e excluir retiram links e marcadores que apontariam para páginas de fora.
+  - [ ] O conteúdo das páginas excluídas não fica escondido no arquivo.
+  - [ ] Confere o espaço livre antes de gravar; andamento e cancelamento; descarta o resultado se a gravação final já tiver começado.
+- **Testes:** integração no simulador conferindo páginas, ordem, rotação, texto e links do arquivo gerado.
+
+### P-06 Criar PDF com imagens
+- **Objetivo:** uma imagem por página, sem dados da foto.
+- **Arquivos:** `app/pigeons/pdf.dart`, `app/ios/Runner/Pdf*.swift`, `app/lib/features/pdf_tools/data/images/**`, `app/integration_test/pdf_*`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] JPEG entra sem recompressão; HEIC vira JPEG de alta qualidade; PNG aceito.
+  - [ ] Orientação correta, sem corte, em A4 ou no tamanho da imagem.
+  - [ ] Localização, data e demais metadados da foto não vão no arquivo, com teste automatizado.
+- **Testes:** integração no simulador com imagens geradas no teste, inclusive com EXIF de localização fictícia.
+
+### P-07 Escolher arquivos e cuidar dos temporários
+- **Objetivo:** escolher PDFs e imagens sem tocar no original e sem deixar cópias.
+- **Arquivos:** `app/lib/features/pdf_tools/data/picker/**`, `app/lib/features/pdf_tools/data/files/**`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] `file_selector` para PDFs e imagens; cancelar não gera erro.
+  - [ ] Cópias de trabalho em pasta temporária própria, apagadas ao terminar, cancelar, falhar e na próxima abertura.
+  - [ ] Nada de nome de arquivo ou conteúdo em log.
+
+## Onda 3
+
+### P-08 a P-11 Telas de unir, dividir, organizar e imagens para PDF
+- **Objetivo:** cada função com a sua tela e o seu ViewModel, seguindo o P-01.
+- **Arquivos:** `app/lib/features/pdf_tools/presentation/<função>/**`, `app/lib/l10n/**` (só as chaves novas da função), testes correspondentes.
+- **Critérios de aceite (cada tela):**
+  - [ ] Os critérios do RF da função, mais RF-22 (salvar e compartilhar com nome sugerido) e RF-23 (aviso de arquivo que não dá para usar, mantendo os outros).
+  - [ ] Avisa antes de gerar só o que pode se perder naquele arquivo.
+  - [ ] Andamento depois de 300 ms, cancelar, e mensagem clara para falta de espaço ou memória (RF-24).
+  - [ ] Fonte em 200%, dois temas, 320 pontos, VoiceOver e Reduzir Movimento.
+- **Testes:** widget e ViewModel com motor falso.
+
+### P-12 Favoritos no menu
+- **Objetivo:** a ferramenta favorita aparecer no topo (RF-14).
+- **Arquivos:** `app/lib/app/menu/**`, `app/lib/app/settings/**`, `app/lib/l10n/**` (só as chaves novas), testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Favoritar e desfavoritar pela placa, com ação no VoiceOver.
+  - [ ] Favoritos no topo, na ordem em que foram marcados, guardados com `shared_preferences`.
+  - [ ] Ferramenta favorita que deixar de existir some sem erro.
+
+## Onda 4
+
+### P-13 Integrar o módulo e documentar
+- **Objetivo:** o PDF aparecer no menu e funcionar de ponta a ponta.
+- **Arquivos:** `app/lib/features/pdf_tools/pdf_tools_module.dart`, `app/lib/app/**`, `app/integration_test/**`, `app/test/app/**`, `README.md`, `CONTRIBUTING.md`, `docs/ARQUITETURA.md`.
+- **Critérios de aceite:**
+  - [ ] `PdfToolsModule` registrado com `id` `pdf`, ocupando o item "PDF" de "Em breve", com os atalhos do P-01.
+  - [ ] Teste de integração: escolher, unir, dividir, organizar, imagens, salvar e cancelar.
+  - [ ] Os testes que esperam um único módulo passam a procurar pelo `id`.
+  - [ ] README com a situação e capturas do PDF; guia atualizado onde o segundo módulo mudou algo.
+- **Fora:** comprimir, proteger com senha, PDF para imagens, marca d'água e numeração (depois da primeira versão).
+
+---
+
 # Tasks - Open Tool, etapa QR Code
 
-Status: aprovado em 2026-12-28
+Status: aprovado em 2026-12-28 e concluído em 2026-12-29
 Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andamento.
 
 ## Visão geral
