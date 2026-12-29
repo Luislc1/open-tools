@@ -255,12 +255,12 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 
 ### Pronto e nome sugerido
 - O PDF não fica no app. Voltar descarta o arquivo criado e mantém as escolhas.
-- O nome aparece num campo, sem `.pdf`, que fica ao lado e não se apaga. Vazio ou com `/` ou `:`, erro no campo e ação desligada.
+- O nome aparece num campo, sem `.pdf`, que fica ao lado e não se apaga. Vazio, erro no campo e ação desligada. Barra, barra invertida e dois-pontos não são erro: o app os troca por `_` ao salvar, sem aviso.
 
 | Função | Nome sugerido |
 |---|---|
 | Unir | Primeiro arquivo e `-unido`: `cardapio-verao-unido.pdf` |
-| Dividir, por intervalos ou uma página por arquivo | Começo do nome, editável, e o número: `contrato-padaria-1.pdf`, `contrato-padaria-2.pdf`. Os zeros à esquerda seguem o total: com 12 arquivos, `-01` a `-12` |
+| Dividir, por intervalos ou uma página por arquivo | Começo do nome, editável, e o número com pelo menos dois algarismos: `contrato-padaria-01.pdf`, `contrato-padaria-02.pdf`. A partir de 100 arquivos, três: `-001` a `-120` |
 | Organizar | `-organizado` |
 | Extrair | `-paginas-2-5`, ou `-paginas-escolhidas` se não forem seguidas |
 | Imagens | `imagens-29-12-2026.pdf` |

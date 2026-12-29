@@ -408,7 +408,8 @@
     if (nome) nome.addEventListener('input', () => {
       const v = nome.value.trim();
       todos('.saidas [data-fim]').forEach((b) => { b.textContent = (v || '…') + b.dataset.fim; });
-      const msg = !v ? 'Escreva um nome para o arquivo.' : /[/:]/.test(v) ? 'Tire a barra e os dois-pontos do nome.' : '';
+      // Barra e dois-pontos não são erro: o app os troca por _ ao salvar
+      const msg = v ? '' : 'Escreva um nome para o arquivo.';
       nome.closest('.caixa').classList.toggle('com-erro', Boolean(msg));
       nome.setAttribute('aria-invalid', Boolean(msg));
       um('#erro-nome').hidden = !msg;
