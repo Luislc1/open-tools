@@ -1,6 +1,7 @@
 import 'package:app/app/module_registry.dart';
 import 'package:app/app/composition.dart';
 import 'package:app/app/tool_catalog.dart';
+import 'package:app/core/module/tool_module.dart';
 import 'package:app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -39,6 +40,16 @@ void main() {
     );
   });
 
+  test('os ícones das planejadas seguem a grade do contrato', () {
+    for (final tool in ToolCatalog(const []).planned) {
+      expect(
+        () => ToolCatalog([FakeToolModule(icon: tool.icon)]),
+        returnsNormally,
+        reason: tool.id,
+      );
+    }
+  });
+
   test('tira da lista planejada só o que foi registrado', () {
     final all = ToolCatalog(const []).planned.map((t) => t.id).toList();
     final catalog = ToolCatalog(const [FakeToolModule(id: 'pdf')]);
@@ -75,6 +86,20 @@ void main() {
       [
         FakeToolModule(customRoutes: [route('/fake'), route('/profile')]),
       ],
+    ),
+    (
+      'ícone com linha a menos',
+      [
+        const FakeToolModule(icon: ToolIcon(['###########'])),
+      ],
+    ),
+    (
+      'ícone com caractere fora da grade',
+      [FakeToolModule(icon: ToolIcon(List.filled(11, '#####x#####')))],
+    ),
+    (
+      'ícone com linha curta',
+      [FakeToolModule(icon: ToolIcon(List.filled(11, '##########')))],
     ),
   ]) {
     test('recusa $reason', () {

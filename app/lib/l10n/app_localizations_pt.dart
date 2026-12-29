@@ -27,10 +27,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get comingSoon => 'Em breve';
 
   @override
-  String get historyEmpty => 'Nada no histórico ainda.';
+  String get menuFooter => 'Tudo é feito no seu aparelho.';
 
   @override
-  String get profileEmpty => 'Seu perfil ainda está vazio.';
+  String get historyEmptyTitle => 'Nenhum código ainda';
+
+  @override
+  String get historyEmptyMessage =>
+      'Cada código que você exportar aparece aqui, para usar de novo.';
+
+  @override
+  String get createQrCode => 'Criar QR Code';
+
+  @override
+  String get profileCardTitle => 'Seu contato em um código';
+
+  @override
+  String get profileCardMessage =>
+      'Preencha uma vez e gere seu QR Code com um toque. Tudo é opcional.';
+
+  @override
+  String get profilePrivacyNote =>
+      'Sem conta. Seus dados ficam só neste aparelho.';
 
   @override
   String get pageNotFound => 'Página não encontrada.';
