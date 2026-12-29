@@ -10,6 +10,7 @@ import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../../../shared/widgets/tool_header.dart';
+import '../../domain/exported_files.dart';
 import '../../domain/file_sharer.dart';
 import '../../domain/qr_appearance_check.dart';
 import '../../domain/qr_content.dart';
@@ -31,7 +32,7 @@ class ExportScreen extends StatelessWidget {
     required this.checker,
     required this.appearance,
     required this.sharer,
-    required this.discard,
+    required this.files,
     this.onExported,
   });
 
@@ -45,8 +46,8 @@ class ExportScreen extends StatelessWidget {
   final QrAppearanceCheck appearance;
   final FileSharer sharer;
 
-  /// Apaga um arquivo que já não será usado.
-  final Future<void> Function(ExportedFile file) discard;
+  /// Onde os arquivos usados são descartados.
+  final ExportedFiles files;
 
   /// Chamado depois de salvar ou enviar. `false` se o código deveria ter ido
   /// para o histórico e não foi.
@@ -61,7 +62,7 @@ class ExportScreen extends StatelessWidget {
         checker: checker,
         appearance: appearance,
         sharer: sharer,
-        discard: discard,
+        files: files,
         onExported: onExported,
       ),
       child: const _Export(),

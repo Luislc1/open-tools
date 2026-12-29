@@ -48,7 +48,7 @@ void main() {
           checker: checker,
           appearance: FakeQrAppearanceCheck(),
           sharer: sharer,
-          discard: (_) async {},
+          files: FakeExportedFiles(),
         ),
       ),
     );

@@ -233,6 +233,52 @@ void main() {
       expect(err(await broken.deleteExportedFiles()), isA<ExportWriteFailed>());
     });
   });
+
+  group('descarte', () {
+    test('apaga já o arquivo, e repetir não falha', () async {
+      final file = ok(await export());
+
+      await exporter.discard(file);
+      await exporter.discard(file);
+
+      expect(names(), isEmpty);
+    });
+
+    test('o entregue a outro app só sai depois do prazo', () async {
+      final slow = QrFileExporter(
+        directory: () async => directory,
+        sharedFileGrace: const Duration(milliseconds: 300),
+      );
+      final file = ok(await export());
+
+      slow.discardLater(file);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(names(), hasLength(1));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      expect(names(), isEmpty);
+    });
+
+    test('não apaga o que o exportador não criou', () async {
+      final other = File('${root.path}/foto.png')..writeAsStringSync('x');
+
+      await exporter.discard(
+        ExportedFile(path: other.path, format: QrExportFormat.png),
+      );
+
+      expect(other.existsSync(), isTrue);
+    });
+
+    test('a limpeza da abertura não apaga o que se cria em seguida', () async {
+      ok(await export());
+
+      final cleaning = exporter.deleteExportedFiles();
+      final created = ok(await export());
+      ok(await cleaning);
+
+      expect(File(created.path).existsSync(), isTrue);
+      expect(names(), hasLength(1));
+    });
+  });
 }
 
 /// Pasta que lista exatamente [entries], na ordem dada.

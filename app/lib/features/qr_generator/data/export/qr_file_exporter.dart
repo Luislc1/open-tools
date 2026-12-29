@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
 import '../../../../core/result.dart';
+import '../../domain/exported_files.dart';
 import '../../domain/qr_exporter.dart';
 import '../../domain/qr_matrix.dart';
 import '../../domain/qr_style.dart';
@@ -16,10 +18,16 @@ import 'svg_renderer.dart';
 ///
 /// O nome não diz nada sobre o conteúdo. O desenho roda em outro isolate; só a
 /// decodificação do logo passa pelo principal (ver [decodeLogo]).
-final class QrFileExporter implements QrExporter {
+final class QrFileExporter implements QrExporter, ExportedFiles {
   /// [directory] devolve a pasta dos arquivos exportados, que pode ainda não
   /// existir. Use uma pasta só para isso.
-  QrFileExporter({required this._directory});
+  QrFileExporter({
+    required this._directory,
+    this.sharedFileGrace = const Duration(minutes: 10),
+  });
+
+  /// Quanto um arquivo entregue a outro app ainda fica no aparelho.
+  final Duration sharedFileGrace;
 
   /// A menor e a maior largura oferecidas na tela de exportação. Outra largura
   /// é erro de programação.
@@ -42,6 +50,9 @@ final class QrFileExporter implements QrExporter {
   final Future<Directory> Function() _directory;
   final _random = Random.secure();
 
+  /// A limpeza em andamento, para ela não apagar um arquivo recém-criado.
+  Future<void>? _cleaning;
+
   @override
   Future<Result<ExportedFile>> export({
     required QrMatrix matrix,
@@ -50,6 +61,7 @@ final class QrFileExporter implements QrExporter {
     required int width,
   }) async {
     RangeError.checkValueInInterval(width, minWidth, maxWidth, 'width');
+    await _cleaning;
     try {
       final logo = style.logo;
       RasterImage? raster;
@@ -91,7 +103,13 @@ final class QrFileExporter implements QrExporter {
   ///
   /// Uma falha em um arquivo não impede de apagar os demais; o retorno é `Err`
   /// se algum ficou.
-  Future<Result<void>> deleteExportedFiles() async {
+  Future<Result<void>> deleteExportedFiles() {
+    final cleaning = _deleteAll();
+    _cleaning = cleaning;
+    return cleaning;
+  }
+
+  Future<Result<void>> _deleteAll() async {
     var left = false;
     try {
       final directory = await _directory();
@@ -113,6 +131,20 @@ final class QrFileExporter implements QrExporter {
     }
     return left ? const Err(ExportWriteFailed()) : const Ok(null);
   }
+
+  @override
+  Future<void> discard(ExportedFile file) async {
+    if (!_ownName.hasMatch(file.path.split('/').last)) return;
+    try {
+      await File(file.path).delete();
+    } on FileSystemException {
+      // Já apagado, ou fica para a limpeza da próxima abertura.
+    }
+  }
+
+  @override
+  void discardLater(ExportedFile file) =>
+      Timer(sharedFileGrace, () => unawaited(discard(file)));
 
   // Estático para o isolate receber só os dados, sem levar o exportador junto.
   static Future<Uint8List> _render(
