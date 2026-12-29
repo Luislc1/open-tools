@@ -63,6 +63,10 @@ class _FormState extends State<_Form> {
   late final _email = TextEditingController(text: widget.initial.email);
   final _phoneKey = GlobalKey();
   final _emailKey = GlobalKey();
+  final _failureKey = GlobalKey();
+
+  /// O painel de apagar está aberto ou saindo.
+  bool _asking = false;
 
   /// A tela abriu com dados. Não muda enquanto ela fecha.
   late final bool _hadData = !widget.initial.isEmpty;
@@ -85,21 +89,38 @@ class _FormState extends State<_Form> {
     );
     if (!mounted) return;
     if (saved) return _close();
+    if (form.failure != null) return _reveal(_failureKey);
     if (form.invalid.isEmpty) return;
-    final key = form.invalid.contains(ProfileField.phone)
-        ? _phoneKey
-        : _emailKey;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final field = key.currentContext;
-      if (field != null && field.mounted) Scrollable.ensureVisible(field);
+    _reveal(form.invalid.contains(ProfileField.phone) ? _phoneKey : _emailKey);
+  }
+
+  /// Rola até o erro, se ele estiver fora da vista.
+  void _reveal(GlobalKey key) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // O fim primeiro: se o erro não couber inteiro, vale o começo dele.
+      for (final policy in [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        final target = key.currentContext;
+        if (target == null || !target.mounted) return;
+        await Scrollable.ensureVisible(target, alignmentPolicy: policy);
+      }
     });
   }
 
   Future<void> _delete() async {
     FocusManager.instance.primaryFocus?.unfocus();
     final form = context.read<ProfileFormViewModel>();
-    if (!await confirmProfileDeletion(context) || !mounted) return;
-    if (await form.delete()) _close();
+    setState(() => _asking = true);
+    final confirmed = await confirmProfileDeletion(context);
+    if (!mounted) return;
+    setState(() => _asking = false);
+    if (!confirmed) return;
+    final deleted = await form.delete();
+    if (!mounted) return;
+    if (deleted) return _close();
+    _reveal(_failureKey);
   }
 
   /// Se a pessoa já saiu enquanto gravava, não fecha outra tela.
@@ -126,102 +147,112 @@ class _FormState extends State<_Form> {
       ),
     );
 
-    return Scaffold(
-      body: Column(
-        children: [
-          ToolHeader.neutral(title: l10n.profileMine),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final fixed = constraints.maxHeight >= _minHeightForFixedAction;
-                return Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.only(top: 12, bottom: 8),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            LabeledField(
-                              label: l10n.profileName,
-                              hint: l10n.profileOptional,
-                              controller: _name,
-                              keyboardType: TextInputType.name,
-                              textCapitalization: TextCapitalization.words,
-                              textInputAction: TextInputAction.next,
-                              autocorrect: false,
-                              inputFormatters: formatters,
-                            ),
-                            LabeledField(
-                              key: _phoneKey,
-                              label: l10n.profilePhone,
-                              hint: l10n.profileOptional,
-                              controller: _phone,
-                              keyboardType: TextInputType.phone,
-                              textInputAction: TextInputAction.next,
-                              autocorrect: false,
-                              inputFormatters: formatters,
-                              errorText:
-                                  form.invalid.contains(ProfileField.phone)
-                                  ? l10n.profilePhoneError(
-                                      minPhoneDigits,
-                                      maxPhoneDigits,
-                                    )
-                                  : null,
-                              onChanged: (_) => form.edited(ProfileField.phone),
-                            ),
-                            LabeledField(
-                              key: _emailKey,
-                              label: l10n.profileEmail,
-                              hint: l10n.profileOptional,
-                              controller: _email,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.done,
-                              autocorrect: false,
-                              inputFormatters: formatters,
-                              errorText:
-                                  form.invalid.contains(ProfileField.email)
-                                  ? l10n.profileEmailError
-                                  : null,
-                              onChanged: (_) => form.edited(ProfileField.email),
-                            ),
-                            Notice.neutral(l10n.profileUse),
-                            if (form.failure case final failure?)
-                              Notice.error(switch (failure) {
-                                ProfileFormFailure.save => l10n.profileNotSaved,
-                                ProfileFormFailure.delete =>
-                                  l10n.profileNotDeleted,
-                              }),
-                            if (_hadData)
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  AppSizes.screenMargin,
-                                  12,
-                                  AppSizes.screenMargin,
-                                  0,
+    return AbsorbPointer(
+      absorbing: _asking,
+      child: Scaffold(
+        body: Column(
+          children: [
+            ToolHeader.neutral(title: l10n.profileMine),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final fixed =
+                      constraints.maxHeight >= _minHeightForFixedAction;
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.only(top: 12, bottom: 8),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              LabeledField(
+                                label: l10n.profileName,
+                                hint: l10n.profileOptional,
+                                controller: _name,
+                                keyboardType: TextInputType.name,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                autocorrect: false,
+                                inputFormatters: formatters,
+                              ),
+                              LabeledField(
+                                key: _phoneKey,
+                                label: l10n.profilePhone,
+                                hint: l10n.profileOptional,
+                                controller: _phone,
+                                keyboardType: TextInputType.phone,
+                                textInputAction: TextInputAction.next,
+                                autocorrect: false,
+                                inputFormatters: formatters,
+                                errorText:
+                                    form.invalid.contains(ProfileField.phone)
+                                    ? l10n.profilePhoneError(
+                                        minPhoneDigits,
+                                        maxPhoneDigits,
+                                      )
+                                    : null,
+                                onChanged: (_) =>
+                                    form.edited(ProfileField.phone),
+                              ),
+                              LabeledField(
+                                key: _emailKey,
+                                label: l10n.profileEmail,
+                                hint: l10n.profileOptional,
+                                controller: _email,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.done,
+                                autocorrect: false,
+                                inputFormatters: formatters,
+                                errorText:
+                                    form.invalid.contains(ProfileField.email)
+                                    ? l10n.profileEmailError
+                                    : null,
+                                onChanged: (_) =>
+                                    form.edited(ProfileField.email),
+                              ),
+                              Notice.neutral(l10n.profileUse),
+                              if (form.failure case final failure?)
+                                Notice.error(
+                                  key: _failureKey,
+                                  switch (failure) {
+                                    ProfileFormFailure.save =>
+                                      l10n.profileNotSaved,
+                                    ProfileFormFailure.delete =>
+                                      l10n.profileNotDeleted,
+                                  },
                                 ),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: TextButton(
-                                    onPressed: form.busy ? null : _delete,
-                                    child: Text(l10n.profileDelete),
+                              if (_hadData)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppSizes.screenMargin,
+                                    12,
+                                    AppSizes.screenMargin,
+                                    0,
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: TextButton(
+                                      onPressed: form.busy ? null : _delete,
+                                      child: Text(l10n.profileDelete),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            if (!fixed) action,
-                          ],
+                              if (!fixed) action,
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    if (fixed) action,
-                  ],
-                );
-              },
+                      if (fixed) action,
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

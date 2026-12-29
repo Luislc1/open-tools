@@ -115,6 +115,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: ChoiceGroup(
                 labels: [l10n.themeSystem, l10n.themeLight, l10n.themeDark],
+                // Na ordem de [ThemeChoice].
+                leadings: [
+                  _ThemeSwatch.split(
+                    AppColors.light.background,
+                    AppColors.dark.background,
+                  ),
+                  _ThemeSwatch(AppColors.light.background),
+                  _ThemeSwatch(AppColors.dark.background),
+                ],
                 selected: theme.index,
                 onSelected: _selectTheme,
               ),
@@ -304,6 +313,40 @@ class _PlateButton extends StatelessWidget {
               style: AppText.button.copyWith(color: colors.onShortcut),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A amostra redonda de um tema: uma cor, ou metade de cada.
+class _ThemeSwatch extends StatelessWidget {
+  const _ThemeSwatch(this.left) : right = null;
+  const _ThemeSwatch.split(this.left, this.right);
+
+  final Color left;
+  final Color? right;
+
+  static const _size = 20.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final right = this.right;
+    return Container(
+      width: _size,
+      height: _size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: right == null ? left : null,
+        gradient: right == null
+            ? null
+            : LinearGradient(
+                colors: [left, left, right, right],
+                stops: const [0, 0.5, 0.5, 1],
+              ),
+        border: Border.all(
+          color: context.colors.control,
+          width: AppSizes.outlineBorder,
         ),
       ),
     );

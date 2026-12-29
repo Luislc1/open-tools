@@ -10,31 +10,30 @@ import '../../shared/widgets/secondary_button.dart';
 const _barrierOpacity = 0.6;
 
 /// Pergunta antes de apagar o contato. Fechar sem escolher é manter.
+///
+/// Só responde depois que o painel sai da tela: até lá, quem chamou não deve
+/// aceitar toques, que ainda atravessam um painel saindo.
 Future<bool> confirmProfileDeletion(BuildContext context) async {
-  final colors = context.colors;
+  Future<Object?>? gone;
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
-    backgroundColor: colors.background,
+    // Quem pinta é o painel, que acompanha a troca de tema com ele aberto.
+    backgroundColor: Colors.transparent,
+    elevation: 0,
     barrierColor: Colors.black.withValues(alpha: _barrierOpacity),
     barrierLabel: AppLocalizations.of(context).profileKeep,
-    clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppRadii.plate),
-      ),
-      // No preto, o painel precisa de borda para se separar do fundo.
-      side: Theme.of(context).brightness == Brightness.dark
-          ? BorderSide(color: colors.control, width: AppSizes.controlBorder)
-          : BorderSide.none,
-    ),
     sheetAnimationStyle: reduceMotionOf(context)
         ? AnimationStyle.noAnimation
         : null,
-    builder: (_) => const _DeleteProfileSheet(),
+    builder: (context) {
+      gone = ModalRoute.of(context)?.completed;
+      return const _DeleteProfileSheet();
+    },
   );
+  await gone;
   return confirmed ?? false;
 }
 
@@ -45,6 +44,27 @@ class _DeleteProfileSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    return Material(
+      color: colors.background,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadii.plate),
+        ),
+        // No preto, o painel precisa de borda para se separar do fundo.
+        side: Theme.of(context).brightness == Brightness.dark
+            ? BorderSide(color: colors.control, width: AppSizes.controlBorder)
+            : BorderSide.none,
+      ),
+      child: _content(context, l10n, colors),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    AppLocalizations l10n,
+    AppColors colors,
+  ) {
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSizes.screenMargin,

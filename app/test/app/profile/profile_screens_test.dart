@@ -5,6 +5,8 @@ import 'package:app/app/profile/profile.dart';
 import 'package:app/app/profile/profile_screen.dart';
 import 'package:app/app/settings/theme_preference.dart';
 import 'package:app/core/module/tool_module.dart';
+import 'package:app/shared/widgets/choice_group.dart';
+import 'package:app/shared/widgets/primary_button.dart';
 import 'package:app/shared/theme/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -53,6 +55,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text(text));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(text));
     await tester.pumpAndSettle();
   }
@@ -221,6 +225,216 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  /// "Meu contato" com um rascunho não salvo e o painel de apagar aberto.
+  Future<FakeProfileRepository> openSheetOverDraft(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+  }) async {
+    final repository = await openProfile(tester, stored: _ana, size: size);
+    await tapText(tester, 'Editar');
+    await tester.enterText(field('Nome'), 'Rascunho');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Apagar meus dados');
+    return repository;
+  }
+
+  Future<void> tapTwice(WidgetTester tester, Offset point, int gap) async {
+    await tester.tapAt(point);
+    await tester.pump();
+    await tester.pump(Duration(milliseconds: gap));
+    await tester.tapAt(point);
+    await tester.pumpAndSettle();
+  }
+
+  for (final size in [const Size(320, 568), const Size(390, 844)]) {
+    for (final gap in [40, 120, 180]) {
+      final name = '${size.width.toInt()}, com ${gap}ms';
+      testWidgets('toque duplo em "Manter" não toca na edição ($name)', (
+        tester,
+      ) async {
+        final repository = await openSheetOverDraft(tester, size: size);
+
+        await tapTwice(tester, tester.getCenter(find.text('Manter')), gap);
+
+        expect(repository.writes, 0);
+        expect(find.text('Meu contato'), findsOneWidget);
+        expect(find.text('Rascunho'), findsOneWidget);
+      });
+
+      testWidgets('toque duplo em "Apagar" só apaga ($name)', (tester) async {
+        final repository = await openSheetOverDraft(tester, size: size);
+
+        await tapTwice(tester, tester.getCenter(find.text('Apagar')), gap);
+
+        expect(repository.writes, 1);
+        expect(repository.stored, Profile.empty);
+        expect(find.text('Seu contato em um código'), findsOneWidget);
+      });
+    }
+  }
+
+  testWidgets('toque duplo fora do painel não volta nem descarta', (
+    tester,
+  ) async {
+    final repository = await openSheetOverDraft(tester);
+    // O painel cobre a tela: o ponto de "Voltar" fica no escurecido.
+    final back = tester.getCenter(
+      find.bySemanticsLabel('Voltar', skipOffstage: false),
+    );
+
+    await tapTwice(tester, back, 40);
+
+    expect(find.text('Meu contato'), findsOneWidget);
+    expect(find.text('Rascunho'), findsOneWidget);
+    expect(repository.writes, 0);
+  });
+
+  testWidgets('depois de fechar o painel, a edição volta a responder', (
+    tester,
+  ) async {
+    final repository = await openSheetOverDraft(tester);
+    await tester.tap(find.text('Manter'));
+    await tester.pumpAndSettle();
+
+    await tapText(tester, 'Salvar');
+
+    expect(repository.stored.name, 'Rascunho');
+  });
+
+  for (final (from, to) in [
+    (Brightness.light, Brightness.dark),
+    (Brightness.dark, Brightness.light),
+  ]) {
+    testWidgets('o painel aberto acompanha o tema, de ${from.name}', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = from;
+      final repository = FakeProfileRepository(_ana);
+      useScreen(tester, brightness: from);
+      await pumpApp(tester, profile: repository);
+      await tester.tap(tab('Perfil'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Editar');
+      await tapText(tester, 'Apagar meus dados');
+
+      tester.platformDispatcher.platformBrightnessTestValue = to;
+      await tester.pumpAndSettle();
+
+      final colors = to == Brightness.dark ? AppColors.dark : AppColors.light;
+      final panel = tester.widget<Material>(
+        find
+            .ancestor(
+              of: find.text('Apagar seus dados?'),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(panel.color, colors.background);
+      await expectLater(tester, meetsGuideline(appliedContrast));
+    });
+  }
+
+  for (final (action, message) in [
+    ('Salvar', 'Nada foi gravado'),
+    ('Apagar', 'Não deu para apagar'),
+  ]) {
+    testWidgets('a tela rola até o aviso de falha ($action)', (tester) async {
+      final repository = await openProfile(
+        tester,
+        stored: _ana,
+        size: const Size(320, 568),
+        textScale: 2,
+      );
+      await tapText(tester, 'Editar');
+      repository.broken = true;
+      if (action == 'Apagar') await tapText(tester, 'Apagar meus dados');
+
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+
+      final view = tester.getRect(find.byType(SingleChildScrollView).last);
+      final notice = tester.getRect(find.textContaining(message));
+      expect(notice.top, greaterThanOrEqualTo(view.top));
+      expect(notice.bottom, lessThanOrEqualTo(view.bottom));
+    });
+  }
+
+  testWidgets('a tela rola até o campo com erro', (tester) async {
+    await openProfile(tester, size: const Size(320, 568), textScale: 2);
+    await tapText(tester, 'Preencher contato');
+    await tester.enterText(find.byType(TextField).at(1), 'abc');
+    // Com o teclado aberto, "Salvar" fica no fim do conteúdo, longe do campo.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 216);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+
+    final view = tester.getRect(find.byType(SingleChildScrollView).last);
+    final phone = tester.getRect(find.byType(TextField).at(1));
+    expect(phone.top, greaterThanOrEqualTo(view.top));
+    expect(phone.bottom, lessThanOrEqualTo(view.bottom));
+  });
+
+  testWidgets('gravando, "Salvar" fica desligado', (tester) async {
+    final repository = await openProfile(tester, stored: _ana);
+    await tapText(tester, 'Editar');
+    repository.gate = Completer<void>();
+    await tester.tap(find.text('Salvar'));
+    await tester.pump();
+
+    final button = tester.widget<PrimaryButton>(find.byType(PrimaryButton));
+    expect(button.onPressed, isNull);
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('gravar com outra tela por cima não a fecha', (tester) async {
+    final repository = await openProfile(tester, stored: _ana);
+    await tapText(tester, 'Editar');
+    repository.gate = Completer<void>();
+    await tester.tap(find.text('Salvar'));
+    await tester.pump();
+    unawaited(
+      Navigator.of(tester.element(find.text('Salvar'))).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('por cima')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('por cima'), findsOneWidget);
+  });
+
+  testWidgets('cada tema tem a sua amostra de cor', (tester) async {
+    await openProfile(tester);
+
+    final swatches = [
+      for (final box in tester.widgetList<Container>(
+        find.descendant(
+          of: find.byType(ChoiceGroup),
+          matching: find.byType(Container),
+        ),
+      ))
+        if (box.decoration case final BoxDecoration d
+            when d.shape == BoxShape.circle)
+          (d.color, (d.gradient as LinearGradient?)?.colors),
+    ];
+    final white = AppColors.light.background;
+    final black = AppColors.dark.background;
+    expect(swatches, hasLength(3));
+    expect(swatches[0].$2, [white, white, black, black]);
+    expect(swatches[1], (white, null));
+    expect(swatches[2], (black, null));
+  });
+
   testWidgets('sem módulo que aceite contato, não há "Criar meu QR Code"', (
     tester,
   ) async {
@@ -251,7 +465,12 @@ void main() {
         ),
       ],
     );
-    await openProfile(tester, stored: _ana, modules: [module]);
+    const full = Profile(
+      name: 'Ana Lima',
+      phone: '+55 11 5550-1234',
+      email: 'ana@exemplo.com',
+    );
+    await openProfile(tester, stored: full, modules: [module]);
 
     await tapText(tester, 'Criar meu QR Code');
 
@@ -259,7 +478,7 @@ void main() {
     final contact = extra! as ContactData;
     expect(
       (contact.name, contact.phone, contact.email),
-      (_ana.name, _ana.phone, ''),
+      (full.name, full.phone, full.email),
     );
     expect(uri.toString(), '/fake/contato');
   });
