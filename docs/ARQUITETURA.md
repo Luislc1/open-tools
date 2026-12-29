@@ -80,6 +80,7 @@ app/
 │   ├── shared/               # widgets e utilitários com pelo menos dois usos reais
 │   └── features/
 │       └── qr_generator/
+│           ├── qr_generator_module.dart   # o ToolModule do módulo
 │           ├── domain/
 │           ├── data/
 │           └── presentation/
@@ -91,6 +92,7 @@ app/
 Regras de dependência:
 - `presentation → domain ← data`. Só `app/` conhece as implementações.
 - `domain/` é Dart puro.
+- O `<módulo>_module.dart` liga as telas às rotas: pode usar `domain/` e `presentation/`, nunca `data/`. As implementações chegam pelo construtor, montadas em `app/`.
 - Um módulo não importa outro.
 - Um teste automatizado lê os imports e falha se uma dessas regras for quebrada.
 
@@ -98,7 +100,7 @@ Regras de dependência:
 
 **Menu:** as ferramentas planejadas ficam em uma lista simples em `app/`, só com nome e ícone, sem rota. Quando o módulo é registrado, ele ocupa o lugar do item planejado.
 
-**Abas:** Menu, Histórico e Perfil. As telas de uma ferramenta abrem por cima, sem a barra. O `ToolModule` pode oferecer a sua tela de histórico, e a aba Histórico mostra a do módulo de QR Code enquanto ele for o único.
+**Abas:** Menu, Histórico e Perfil. As telas de uma ferramenta abrem por cima, sem a barra. O `ToolModule` pode oferecer a sua tela de histórico, e a aba Histórico mostra a do módulo de QR Code enquanto ele for o único. Também pode oferecer a seção do histórico no Perfil e uma limpeza que `app/` chama depois da primeira tela, sem esperar por ela.
 
 **Perfil e QR Code:** os módulos não se conhecem. `app/` lê o Perfil e abre a rota de contato do QR Code já preenchida.
 
@@ -123,6 +125,8 @@ O limite de 25% para o logo é menor que os 35% testados, como margem para impre
 | `qr_history` | `id` (texto, chave), `created_at` (inteiro, UTC), `type` (texto), `content` (JSON), `style` (JSON), `logo_path` (texto, opcional) | `created_at` |
 | `app_profile` | `id` (inteiro, sempre 1), `name`, `phone`, `email` (textos, opcionais) | Nenhum |
 
+Na abertura, o banco liga `secure_delete`, para o apagado não continuar no arquivo, e guarda os temporários do SQLite na memória.
+
 Migrações são numeradas a partir de 1 para cada dono (um módulo ou `app/`), nunca editadas depois de publicadas, e cada uma tem teste. A tabela `schema_migrations` guarda o que cada dono já aplicou, então um módulo novo entra a qualquer momento. Banco mais novo que o código não é aberto. Consultas são parametrizadas e com limite de página. Apagar um item também apaga o logo salvo.
 
 ## 7. Contratos
@@ -135,6 +139,7 @@ Ficam em `domain/` e retornam `Result<T>`.
 | `QrReadabilityChecker` | `check(imagem, texto esperado)` → legível ou não | Verificação indisponível |
 | `LogoPicker` | `pick()` → imagem ou cancelado | Permissão negada, formato não aceito |
 | `FileSharer` | `share(arquivo)` → concluído ou cancelado | Compartilhamento indisponível |
+| `ExportedFiles` | `discard` (apaga já) e `discardLater` (apaga depois do compartilhamento) | Nenhuma: o que sobrar sai na próxima abertura |
 | `HistoryRepository` | `list` (página a partir do último item, sem logos), `loadLogo`, `save`, `delete`, `clear` | Leitura ou gravação |
 | `HistoryPreference` | `isEnabled`, `setEnabled` | Leitura ou gravação |
 
@@ -145,7 +150,7 @@ Se a verificação estiver indisponível, o app avisa que não conseguiu conferi
 - Falha esperada volta como `Result`. Exceção de plugin é convertida em `data/`.
 - Injeção pelo construtor, montada com Provider em `app/`.
 - Textos da interface em arquivos de tradução, em português do Brasil.
-- Arquivos temporários ficam em pasta própria, removida após o compartilhamento e na abertura do app.
+- Arquivos temporários ficam em pasta própria. O que não chegou a ser compartilhado é apagado na hora. O compartilhado é apagado 10 minutos depois, ou na próxima abertura do app: o iOS não garante que o destino já copiou o arquivo quando a folha fecha.
 - Nenhum log com conteúdo do QR Code ou do Perfil.
 - A barra de vidro usa fundo opaco quando o iOS pede mais contraste.
 - **Testes:** unidade para domínio, ViewModel e dados; widget para os fluxos principais; leitura de todos os tipos de QR Code no simulador.
