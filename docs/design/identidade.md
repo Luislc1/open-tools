@@ -115,7 +115,7 @@ A chave "Guardar neste aparelho" vem ligada. Desligada, fica só com o contorno 
 ### Sobre
 - "Licenças de terceiros" e "Privacidade" abrem telas, por isso têm seta. A de licenças pode usar a lista padrão do Flutter, com o tema do app.
 - O texto de privacidade está em `privacidade`. O endereço do repositório é só texto: nenhum pacote aprovado abre o navegador.
-- **Pendente de decisão do Luis:** mencionar que o backup do iPhone pode incluir os dados do app.
+- Histórico e Perfil não entram no backup do iPhone, por decisão do Luis. A tela de privacidade diz isso e avisa que os dados não acompanham a troca de aparelho.
 
 ### Mensagens
 
