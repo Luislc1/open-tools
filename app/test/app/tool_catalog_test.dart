@@ -3,6 +3,7 @@ import 'package:app/app/composition.dart';
 import 'package:app/app/tool_catalog.dart';
 import 'package:app/core/module/tool_module.dart';
 import 'package:app/l10n/app_localizations.dart';
+import 'package:app/shared/widgets/line_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,22 @@ import '../support/fake_tool_module.dart';
 GoRoute route(String path) =>
     GoRoute(path: path, builder: (_, _) => const SizedBox());
 
+ToolShortcut shortcut(String path, {ToolIcon icon = LineIcons.link}) =>
+    ToolShortcut(path: path, icon: icon, label: (_) => 'Atalho');
+
 void main() {
+  test('aceita atalho na entrada, abaixo dela e com parâmetro', () {
+    final module = FakeToolModule(
+      shortcuts: [
+        shortcut('/fake'),
+        shortcut('/fake/a'),
+        shortcut('/fake?tipo=b'),
+      ],
+    );
+
+    expect(ToolCatalog([module]).modules, hasLength(1));
+  });
+
   test('o app real ainda não registra módulos', () {
     final composition = composeApp(databaseFactory: databaseFactoryFfi);
 
@@ -40,7 +56,7 @@ void main() {
     );
   });
 
-  test('os ícones das planejadas seguem a grade do contrato', () {
+  test('as planejadas têm ícone aceito pelo contrato', () {
     for (final tool in ToolCatalog(const []).planned) {
       expect(
         () => ToolCatalog([FakeToolModule(icon: tool.icon)]),
@@ -87,19 +103,26 @@ void main() {
         FakeToolModule(customRoutes: [route('/fake'), route('/profile')]),
       ],
     ),
+    ('ícone vazio', [const FakeToolModule(icon: ToolIcon([]))]),
     (
-      'ícone com linha a menos',
+      'atalho com ícone vazio',
       [
-        const FakeToolModule(icon: ToolIcon(['###########'])),
+        FakeToolModule(
+          shortcuts: [shortcut('/fake', icon: const ToolIcon([]))],
+        ),
       ],
     ),
     (
-      'ícone com caractere fora da grade',
-      [FakeToolModule(icon: ToolIcon(List.filled(11, '#####x#####')))],
+      'atalho fora do próprio prefixo',
+      [
+        FakeToolModule(shortcuts: [shortcut('/profile')]),
+      ],
     ),
     (
-      'ícone com linha curta',
-      [FakeToolModule(icon: ToolIcon(List.filled(11, '##########')))],
+      'atalho com prefixo parecido',
+      [
+        FakeToolModule(shortcuts: [shortcut('/fakes')]),
+      ],
     ),
   ]) {
     test('recusa $reason', () {

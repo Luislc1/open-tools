@@ -5,10 +5,11 @@ import 'package:provider/provider.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
+import '../../../../shared/widgets/choice_group.dart';
 import '../../../../shared/widgets/labeled_field.dart';
+import '../../../../shared/widgets/line_icon.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
-import '../../../../shared/widgets/text_tabs.dart';
 import '../../../../shared/widgets/tool_header.dart';
 import '../../domain/host_name.dart';
 import '../../domain/qr_appearance_check.dart';
@@ -286,15 +287,29 @@ class _QrFormState extends State<_QrForm> {
                                   onSelected: _customize,
                                 ),
                               ),
-                              TextTabs(
-                                labels: [
-                                  l10n.qrTypeWifi,
-                                  l10n.qrTypeLink,
-                                  l10n.qrTypeText,
-                                  l10n.qrTypeContact,
-                                ],
-                                selected: viewModel.type.index,
-                                onSelected: _selectType,
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSizes.screenMargin,
+                                  0,
+                                  AppSizes.screenMargin,
+                                  AppSizes.fieldGap,
+                                ),
+                                child: ChoiceGroup(
+                                  labels: [
+                                    l10n.qrTypeWifi,
+                                    l10n.qrTypeLink,
+                                    l10n.qrTypeText,
+                                    l10n.qrTypeContact,
+                                  ],
+                                  icons: const [
+                                    LineIcons.wifi,
+                                    LineIcons.link,
+                                    LineIcons.text,
+                                    LineIcons.contact,
+                                  ],
+                                  selected: viewModel.type.index,
+                                  onSelected: _selectType,
+                                ),
                               ),
                               ..._fields(l10n, viewModel, error),
                               if (result != null)
@@ -342,13 +357,11 @@ class _QrFormState extends State<_QrForm> {
       bool secret = false,
       bool obscured = false,
       bool ellipsize = false,
-      double labelWidth = AppSizes.fieldLabelWidth,
       Widget? trailing,
     }) => KeyedSubtree(
       key: _fieldKeys[input],
       child: LabeledField(
         label: label,
-        labelWidth: labelWidth,
         hint: hint,
         controller: _controllers[input]!,
         focusNode: _focusNodes[input],
@@ -373,7 +386,7 @@ class _QrFormState extends State<_QrForm> {
 
     return switch (viewModel.type) {
       QrFormType.wifi => [
-        field(QrInput.ssid, l10n.qrFieldNetwork, hint: l10n.qrFieldNetworkHint),
+        field(QrInput.ssid, l10n.qrFieldNetwork),
         if (viewModel.security != WifiSecurity.open)
           field(
             QrInput.password,
@@ -406,7 +419,6 @@ class _QrFormState extends State<_QrForm> {
           l10n.qrFieldAddress,
           keyboard: TextInputType.url,
           action: TextInputAction.done,
-          labelWidth: AppSizes.shortFieldLabelWidth,
           ellipsize: true,
         ),
       ],

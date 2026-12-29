@@ -21,8 +21,8 @@ class PreviewSection extends StatelessWidget {
     // A altura também é limitada para o cálculo da altura intrínseca.
     final code = ConstrainedBox(
       constraints: const BoxConstraints(
-        maxWidth: AppSizes.qrCreate,
-        maxHeight: AppSizes.qrCreate,
+        maxWidth: AppSizes.qrPreviewMax,
+        maxHeight: AppSizes.qrPreviewMax,
       ),
       child: preview,
     );

@@ -1,28 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
-import 'pixel_grid.dart';
+import 'dashed_border.dart';
 import 'scaled_text.dart';
 
-/// Os três cantos de um QR Code, na grade de 33 módulos do desenho.
-final List<String> finderCorners = _buildFinderCorners();
-
-List<String> _buildFinderCorners() {
-  const corners = [(2, 2), (24, 2), (2, 24)];
-  bool painted(int x, int y) => corners.any((corner) {
-    final dx = x - corner.$1, dy = y - corner.$2;
-    if (dx < 0 || dx > 6 || dy < 0 || dy > 6) return false;
-    final border = dx == 0 || dx == 6 || dy == 0 || dy == 6;
-    return border || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
-  });
-  return [
-    for (var y = 0; y < 33; y++)
-      [for (var x = 0; x < 33; x++) painted(x, y) ? '#' : '.'].join(),
-  ];
-}
-
-/// Tela sem conteúdo: desenho, título, explicação e uma ação. Vai dentro de uma
-/// área com rolagem.
+/// Tela sem conteúdo: o contorno de uma placa que ainda não existe, título,
+/// explicação e uma ação. Vai dentro de uma área com rolagem.
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.title, this.message, this.action});
 
@@ -36,34 +19,61 @@ class EmptyState extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSizes.screenMargin,
-        40,
+        44,
         AppSizes.screenMargin,
         0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PixelGrid(
-            finderCorners,
-            size: AppSizes.emptyIllustration,
-            color: colors.control,
+          CustomPaint(
+            size: const Size(AppPlate.emptyWidth, AppPlate.emptyHeight),
+            painter: DashedBorderPainter(colors.control),
+            foregroundPainter: _HolesPainter(colors.control),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
           ScaledText(
             title,
             style: AppText.headline,
             maxScale: AppTextScale.large,
           ),
           if (message != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               message!,
               style: AppText.support.copyWith(color: colors.secondary),
             ),
           ],
-          if (action != null) ...[const SizedBox(height: 24), action!],
+          if (action != null) ...[const SizedBox(height: 20), action!],
         ],
       ),
     );
   }
+}
+
+class _HolesPainter extends CustomPainter {
+  const _HolesPainter(this.color);
+
+  final Color color;
+
+  /// Do lado da placa até o meio do furo.
+  static const _inset = 13.5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = AppPlate.holeStroke;
+    for (final x in [_inset, size.width - _inset]) {
+      canvas.drawCircle(
+        Offset(x, size.height / 2),
+        (AppPlate.holeDiameter - AppPlate.holeStroke) / 2,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HolesPainter old) => old.color != color;
 }

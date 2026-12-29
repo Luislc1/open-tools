@@ -4,14 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/tokens.dart';
 import 'notice.dart';
 
-/// Campo de formulário com o rótulo ao lado, ou acima com fonte ampliada, e o
-/// erro logo abaixo. O controller é de quem usa.
+/// Campo de formulário com o rótulo acima, a borda em volta e o erro logo
+/// abaixo. O controller é de quem usa.
 class LabeledField extends StatefulWidget {
   const LabeledField({
     super.key,
     required this.label,
     required this.controller,
-    this.labelWidth = AppSizes.fieldLabelWidth,
     this.hint,
     this.errorText,
     this.trailing,
@@ -31,8 +30,6 @@ class LabeledField extends StatefulWidget {
   final String label;
   final TextEditingController controller;
 
-  /// [AppSizes.shortFieldLabelWidth] quando o valor precisa de mais espaço.
-  final double labelWidth;
   final String? hint;
 
   /// Diz o que houve e como corrigir. Os dados digitados continuam no campo.
@@ -53,8 +50,7 @@ class LabeledField extends StatefulWidget {
   /// não corrige, não sugere e não troca aspas nem travessões.
   final bool secret;
 
-  /// Texto de várias linhas, sempre com o rótulo em cima. O valor longo rola
-  /// dentro do campo.
+  /// Texto de várias linhas. O valor longo rola dentro do campo.
   final bool multiline;
   final TextCapitalization textCapitalization;
 
@@ -85,7 +81,6 @@ class _LabeledFieldState extends State<LabeledField> {
     final LabeledField(
       :label,
       :controller,
-      :labelWidth,
       :hint,
       :errorText,
       :trailing,
@@ -102,8 +97,6 @@ class _LabeledFieldState extends State<LabeledField> {
     final plain = secret || !widget.autocorrect;
     final colors = context.colors;
     final error = errorText;
-    final stacked =
-        multiline || AppTextScale.of(context) >= AppTextScale.stackedLabel;
 
     // O rótulo visível sai da árvore de acessibilidade e vira o nome do campo.
     // Tocar nele foca o campo.
@@ -111,17 +104,11 @@ class _LabeledFieldState extends State<LabeledField> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _focusNode.requestFocus,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: stacked ? 0 : AppSizes.minTouch,
-          ),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            heightFactor: 1,
-            child: Text(
-              label,
-              style: AppText.body.copyWith(color: colors.secondary),
-            ),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            label,
+            style: AppText.support.copyWith(color: colors.secondary),
           ),
         ),
       ),
@@ -154,12 +141,14 @@ class _LabeledFieldState extends State<LabeledField> {
         decoration: InputDecoration(
           isCollapsed: true,
           border: InputBorder.none,
+          constraints: const BoxConstraints(minHeight: AppSizes.fieldHeight),
           hintText: hint,
           hintStyle: AppText.bodyStrong.copyWith(color: colors.secondary),
           // A área de toque tem a altura mínima, não só a linha do texto.
-          contentPadding: multiline
-              ? const EdgeInsets.only(top: 6)
-              : const EdgeInsets.symmetric(vertical: 11),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: _inputPadding,
+            vertical: multiline ? 12 : 13,
+          ),
         ),
       ),
     );
@@ -175,48 +164,78 @@ class _LabeledFieldState extends State<LabeledField> {
                 )
               : buildInput(colors.ink),
         ),
-        if (trailing != null) ...[const SizedBox(width: 8), trailing],
+        if (trailing != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _inputPadding),
+            child: trailing,
+          ),
       ],
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: AppSizes.screenMargin),
-          constraints: const BoxConstraints(minHeight: AppSizes.fieldHeight),
-          alignment: Alignment.center,
-          padding: multiline
-              ? const EdgeInsets.fromLTRB(0, 16, 0, 12)
-              : stacked
-              ? const EdgeInsets.fromLTRB(0, 10, 0, 4)
-              : null,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: error == null ? colors.control : colors.error,
-                width: error == null
-                    ? AppSizes.controlBorder
-                    : AppSizes.errorBorder,
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSizes.fieldGap),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.screenMargin,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                name,
+                ListenableBuilder(
+                  listenable: _focusNode,
+                  builder: (context, child) => Container(
+                    constraints: const BoxConstraints(
+                      minHeight: AppSizes.fieldHeight,
+                    ),
+                    alignment: Alignment.center,
+                    // Por cima, para o traço grosso não mudar o tamanho.
+                    foregroundDecoration: fieldBorder(
+                      context,
+                      focused: _focusNode.hasFocus,
+                      error: error != null,
+                    ),
+                    child: child,
+                  ),
+                  child: value,
+                ),
+              ],
             ),
           ),
-          child: stacked
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [name, value],
-                )
-              : Row(
-                  children: [
-                    SizedBox(width: labelWidth, child: name),
-                    Expanded(child: value),
-                  ],
-                ),
-        ),
-        if (error != null) Notice.error(error),
-      ],
+          if (error != null) Notice.error(error, tight: true),
+        ],
+      ),
     );
   }
+}
+
+const _inputPadding = 14.0;
+
+/// A borda de um campo: fina, ou grossa em foco e com erro.
+BoxDecoration fieldBorder(
+  BuildContext context, {
+  bool focused = false,
+  bool error = false,
+}) {
+  final colors = context.colors;
+  return BoxDecoration(
+    borderRadius: BorderRadius.circular(AppRadii.control),
+    border: Border.all(
+      color: error
+          ? colors.error
+          : focused
+          ? colors.ink
+          : colors.control,
+      width: error
+          ? AppSizes.errorBorder
+          : focused
+          ? AppSizes.currentBorder
+          : AppSizes.controlBorder,
+    ),
+  );
 }
 
 /// O `TextField` não faz reticências. Fora de edição, o texto dele fica
@@ -285,8 +304,11 @@ class _EllipsizedState extends State<_Ellipsized> {
               Positioned.fill(
                 child: IgnorePointer(
                   child: ExcludeSemantics(
-                    child: Align(
+                    child: Container(
                       alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _inputPadding,
+                      ),
                       child: Text(
                         widget.controller.text,
                         maxLines: 1,

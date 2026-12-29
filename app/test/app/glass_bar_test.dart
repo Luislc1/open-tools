@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:app/app/navigation/glass_bar.dart';
 import 'package:app/shared/theme/tokens.dart';
+import 'package:app/shared/widgets/line_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,10 +37,10 @@ void main() {
       expect(inBar(BackdropFilter), findsOneWidget);
       expect(surface(tester).color, colors.glass.tint);
       expect(tester.getRect(item('Menu')).height, AppBarGlass.itemHeight);
-      // Flutua: 32 de cada lado, 26 da base e 66 de altura.
+      // Flutua: 20 de cada lado, 26 da base e 66 de altura.
       expect(
         tester.getRect(inBar(ClipRRect)),
-        const Rect.fromLTRB(32, 844 - 26 - 66, 390 - 32, 844 - 26),
+        const Rect.fromLTRB(20, 844 - 26 - 66, 390 - 20, 844 - 26),
       );
     });
 
@@ -62,6 +65,24 @@ void main() {
       );
     });
   }
+
+  testWidgets('o item atual da barra usa o ícone cheio', (tester) async {
+    useScreen(tester);
+    await pumpApp(tester);
+    Color? fill(String label) => tester
+        .widget<LineIcon>(
+          find.descendant(
+            of: find
+                .ancestor(of: tab(label), matching: find.byType(Column))
+                .first,
+            matching: find.byType(LineIcon),
+          ),
+        )
+        .fill;
+
+    expect(fill('Menu'), isNotNull);
+    expect(fill('Perfil'), isNull);
+  });
 
   testWidgets('o VoiceOver lê os três itens e marca o atual', (tester) async {
     final handle = tester.ensureSemantics();
@@ -113,9 +134,12 @@ void main() {
           // O rótulo amplia junto, sem o limite de 130% do NavigationBar.
           expect(
             tester.getSize(tab('Perfil')).height,
-            moreOrLessEquals((12 * scale * 1.2).roundToDouble(), epsilon: 1),
+            moreOrLessEquals(
+              (12 * min(scale, 1.5) * 1.2).roundToDouble(),
+              epsilon: 1,
+            ),
           );
-          final side = scale >= 1.5 ? 12.0 : 32.0;
+          final side = scale >= 1.5 ? 12.0 : 20.0;
           expect(tester.getRect(inBar(ClipRRect)).left, side);
           // Itens dentro da tela e com área de toque.
           for (final label in ['Menu', 'Histórico', 'Perfil']) {
@@ -137,7 +161,8 @@ void main() {
     testWidgets('a rolagem termina acima da barra, com folga de $slack', (
       tester,
     ) async {
-      useScreen(tester, textScale: scale);
+      // Baixa o bastante para o início precisar rolar.
+      useScreen(tester, size: const Size(390, 500), textScale: scale);
       await pumpApp(tester);
       final footer = find.text('Tudo é feito no seu aparelho.');
 
@@ -147,7 +172,7 @@ void main() {
 
       final bottom = tester.getRect(footer).bottom;
       expect(bottom, lessThan(tester.getRect(inBar(ClipRRect)).top));
-      expect(bottom, moreOrLessEquals(844 - slack, epsilon: 1));
+      expect(bottom, moreOrLessEquals(500 - slack, epsilon: 1));
     });
   }
 

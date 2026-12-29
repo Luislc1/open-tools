@@ -7,12 +7,14 @@ import 'package:sqflite/sqflite.dart';
 
 import 'app/composition.dart';
 import 'app/open_tool_app.dart';
+import 'shared/theme/tokens.dart';
 
-/// Faz a licença da fonte aparecer em "Licenças de terceiros".
+/// Faz a licença das fontes aparecer em "Licenças de terceiros".
 void registerFontLicense() {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const [
-      'Schibsted Grotesk',
+      AppText.family,
+      AppText.condensed,
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
 }

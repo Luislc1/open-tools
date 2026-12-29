@@ -36,6 +36,16 @@ void main() {
         expect(contrast(text, on), greaterThanOrEqualTo(4.5));
       }
       expect(contrast(colors.control, on), greaterThanOrEqualTo(3));
+      for (final (text, under) in [
+        (colors.ink, colors.soft),
+        (colors.secondary, colors.disabled),
+        (colors.onPlate, colors.plate),
+        (colors.onShortcut, colors.shortcut),
+        (colors.background, colors.ink),
+      ]) {
+        expect(contrast(text, under), greaterThanOrEqualTo(4.5));
+      }
+      expect(contrast(colors.plate, on), greaterThanOrEqualTo(3));
     });
 
     test('a barra do tema ${brightness.name} é legível sobre o pior fundo', () {
@@ -46,7 +56,10 @@ void main() {
       final selected = Color.alphaBlend(colors.glass.selected, glass);
 
       expect(contrast(colors.ink, glass), greaterThanOrEqualTo(4.5));
-      expect(contrast(colors.ink, selected), greaterThanOrEqualTo(4.5));
+      expect(
+        contrast(colors.glass.onSelected, selected),
+        greaterThanOrEqualTo(4.5),
+      );
     });
   }
 
@@ -79,14 +92,9 @@ void main() {
     expect(AppTextScale.of(context), 2);
   });
 
-  testWidgets('os quatro pesos da fonte saem diferentes', (tester) async {
+  testWidgets('os dois pesos da Barlow saem diferentes', (tester) async {
     final widths = [
-      for (final weight in [
-        FontWeight.w400,
-        FontWeight.w500,
-        FontWeight.w700,
-        FontWeight.w800,
-      ])
+      for (final weight in [FontWeight.w400, FontWeight.w600])
         (TextPainter(
           text: TextSpan(
             text: 'Converter arquivos e Calculadoras',
@@ -101,19 +109,20 @@ void main() {
     }
   });
 
-  testWidgets('a licença da fonte entra nas licenças de terceiros', (
+  testWidgets('a licença das fontes entra nas licenças de terceiros', (
     tester,
   ) async {
     registerFontLicense();
 
     final entry = await tester.runAsync(
       () => LicenseRegistry.licenses.firstWhere(
-        (entry) => entry.packages.contains('Schibsted Grotesk'),
+        (entry) => entry.packages.contains(AppText.condensed),
       ),
     );
 
-    final text = entry!.paragraphs.map((p) => p.text).join(' ');
-    expect(text, contains('The Schibsted-Grotesk Project Authors'));
+    expect(entry!.packages, contains(AppText.family));
+    final text = entry.paragraphs.map((p) => p.text).join(' ');
+    expect(text, contains('The Barlow Project Authors'));
     expect(text, contains('SIL OPEN FONT LICENSE Version 1.1'));
   });
 }
