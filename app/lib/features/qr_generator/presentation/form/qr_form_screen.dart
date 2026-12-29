@@ -121,7 +121,9 @@ class _QrFormState extends State<_QrForm> {
       _controllers[input] = _PrivateController(_viewModel.value(input));
       final node = FocusNode();
       node.addListener(() {
-        if (!node.hasFocus) _viewModel.leave(input);
+        if (node.hasFocus) return;
+        _viewModel.leave(input);
+        _revealError(input);
       });
       _focusNodes[input] = node;
     }
@@ -224,13 +226,26 @@ class _QrFormState extends State<_QrForm> {
     if (message != null) _announce(message);
   }
 
+  /// Ao concluir o campo, o erro que já estava lá volta à vista: enquanto se
+  /// digita, a rolagem segue o cursor.
+  void _revealError(QrInput input) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _lastError?.$1 != input) return;
+      // Passou para outro campo: quem rola é ele.
+      if (_focusNodes.values.any((node) => node.hasFocus)) return;
+      _reveal(input);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   void _announce(String message) => SemanticsService.sendAnnouncement(
     View.of(context),
     message,
     Directionality.of(context),
   );
 
-  /// Rola o mínimo para o campo e o erro ficarem à vista.
+  /// Rola o mínimo para o campo e o erro ficarem à vista. Se os dois não
+  /// couberem, o erro tem a preferência: é o fim do campo que aparece.
   void _reveal(QrInput input) {
     final field = _fieldKeys[input]!.currentContext;
     if (field == null) return;
@@ -240,10 +255,12 @@ class _QrFormState extends State<_QrForm> {
         position.userScrollDirection != ScrollDirection.idle) {
       return;
     }
-    for (final policy in const [
+    final policies = [
       ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
       ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-    ]) {
+    ];
+    final hasError = _lastError?.$1 == input;
+    for (final policy in hasError ? policies.reversed : policies) {
       Scrollable.ensureVisible(field, alignmentPolicy: policy);
     }
   }
@@ -306,7 +323,13 @@ class _QrFormState extends State<_QrForm> {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
+                  // Com o teclado e a fonte grande, o botão fixo não deixa o
+                  // campo e o erro aparecerem.
+                  final crowded =
+                      _keyboard > 0 &&
+                      AppTextScale.of(context) >= AppTextScale.singleColumn;
                   final fixed =
+                      !crowded &&
                       constraints.maxHeight >= _minHeightForFixedAction;
                   return Column(
                     children: [
