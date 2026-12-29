@@ -12,6 +12,7 @@ import 'package:app/core/result.dart';
 import 'package:app/features/qr_generator/domain/file_sharer.dart';
 import 'package:app/features/qr_generator/domain/history_repository.dart';
 import 'package:app/features/qr_generator/domain/logo_picker.dart';
+import 'package:app/features/qr_generator/domain/qr_appearance_check.dart';
 import 'package:app/features/qr_generator/domain/qr_encoder.dart';
 import 'package:app/features/qr_generator/domain/qr_exporter.dart';
 import 'package:app/features/qr_generator/domain/qr_matrix.dart';
@@ -174,4 +175,31 @@ class FakeHistoryRepository implements HistoryRepository {
 
   @override
   Future<Result<void>> clear() => _run(entries.clear);
+}
+
+class FakeQrAppearanceCheck implements QrAppearanceCheck {
+  bool readable = true;
+  bool unavailable = false;
+  Completer<void>? gate;
+  final requests = <({QrMatrix matrix, QrStyle style, String expectedText})>[];
+
+  /// Quantas estão em andamento ao mesmo tempo, no máximo.
+  var maxRunning = 0;
+  var _running = 0;
+
+  @override
+  Future<Result<bool>> check({
+    required QrMatrix matrix,
+    required QrStyle style,
+    required String expectedText,
+  }) async {
+    requests.add((matrix: matrix, style: style, expectedText: expectedText));
+    final answer = readable;
+    final failed = unavailable;
+    _running++;
+    if (_running > maxRunning) maxRunning = _running;
+    await gate?.future;
+    _running--;
+    return failed ? const Err(ReadabilityUnavailable()) : Ok(answer);
+  }
 }

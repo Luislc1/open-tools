@@ -124,8 +124,11 @@ jobs:
     # Job pulado conta como sucesso no check exigido. Por isso só é pulado com resposta "false":
     # se a detecção falhar, o !cancelled() mantém o build. Não troque por filtro de "paths".
     # Fora da main o build sempre roda, porque trocar a base do PR não executa o CI de novo.
+    # Pausado: sem runner macOS livre, ele travava os PRs. Até voltar, compile no Mac antes do merge.
+    # Para religar, crie a variável BUILD_IOS_NO_PR com o valor "true" em Settings > Secrets and
+    # variables > Actions > Variables.
     if: >-
-      ${{ !cancelled() && github.event_name == 'pull_request' &&
+      ${{ !cancelled() && vars.BUILD_IOS_NO_PR == 'true' && github.event_name == 'pull_request' &&
       (needs.mudancas.outputs.compilar != 'false' || github.base_ref != 'main') }}
     # Runner macOS padrão, gratuito em repositório público. Não use "large" nem "xlarge".
     runs-on: macos-15
