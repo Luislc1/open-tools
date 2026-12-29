@@ -41,30 +41,27 @@ class PrimaryButton extends StatelessWidget {
         button: true,
         enabled: enabled,
         liveRegion: busy || done,
-        child: Material(
+        child: Pressable(
           color: filled ? colors.ink : colors.disabled,
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          clipBehavior: Clip.antiAlias,
-          child: Pressable(
-            onTap: enabled ? onPressed : null,
-            child: Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(
-                minHeight: AppSizes.buttonHeight,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              // `heightFactor` para não esticar quando a altura é livre.
-              child: Center(
-                heightFactor: 1,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 12,
-                  children: [
-                    if (done) LineIcon(LineIcons.check, color: foreground),
-                    Flexible(child: text),
-                    if (busy) const ExcludeSemantics(child: _ProgressBlocks()),
-                  ],
-                ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.control),
+          ),
+          onTap: enabled ? onPressed : null,
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            // `heightFactor` para não esticar quando a altura é livre.
+            child: Center(
+              heightFactor: 1,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 12,
+                children: [
+                  if (done) LineIcon(LineIcons.check, color: foreground),
+                  Flexible(child: text),
+                  if (busy) const ExcludeSemantics(child: _ProgressBlocks()),
+                ],
               ),
             ),
           ),

@@ -279,4 +279,25 @@ void main() {
 
     expect(find.text('Tela de qr'), findsOneWidget);
   });
+
+  testWidgets('o atalho pressionado vai inteiro a 80%', (tester) async {
+    useScreen(tester);
+    await pumpApp(tester, modules: [qr]);
+
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('Wi-Fi')),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+
+    // A opacidade envolve o Material que pinta a face branca.
+    final face = find
+        .ancestor(of: find.text('Wi-Fi'), matching: find.byType(Material))
+        .first;
+    final opacity = find.ancestor(of: face, matching: find.byType(Opacity));
+    expect(tester.widget<Opacity>(opacity.first).opacity, 0.8);
+    expect(tester.widget<Material>(face).color, AppColors.light.shortcut);
+    await finger.cancel();
+    await tester.pumpAndSettle();
+  });
 }

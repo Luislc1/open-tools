@@ -38,6 +38,34 @@ void main() {
     expect(find.bySemanticsLabel('Sem prévia'), findsOneWidget);
   });
 
+  testWidgets('a prévia vazia diz onde o código aparece', (tester) async {
+    useScreen(tester);
+    await pumpForm(tester, encoder);
+
+    expect(find.text('O código aparece aqui'), findsOneWidget);
+  });
+
+  testWidgets('o conteúdo fica inválido com o dedo em "Exportar"', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await pumpForm(tester, encoder);
+    await selectTab(tester, 'Texto');
+    await enter(tester, 'Mensagem', 'a');
+    await tester.pumpAndSettle();
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(PrimaryButton)),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // O outro polegar apaga a última letra.
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('os quatro tipos geram código e são entregues', (tester) async {
     useScreen(tester);
     final delivered = <QrFormResult>[];

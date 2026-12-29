@@ -134,49 +134,43 @@ class ChoiceGroup extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: chosen,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: radius,
-          child: Pressable(
-            onTap: () => onSelected(index),
-            child: Container(
-              constraints: BoxConstraints(
-                minHeight: icon == null
-                    ? AppSizes.choiceHeight
-                    : AppSizes.iconChoiceHeight,
+        child: Pressable(
+          onTap: () => onSelected(index),
+          child: Container(
+            constraints: BoxConstraints(
+              minHeight: icon == null
+                  ? AppSizes.choiceHeight
+                  : AppSizes.iconChoiceHeight,
+            ),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(
+              horizontal: _padding,
+              vertical: 6,
+            ),
+            // Por cima, para o traço grosso não mudar o tamanho.
+            foregroundDecoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: chosen ? colors.ink : colors.control,
+                width: chosen ? AppSizes.currentBorder : AppSizes.controlBorder,
               ),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(
-                horizontal: _padding,
-                vertical: 6,
-              ),
-              // Por cima, para o traço grosso não mudar o tamanho.
-              foregroundDecoration: BoxDecoration(
-                borderRadius: radius,
-                border: Border.all(
-                  color: chosen ? colors.ink : colors.control,
-                  width: chosen
-                      ? AppSizes.currentBorder
-                      : AppSizes.controlBorder,
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 3,
-                children: [
-                  if (icon != null)
-                    LineIcon(
-                      icon,
-                      color: colors.ink,
-                      size: large ? AppSizes.largeIcon : AppSizes.icon,
-                    ),
-                  Text(
-                    labels[index],
-                    textAlign: TextAlign.center,
-                    style: _style(chosen).copyWith(color: colors.ink),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 3,
+              children: [
+                if (icon != null)
+                  LineIcon(
+                    icon,
+                    color: colors.ink,
+                    size: large ? AppSizes.largeIcon : AppSizes.icon,
                   ),
-                ],
-              ),
+                Text(
+                  labels[index],
+                  textAlign: TextAlign.center,
+                  style: _style(chosen).copyWith(color: colors.ink),
+                ),
+              ],
             ),
           ),
         ),

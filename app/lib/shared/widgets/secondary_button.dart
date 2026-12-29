@@ -21,7 +21,7 @@ class SecondaryButton extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: Material(
+        child: Pressable(
           color: colors.background,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.control),
@@ -30,23 +30,18 @@ class SecondaryButton extends StatelessWidget {
               width: AppSizes.outlineBorder,
             ),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Pressable(
-            onTap: onPressed,
-            child: Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(
-                minHeight: AppSizes.buttonHeight,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              // `heightFactor` para não esticar quando a altura é livre.
-              child: Center(
-                heightFactor: 1,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: AppText.button.copyWith(color: colors.ink),
-                ),
+          onTap: onPressed,
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            // `heightFactor` para não esticar quando a altura é livre.
+            child: Center(
+              heightFactor: 1,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppText.button.copyWith(color: colors.ink),
               ),
             ),
           ),
