@@ -371,14 +371,8 @@ class _QrFormState extends State<_QrForm> {
         ),
       ),
     );
-    // A rede leva a senha no código, mesmo com ela oculta no campo.
-    return PrivacyCover(
-      active:
-          viewModel.type == QrFormType.wifi &&
-          (viewModel.result != null ||
-              viewModel.value(QrInput.password).isNotEmpty),
-      child: screen,
-    );
+    // O código leva o que está escrito, mesmo com a senha oculta no campo.
+    return PrivacyCover(active: viewModel.sensitive, child: screen);
   }
 
   List<String> _typeNames(AppLocalizations l10n) => [

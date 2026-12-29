@@ -65,6 +65,7 @@ ToolModule _qrGenerator(
     ),
     preference: preference,
     migrations: qrHistoryMigrations,
+    resume: exporter.deleteExpiredFiles,
     cleanUp: () async {
       // Uma falha aqui não tem o que mostrar: a próxima abertura tenta de novo.
       await exporter.deleteExportedFiles();

@@ -150,7 +150,7 @@ Se a verificação estiver indisponível, o app avisa que não conseguiu conferi
 - Falha esperada volta como `Result`. Exceção de plugin é convertida em `data/`.
 - Injeção pelo construtor, montada com Provider em `app/`.
 - Textos da interface em arquivos de tradução, em português do Brasil.
-- Arquivos temporários ficam em pasta própria. O que não chegou a ser compartilhado é apagado na hora. O compartilhado é apagado 10 minutos depois, ou na próxima abertura do app: o iOS não garante que o destino já copiou o arquivo quando a folha fecha.
+- Arquivos temporários ficam em pasta própria. O que não chegou a ser compartilhado é apagado na hora. O compartilhado é apagado 10 minutos depois (ou quando o app voltar à frente, se o prazo venceu com ele suspenso), ou na próxima abertura: o iOS não garante que o destino já copiou o arquivo quando a folha fecha.
 - Nenhum log com conteúdo do QR Code ou do Perfil.
 - A barra de vidro usa fundo opaco quando o iOS pede mais contraste.
 - **Testes:** unidade para domínio, ViewModel e dados; widget para os fluxos principais; leitura de todos os tipos de QR Code no simulador.

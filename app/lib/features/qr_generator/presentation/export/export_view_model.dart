@@ -135,11 +135,11 @@ class ExportViewModel extends ChangeNotifier {
     final file = await _create();
     if (file == null) return;
     try {
-      // Voltar cancela.
-      if (_disposed) return await _files.discard(file);
+      // Voltar cancela: o estado fica em preparação, e o `finally` apaga.
+      if (_disposed) return;
 
       final readable = await _read(file);
-      if (_disposed) return await _files.discard(file);
+      if (_disposed) return;
       switch (readable) {
         case Ok(value: false):
           _progress?.cancel();
@@ -151,8 +151,9 @@ class ExportViewModel extends ChangeNotifier {
           await _share(file);
       }
     } finally {
-      // Só se algo lançou no meio: a tela não fica presa nem o arquivo sobra.
-      if (_state is ExportPreparing && !_disposed) {
+      // Voltou, ou algo lançou no meio: o arquivo não sobra, e a tela, se ainda
+      // existir, não fica presa.
+      if (_state is ExportPreparing) {
         _fail(ExportFailure.write);
         await _files.discard(file);
       }

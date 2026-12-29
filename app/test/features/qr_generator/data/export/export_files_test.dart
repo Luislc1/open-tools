@@ -258,6 +258,24 @@ void main() {
       expect(names(), isEmpty);
     });
 
+    test('ao voltar ao app, sai só o que já venceu', () async {
+      var now = DateTime(2026);
+      final waiting = QrFileExporter(
+        directory: () async => directory,
+        now: () => now,
+      );
+      final file = ok(await export());
+      waiting.discardLater(file);
+
+      now = now.add(const Duration(minutes: 9));
+      await waiting.deleteExpiredFiles();
+      expect(names(), hasLength(1));
+
+      now = now.add(const Duration(minutes: 1));
+      await waiting.deleteExpiredFiles();
+      expect(names(), isEmpty);
+    });
+
     test('não apaga o que o exportador não criou', () async {
       final other = File('${root.path}/foto.png')..writeAsStringSync('x');
 

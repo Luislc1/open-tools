@@ -3,11 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/result.dart';
+import '../../domain/history_entry.dart';
 import '../../domain/qr_appearance_check.dart';
-import '../../domain/qr_content.dart';
 import '../../domain/qr_encoder.dart';
 import '../../domain/qr_matrix.dart';
-import '../../domain/qr_style.dart';
 import '../preview/reading_check.dart';
 import 'qr_form_values.dart';
 
@@ -105,6 +104,30 @@ class QrFormViewModel extends ChangeNotifier {
   QrReading get reading => _reading.reading;
 
   String value(QrInput input) => _values[input]!;
+
+  /// O que está na tela leva, ou pode levar, a senha de uma rede.
+  bool get sensitive {
+    // A senha digitada conta mesmo antes de haver um código.
+    if (_type == QrFormType.wifi) {
+      return result != null || value(QrInput.password).isNotEmpty;
+    }
+    return switch (_content) {
+      Ok(:final value) => isSensitive(value),
+      // Recusado, mas escrito nos campos.
+      Err() => carriesWifiPassword(
+        switch (_type) {
+          QrFormType.link => [QrInput.link],
+          QrFormType.text => [QrInput.text],
+          QrFormType.contact => [
+            QrInput.contactName,
+            QrInput.phone,
+            QrInput.email,
+          ],
+          QrFormType.wifi => <QrInput>[],
+        }.map(value).join('\n'),
+      ),
+    };
+  }
 
   QrFormResult? get result => switch (_preview) {
     QrPreviewReady(:final content, :final matrix) => QrFormResult(

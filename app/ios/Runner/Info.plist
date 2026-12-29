@@ -33,7 +33,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>O Open Tool usa este acesso só para salvar o QR Code na sua galeria.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>O Open Tool usa só a imagem que você escolher como logo do QR Code. Ela não sai do aparelho.</string>
+	<string>O Open Tool usa só a imagem que você escolher como logo do QR Code. Ela passa a fazer parte do código que você salvar ou compartilhar.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

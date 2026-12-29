@@ -126,4 +126,7 @@ abstract class ToolModule {
   /// Apaga o que uma execução anterior deixou para trás. O app chama ao abrir,
   /// sem esperar por isto.
   Future<void> cleanUpAtStartup() async {}
+
+  /// O app voltou à frente. Para o que venceu enquanto ele estava suspenso.
+  Future<void> onResume() async {}
 }

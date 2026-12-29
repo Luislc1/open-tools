@@ -14,6 +14,15 @@ final class TextNotStorable extends Failure {
   const TextNotStorable();
 }
 
+/// Se a tela que mostra [content] deve ser coberta quando o app sai da frente:
+/// toda rede Wi-Fi e o que o histórico recusa por poder levar a senha de uma.
+bool isSensitive(QrContent content) =>
+    content is WifiContent || HistoryContent.from(content) == null;
+
+/// O mesmo para um texto que ainda não é um conteúdo válido, como um endereço
+/// recusado.
+bool carriesWifiPassword(String text) => _carriesWifiPassword(text);
+
 /// O que o histórico guarda. Não há onde colocar uma senha de Wi-Fi: para
 /// reabrir uma rede, o app pede a senha de novo.
 sealed class HistoryContent {

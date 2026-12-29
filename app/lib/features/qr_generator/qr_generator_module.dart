@@ -48,6 +48,7 @@ class QrGeneratorModule extends ToolModule {
     required this._preference,
     required this.migrations,
     required this._cleanUp,
+    required this._resume,
   });
 
   static const moduleId = 'qr';
@@ -70,6 +71,7 @@ class QrGeneratorModule extends ToolModule {
   final HistoryRepository _history;
   final HistoryPreference _preference;
   final Future<void> Function() _cleanUp;
+  final Future<void> Function() _resume;
   final _changes = HistoryChanges();
 
   @override
@@ -122,6 +124,9 @@ class QrGeneratorModule extends ToolModule {
   Future<void> cleanUpAtStartup() => _cleanUp();
 
   @override
+  Future<void> onResume() => _resume();
+
+  @override
   WidgetBuilder get historyBuilder =>
       (context) => QrHistoryScreen(
         repository: _history,
@@ -168,7 +173,10 @@ class QrGeneratorModule extends ToolModule {
           target: request.target,
           style: request.style,
           matrix: request.result?.matrix,
-          sensitive: request.result?.content is WifiContent,
+          sensitive: switch (request.result) {
+            final result? => isSensitive(result.content),
+            null => false,
+          },
           encoder: _encoder,
           picker: _picker,
         );

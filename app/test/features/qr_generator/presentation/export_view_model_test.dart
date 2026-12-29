@@ -226,6 +226,20 @@ void main() {
     model.dispose();
   });
 
+  test('a conferência que lança depois de fechar também apaga', () async {
+    checker
+      ..gate = Completer<void>()
+      ..thrown = StateError('quebrou');
+    final model = build();
+    final exporting = model.export();
+    await pumpEventQueue();
+    model.dispose();
+    checker.gate!.complete();
+
+    await expectLater(exporting, throwsStateError);
+    expect(files.discarded, hasLength(1));
+  });
+
   test('a conferência que lança apaga o arquivo e não prende a tela', () async {
     checker.thrown = StateError('quebrou');
     final model = build();

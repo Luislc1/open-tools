@@ -10,12 +10,11 @@ import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../../../shared/widgets/tool_header.dart';
 import '../../domain/exported_files.dart';
+import '../../domain/history_entry.dart';
 import '../../domain/file_sharer.dart';
 import '../../domain/qr_appearance_check.dart';
-import '../../domain/qr_content.dart';
 import '../../domain/qr_exporter.dart';
 import '../../domain/qr_readability_checker.dart';
-import '../../domain/qr_style.dart';
 import '../form/qr_form_view_model.dart';
 import '../preview/contrast_message.dart';
 import '../preview/qr_preview.dart';
@@ -56,7 +55,7 @@ class ExportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PrivacyCover(
-      active: data.content is WifiContent,
+      active: isSensitive(data.content),
       child: ChangeNotifierProvider(
         create: (_) => ExportViewModel(
           data: data,

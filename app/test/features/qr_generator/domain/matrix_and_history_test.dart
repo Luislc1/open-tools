@@ -214,4 +214,23 @@ void main() {
     history.failure = const HistoryReadFailed();
     expect(err(await history.list()), isA<HistoryReadFailed>());
   });
+
+  test('o que é coberto em segundo plano segue o critério do histórico', () {
+    const secret = 'WIFI:S:Padaria;P:senha da padaria;;';
+    expect(isSensitive(ok(TextContent.create(secret))), isTrue);
+    expect(isSensitive(ok(LinkContent.create('padaria.example'))), isFalse);
+    expect(
+      isSensitive(
+        ok(
+          WifiContent.create(
+            ssid: 'Padaria',
+            security: WifiSecurity.open,
+            password: '',
+          ),
+        ),
+      ),
+      isTrue,
+    );
+    expect(isSensitive(ok(TextContent.create('Volto às 14h'))), isFalse);
+  });
 }

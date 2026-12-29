@@ -37,6 +37,7 @@ void main() {
   late FlakyHistoryRepository history;
   late FakeHistoryPreference preference;
   late int cleanUps;
+  late int resumes;
 
   setUp(() {
     exporter = FakeQrExporter();
@@ -45,6 +46,7 @@ void main() {
     history = FlakyHistoryRepository();
     preference = FakeHistoryPreference();
     cleanUps = 0;
+    resumes = 0;
   });
 
   QrGeneratorModule build({HistoryRepository? repository}) => QrGeneratorModule(
@@ -59,6 +61,7 @@ void main() {
     preference: preference,
     migrations: const [],
     cleanUp: () async => cleanUps++,
+    resume: () async => resumes++,
   );
 
   Future<void> open(
@@ -344,6 +347,57 @@ void main() {
       expect(cover, findsNothing);
       await back(tester);
     });
+  });
+
+  testWidgets('voltar ao app avisa o módulo', (tester) async {
+    await open(tester);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+      await tester.pump();
+    }
+    expect(resumes, 1);
+  });
+
+  testWidgets('um texto que leva a senha de uma rede é coberto', (
+    tester,
+  ) async {
+    final cover = find.byKey(PrivacyCover.coverKey);
+    Future<void> expectCovered(String where) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(cover, findsOneWidget, reason: where);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(cover, findsNothing);
+    }
+
+    const secret = 'WIFI:S:Padaria;P:senha da padaria;;';
+    for (final (type, label) in [('text', 'Mensagem'), ('link', 'Endereço')]) {
+      await tester.pumpWidget(const SizedBox());
+      await open(tester);
+      await go(tester, '/qr?tipo=$type');
+      // Mesmo recusado como endereço, o que está escrito conta.
+      await enter(tester, label, secret);
+      await tester.pumpAndSettle();
+      await expectCovered('criação: $type');
+    }
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    await go(tester, '/qr?tipo=text');
+    await enter(tester, 'Mensagem', secret);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Código'));
+    await tester.pumpAndSettle();
+    await expectCovered('aparência');
+    router(tester).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exportar'));
+    await tester.pumpAndSettle();
+    await expectCovered('exportação');
   });
 
   test('a limpeza da abertura é a recebida de app/', () async {

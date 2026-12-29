@@ -24,6 +24,7 @@ final class QrFileExporter implements QrExporter, ExportedFiles {
   QrFileExporter({
     required this._directory,
     this.sharedFileGrace = const Duration(minutes: 10),
+    this._now = DateTime.now,
   });
 
   /// Quanto um arquivo entregue a outro app ainda fica no aparelho.
@@ -48,6 +49,10 @@ final class QrFileExporter implements QrExporter, ExportedFiles {
   static const _noSpaceLeft = 28;
 
   final Future<Directory> Function() _directory;
+  final DateTime Function() _now;
+
+  /// Os arquivos entregues e até quando ficam.
+  final _expiring = <ExportedFile, DateTime>{};
   final _random = Random.secure();
 
   /// A limpeza em andamento, para ela não apagar um arquivo recém-criado.
@@ -143,8 +148,27 @@ final class QrFileExporter implements QrExporter, ExportedFiles {
   }
 
   @override
-  void discardLater(ExportedFile file) =>
-      Timer(sharedFileGrace, () => unawaited(discard(file)));
+  void discardLater(ExportedFile file) {
+    _expiring[file] = _now().add(sharedFileGrace);
+    Timer(sharedFileGrace, () => unawaited(_discardExpiring(file)));
+  }
+
+  /// Apaga o que já venceu. Para quando o app volta à frente: com ele
+  /// suspenso, o prazo de [discardLater] não corre.
+  Future<void> deleteExpiredFiles() async {
+    final now = _now();
+    for (final file in [
+      for (final MapEntry(:key, :value) in _expiring.entries)
+        if (!value.isAfter(now)) key,
+    ]) {
+      await _discardExpiring(file);
+    }
+  }
+
+  Future<void> _discardExpiring(ExportedFile file) {
+    _expiring.remove(file);
+    return discard(file);
+  }
 
   // Estático para o isolate receber só os dados, sem levar o exportador junto.
   static Future<Uint8List> _render(
