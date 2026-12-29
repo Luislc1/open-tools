@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../core/failure.dart';
 import '../../../core/result.dart';
 import 'qr_content.dart';
@@ -7,7 +9,7 @@ import 'visible_text.dart';
 export 'qr_content.dart';
 export 'qr_style.dart';
 
-/// O texto começa com `WIFI:` e pode conter uma senha: não é guardado.
+/// O conteúdo pode trazer a senha de uma rede Wi-Fi: não é guardado.
 final class TextNotStorable extends Failure {
   const TextNotStorable();
 }
@@ -18,19 +20,62 @@ sealed class HistoryContent {
   const HistoryContent();
 
   /// `null` quando o conteúdo não se guarda: um texto livre que começa com
-  /// `WIFI:`.
+  /// `WIFI:`, ou um texto, link ou contato que traga uma rede com senha.
   static HistoryContent? from(QrContent content) => switch (content) {
-    LinkContent() => HistoryLink(content),
+    LinkContent() =>
+      _carriesWifiPassword(content.address) ? null : HistoryLink._(content),
     TextContent() => HistoryText._of(content),
-    ContactContent() => HistoryContact(content),
+    ContactContent() =>
+      _carriesWifiPassword(
+            [content.name, content.phone, content.email].join('\n'),
+          )
+          ? null
+          : HistoryContact._(content),
     WifiContent(:final ssid, :final security) => HistoryWifi._(ssid, security),
   };
 
   String get title;
 }
 
+// Reconhece a rede no formato `WIFI:`, em qualquer posição, quando há um campo
+// `P:` depois. Limite: uma senha escrita em texto livre, como `senha: 1234`,
+// não tem formato e nenhum filtro a reconhece; ela é guardada como digitada.
+final _wifiMark = RegExp(r'wifi\s*:', caseSensitive: false);
+final _passwordField = RegExp(
+  r'(?:^|[^\p{L}\p{N}])p\s*:',
+  caseSensitive: false,
+  unicode: true,
+);
+// Invisíveis no meio das letras. Tabulação e quebra de linha separam campos.
+final _invisible = RegExp(
+  r'(?![\t\n\r])[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]',
+  unicode: true,
+);
+final _fullWidth = RegExp(r'[\uFF01-\uFF5E]');
+final _percentBytes = RegExp('(?:%[0-9a-fA-F]{2})+');
+
+bool _carriesWifiPassword(String text) {
+  final plain = text
+      // Um link pode levar os dois pontos como `%3A`.
+      .replaceAllMapped(
+        _percentBytes,
+        (match) => utf8.decode([
+          for (var i = 1; i < match[0]!.length; i += 3)
+            int.parse(match[0]!.substring(i, i + 2), radix: 16),
+        ], allowMalformed: true),
+      )
+      .replaceAll(_invisible, '')
+      // Letras e sinais de largura total viram os comuns.
+      .replaceAllMapped(
+        _fullWidth,
+        (match) => String.fromCharCode(match[0]!.codeUnitAt(0) - 0xFEE0),
+      );
+  final mark = _wifiMark.firstMatch(plain);
+  return mark != null && _passwordField.hasMatch(plain.substring(mark.end));
+}
+
 final class HistoryLink extends HistoryContent {
-  const HistoryLink(this.content);
+  const HistoryLink._(this.content);
 
   final LinkContent content;
 
@@ -46,7 +91,8 @@ final class HistoryText extends HistoryContent {
   static final _wifi = RegExp('^WIFI:', caseSensitive: false);
 
   static HistoryText? _of(TextContent content) =>
-      _wifi.hasMatch(trimUnseenStart(content.text))
+      _wifi.hasMatch(trimUnseenStart(content.text)) ||
+          _carriesWifiPassword(content.text)
       ? null
       : HistoryText._(content);
 
@@ -66,7 +112,7 @@ final class HistoryText extends HistoryContent {
 }
 
 final class HistoryContact extends HistoryContent {
-  const HistoryContact(this.content);
+  const HistoryContact._(this.content);
 
   final ContactContent content;
 
