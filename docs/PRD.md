@@ -1,7 +1,9 @@
 # PRD - Open Tool
 
 Status: aprovado em 2026-12-28
-Versão 1.4 · 28/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+Versão 1.5 · 29/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+
+Mudança da 1.5, aprovada pelo Luis: a placa do QR Code no início traz atalhos para Wi-Fi, Link, Texto e Contato.
 
 Mudança da 1.4, decidida pelo Luis: histórico e Perfil ficam fora do backup do iPhone.
 
@@ -49,7 +51,7 @@ Não há contas nem perfis de acesso. Todos usam as mesmas funções.
 | RF-07 | Exportar em PNG | Obrigatório | Dado um código pronto, quando o usuário exporta, então recebe um PNG nítido no tamanho escolhido. |
 | RF-08 | Exportar em SVG | Obrigatório | Dado um código pronto, quando o usuário exporta, então recebe um SVG que abre em outro programa e é legível. |
 | RF-09 | Salvar e compartilhar | Obrigatório | Dado um arquivo exportado, quando o usuário toca em compartilhar, então a folha do iOS abre. Cancelar não gera erro. |
-| RF-10 | Tela inicial como menu de ferramentas | Obrigatório | Dado o app aberto, quando uma ferramenta está pronta, então ela tem destaque e abre com um toque. As planejadas aparecem em cinza, com "Em breve", e não abrem. O QR Code abre direto na criação. |
+| RF-10 | Tela inicial como menu de ferramentas | Obrigatório | Dado o app aberto, quando uma ferramenta está pronta, então ela tem destaque e abre com um toque. As planejadas aparecem em cinza, com "Em breve", e não abrem. O QR Code tem quatro atalhos, Wi-Fi, Link, Texto e Contato, e cada um abre direto na criação daquele tipo. |
 | RF-11 | Tema claro e escuro | Obrigatório | Dado o tema do sistema, quando ele muda, então o app acompanha. O usuário também pode fixar um tema. |
 | RF-12 | Tela Sobre | Obrigatório | Dado o app aberto, quando o usuário entra em Sobre, então vê versão, licença, licenças de terceiros e política de privacidade. |
 | RF-13 | Histórico local | Desejável | Dado um código exportado, quando o usuário abre o histórico, então pode reabrir, apagar um item, apagar tudo ou desativar o histórico. Senha de Wi-Fi não é guardada. |
