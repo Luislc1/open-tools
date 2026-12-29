@@ -5,10 +5,12 @@ const quietZoneModules = 4;
 
 /// Onde fica o logo, em módulos da matriz (sem a margem).
 ///
-/// A área lisa é um quadrado de módulos inteiros, centralizado, que ocupa no
-/// máximo a fração pedida da largura do código. A imagem fica dentro dela, com
-/// um módulo de respiro em cada lado. Em um código de 37 módulos e fração de
-/// 25%, são 9 de área e 7 de imagem, como no desenho.
+/// A área lisa é um quadrado de módulos inteiros, centralizado, com a maior
+/// largura que não passa da fração pedida do código. A exceção são frações muito
+/// pequenas: a área tem pelo menos 3 módulos (4 em matriz de lado par), mesmo
+/// que isso passe da fração. A imagem fica dentro dela, com um módulo de
+/// respiro em cada lado. Em um código de 37 módulos e fração de 25%, são 9 de
+/// área e 7 de imagem, como no desenho.
 final class LogoArea {
   factory LogoArea(int matrixSize, double widthFraction) {
     var side = (matrixSize * widthFraction).floor();

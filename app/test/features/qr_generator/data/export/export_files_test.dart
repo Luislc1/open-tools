@@ -67,17 +67,41 @@ void main() {
       row: (y) => Uint8List(width * 3),
     );
     final valid = png(4, 4);
+    final gif = Uint8List.fromList([
+      ...'GIF89a'.codeUnits,
+      1, 0, 1, 0, 0x80, 0, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, //
+      0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, //
+      2, 2, 0x44, 0x01, 0, 0x3B,
+    ]);
+    // Um bloco `acTL` entre o `IHDR`, que termina no byte 33, e o `IDAT`.
+    final animated = Uint8List.fromList([
+      ...valid.take(33),
+      0, 0, 0, 8, ...'acTL'.codeUnits, //
+      0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+      ...valid.skip(33),
+    ]);
+    // Só o cabeçalho diz 8000 x 7000, que é o que se lê antes de decodificar.
+    final hugeJpeg = jpegWithExif('x');
+    final frame = [
+      for (var i = 0; i < hugeJpeg.length - 1; i++)
+        if (hugeJpeg[i] == 0xFF && hugeJpeg[i + 1] == 0xC0) i,
+    ].single;
+    ByteData.sublistView(hugeJpeg)
+      ..setUint16(frame + 5, 7000)
+      ..setUint16(frame + 7, 8000);
 
     for (final (name, bytes) in [
       ('não é imagem', Uint8List.fromList([1, 2, 3])),
-      ('GIF', Uint8List.fromList('GIF89a\x01\x00\x01\x00'.codeUnits)),
+      ('GIF válido dito PNG', gif),
+      ('PNG animado', animated),
       ('PNG cortado', Uint8List.sublistView(valid, 0, 20)),
       (
         'bytes demais',
         Uint8List(20 * 1024 * 1024 + 1)..setRange(0, valid.length, valid),
       ),
       ('lado grande demais', png(12001, 1)),
-      ('pixels demais', png(12000, 4200)),
+      ('PNG acima de 16 MP', png(4001, 4000)),
+      ('JPEG acima de 50 MP', hugeJpeg),
     ]) {
       for (final format in QrExportFormat.values) {
         test('$name (${format.name})', () async {
@@ -91,6 +115,19 @@ void main() {
         });
       }
     }
+  });
+
+  test('PNG de 16 MP, o limite, é aceito', () async {
+    final logo = LogoImage(
+      bytes: writePng(
+        width: 4000,
+        height: 4000,
+        row: (y) => Uint8List(4000 * 3),
+      ),
+      format: LogoFormat.png,
+    );
+
+    ok(await export(logo: logo));
   });
 
   group('falha ao gravar', () {
@@ -130,11 +167,56 @@ void main() {
       ok(await export(format: QrExportFormat.svg));
       File('${directory.path}/qrcode-0011223344556677.png.part')
           .writeAsStringSync('metade');
-      File('${directory.path}/outro.txt').writeAsStringSync('fica');
+      ok(await exporter.deleteExportedFiles());
+
+      expect(names(), isEmpty);
+    });
+
+    test('não toca em arquivos que ele não cria', () async {
+      const others = [
+        'outro.txt',
+        'qrcode-da-loja.png',
+        'qrcode-0011223344556677.jpg',
+        'qrcode-00112233445566.png',
+        'qrcode-0011223344556677.png.bak',
+        'meu-qrcode-0011223344556677.png',
+      ];
+      directory.createSync();
+      for (final name in others) {
+        File('${directory.path}/$name').writeAsStringSync('fica');
+      }
 
       ok(await exporter.deleteExportedFiles());
 
-      expect(names(), ['outro.txt']);
+      expect(names(), unorderedEquals(others));
+    });
+
+    test('uma falha não impede de apagar os demais', () async {
+      directory.createSync();
+      File file(String id) =>
+          File('${directory.path}/qrcode-$id.png')..writeAsStringSync('x');
+      final first = file('0000000000000001');
+      final stuck = file('0000000000000002');
+      final last = file('0000000000000003');
+      final gone = File('${directory.path}/qrcode-0000000000000004.png');
+      final broken = QrFileExporter(
+        directory: () async =>
+            _ListedDirectory([first, gone, _BrokenFile(stuck.path, 13), last]),
+      );
+
+      expect(err(await broken.deleteExportedFiles()), isA<ExportWriteFailed>());
+
+      expect(names(), ['qrcode-0000000000000002.png']);
+    });
+
+    test('arquivo que já não existe não é falha', () async {
+      final exporter = QrFileExporter(
+        directory: () async => _ListedDirectory([
+          File('${root.path}/qrcode-0000000000000004.png'),
+        ]),
+      );
+
+      ok(await exporter.deleteExportedFiles());
     });
 
     test('sem a pasta, não há o que apagar', () async {
@@ -151,6 +233,25 @@ void main() {
       expect(err(await broken.deleteExportedFiles()), isA<ExportWriteFailed>());
     });
   });
+}
+
+/// Pasta que lista exatamente [entries], na ordem dada.
+class _ListedDirectory implements Directory {
+  _ListedDirectory(this.entries);
+
+  final List<FileSystemEntity> entries;
+
+  @override
+  Future<bool> exists() async => true;
+
+  @override
+  Stream<FileSystemEntity> list({
+    bool recursive = false,
+    bool followLinks = true,
+  }) => Stream.fromIterable(entries);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Arquivo que grava só a metade e falha, ou falha ao ser renomeado.
@@ -183,8 +284,11 @@ class _BrokenFile implements File {
   Future<File> rename(String newPath) async => throw _error;
 
   @override
-  Future<FileSystemEntity> delete({bool recursive = false}) =>
-      Zone.root.run(() => _real.delete());
+  Future<FileSystemEntity> delete({bool recursive = false}) async {
+    // Fora da gravação, este é o arquivo que o sistema não deixa apagar.
+    if (errno == 13) throw _error;
+    return Zone.root.run(() => _real.delete());
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

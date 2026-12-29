@@ -31,6 +31,11 @@ final class QrFileExporter implements QrExporter {
 
   static const _prefix = 'qrcode-';
 
+  /// Os nomes que [_write] cria, com ou sem o `.part` do arquivo provisório.
+  static final _ownName = RegExp(
+    '^$_prefix[0-9a-f]{16}\\.(png|svg)(\\.part)?\$',
+  );
+
   /// "Sem espaço no dispositivo", no iOS, no macOS e no Linux.
   static const _noSpaceLeft = 28;
 
@@ -83,19 +88,30 @@ final class QrFileExporter implements QrExporter {
 
   /// Apaga os arquivos que esta classe criou, inclusive os que ficaram pela
   /// metade se o app foi encerrado no meio. Não chame durante uma exportação.
+  ///
+  /// Uma falha em um arquivo não impede de apagar os demais; o retorno é `Err`
+  /// se algum ficou.
   Future<Result<void>> deleteExportedFiles() async {
+    var left = false;
     try {
       final directory = await _directory();
       if (!await directory.exists()) return const Ok(null);
       await for (final entry in directory.list(followLinks: false)) {
-        if (entry is File && entry.uri.pathSegments.last.startsWith(_prefix)) {
+        if (entry is! File || !_ownName.hasMatch(entry.path.split('/').last)) {
+          continue;
+        }
+        try {
           await entry.delete();
+        } on PathNotFoundException {
+          // Já não existe, que é o que se queria.
+        } on FileSystemException {
+          left = true;
         }
       }
-      return const Ok(null);
     } on Exception {
       return const Err(ExportWriteFailed());
     }
+    return left ? const Err(ExportWriteFailed()) : const Ok(null);
   }
 
   // Estático para o isolate receber só os dados, sem levar o exportador junto.

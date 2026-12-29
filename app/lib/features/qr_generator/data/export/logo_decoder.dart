@@ -5,17 +5,23 @@ import 'dart:ui' as ui;
 import '../../domain/qr_style.dart';
 import 'raster_image.dart';
 
-/// Limites conferidos antes de decodificar o logo. Cabem as fotos de 48 MP.
+/// Limites conferidos antes de decodificar o logo.
 const maxLogoBytes = 20 * 1024 * 1024;
-const maxLogoPixels = 50 * 1000 * 1000;
 const maxLogoSide = 12000;
+
+/// Cabem as fotos de 48 MP, porque o JPEG é decodificado já reduzido.
+const maxJpegPixels = 50 * 1000 * 1000;
+
+/// Menor que o do JPEG: o PNG é aberto no tamanho original, mesmo quando se
+/// pede menor, e cada milhão de pixels ocupa 4 MB.
+const maxPngPixels = 16 * 1000 * 1000;
 
 /// Decodifica o logo para caber em um quadrado de [box] pixels, na proporção
 /// original. Sem [enlarge], uma imagem menor fica do tamanho que tem.
 ///
 /// Só os pixels saem daqui: EXIF, GPS e os demais metadados ficam para trás.
-/// Devolve `null` se a imagem não for PNG ou JPEG, passar dos limites ou não
-/// abrir.
+/// Devolve `null` se a imagem não for PNG ou JPEG, for um PNG animado, passar
+/// dos limites ou não abrir.
 ///
 /// Usa `dart:ui`, que só funciona no isolate principal; a decodificação em si
 /// roda nas threads do motor do Flutter, sem travar a interface.
@@ -25,7 +31,12 @@ Future<RasterImage?> decodeLogo(
   required bool enlarge,
 }) async {
   final bytes = logo.bytes;
-  if (bytes.length > maxLogoBytes || !_isPngOrJpeg(bytes)) return null;
+  final isPng = _startsWith(bytes, _pngSignature);
+  if (bytes.length > maxLogoBytes ||
+      !(isPng || _startsWith(bytes, _jpegSignature)) ||
+      (isPng && _isAnimated(bytes))) {
+    return null;
+  }
 
   ui.ImmutableBuffer? buffer;
   ui.ImageDescriptor? descriptor;
@@ -42,7 +53,7 @@ Future<RasterImage?> decodeLogo(
         height <= 0 ||
         width > maxLogoSide ||
         height > maxLogoSide ||
-        width * height > maxLogoPixels) {
+        width * height > (isPng ? maxPngPixels : maxJpegPixels)) {
       return null;
     }
 
@@ -96,11 +107,22 @@ Future<ui.Image> _resize(ui.Image image, int width, int height) async {
   }
 }
 
-bool _isPngOrJpeg(Uint8List bytes) {
-  bool startsWith(List<int> signature) =>
-      bytes.length > signature.length &&
-      Iterable<int>.generate(signature.length)
-          .every((i) => bytes[i] == signature[i]);
-  return startsWith(const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) ||
-      startsWith(const [0xFF, 0xD8, 0xFF]);
+const _pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+const _jpegSignature = [0xFF, 0xD8, 0xFF];
+
+bool _startsWith(Uint8List bytes, List<int> signature) =>
+    bytes.length > signature.length &&
+    Iterable<int>.generate(signature.length)
+        .every((i) => bytes[i] == signature[i]);
+
+/// APNG: tem o bloco `acTL` antes dos dados da imagem.
+bool _isAnimated(Uint8List png) {
+  final data = ByteData.sublistView(png);
+  // Cada bloco é tamanho (4 bytes), nome (4), dados e CRC (4).
+  for (var at = 8; at + 8 <= png.length; at += 12 + data.getUint32(at)) {
+    final name = String.fromCharCodes(png, at + 4, at + 8);
+    if (name == 'acTL') return true;
+    if (name == 'IDAT') break;
+  }
+  return false;
 }
