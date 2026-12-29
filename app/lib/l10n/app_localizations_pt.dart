@@ -771,4 +771,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get exportKindWifiOpen => 'Wi-Fi, sem senha';
+
+  @override
+  String favoriteTool(String name) {
+    return 'Favoritar $name';
+  }
+
+  @override
+  String unfavoriteTool(String name) {
+    return 'Tirar $name dos favoritos';
+  }
+
+  @override
+  String favoriteAdded(String name) {
+    return '$name nos favoritos, no topo do menu';
+  }
+
+  @override
+  String favoriteRemoved(String name) {
+    return '$name fora dos favoritos';
+  }
+
+  @override
+  String get favoritesNotSaved =>
+      'Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir.';
 }

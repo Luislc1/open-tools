@@ -1396,6 +1396,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Wi-Fi, sem senha'**
   String get exportKindWifiOpen;
+
+  /// No description provided for @favoriteTool.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favoritar {name}'**
+  String favoriteTool(String name);
+
+  /// No description provided for @unfavoriteTool.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name} dos favoritos'**
+  String unfavoriteTool(String name);
+
+  /// No description provided for @favoriteAdded.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} nos favoritos, no topo do menu'**
+  String favoriteAdded(String name);
+
+  /// No description provided for @favoriteRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} fora dos favoritos'**
+  String favoriteRemoved(String name);
+
+  /// No description provided for @favoritesNotSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir.'**
+  String get favoritesNotSaved;
 }
 
 class _AppLocalizationsDelegate

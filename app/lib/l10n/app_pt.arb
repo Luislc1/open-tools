@@ -370,5 +370,38 @@
       }
     }
   },
-  "exportKindWifiOpen": "Wi-Fi, sem senha"
+  "exportKindWifiOpen": "Wi-Fi, sem senha",
+  "favoriteTool": "Favoritar {name}",
+  "@favoriteTool": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unfavoriteTool": "Tirar {name} dos favoritos",
+  "@unfavoriteTool": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteAdded": "{name} nos favoritos, no topo do menu",
+  "@favoriteAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemoved": "{name} fora dos favoritos",
+  "@favoriteRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoritesNotSaved": "Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir."
 }

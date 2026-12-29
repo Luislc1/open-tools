@@ -148,9 +148,7 @@ void main() {
     expect(opacity(), 1);
   });
 
-  testWidgets('a segunda ferramenta pronta é uma placa de contorno', (
-    tester,
-  ) async {
+  testWidgets('cada ferramenta pronta tem a sua placa', (tester) async {
     useScreen(tester);
     await pumpApp(
       tester,
@@ -160,8 +158,7 @@ void main() {
       ],
     );
 
-    expect(find.byType(Plate), findsOneWidget);
-    expect(find.text('PDF'), findsOneWidget);
+    expect(find.byType(Plate), findsNWidgets(2));
     await tester.tap(find.text('PDF'));
     await tester.pumpAndSettle();
     expect(find.text('Tela de pdf'), findsOneWidget);
