@@ -28,7 +28,7 @@ void main() {
     final composition = composeApp(
       databaseFactory: databaseFactoryFfi,
       privateFolder: FakePrivateFolder(Ok(directory.path)),
-      registry: (database) {
+      registry: (database, _) {
         opened = database.open();
         return const [
           FakeToolModule(
@@ -52,7 +52,7 @@ void main() {
     final composition = composeApp(
       databaseFactory: databaseFactoryFfi,
       privateFolder: FakePrivateFolder(Ok(directory.path)),
-      registry: (_) => const [
+      registry: (_, _) => const [
         FakeToolModule(
           migrations: [
             Migration(1, ['CREATE TABLE fake_item (id INTEGER)']),
@@ -76,7 +76,7 @@ void main() {
     final composition = composeApp(
       databaseFactory: databaseFactoryFfi,
       privateFolder: folder,
-      registry: (_) => const [],
+      registry: (_, _) => const [],
     );
     addTearDown(composition.database.close);
 
@@ -99,7 +99,7 @@ void main() {
     final composition = composeApp(
       databaseFactory: databaseFactoryFfi,
       privateFolder: FakePrivateFolder(Ok(directory.path)),
-      registry: (_) => const [],
+      registry: (_, _) => const [],
     );
     addTearDown(composition.database.close);
     const ana = Profile(name: 'Ana Lima', phone: '190');

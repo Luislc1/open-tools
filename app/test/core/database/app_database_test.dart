@@ -44,6 +44,18 @@ void main() {
       '${row['owner']}${row['version']}',
   ];
 
+  test('na abertura, apaga com zeros e não usa disco temporário', () async {
+    final before = build([first]);
+    for (var opening = 0; opening < 2; opening++) {
+      final database = await open(before);
+      final secure = await database.rawQuery('PRAGMA secure_delete');
+      final temp = await database.rawQuery('PRAGMA temp_store');
+      expect(secure.single.values.single, 1);
+      expect(temp.single.values.single, 2, reason: 'MEMORY');
+      await before.close();
+    }
+  });
+
   test('aplica em ordem e não repete ao reabrir', () async {
     final before = build([first]);
     final database = await open(before);

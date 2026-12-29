@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/features/qr_generator/data/encoding/qr_package_encoder.dart';
 import 'package:app/features/qr_generator/domain/history_entry.dart';
 import 'package:app/features/qr_generator/domain/qr_encoder.dart';
 import 'package:app/features/qr_generator/presentation/form/qr_form_values.dart';
@@ -671,4 +672,32 @@ void main() {
         ),
     );
   });
+
+  // Teclados de 375 x 812 e de 320 x 568.
+  for (final (size, keyboard) in [
+    (const Size(375, 812), 336.0),
+    (const Size(320, 568), 216.0),
+  ]) {
+    testWidgets('fonte 200% e teclado aberto: o motivo do erro fica à vista '
+        '(${size.width.toInt()} x ${size.height.toInt()})', (tester) async {
+      useScreen(tester, size: size, textScale: 2);
+      await pumpForm(tester, const QrPackageEncoder());
+      await selectTab(tester, 'Link');
+      await tester.showKeyboard(find.byType(TextField));
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'padaria do joao.com.br');
+      await tester.pumpAndSettle();
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      final visible = tester.getRect(find.byType(SingleChildScrollView));
+      final reason = tester.getRect(find.textContaining('tem um espaço'));
+      expect(reason.top, greaterThanOrEqualTo(visible.top));
+      expect(reason.bottom, lessThanOrEqualTo(visible.bottom));
+      // O botão rola junto, e não toma o lugar do erro.
+      expect(visible.bottom, size.height - keyboard);
+    });
+  }
 }

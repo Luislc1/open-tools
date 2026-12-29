@@ -1,5 +1,7 @@
 import 'package:app/app/navigation/glass_bar.dart';
+import 'package:app/app/navigation/plate_route.dart';
 import 'package:app/core/module/tool_module.dart';
+import 'package:app/shared/theme/tokens.dart';
 import 'package:app/shared/widgets/line_icon.dart';
 import 'package:app/shared/widgets/primary_button.dart';
 import 'package:app/shared/widgets/tool_header.dart';
@@ -138,6 +140,71 @@ void main() {
     expect(find.byType(_Page), findsNothing);
     expect(_flip, findsNothing);
   }, variant: ios);
+
+  testWidgets('voltar no meio da virada desfaz de onde está, sem salto', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await tapShortcut(tester);
+    await tester.pump(const Duration(milliseconds: 450));
+    double left() => tester.getTopLeft(find.byType(_Page)).dx;
+    expect(left(), 0);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 8));
+
+    expect(left(), 0);
+    expect(_flip, findsOneWidget, reason: 'a placa desvira');
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(left(), 0);
+    expect(_flip, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(_Page), findsNothing);
+    expect(find.text('Open Tool'), findsOneWidget);
+  }, variant: ios);
+
+  testWidgets('o leitor de tela alcança a página ainda transparente', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await openApp(tester);
+    await tapShortcut(tester);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.semantics.byLabel('toques 0'), findsOne);
+    await tester.pumpAndSettle();
+    semantics.dispose();
+  }, variant: ios);
+
+  testWidgets('depois de chegar, a duração volta a ser a do iOS', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await tapShortcut(tester);
+    final route = ModalRoute.of(tester.element(find.byType(_Page)))!;
+    expect(route.transitionDuration, AppMotion.flip + AppMotion.flipContent);
+
+    await tester.pumpAndSettle();
+
+    expect(route.transitionDuration, const Duration(milliseconds: 500));
+  }, variant: ios);
+
+  test('a entrada da placa mantém redirect e onExit da rota', () {
+    String? redirect(BuildContext context, GoRouterState state) => null;
+    bool onExit(BuildContext context, GoRouterState state) => true;
+    final route = GoRoute(
+      path: '/qr',
+      redirect: redirect,
+      onExit: onExit,
+      builder: (context, state) => const _Page(),
+    );
+
+    final wrapped = withPlateEntry(route) as GoRoute;
+
+    expect(wrapped.redirect, same(redirect));
+    expect(wrapped.onExit, same(onExit));
+  });
 
   testWidgets('com Reduzir Movimento, só 120 ms de transparência', (
     tester,

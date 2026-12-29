@@ -122,4 +122,11 @@ abstract class ToolModule {
   /// A seção do histórico no Perfil, se o módulo guardar um. É parte de uma
   /// lista que rola: não é uma tela.
   WidgetBuilder? get historySectionBuilder => null;
+
+  /// Apaga o que uma execução anterior deixou para trás. O app chama ao abrir,
+  /// sem esperar por isto.
+  Future<void> cleanUpAtStartup() async {}
+
+  /// O app voltou à frente. Para o que venceu enquanto ele estava suspenso.
+  Future<void> onResume() async {}
 }

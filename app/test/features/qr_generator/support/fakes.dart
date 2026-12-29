@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:app/core/result.dart';
+import 'package:app/features/qr_generator/domain/exported_files.dart';
 import 'package:app/features/qr_generator/domain/file_sharer.dart';
 import 'package:app/features/qr_generator/domain/history_repository.dart';
 import 'package:app/features/qr_generator/domain/logo_picker.dart';
@@ -72,6 +73,7 @@ class FakeQrReadabilityChecker implements QrReadabilityChecker {
   bool readable = true;
   QrReadabilityFailure? failure;
   Completer<void>? gate;
+  Object? thrown;
   final expectedTexts = <String>[];
 
   @override
@@ -81,6 +83,7 @@ class FakeQrReadabilityChecker implements QrReadabilityChecker {
   }) async {
     expectedTexts.add(expectedText);
     await gate?.future;
+    if (thrown case final thrown?) throw thrown;
     final failure = this.failure;
     return failure != null ? Err(failure) : Ok(readable);
   }
@@ -104,7 +107,23 @@ class FakeLogoPicker implements LogoPicker {
   }
 }
 
+class FakeExportedFiles implements ExportedFiles {
+  /// Apagados na hora.
+  final discarded = <String>[];
+
+  /// Entregues a outro app, a apagar depois.
+  final later = <String>[];
+
+  @override
+  Future<void> discard(ExportedFile file) async => discarded.add(file.path);
+
+  @override
+  void discardLater(ExportedFile file) => later.add(file.path);
+}
+
 class FakeFileSharer implements FileSharer {
+  /// Lançado no lugar da resposta.
+  Object? thrown;
   ShareOutcome outcome = ShareOutcome.completed;
   FileShareFailure? failure;
   Completer<void>? gate;
@@ -114,6 +133,7 @@ class FakeFileSharer implements FileSharer {
   Future<Result<ShareOutcome>> share(ExportedFile file) async {
     shared.add(file);
     await gate?.future;
+    if (thrown case final thrown?) throw thrown;
     final failure = this.failure;
     return failure != null ? Err(failure) : Ok(outcome);
   }

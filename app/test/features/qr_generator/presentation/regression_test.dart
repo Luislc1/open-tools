@@ -337,6 +337,7 @@ void main() {
     await tester.pump();
     expect(obscured(), isTrue);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
 
     await reveal();
     await enter(tester, 'Senha', '');

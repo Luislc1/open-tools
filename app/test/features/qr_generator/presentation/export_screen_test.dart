@@ -9,7 +9,9 @@ import 'package:app/features/qr_generator/domain/qr_style.dart';
 import 'package:app/features/qr_generator/presentation/export/export_screen.dart';
 import 'package:app/features/qr_generator/presentation/form/qr_form_view_model.dart';
 import 'package:app/l10n/app_localizations.dart';
+import 'package:app/features/qr_generator/presentation/preview/qr_preview.dart';
 import 'package:app/shared/widgets/primary_button.dart';
+import 'package:app/shared/widgets/tool_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,7 +56,7 @@ void main() {
           checker: checker,
           appearance: FakeQrAppearanceCheck(),
           sharer: sharer,
-          discard: (_) async {},
+          files: FakeExportedFiles(),
         ),
       ),
     );
@@ -121,6 +123,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('pode não ser lido'), findsOneWidget);
     expect(sharer.shared, isEmpty);
+    // O código fica sob o cabeçalho porque a tela rolou até o aviso: voltando
+    // a rolagem, ele aparece inteiro.
+    final header = tester.getBottomLeft(find.byType(ToolHeader)).dy;
+    final preview = find.byType(QrPreview);
+    expect(tester.getTopLeft(preview).dy, lessThan(header));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(preview).dy, greaterThanOrEqualTo(header));
     sharer.outcome = ShareOutcome.cancelled;
     await tap(tester, 'Exportar mesmo assim');
     await tester.pumpAndSettle();
@@ -247,7 +257,7 @@ void main() {
                 checker: checker,
                 appearance: FakeQrAppearanceCheck(),
                 sharer: sharer,
-                discard: (_) async {},
+                files: FakeExportedFiles(),
               ),
             ),
           ),

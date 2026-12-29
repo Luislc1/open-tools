@@ -32,6 +32,14 @@ class AppComposition {
   final ToolCatalog catalog;
   final ProfileRepository profileRepository;
   final ThemeController theme;
+
+  /// Apaga o que uma execução anterior deixou nos temporários.
+  Future<void> cleanUp() =>
+      Future.wait([for (final m in catalog.modules) m.cleanUpAtStartup()]);
+
+  /// Avisa os módulos de que o app voltou à frente.
+  Future<void> resume() =>
+      Future.wait([for (final m in catalog.modules) m.onResume()]);
 }
 
 AppComposition composeApp({
@@ -55,7 +63,7 @@ AppComposition composeApp({
         MigrationSet(module.id, module.migrations),
     ],
   );
-  catalog = ToolCatalog(registry(database));
+  catalog = ToolCatalog(registry(database, folder));
   return AppComposition(
     database: database,
     privateFolder: folder,

@@ -80,10 +80,8 @@ class _PlateRoute extends PageRoute<Object?>
 
   bool _arrived = false;
 
-  bool get _entering =>
-      _entry != null &&
-      !_arrived &&
-      controller?.status != AnimationStatus.reverse;
+  /// Vale também para voltar antes de chegar: a virada se desfaz de onde está.
+  bool get _entering => _entry != null && !_arrived;
 
   @override
   Widget buildContent(BuildContext context) => _page.child;

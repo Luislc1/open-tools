@@ -16,7 +16,7 @@ void main() {
   late FakeQrReadabilityChecker checker;
   late FakeQrAppearanceCheck appearance;
   late FakeFileSharer sharer;
-  late List<String> discarded;
+  late FakeExportedFiles files;
   late int exported;
   late bool saved;
 
@@ -25,7 +25,7 @@ void main() {
     checker = FakeQrReadabilityChecker();
     appearance = FakeQrAppearanceCheck();
     sharer = FakeFileSharer();
-    discarded = [];
+    files = FakeExportedFiles();
     exported = 0;
     saved = true;
   });
@@ -36,7 +36,7 @@ void main() {
     checker: checker,
     appearance: appearance,
     sharer: sharer,
-    discard: (file) async => discarded.add(file.path),
+    files: files,
     onExported: () async {
       exported++;
       return saved;
@@ -50,7 +50,9 @@ void main() {
     await model.export();
     expect(checker.expectedTexts.single, wifi().payload);
     expect(sharer.shared.single.path, '/temporario/qr.png');
-    expect(discarded, ['/temporario/qr.png']);
+    // Entregue a outro app: fica para depois.
+    expect(files.later, ['/temporario/qr.png']);
+    expect(files.discarded, isEmpty);
     expect(model.state, isA<ExportDone>());
     expect(exported, 1);
     await tester.pump(const Duration(milliseconds: 1499));
@@ -87,10 +89,11 @@ void main() {
     final run = model.export();
     await pumpEventQueue();
     expect(model.state, isA<ExportSharing>());
-    expect(discarded, isEmpty);
+    expect(files.discarded, isEmpty);
+    expect(files.later, isEmpty);
     sharer.gate!.complete();
     await run;
-    expect(discarded, hasLength(1));
+    expect(files.later, hasLength(1));
   });
 
   test('cancelar não é erro e não vai para o histórico', () async {
@@ -99,7 +102,7 @@ void main() {
     await model.export();
     expect(model.state, isA<ExportIdle>());
     expect(exported, 0);
-    expect(discarded, hasLength(1));
+    expect(files.discarded, hasLength(1));
   });
 
   test('ilegível só segue com escolha explícita', () async {
@@ -112,7 +115,7 @@ void main() {
     expect(sharer.shared, isEmpty);
     await model.exportAnyway();
     expect(sharer.shared, hasLength(1));
-    expect(discarded, hasLength(1));
+    expect(files.later, hasLength(1));
     model.dispose();
   });
 
@@ -122,10 +125,10 @@ void main() {
     await model.export();
     model.selectWidth(512);
     expect(model.state, isA<ExportIdle>());
-    expect(discarded, hasLength(1));
+    expect(files.discarded, hasLength(1));
     await model.export();
     model.dispose();
-    expect(discarded, hasLength(2));
+    expect(files.discarded, hasLength(2));
   });
 
   test('sem conferência, avisa e permite', () async {
@@ -137,15 +140,41 @@ void main() {
     model.dispose();
   });
 
-  test('SVG é conferido pela aparência', () async {
-    appearance.readable = false;
-    final model = build()..selectFormat(QrExportFormat.svg);
-    await model.export();
-    expect(appearance.requests.single.expectedText, wifi().payload);
-    expect(checker.expectedTexts, isEmpty);
-    expect(model.state, isA<ExportUnreadable>());
-    model.dispose();
-  });
+  test(
+    'SVG é conferido por um PNG da mesma matriz e do mesmo estilo',
+    () async {
+      appearance.readable = false;
+      final model = build()..selectFormat(QrExportFormat.svg);
+      await model.export();
+      final checked = appearance.requests.single;
+      final written = exporter.requests.single;
+      expect(written.format, QrExportFormat.svg);
+      expect(checked.matrix, same(written.matrix));
+      expect(checked.style, same(written.style));
+      expect(checked.expectedText, wifi().payload);
+      expect(checker.expectedTexts, isEmpty);
+      expect(model.state, isA<ExportUnreadable>());
+      model.dispose();
+    },
+  );
+
+  test(
+    'o compartilhamento que lança apaga o arquivo e mostra o erro',
+    () async {
+      sharer.thrown = StateError('quebrou');
+      final model = build();
+      await expectLater(model.export(), throwsStateError);
+      expect((model.state as ExportFailed).failure, ExportFailure.share);
+      expect(files.discarded, ['/temporario/qr.png']);
+      expect(files.later, isEmpty);
+      expect(exported, 0);
+
+      sharer.thrown = null;
+      await model.export();
+      expect(model.state, isA<ExportDone>());
+      model.dispose();
+    },
+  );
 
   test('voltar durante a preparação cancela e apaga', () async {
     exporter.gate = Completer();
@@ -156,7 +185,7 @@ void main() {
     await run;
     expect(checker.expectedTexts, isEmpty, reason: 'nem chega a conferir');
     expect(sharer.shared, isEmpty);
-    expect(discarded, hasLength(1));
+    expect(files.discarded, hasLength(1));
     expect(exported, 0);
   });
 
@@ -169,7 +198,7 @@ void main() {
     checker.gate!.complete();
     await run;
     expect(sharer.shared, isEmpty);
-    expect(discarded, hasLength(1));
+    expect(files.discarded, hasLength(1));
   });
 
   test('cada falha, e tentar de novo', () async {
@@ -191,7 +220,34 @@ void main() {
     final model = build();
     await model.export();
     expect((model.state as ExportFailed).failure, ExportFailure.share);
-    expect(discarded.length, 4);
+    // Os três que deram certo ficam para depois; o que falhou sai já.
+    expect(files.later, hasLength(3));
+    expect(files.discarded, hasLength(1));
+    model.dispose();
+  });
+
+  test('a conferência que lança depois de fechar também apaga', () async {
+    checker
+      ..gate = Completer<void>()
+      ..thrown = StateError('quebrou');
+    final model = build();
+    final exporting = model.export();
+    await pumpEventQueue();
+    model.dispose();
+    checker.gate!.complete();
+
+    await expectLater(exporting, throwsStateError);
+    expect(files.discarded, hasLength(1));
+  });
+
+  test('a conferência que lança apaga o arquivo e não prende a tela', () async {
+    checker.thrown = StateError('quebrou');
+    final model = build();
+    await expectLater(model.export(), throwsStateError);
+    expect((model.state as ExportFailed).failure, ExportFailure.write);
+    expect(files.discarded, ['/temporario/qr.png']);
+    expect(sharer.shared, isEmpty);
+    model.dispose();
   });
 
   test('falha no histórico não desfaz a exportação', () async {

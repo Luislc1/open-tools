@@ -57,6 +57,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get backToMenu => 'Voltar ao menu';
 
   @override
+  String get qrCategory => 'Criação de códigos';
+
+  @override
+  String get qrDescription => 'Para Wi-Fi, link, texto ou contato';
+
+  @override
+  String get qrLogoNotLoaded =>
+      'Não deu para carregar o logo salvo. O código abre sem ele.';
+
+  @override
   String get toolQrCode => 'QR Code';
 
   @override
@@ -464,7 +474,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileDeleteDetail =>
-      'Seu nome, telefone e e-mail saem deste aparelho e não dá para recuperar.';
+      'Seu nome, telefone e e-mail saem do Perfil e não dá para recuperar. Os códigos já criados continuam no Histórico.';
 
   @override
   String get profileDeleteConfirm => 'Apagar';
@@ -537,7 +547,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyStoredText =>
-      'Os códigos do histórico, o logo que você escolher, seu contato no Perfil e o tema. A senha de Wi-Fi não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema entra no backup.';
+      'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup.';
 
   @override
   String get privacyDeleteTitle => 'Como apagar';

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>pt-BR</string>
 	<key>CFBundleDisplayName</key>
-	<string>App</string>
+	<string>Open Tool</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -30,8 +30,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>O Open Tool usa este acesso só para salvar o QR Code na sua galeria.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>O Open Tool usa só a imagem que você escolher como logo do QR Code. Ela não sai do aparelho.</string>
+	<string>O Open Tool usa só a imagem que você escolher como logo do QR Code. Ela passa a fazer parte do código que você salvar ou compartilhar.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

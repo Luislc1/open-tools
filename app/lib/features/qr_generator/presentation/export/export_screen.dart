@@ -1,24 +1,24 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
+import '../../../../shared/widgets/action_area.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../../../shared/widgets/tool_header.dart';
+import '../../domain/exported_files.dart';
+import '../../domain/history_entry.dart';
 import '../../domain/file_sharer.dart';
 import '../../domain/qr_appearance_check.dart';
-import '../../domain/qr_content.dart';
 import '../../domain/qr_exporter.dart';
 import '../../domain/qr_readability_checker.dart';
-import '../../domain/qr_style.dart';
 import '../form/qr_form_view_model.dart';
 import '../preview/contrast_message.dart';
 import '../preview/qr_preview.dart';
+import '../privacy_cover.dart';
 import 'export_option.dart';
 import 'export_view_model.dart';
 
@@ -31,7 +31,7 @@ class ExportScreen extends StatelessWidget {
     required this.checker,
     required this.appearance,
     required this.sharer,
-    required this.discard,
+    required this.files,
     this.onExported,
   });
 
@@ -45,8 +45,8 @@ class ExportScreen extends StatelessWidget {
   final QrAppearanceCheck appearance;
   final FileSharer sharer;
 
-  /// Apaga um arquivo que já não será usado.
-  final Future<void> Function(ExportedFile file) discard;
+  /// Onde os arquivos usados são descartados.
+  final ExportedFiles files;
 
   /// Chamado depois de salvar ou enviar. `false` se o código deveria ter ido
   /// para o histórico e não foi.
@@ -54,17 +54,20 @@ class ExportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => ExportViewModel(
-        data: data,
-        exporter: exporter,
-        checker: checker,
-        appearance: appearance,
-        sharer: sharer,
-        discard: discard,
-        onExported: onExported,
+    return PrivacyCover(
+      active: isSensitive(data.content),
+      child: ChangeNotifierProvider(
+        create: (_) => ExportViewModel(
+          data: data,
+          exporter: exporter,
+          checker: checker,
+          appearance: appearance,
+          sharer: sharer,
+          files: files,
+          onExported: onExported,
+        ),
+        child: const _Export(),
       ),
-      child: const _Export(),
     );
   }
 }
@@ -256,14 +259,7 @@ class _ExportState extends State<_Export> {
   Widget _actions(AppLocalizations l10n, ExportViewModel viewModel) {
     final state = viewModel.state;
     final format = viewModel.format.name.toUpperCase();
-    final safe = MediaQuery.paddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSizes.screenMargin,
-        10,
-        AppSizes.screenMargin,
-        max(AppSizes.actionMinBottom, safe + AppSizes.actionAboveSafeArea),
-      ),
+    return ActionArea(
       child: switch (state) {
         ExportUnreadable() => Column(
           mainAxisSize: MainAxisSize.min,

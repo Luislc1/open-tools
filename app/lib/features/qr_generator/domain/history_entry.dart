@@ -14,6 +14,15 @@ final class TextNotStorable extends Failure {
   const TextNotStorable();
 }
 
+/// Se a tela que mostra [content] deve ser coberta quando o app sai da frente:
+/// toda rede Wi-Fi e o que o histórico recusa por poder levar a senha de uma.
+bool isSensitive(QrContent content) =>
+    content is WifiContent || HistoryContent.from(content) == null;
+
+/// O mesmo para um texto que ainda não é um conteúdo válido, como um endereço
+/// recusado.
+bool carriesWifiPassword(String text) => _carriesWifiPassword(text);
+
 /// O que o histórico guarda. Não há onde colocar uma senha de Wi-Fi: para
 /// reabrir uma rede, o app pede a senha de novo.
 sealed class HistoryContent {
@@ -54,16 +63,27 @@ final _invisible = RegExp(
 final _fullWidth = RegExp(r'[\uFF01-\uFF5E]');
 final _percentBytes = RegExp('(?:%[0-9a-fA-F]{2})+');
 
+/// Um link pode levar os dois pontos como `%3A`, e ser codificado de novo,
+/// como em `%253A`. Três rodadas bastam para o que se vê na prática.
+String _decodePercent(String text) {
+  var decoded = text;
+  for (var round = 0; round < 3; round++) {
+    final next = decoded.replaceAllMapped(_percentBytes, (match) {
+      // Lido uma vez: cada `match[0]` copia o trecho inteiro.
+      final run = match[0]!;
+      return utf8.decode([
+        for (var i = 1; i < run.length; i += 3)
+          int.parse(run.substring(i, i + 2), radix: 16),
+      ], allowMalformed: true);
+    });
+    if (next == decoded) break;
+    decoded = next;
+  }
+  return decoded;
+}
+
 bool _carriesWifiPassword(String text) {
-  final plain = text
-      // Um link pode levar os dois pontos como `%3A`.
-      .replaceAllMapped(
-        _percentBytes,
-        (match) => utf8.decode([
-          for (var i = 1; i < match[0]!.length; i += 3)
-            int.parse(match[0]!.substring(i, i + 2), radix: 16),
-        ], allowMalformed: true),
-      )
+  final plain = _decodePercent(text)
       .replaceAll(_invisible, '')
       // Letras e sinais de largura total viram os comuns.
       .replaceAllMapped(

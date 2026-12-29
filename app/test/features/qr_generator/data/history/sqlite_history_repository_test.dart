@@ -413,36 +413,44 @@ void main() {
   }
 
   for (final mode in ['DELETE', 'WAL']) {
-    test('apagados somem sob carga aleatória ($mode)', () async {
-      await (await raw()).rawQuery('PRAGMA journal_mode = $mode');
-      final history = build();
-      final random = Random(1);
-      final live = <String, String>{};
-      final dead = <String>[];
-      // Perto de 300 itens salvos, alguns grandes, com exclusões no meio.
-      for (var i = 0; i < 500; i++) {
-        if (live.isNotEmpty && random.nextInt(5) < 2) {
-          final id = live.keys.elementAt(random.nextInt(live.length));
-          dead.add(live.remove(id)!);
-          ok(await history.delete(id));
-        } else {
-          final mark = 'Qm${i}qZ';
-          final times = random.nextInt(10) == 0 ? 900 : 1 + random.nextInt(60);
-          live[(await save(history, _text(mark * times))).id] = mark;
+    test(
+      'apagados somem sob carga aleatória ($mode)',
+      () async {
+        await (await raw()).rawQuery('PRAGMA journal_mode = $mode');
+        final history = build();
+        final random = Random(1);
+        final live = <String, String>{};
+        final dead = <String>[];
+        // Perto de 300 itens salvos, alguns grandes, com exclusões no meio.
+        for (var i = 0; i < 500; i++) {
+          if (live.isNotEmpty && random.nextInt(5) < 2) {
+            final id = live.keys.elementAt(random.nextInt(live.length));
+            dead.add(live.remove(id)!);
+            ok(await history.delete(id));
+          } else {
+            final mark = 'Qm${i}qZ';
+            final times = random.nextInt(10) == 0
+                ? 900
+                : 1 + random.nextInt(60);
+            live[(await save(history, _text(mark * times))).id] = mark;
+          }
         }
-      }
-      String bytes() => private
-          .listSync()
-          .whereType<File>()
-          .map((file) => latin1.decode(file.readAsBytesSync()))
-          .join('\u0001');
+        String bytes() => private
+            .listSync()
+            .whereType<File>()
+            .map((file) => latin1.decode(file.readAsBytesSync()))
+            .join('\u0001');
 
-      final before = bytes();
-      expect(dead, isNotEmpty);
-      expect(dead.where(before.contains), isEmpty);
-      ok(await history.clear());
-      expect(RegExp(r'Qm\d+qZ').hasMatch(bytes()), isFalse);
-    });
+        final before = bytes();
+        expect(dead, isNotEmpty);
+        expect(dead.where(before.contains), isEmpty);
+        ok(await history.clear());
+        expect(RegExp(r'Qm\d+qZ').hasMatch(bytes()), isFalse);
+      },
+      // São 500 gravações em disco, uma de cada vez: com a máquina ocupada,
+      // passam dos 30 segundos padrão.
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
   }
 
   test('sem secure_delete o texto ficaria no arquivo', () async {

@@ -140,6 +140,23 @@ void main() {
       }
     });
 
+    test('codificada até três vezes também não se guarda', () {
+      for (final address in [
+        'exemplo.com/?r=WIFI%253AT%253AWPA%253BP%253Ax',
+        'exemplo.com/?r=WIFI%25253AT%25253AWPA%25253BP%25253Ax',
+      ]) {
+        final link = ok(LinkContent.create(address));
+        expect(HistoryContent.from(link), isNull, reason: address);
+      }
+    });
+
+    test('um trecho longo codificado é lido sem custo quadrático', () {
+      final text = ok(TextContent.create('%41' * 200000));
+      final watch = Stopwatch()..start();
+      expect(HistoryContent.from(text), isA<HistoryText>());
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+    });
+
     test('o que não traz a rede continua sendo guardado', () {
       for (final value in [
         'Senha do WIFI: pergunte',
@@ -196,5 +213,24 @@ void main() {
 
     history.failure = const HistoryReadFailed();
     expect(err(await history.list()), isA<HistoryReadFailed>());
+  });
+
+  test('o que é coberto em segundo plano segue o critério do histórico', () {
+    const secret = 'WIFI:S:Padaria;P:senha da padaria;;';
+    expect(isSensitive(ok(TextContent.create(secret))), isTrue);
+    expect(isSensitive(ok(LinkContent.create('padaria.example'))), isFalse);
+    expect(
+      isSensitive(
+        ok(
+          WifiContent.create(
+            ssid: 'Padaria',
+            security: WifiSecurity.open,
+            password: '',
+          ),
+        ),
+      ),
+      isTrue,
+    );
+    expect(isSensitive(ok(TextContent.create('Volto às 14h'))), isFalse);
   });
 }

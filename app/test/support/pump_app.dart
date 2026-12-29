@@ -55,7 +55,7 @@ Future<void> pumpApp(
 }) async {
   final composition = composeApp(
     databaseFactory: databaseFactoryFfi,
-    registry: (_) => modules,
+    registry: (_, _) => modules,
     // O banco e os plugins reais não respondem dentro de um teste de tela.
     profileRepository: profile ?? FakeProfileRepository(),
     themePreference: theme ?? FakeThemePreference(),

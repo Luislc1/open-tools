@@ -35,7 +35,7 @@ void main() {
     final preference = _SlowPreference();
     final composition = composeApp(
       databaseFactory: databaseFactoryFfi,
-      registry: (_) => const [],
+      registry: (_, _) => const [],
       privateFolder: _NoFolder(),
       profileRepository: FakeProfileRepository(),
       themePreference: preference,
