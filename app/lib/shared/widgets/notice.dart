@@ -6,19 +6,19 @@ import 'line_icon.dart';
 /// Frase sob o conteúdo: confirmação, erro (com ícone, além da cor) ou
 /// orientação.
 class Notice extends StatelessWidget {
-  const Notice.good(this.message, {super.key, this.tight = false})
+  const Notice.good(this.message, {super.key, this.tight = false, this.live})
     : _kind = _Kind.good,
       title = false;
-  const Notice.error(this.message, {super.key, this.tight = false})
+  const Notice.error(this.message, {super.key, this.tight = false, this.live})
     : _kind = _Kind.error,
       title = false;
-  const Notice.neutral(this.message, {super.key})
+  const Notice.neutral(this.message, {super.key, this.live})
     : _kind = _Kind.neutral,
       tight = false,
       title = false;
 
   /// Erro que abre um bloco, em destaque e sem a margem em volta.
-  const Notice.errorTitle(this.message, {super.key})
+  const Notice.errorTitle(this.message, {super.key, this.live})
     : _kind = _Kind.error,
       tight = false,
       title = true;
@@ -29,6 +29,10 @@ class Notice extends StatelessWidget {
   /// Mais perto do conteúdo, com o ícone no meio das linhas.
   final bool tight;
   final bool title;
+
+  /// Se o leitor de tela anuncia a frase quando ela aparece ou muda. Sem valor,
+  /// só os erros. Quem anuncia por conta própria passa `false`.
+  final bool? live;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +52,7 @@ class Notice extends StatelessWidget {
     };
     return Semantics(
       container: true,
-      liveRegion: _kind == _Kind.error,
+      liveRegion: live ?? _kind == _Kind.error,
       child: Padding(
         padding: title
             ? EdgeInsets.zero

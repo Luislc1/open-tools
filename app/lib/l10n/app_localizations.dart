@@ -764,7 +764,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrLogoInvalidMessage.
   ///
   /// In pt, this message translates to:
-  /// **'O arquivo pode estar com defeito ou em um formato que o app não lê. Escolha outra imagem.'**
+  /// **'O arquivo pode ser grande demais, estar com defeito ou em um formato que o app não lê. Escolha outra imagem.'**
   String get qrLogoInvalidMessage;
 
   /// No description provided for @qrReadingOk.

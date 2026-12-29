@@ -25,22 +25,29 @@ class ChannelSlider extends StatelessWidget {
         label: label,
         child: SizedBox(
           height: AppSizes.minTouch,
-          child: SliderTheme(
-            data: SliderThemeData(
-              trackHeight: AppSizes.channelTrack,
-              trackShape: const _LineTrack(),
-              activeTrackColor: colors.control,
-              inactiveTrackColor: colors.control,
-              thumbShape: const _SquareThumb(),
-              thumbColor: colors.ink,
-              overlayShape: SliderComponentShape.noOverlay,
-              padding: EdgeInsets.zero,
-            ),
-            child: Slider(
-              value: value.toDouble(),
-              max: 255,
-              semanticFormatterCallback: (value) => '${value.round()}',
-              onChanged: (value) => onChanged(value.round()),
+          // O Slider pendura o balão do valor no Overlay mais próximo. Sem um
+          // só dele, o balão vai para o da navegação e, ao abrir a rota, é
+          // anunciado ao iOS antes do cursor: o motor então apaga a raiz da
+          // árvore e o VoiceOver fica sem nada para ler.
+          child: Overlay.wrap(
+            clipBehavior: Clip.none,
+            child: SliderTheme(
+              data: SliderThemeData(
+                trackHeight: AppSizes.channelTrack,
+                trackShape: const _LineTrack(),
+                activeTrackColor: colors.control,
+                inactiveTrackColor: colors.control,
+                thumbShape: const _SquareThumb(),
+                thumbColor: colors.ink,
+                overlayShape: SliderComponentShape.noOverlay,
+                padding: EdgeInsets.zero,
+              ),
+              child: Slider(
+                value: value.toDouble(),
+                max: 255,
+                semanticFormatterCallback: (value) => '${value.round()}',
+                onChanged: (value) => onChanged(value.round()),
+              ),
             ),
           ),
         ),

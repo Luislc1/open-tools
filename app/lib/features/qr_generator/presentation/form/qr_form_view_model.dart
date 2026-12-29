@@ -323,7 +323,7 @@ class QrFormViewModel extends ChangeNotifier {
   }
 
   void _watchReading() => _reading.watch(switch (_preview) {
-    QrPreviewReady(:final content, :final matrix) => (
+    QrPreviewReady(:final content, :final matrix) => ReadingRequest(
       payload: content.payload,
       matrix: matrix,
       style: _style,

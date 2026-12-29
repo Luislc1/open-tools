@@ -20,9 +20,15 @@ List<Widget> readingNotices(
   return [
     if (!goodColors) Notice.error(contrastMessage(l10n, contrast)),
     switch (reading) {
-      QrReading.readable when goodColors => Notice.good(l10n.qrReadingOk),
+      QrReading.readable when goodColors => Notice.good(
+        l10n.qrReadingOk,
+        live: true,
+      ),
       QrReading.unreadable => Notice.error(l10n.qrReadingFailed),
-      QrReading.unavailable => Notice.neutral(l10n.qrReadingUnavailable),
+      QrReading.unavailable => Notice.neutral(
+        l10n.qrReadingUnavailable,
+        live: true,
+      ),
       QrReading.readable || QrReading.none => const SizedBox.shrink(),
     },
   ];

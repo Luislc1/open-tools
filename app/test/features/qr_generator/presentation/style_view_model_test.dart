@@ -64,15 +64,27 @@ void main() {
     model.leave(ColorField.hex);
     expect(model.invalidField, ColorField.hex);
 
-    for (final wrong in ['#1A3FZ', 'Z', '#1A3FD4A', '##1A3F', ' 1A3FD4']) {
+    for (final wrong in ['#1A3FZ', 'Z', '#1A3FD4A', '##1A3F', '1A3 FD4']) {
       final other = build()..type(ColorField.hex, wrong);
       expect(other.invalidField, ColorField.hex, reason: wrong);
       expect(other.style.codeColor, QrColor.black);
     }
   });
 
+  test('o espaço nas pontas é ignorado', () {
+    final model = build()..type(ColorField.hex, ' #102030 ');
+    expect(model.invalidField, isNull);
+    expect(model.style.codeColor.hex, '#102030');
+
+    model.type(ColorField.red, ' 200');
+    expect(model.invalidField, isNull);
+    expect(model.style.codeColor.red, 200);
+    model.leave(ColorField.red);
+    expect(model.text(ColorField.red), '200');
+  });
+
   test('canal inválido não altera a cor; vazio espera a saída', () {
-    for (final wrong in ['256', '300', '12a', '-1', ' 1']) {
+    for (final wrong in ['256', '300', '12a', '-1', '2 0']) {
       final model = build()..type(ColorField.green, wrong);
 
       expect(model.invalidField, ColorField.green, reason: wrong);

@@ -167,6 +167,54 @@ void main() {
     expect(tester.takeAnnouncements().map((a) => a.message), [channel]);
   });
 
+  testWidgets('o erro é anunciado uma vez, e não a cada tecla', (tester) async {
+    useScreen(tester);
+    await open(tester);
+
+    for (final text in ['#1A3FZ', '#1A3FZZ', '#1A3FZZ1']) {
+      await enter(tester, 'HEX', text);
+    }
+
+    expect(tester.takeAnnouncements(), hasLength(1));
+  });
+
+  testWidgets('o contraste só é anunciado quando muda de bom para baixo', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await open(tester);
+    List<String> announced() => [
+      for (final a in tester.takeAnnouncements()) a.message,
+    ];
+
+    await enter(tester, 'HEX', '#000000');
+    expect(announced(), isEmpty);
+
+    await enter(tester, 'HEX', '#7C93E8');
+    expect(announced(), ['Contraste de 2,9 para 1, pode não ser lido']);
+
+    await enter(tester, 'HEX', '#8CA3F8');
+    expect(announced(), isEmpty);
+
+    await enter(tester, 'HEX', '#000000');
+    expect(announced(), ['Contraste de 21,0 para 1, bom para leitura']);
+  });
+
+  testWidgets('em 320 com fonte de 200%, os sete caracteres do HEX aparecem', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(320, 568), textScale: 2);
+    await open(tester);
+
+    for (final digit in '0123456789ABCDEF'.split('')) {
+      await enter(tester, 'HEX', '#${digit * 6}');
+      final field = tester.state<ScrollableState>(
+        find.descendant(of: input('HEX'), matching: find.byType(Scrollable)),
+      );
+      expect(field.position.maxScrollExtent, 0, reason: digit);
+    }
+  });
+
   testWidgets('canal vazio só reclama quando a pessoa sai dele', (
     tester,
   ) async {

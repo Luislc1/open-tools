@@ -50,10 +50,9 @@ class ColorPanel extends StatelessWidget {
             AppSizes.screenMargin,
             6,
           ),
-          child: Row(
-            spacing: 16,
-            children: [
-              Semantics(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final swatch = Semantics(
                 container: true,
                 image: true,
                 label: swatchLabel,
@@ -68,24 +67,38 @@ class ColorPanel extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ExcludeSemantics(
-                      child: Text(
-                        l10n.qrStyleHex,
-                        style: AppText.caption.copyWith(
-                          color: colors.secondary,
-                        ),
-                      ),
+              );
+              final hex = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      l10n.qrStyleHex,
+                      style: AppText.caption.copyWith(color: colors.secondary),
                     ),
-                    _input(context, ColorField.hex, l10n.qrStyleHex),
+                  ),
+                  _input(context, ColorField.hex, l10n.qrStyleHex),
+                ],
+              );
+              // Os sete caracteres precisam aparecer: sem lugar ao lado, a
+              // amostra sobe.
+              final beside =
+                  constraints.maxWidth - AppSizes.colorSwatchLarge - 16;
+              if (_hexWidth(context) <= beside) {
+                return Row(
+                  spacing: 16,
+                  children: [
+                    swatch,
+                    Expanded(child: hex),
                   ],
-                ),
-              ),
-            ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [swatch, hex],
+              );
+            },
           ),
         ),
         for (final (channel, letter, name) in [
@@ -135,6 +148,26 @@ class ColorPanel extends StatelessWidget {
     );
   }
 
+  /// O HEX é grande e para de ampliar antes, como os outros títulos.
+  static TextScaler _hexScaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: AppTextScale.large);
+
+  /// A largura de uma cor com os algarismos mais largos, mais o cursor.
+  static double _hexWidth(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: '#DDDDDD',
+        style: scaledStyle(AppText.hex, _hexScaler(context)),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: _hexScaler(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width + 4;
+  }
+
   Widget _input(BuildContext context, ColorField field, String label) {
     final colors = context.colors;
     final hex = field == ColorField.hex;
@@ -146,9 +179,10 @@ class ColorPanel extends StatelessWidget {
         width: invalid ? AppSizes.errorBorder : AppSizes.controlBorder,
       ),
     );
-    // O HEX é grande e para de ampliar antes, como os outros títulos.
-    final scaler = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: hex ? AppTextScale.large : AppTextScale.max);
+    final scaler = hex
+        ? _hexScaler(context)
+        : MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: AppTextScale.max);
     final style = scaledStyle(hex ? AppText.hex : AppText.bodyStrong, scaler);
     return Semantics(
       label: label,
@@ -168,7 +202,7 @@ class ColorPanel extends StatelessWidget {
           enableSuggestions: false,
           smartDashesType: SmartDashesType.disabled,
           smartQuotesType: SmartQuotesType.disabled,
-          inputFormatters: [LengthLimitingTextInputFormatter(hex ? 7 : 3)],
+          inputFormatters: const [_PasteLimit()],
           style: style.copyWith(color: colors.ink),
           cursorColor: colors.ink,
           onChanged: (text) => onTyped(field, text),
@@ -181,6 +215,28 @@ class ColorPanel extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Segura uma colagem enorme sem transformá-la em um valor válido: o que passa
+/// do limite termina em reticências, que nenhum campo aceita. Cortar o texto
+/// aplicaria outra cor sem avisar.
+class _PasteLimit extends TextInputFormatter {
+  const _PasteLimit();
+
+  static const max = 64;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.length <= max) return newValue;
+    final text = '${newValue.text.substring(0, max)}…';
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

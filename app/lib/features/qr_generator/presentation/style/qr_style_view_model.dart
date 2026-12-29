@@ -88,7 +88,8 @@ class QrStyleViewModel extends ChangeNotifier {
   }
 
   /// A cor que resulta de escrever [text] em [field].
-  Result<QrColor> _parse(ColorField field, String text) {
+  Result<QrColor> _parse(ColorField field, String typed) {
+    final text = typed.trim();
     final channel = field.channel;
     if (channel == null) return QrColor.fromHex(text);
     final channels = ['${color.red}', '${color.green}', '${color.blue}'];
@@ -97,7 +98,8 @@ class QrStyleViewModel extends ChangeNotifier {
   }
 
   /// Se ainda dá para completar o que foi escrito.
-  bool _isIncomplete(ColorField field, String text) {
+  bool _isIncomplete(ColorField field, String typed) {
+    final text = typed.trim();
     if (field != ColorField.hex) return text.isEmpty;
     final digits = text.startsWith('#') ? text.substring(1) : text;
     return digits.length < 6 && QrColor.fromHex(digits.padRight(6, '0')) is Ok;

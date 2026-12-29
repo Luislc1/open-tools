@@ -33,17 +33,14 @@ class LogoPanel extends StatelessWidget {
         if (state is LogoDenied)
           _block(
             context,
-            title: Semantics(
-              liveRegion: true,
-              child: Text(l10n.qrLogoDeniedTitle, style: AppText.bodyStrong),
-            ),
+            title: Text(l10n.qrLogoDeniedTitle, style: AppText.bodyStrong),
             message: l10n.qrLogoDeniedMessage,
             action: l10n.qrLogoRetry,
           ),
         if (state is LogoRejected)
           _block(
             context,
-            title: Notice.errorTitle(l10n.qrLogoInvalidTitle),
+            title: Notice.errorTitle(l10n.qrLogoInvalidTitle, live: false),
             message: l10n.qrLogoInvalidMessage,
             action: l10n.qrLogoChoose,
           ),

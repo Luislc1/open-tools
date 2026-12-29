@@ -407,7 +407,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get qrLogoInvalidMessage =>
-      'O arquivo pode estar com defeito ou em um formato que o app não lê. Escolha outra imagem.';
+      'O arquivo pode ser grande demais, estar com defeito ou em um formato que o app não lê. Escolha outra imagem.';
 
   @override
   String get qrReadingOk => 'Leitura conferida neste aparelho';

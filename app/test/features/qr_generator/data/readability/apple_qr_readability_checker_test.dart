@@ -68,8 +68,19 @@ void main() {
     ]);
   });
 
-  test('basta um dos códigos lidos ser idêntico', () async {
-    found(['outro', _text]);
+  test('outro código junto do esperado não é legível', () async {
+    for (final read in [
+      ['outro', _text],
+      [_text, 'outro'],
+    ]) {
+      found(read);
+
+      expect(await check(), ok(false), reason: '$read');
+    }
+  });
+
+  test('o mesmo código lido duas vezes continua legível', () async {
+    found([_text, _text]);
 
     expect(await check(), ok(true));
   });

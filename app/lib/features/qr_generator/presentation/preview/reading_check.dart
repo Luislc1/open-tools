@@ -15,7 +15,21 @@ enum QrReading {
 }
 
 /// O código a conferir.
-typedef ReadingRequest = ({String payload, QrMatrix matrix, QrStyle style});
+final class ReadingRequest {
+  const ReadingRequest({
+    required this.payload,
+    required this.matrix,
+    required this.style,
+  });
+
+  /// Pode ter a senha do Wi-Fi: nunca vai para log nem para mensagem de erro.
+  final String payload;
+  final QrMatrix matrix;
+  final QrStyle style;
+
+  @override
+  String toString() => 'ReadingRequest';
+}
 
 /// Confere o código depois de uma pausa nas mudanças, uma conferência por vez,
 /// e descarta o resultado de um código que já mudou.

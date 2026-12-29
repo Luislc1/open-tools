@@ -78,6 +78,9 @@ class _StyleFormState extends State<_StyleForm> {
   /// O último erro anunciado.
   String? _announced;
 
+  /// O último tipo de contraste anunciado.
+  late Type _contrast;
+
   @override
   void initState() {
     super.initState();
@@ -90,6 +93,7 @@ class _StyleFormState extends State<_StyleForm> {
       });
       _focusNodes[field] = node;
     }
+    _contrast = _viewModel.style.contrast.runtimeType;
     _viewModel.addListener(_onChange);
   }
 
@@ -131,6 +135,23 @@ class _StyleFormState extends State<_StyleForm> {
       }
     }
     _announceError();
+    _announceContrast();
+  }
+
+  void _announce(String message) => SemanticsService.sendAnnouncement(
+    View.of(context),
+    message,
+    Directionality.of(context),
+  );
+
+  /// O número muda a cada passo do cursor: só a troca entre bom, baixo e código
+  /// claro é anunciada.
+  void _announceContrast() {
+    if (!mounted) return;
+    final contrast = _viewModel.style.contrast;
+    if (contrast.runtimeType == _contrast) return;
+    _contrast = contrast.runtimeType;
+    _announce(contrastMessage(AppLocalizations.of(context), contrast));
   }
 
   /// O motivo do erro de cor ou de logo que está na tela.
@@ -160,11 +181,7 @@ class _StyleFormState extends State<_StyleForm> {
     if (error == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      SemanticsService.sendAnnouncement(
-        View.of(context),
-        error,
-        Directionality.of(context),
-      );
+      _announce(error);
       // Com o teclado aberto, o motivo pode estar fora da vista.
       final notice = _errorKey.currentContext;
       if (notice != null) {
@@ -284,7 +301,11 @@ class _StyleFormState extends State<_StyleForm> {
                               if (colorError != null)
                                 KeyedSubtree(
                                   key: _errorKey,
-                                  child: Notice.error(colorError, tight: true),
+                                  child: Notice.error(
+                                    colorError,
+                                    tight: true,
+                                    live: false,
+                                  ),
                                 )
                               else if (!logoFailed)
                                 _contrastNotice(l10n, style),
@@ -311,7 +332,7 @@ class _StyleFormState extends State<_StyleForm> {
     final message = contrastMessage(l10n, contrast);
     return contrast is GoodContrast
         ? Notice.good(message, tight: true)
-        : Notice.error(message, tight: true);
+        : Notice.error(message, tight: true, live: false);
   }
 }
 

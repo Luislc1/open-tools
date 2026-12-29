@@ -213,7 +213,7 @@
   "qrLogoDeniedMessage": "Para usar um logo, abra os Ajustes do iPhone, entre em Open Tool e permita Fotos. Sem logo, o código funciona do mesmo jeito.",
   "qrLogoRetry": "Tentar de novo",
   "qrLogoInvalidTitle": "Não deu para usar esta imagem",
-  "qrLogoInvalidMessage": "O arquivo pode estar com defeito ou em um formato que o app não lê. Escolha outra imagem.",
+  "qrLogoInvalidMessage": "O arquivo pode ser grande demais, estar com defeito ou em um formato que o app não lê. Escolha outra imagem.",
   "qrReadingOk": "Leitura conferida neste aparelho",
   "qrReadingFailed": "Este código pode não ser lido. Aumente o contraste ou tire o logo.",
   "qrReadingUnavailable": "Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir."

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -127,6 +128,65 @@ void main() {
     final result = await pick(File('${directory.path}/nada.png'));
 
     expect((result as Err<LogoPick>).failure, isA<LogoUnsupportedImage>());
+  });
+
+  test('só abre o seletor de novo quando o pedido anterior termina', () async {
+    final answers = [Completer<String?>(), Completer<String?>()];
+    var opened = 0;
+    final picker = GalleryLogoPicker(pickPath: () => answers[opened++].future);
+    final first = copy(pngLogo(8, 8, (_, _) => 0x202020FF).bytes);
+
+    final one = picker.pick();
+    final two = picker.pick();
+    await pumpEventQueue();
+    expect(opened, 1);
+
+    answers[0].complete(first.path);
+    expect(ok(await one), isA<LogoPicked>());
+    await pumpEventQueue();
+    expect(opened, 2);
+    expect(first.existsSync(), isFalse);
+
+    answers[1].complete(null);
+    expect(ok(await two), isA<LogoPickCancelled>());
+  });
+
+  test('um pedido que falha não trava o seguinte', () async {
+    var calls = 0;
+    final picker = GalleryLogoPicker(
+      pickPath: () async => calls++ == 0 ? throw StateError('falhou') : null,
+    );
+
+    await expectLater(picker.pick(), throwsStateError);
+    expect(ok(await picker.pick()), isA<LogoPickCancelled>());
+  });
+
+  test('apaga só as cópias do seletor que sobraram', () async {
+    File create(String name) =>
+        File('${directory.path}/$name')..writeAsBytesSync([1]);
+    final copies = [
+      create('image_picker_ficticio-1.jpg'),
+      create('image_picker_ficticio-2.png'),
+    ];
+    final others = [create('foto.jpg'), create('meu_image_picker_.jpg')];
+    final folder = Directory('${directory.path}/image_picker_pasta')
+      ..createSync();
+    final inside = create('image_picker_pasta/foto.jpg');
+
+    await GalleryLogoPicker(temporary: directory).deleteLeftoverCopies();
+
+    expect(copies.where((f) => f.existsSync()), isEmpty);
+    expect(others.where((f) => !f.existsSync()), isEmpty);
+    expect(folder.existsSync(), isTrue);
+    expect(inside.existsSync(), isTrue);
+  });
+
+  test('sem a pasta temporária, a limpeza não falha', () async {
+    final picker = GalleryLogoPicker(
+      temporary: Directory('${directory.path}/nao-existe'),
+    );
+
+    await expectLater(picker.deleteLeftoverCopies(), completes);
   });
 
   test('desistir não é falha', () async {
