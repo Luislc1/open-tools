@@ -1,6 +1,8 @@
 import 'package:app/app/composition.dart';
 import 'package:app/app/navigation/glass_bar.dart';
 import 'package:app/app/open_tool_app.dart';
+import 'package:app/app/profile/profile.dart';
+import 'package:app/app/settings/theme_preference.dart';
 import 'package:app/app/theme/app_theme.dart';
 import 'package:app/core/module/tool_module.dart';
 import 'package:app/shared/theme/tokens.dart';
@@ -8,6 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'fake_profile.dart';
 
 /// Carrega a fonte do app. Sem isso os testes desenham com a fonte de teste.
 Future<void> loadAppFont() async {
@@ -46,15 +50,18 @@ void useScreen(
 Future<void> pumpApp(
   WidgetTester tester, {
   List<ToolModule> modules = const [],
+  ProfileRepository? profile,
+  ThemePreference? theme,
 }) async {
-  await tester.pumpWidget(
-    OpenToolApp(
-      composition: composeApp(
-        databaseFactory: databaseFactoryFfi,
-        registry: (_) => modules,
-      ),
-    ),
+  final composition = composeApp(
+    databaseFactory: databaseFactoryFfi,
+    registry: (_) => modules,
+    // O banco e os plugins reais não respondem dentro de um teste de tela.
+    profileRepository: profile ?? FakeProfileRepository(),
+    themePreference: theme ?? FakeThemePreference(),
   );
+  await composition.theme.load();
+  await tester.pumpWidget(OpenToolApp(composition: composition));
   await tester.pumpAndSettle();
 }
 

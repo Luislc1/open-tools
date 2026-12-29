@@ -421,4 +421,142 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get qrReadingUnavailable =>
       'Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir.';
+
+  @override
+  String get profileEdit => 'Editar';
+
+  @override
+  String get profileFill => 'Preencher contato';
+
+  @override
+  String get profileCreateQrCode => 'Criar meu QR Code';
+
+  @override
+  String get profileCardLabel => 'Seu contato';
+
+  @override
+  String get profileMine => 'Meu contato';
+
+  @override
+  String get profileName => 'Nome';
+
+  @override
+  String get profilePhone => 'Telefone';
+
+  @override
+  String get profileEmail => 'E-mail';
+
+  @override
+  String get profileOptional => 'Opcional';
+
+  @override
+  String get profileUse =>
+      'Usado só para preencher o seu QR Code de contato. Fica neste aparelho.';
+
+  @override
+  String get profileSave => 'Salvar';
+
+  @override
+  String get profileDelete => 'Apagar meus dados';
+
+  @override
+  String get profileDeleteQuestion => 'Apagar seus dados?';
+
+  @override
+  String get profileDeleteDetail =>
+      'Seu nome, telefone e e-mail saem deste aparelho e não dá para recuperar.';
+
+  @override
+  String get profileDeleteConfirm => 'Apagar';
+
+  @override
+  String get profileKeep => 'Manter';
+
+  @override
+  String profilePhoneError(int min, int max) {
+    return 'Confira o telefone. Use de $min a $max dígitos; +, espaços, traços e parênteses são aceitos.';
+  }
+
+  @override
+  String get profileEmailError => 'Confira o e-mail, como em nome@exemplo.com.';
+
+  @override
+  String get profileNotSaved =>
+      'Não deu para guardar. Nada foi gravado. Tente de novo.';
+
+  @override
+  String get profileNotDeleted => 'Não deu para apagar. Tente de novo.';
+
+  @override
+  String get profileUnavailable =>
+      'Não deu para abrir seu contato neste aparelho. Nada foi alterado.';
+
+  @override
+  String get profileRetry => 'Tentar de novo';
+
+  @override
+  String get profileTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Branco';
+
+  @override
+  String get themeDark => 'Preto';
+
+  @override
+  String get themeNotSaved =>
+      'Não deu para guardar o tema. Ele volta ao anterior quando o app reabrir.';
+
+  @override
+  String get profileAbout => 'Sobre';
+
+  @override
+  String get aboutVersion => 'Versão';
+
+  @override
+  String get aboutLicense => 'Licença';
+
+  @override
+  String get aboutThirdParty => 'Licenças de terceiros';
+
+  @override
+  String get aboutPrivacy => 'Privacidade';
+
+  @override
+  String get privacyCollectTitle => 'O Open Tool não coleta nada';
+
+  @override
+  String get privacyCollectText =>
+      'O app não tem conta, anúncios nem rastreamento e não envia seus dados para nenhum servidor.';
+
+  @override
+  String get privacyStoredTitle => 'O que fica no aparelho';
+
+  @override
+  String get privacyStoredText =>
+      'Os códigos do histórico, o logo que você escolher, seu contato no Perfil e o tema. A senha de Wi-Fi não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema entra no backup.';
+
+  @override
+  String get privacyDeleteTitle => 'Como apagar';
+
+  @override
+  String get privacyDeleteText =>
+      'Apague um código ou todos no Histórico e seu contato no Perfil. Remover o app apaga tudo do aparelho.';
+
+  @override
+  String get privacyShareTitle => 'Quando algo sai do aparelho';
+
+  @override
+  String get privacyShareText =>
+      'Só quando você compartilha ou salva um arquivo.';
+
+  @override
+  String get privacySourceTitle => 'Código aberto';
+
+  @override
+  String get privacySourceText =>
+      'Qualquer pessoa pode conferir como o app funciona em github.com/Luislc1/open-tools.';
 }

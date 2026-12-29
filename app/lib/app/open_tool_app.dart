@@ -7,6 +7,8 @@ import '../l10n/app_localizations.dart';
 import '../shared/theme/tokens.dart';
 import 'composition.dart';
 import 'navigation/app_router.dart';
+import 'profile/profile_view_model.dart';
+import 'settings/theme_controller.dart';
 import 'theme/app_theme.dart';
 import 'tool_catalog.dart';
 
@@ -30,28 +32,40 @@ class _OpenToolAppState extends State<OpenToolApp> {
 
   @override
   Widget build(BuildContext context) {
-    return Provider<ToolCatalog>.value(
-      value: widget.composition.catalog,
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          // As do material_ui; as geradas pelo l10n são as do SDK antigo.
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: const [Locale('pt', 'BR')],
-        // Segue o sistema. A escolha manual é da T-11.
-        theme: buildAppTheme(Brightness.light),
-        darkTheme: buildAppTheme(Brightness.dark),
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: systemOverlayFor(Theme.of(context).brightness),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: AppTextScale.max,
-            child: child!,
-          ),
+    return MultiProvider(
+      providers: [
+        Provider<ToolCatalog>.value(value: widget.composition.catalog),
+        ChangeNotifierProvider<ThemeController>.value(
+          value: widget.composition.theme,
         ),
-        routerConfig: _router,
+        ChangeNotifierProvider(
+          create: (_) => ProfileViewModel(widget.composition.profileRepository),
+        ),
+      ],
+      child: Builder(
+        builder: (context) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            // As do material_ui; as geradas pelo l10n são as do SDK antigo.
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: const [Locale('pt', 'BR')],
+          theme: buildAppTheme(Brightness.light),
+          darkTheme: buildAppTheme(Brightness.dark),
+          themeMode: context.select<ThemeController, ThemeMode>((t) => t.mode),
+          // A troca vale na hora, sem uma mistura dos dois temas no meio.
+          themeAnimationStyle: AnimationStyle.noAnimation,
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemOverlayFor(Theme.of(context).brightness),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: AppTextScale.max,
+              child: child!,
+            ),
+          ),
+          routerConfig: _router,
+        ),
       ),
     );
   }

@@ -30,6 +30,21 @@ void main() {
     expect(ToolCatalog([module]).modules, hasLength(1));
   });
 
+  test('aceita o caminho do contato sob a entrada', () {
+    const module = FakeToolModule(contactPath: '/fake/contato');
+
+    expect(ToolCatalog(const [module]).modules, hasLength(1));
+  });
+
+  for (final path in ['', 'fake/contato', '/profile', '/fakes']) {
+    test('recusa o caminho do contato "$path"', () {
+      expect(
+        () => ToolCatalog([FakeToolModule(contactPath: path)]),
+        throwsArgumentError,
+      );
+    });
+  }
+
   test('o app real ainda não registra módulos', () {
     final composition = composeApp(databaseFactory: databaseFactoryFfi);
 
