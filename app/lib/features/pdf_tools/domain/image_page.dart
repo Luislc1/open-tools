@@ -6,6 +6,9 @@ export 'picked_file.dart';
 
 /// Uma imagem que o app consegue pôr no PDF.
 final class PdfImage {
+  /// Acima disso, abrir a imagem pode estourar a memória.
+  static const maxPixels = 100 * 1000 * 1000;
+
   /// Valores fora das regras são erro de programação: quem lê o arquivo deve
   /// devolver uma falha antes.
   PdfImage({
@@ -16,6 +19,9 @@ final class PdfImage {
   }) {
     if (pixelWidth < 1 || pixelHeight < 1) {
       throw ArgumentError('A imagem precisa ter largura e altura.');
+    }
+    if (pixelWidth * pixelHeight > maxPixels) {
+      throw ArgumentError('A imagem passa do limite de pixels.');
     }
     RangeError.checkValueInInterval(exifOrientation, 1, 8, 'exifOrientation');
   }

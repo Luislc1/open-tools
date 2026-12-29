@@ -35,6 +35,8 @@ void main() {
 
   test('não existe sem página ou com tamanho negativo', () {
     expect(() => fakeSource(pageCount: 0), throwsRangeError);
+    expect(fakeSource(pageCount: 5000).pageCount, PdfSource.maxPageCount);
+    expect(() => fakeSource(pageCount: 5001), throwsRangeError);
     expect(
       () => PdfSource(file: fakeFile(), pageCount: 1, sizeInBytes: -1),
       throwsRangeError,

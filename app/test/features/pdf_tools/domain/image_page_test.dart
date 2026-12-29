@@ -97,6 +97,11 @@ void main() {
     expectWhole(tall);
   });
 
+  test('aceita até 100 megapixels', () {
+    expect(image(10000, 10000).width, 10000);
+    expect(() => image(10001, 10000), throwsArgumentError);
+  });
+
   test('recusa imagem sem tamanho ou com orientação desconhecida', () {
     expect(() => image(0, 1), throwsArgumentError);
     expect(() => image(1, 0), throwsArgumentError);

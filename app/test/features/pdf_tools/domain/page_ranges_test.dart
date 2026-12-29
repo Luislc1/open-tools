@@ -18,6 +18,18 @@ void main() {
     expect(parse(' 7 ,2 - 4 '), const [PageRange(7, 7), PageRange(2, 4)]);
   });
 
+  test('aceita travessão curto e sinal de menos como hífen', () {
+    expect(parse('1\u20133, 5 \u2212 6'), const [
+      PageRange(1, 3),
+      PageRange(5, 6),
+    ]);
+    failure<PageRangeBadFormat>('1\u20143');
+  });
+
+  test('a lista devolvida não pode ser alterada', () {
+    expect(() => parse('1-3').clear(), throwsUnsupportedError);
+  });
+
   test('aceita os limites do documento e um intervalo de uma página', () {
     expect(parse('1-10'), const [PageRange(1, 10)]);
     expect(parse('10'), const [PageRange(10, 10)]);

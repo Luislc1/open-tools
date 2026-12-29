@@ -1,25 +1,33 @@
 import '../../../core/result.dart';
 import 'page_ranges.dart';
 import 'pdf_file_name.dart';
+import 'pdf_source.dart';
 
 export 'page_ranges.dart';
 
-/// Como dividir um PDF: um arquivo para cada item de [parts].
+/// Como dividir um PDF: um arquivo para cada item de [parts]. Nunca há mais
+/// arquivos do que páginas, o que limita também os intervalos repetidos.
 final class SplitPlan {
   const SplitPlan._(this.parts, this.pageCount);
 
   /// [input] como `1-3, 5`. Falhas: [PageRangeFailure].
   static Result<SplitPlan> byRanges(String input, {required int pageCount}) =>
       switch (parsePageRanges(input, pageCount: pageCount)) {
+        Ok(:final value) when value.length > pageCount => Err(
+          PageRangeTooMany(maxRanges: pageCount),
+        ),
         Ok(:final value) => Ok(SplitPlan._(value, pageCount)),
         Err(:final failure) => Err(failure),
       };
 
   /// Um arquivo por página.
   factory SplitPlan.everyPage(int pageCount) {
-    if (pageCount < 1) {
-      throw RangeError.value(pageCount, 'pageCount', 'deve ser 1 ou mais');
-    }
+    RangeError.checkValueInInterval(
+      pageCount,
+      1,
+      PdfSource.maxPageCount,
+      'pageCount',
+    );
     return SplitPlan._(
       List.unmodifiable([
         for (var page = 1; page <= pageCount; page++) PageRange(page, page),

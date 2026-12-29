@@ -41,6 +41,9 @@ class FakePdfReader implements PdfReader {
     await gate?.future;
     final failure = failures[file.name];
     if (failure != null) return Err(failure);
+    if (pageCount > PdfSource.maxPageCount) {
+      return const Err(PdfTooManyPages(maxPages: PdfSource.maxPageCount));
+    }
     return Ok(
       fakeSource(name: file.name, pageCount: pageCount, features: features),
     );
@@ -98,7 +101,7 @@ class FakePdfJob {
     String name,
     PdfProgressListener? onProgress,
     PdfCancellation? cancellation,
-  ) async => switch (await run([name], onProgress, cancellation)) {
+  ) async => switch (await run([pdfFileName(name)], onProgress, cancellation)) {
     Ok(:final value) => Ok(value.single),
     Err(:final failure) => Err(failure),
   };
@@ -152,16 +155,18 @@ class FakeImagePdfBuilder extends FakePdfJob implements ImagePdfBuilder {
   int pixelHeight = 300;
 
   @override
-  Future<Result<PdfImage>> inspect(PickedFile file) async =>
-      unsupported.contains(file.name)
-      ? Err(PdfUnsupportedImage(file.name))
-      : Ok(
-          PdfImage(
-            file: file,
-            pixelWidth: pixelWidth,
-            pixelHeight: pixelHeight,
-          ),
-        );
+  Future<Result<PdfImage>> inspect(PickedFile file) async {
+    await gate?.future;
+    final failure = this.failure;
+    if (failure != null) return Err(failure);
+    if (unsupported.contains(file.name) ||
+        pixelWidth * pixelHeight > PdfImage.maxPixels) {
+      return Err(PdfUnsupportedImage(file.name));
+    }
+    return Ok(
+      PdfImage(file: file, pixelWidth: pixelWidth, pixelHeight: pixelHeight),
+    );
+  }
 
   @override
   Future<Result<PdfOutput>> build(

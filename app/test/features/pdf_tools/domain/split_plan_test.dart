@@ -47,14 +47,44 @@ void main() {
     expect(SplitPlan.everyPage(2).removesPages, isTrue);
   });
 
-  test('exige pelo menos uma página', () {
+  test('exige pelo menos uma página e respeita o teto', () {
     expect(() => SplitPlan.everyPage(0), throwsRangeError);
+    expect(SplitPlan.everyPage(5000).parts, hasLength(5000));
+    expect(() => SplitPlan.everyPage(5001), throwsRangeError);
+  });
+
+  test('não gera mais arquivos do que o documento tem páginas', () {
+    expect(ok(SplitPlan.byRanges('1,1,1', pageCount: 3)).parts, hasLength(3));
+    final failure = err(SplitPlan.byRanges('1,1,1,1', pageCount: 3));
+    expect((failure as PageRangeTooMany).maxRanges, 3);
   });
 
   group('nome base', () {
     test('tira só a extensão final', () {
       expect(pdfBaseName('a.pdf.pdf'), 'a.pdf');
       expect(pdfBaseName('nota 2.5'), 'nota 2.5');
+    });
+
+    test('troca o que mudaria o caminho ou enganaria a leitura', () {
+      expect(pdfBaseName(r'a/b\c:d'), 'a_b_c_d');
+      for (final mark in [0x202A, 0x202E, 0x2066, 0x2069]) {
+        expect(pdfBaseName('a${String.fromCharCode(mark)}b'), 'a_b');
+      }
+      for (final control in [0, 0x0A, 0x0D, 0x1F, 0x7F, 0x85, 0x2028]) {
+        expect(pdfBaseName('a${String.fromCharCode(control)}b'), 'a b');
+      }
+      expect(pdfBaseName('ata.pdf\n'), 'ata');
+    });
+
+    test('tira os pontos do início', () {
+      expect(pdfBaseName('.oculto.pdf'), 'oculto');
+      expect(pdfBaseName('../ata'), '_ata');
+      expect(pdfBaseName('. .'), 'documento');
+    });
+
+    test('acrescenta a extensão uma vez só', () {
+      expect(pdfFileName('unido'), 'unido.pdf');
+      expect(pdfFileName('unido.PDF'), 'unido.pdf');
     });
 
     test('usa "documento" quando não sobra nome', () {

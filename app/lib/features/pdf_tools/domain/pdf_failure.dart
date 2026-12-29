@@ -20,7 +20,14 @@ final class PdfRestricted extends PdfFailure {
   const PdfRestricted();
 }
 
-/// A imagem não abre ou não é JPEG, PNG nem HEIC.
+/// O PDF tem mais páginas que `PdfSource.maxPageCount`.
+final class PdfTooManyPages extends PdfFailure {
+  const PdfTooManyPages({required this.maxPages});
+
+  final int maxPages;
+}
+
+/// A imagem não abre, não é JPEG, PNG nem HEIC, ou é grande demais.
 final class PdfUnsupportedImage extends PdfFailure {
   const PdfUnsupportedImage(this.name);
 

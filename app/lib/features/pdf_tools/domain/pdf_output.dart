@@ -4,6 +4,8 @@ final class PdfOutput {
 
   final String path;
 
-  /// Com a extensão. Não vai para log.
+  /// Com a extensão, montado por `pdfFileName` ou `SplitPlan.fileNames`. É só
+  /// a sugestão para a folha do iOS, e não faz parte de [path]. Não vai para
+  /// log.
   final String name;
 }

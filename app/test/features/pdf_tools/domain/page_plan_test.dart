@@ -59,6 +59,13 @@ void main() {
     expect(ok(plan.remove({})), same(plan));
   });
 
+  test('excluir só a última página conta como mudança', () {
+    final changed = ok(plan.remove({3}));
+
+    expect(numbers(changed), [1, 2, 3]);
+    expect(changed.isChanged, isTrue);
+  });
+
   test('não deixa excluir todas', () {
     expect(err(plan.remove({0, 1, 2, 3})), isA<CannotRemoveAllPages>());
     final one = ok(plan.remove({0, 1, 2}));

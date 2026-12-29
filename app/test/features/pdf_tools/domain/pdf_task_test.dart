@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/result.dart';
+import 'package:app/features/pdf_tools/domain/image_pdf_builder.dart';
 import 'package:app/features/pdf_tools/domain/pdf_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,6 +28,48 @@ void main() {
     expect(const PdfProcessing(completed: 0, total: 4).fraction, 0);
     expect(const PdfProcessing(completed: 3, total: 4).fraction, 0.75);
     expect(const PdfProcessing(completed: 4, total: 4).fraction, 1);
+  });
+
+  test('o motor falso limpa o nome e põe a extensão', () async {
+    final source = fakeSource();
+    final writer = FakePdfWriter();
+    final builder = FakeImagePdfBuilder();
+    final image = ok(await builder.inspect(fakeFile('foto.jpg')));
+
+    final outputs = [
+      ok(await writer.merge([source, source], name: 'a/b')),
+      ok(await writer.organize(source, PagePlan(5), name: 'a:b')),
+      ok(
+        await builder.build([
+          ImagePageLayout.of(image, ImagePageSize.a4),
+        ], name: 'a\\b'),
+      ),
+    ];
+
+    expect(outputs.map((o) => o.name), everyElement('a_b.pdf'));
+  });
+
+  test('o motor falso recusa o que passa dos tetos', () async {
+    final reader = FakePdfReader()..pageCount = 5001;
+    final builder = FakeImagePdfBuilder()
+      ..pixelWidth = 10001
+      ..pixelHeight = 10000;
+
+    expect(err(await reader.read(fakeFile())), isA<PdfTooManyPages>());
+    expect(err(await builder.inspect(fakeFile())), isA<PdfUnsupportedImage>());
+  });
+
+  test('a inspeção falsa espera o gate e devolve a falha', () async {
+    final builder = FakeImagePdfBuilder()
+      ..gate = Completer()
+      ..failure = const PdfOutOfMemory();
+    var done = false;
+    final result = builder.inspect(fakeFile()).whenComplete(() => done = true);
+    await pumpEventQueue();
+    expect(done, isFalse);
+
+    builder.gate!.complete();
+    expect(err(await result), isA<PdfOutOfMemory>());
   });
 
   group('motor falso', () {

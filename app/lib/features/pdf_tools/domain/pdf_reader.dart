@@ -10,8 +10,10 @@ export 'pdf_source.dart';
 /// Lê um PDF sem alterá-lo.
 abstract interface class PdfReader {
   /// Um arquivo por vez, para a recusa de um não afetar os outros. PDF assinado
-  /// é aceito. Falhas: [PdfPasswordProtected], [PdfCorrupted], [PdfRestricted],
-  /// [PdfOutOfMemory] e [PdfOperationFailed].
+  /// é aceito. Com mais de [PdfSource.maxPageCount] páginas, devolve
+  /// [PdfTooManyPages]. Falhas: [PdfPasswordProtected], [PdfCorrupted],
+  /// [PdfRestricted], [PdfTooManyPages], [PdfOutOfMemory] e
+  /// [PdfOperationFailed].
   Future<Result<PdfSource>> read(PickedFile file);
 
   /// Miniatura em PNG de uma página, na rotação que ela tem no arquivo, com o

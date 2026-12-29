@@ -6,12 +6,15 @@ import 'pdf_task.dart';
 
 export 'image_page.dart';
 export 'pdf_failure.dart';
+export 'pdf_file_name.dart';
 export 'pdf_output.dart';
 export 'pdf_task.dart';
 
 /// Cria um PDF com uma imagem por página.
 abstract interface class ImagePdfBuilder {
-  /// Lê o tamanho e a orientação. Falhas: [PdfUnsupportedImage],
+  /// Lê o tamanho e a orientação pelo cabeçalho, sem decodificar a imagem.
+  /// Acima de [PdfImage.maxPixels], recusa com [PdfUnsupportedImage], para um
+  /// arquivo pequeno não estourar a memória. Falhas: [PdfUnsupportedImage],
   /// [PdfOutOfMemory] e [PdfOperationFailed].
   Future<Result<PdfImage>> inspect(PickedFile file);
 
@@ -19,8 +22,14 @@ abstract interface class ImagePdfBuilder {
   /// programação.
   ///
   /// Localização, data e demais dados das fotos não vão no arquivo. JPEG entra
-  /// sem recompressão, e HEIC vira JPEG de alta qualidade. As regras de
-  /// andamento e cancelamento estão em `pdf_task.dart`.
+  /// sem recompressão, mas sem os blocos APP1 (EXIF e XMP), APP13 (IPTC) e os
+  /// comentários: ficam só a imagem e o perfil de cor. HEIC vira JPEG de alta
+  /// qualidade. Como a marca de orientação sai, a orientação é aplicada no
+  /// desenho.
+  ///
+  /// [name] é uma sugestão sem extensão. O motor a passa por `pdfFileName`, que
+  /// limpa o texto e acrescenta `.pdf`, e o resultado é o `PdfOutput.name`. As
+  /// regras de andamento e cancelamento estão em `pdf_task.dart`.
   ///
   /// Falhas: [PdfUnsupportedImage], [PdfOutOfSpace], [PdfOutOfMemory],
   /// [PdfCancelled] e [PdfOperationFailed].

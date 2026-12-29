@@ -11,6 +11,9 @@
 ///   interrompida: a operação espera terminar, apaga o que gravou e só então
 ///   responde.
 /// - Se o cancelamento já vier feito, nada é processado.
+/// - Os arquivos gerados, inclusive os incompletos, ficam numa pasta temporária
+///   própria do app, limpa na próxima abertura. Isso cobre o app encerrado no
+///   meio da operação.
 library;
 
 import 'dart:async';

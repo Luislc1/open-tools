@@ -8,6 +8,7 @@ import 'split_plan.dart';
 
 export 'page_plan.dart';
 export 'pdf_failure.dart';
+export 'pdf_file_name.dart';
 export 'pdf_output.dart';
 export 'pdf_source.dart';
 export 'pdf_task.dart';
@@ -19,6 +20,10 @@ export 'split_plan.dart';
 /// Links e marcadores que apontariam para páginas de fora são retirados, e o
 /// conteúdo delas não fica escondido no arquivo. O espaço livre é conferido
 /// antes de gravar.
+///
+/// O `name` recebido é uma sugestão sem extensão. O motor a passa por
+/// `pdfFileName`, que limpa o texto e acrescenta `.pdf`, e o resultado é o
+/// `PdfOutput.name`.
 ///
 /// Falhas de todas as operações: [PdfCorrupted], [PdfOutOfSpace],
 /// [PdfOutOfMemory], [PdfCancelled] e [PdfOperationFailed].

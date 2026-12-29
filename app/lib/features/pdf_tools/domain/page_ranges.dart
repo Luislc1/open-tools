@@ -56,7 +56,17 @@ final class PageRangeInverted extends PageRangeFailure {
   final String part;
 }
 
-final _range = RegExp(r'^([0-9]+)(?:\s*-\s*([0-9]+))?$');
+/// Há mais intervalos do que o documento tem páginas, e cada um viraria um
+/// arquivo.
+final class PageRangeTooMany extends PageRangeFailure {
+  const PageRangeTooMany({required this.maxRanges});
+
+  final int maxRanges;
+}
+
+/// O teclado ou o texto colado podem trazer travessão curto (U+2013) ou sinal
+/// de menos (U+2212) no lugar do hífen.
+final _range = RegExp(r'^([0-9]+)(?:\s*[-\u2013\u2212]\s*([0-9]+))?$');
 
 /// Lê textos como `1-3, 5`. Os intervalos ficam na ordem digitada e podem se
 /// repetir ou se cruzar. Devolve o motivo do primeiro trecho errado, como

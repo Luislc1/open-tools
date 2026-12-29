@@ -8,6 +8,9 @@ enum PdfFeature { signature, form, bookmarks, links }
 /// Um PDF que o app consegue usar. Senha, restrição ou dano são falhas da
 /// leitura, e não chegam a virar `PdfSource`.
 final class PdfSource {
+  /// Acima disso, o app recusa o arquivo.
+  static const maxPageCount = 5000;
+
   /// Valores fora das regras são erro de programação: quem lê o arquivo deve
   /// devolver uma falha antes.
   PdfSource({
@@ -17,9 +20,7 @@ final class PdfSource {
     Set<PdfFeature> features = const {},
   }) : features = Set.unmodifiable(features) {
     RangeError.checkNotNegative(sizeInBytes, 'sizeInBytes');
-    if (pageCount < 1) {
-      throw RangeError.value(pageCount, 'pageCount', 'deve ser 1 ou mais');
-    }
+    RangeError.checkValueInInterval(pageCount, 1, maxPageCount, 'pageCount');
   }
 
   final PickedFile file;
