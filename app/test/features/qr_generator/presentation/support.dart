@@ -14,6 +14,7 @@ import 'package:app/shared/widgets/text_tabs.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fakes.dart';
 import '../support/results.dart';
 
 final blueStyle = QrStyle(codeColor: ok(QrColor.fromHex('#1A3FD4')));
@@ -23,6 +24,7 @@ Future<void> pumpForm(
   QrEncoder encoder, {
   QrFormValues values = const QrFormValues(),
   Brightness brightness = Brightness.light,
+  FakeQrAppearanceCheck? check,
   Future<void> Function(QrFormResult)? onExport,
   Future<QrStyle?> Function(QrStyleTarget, QrStyle, QrFormResult?)? onCustomize,
 }) {
@@ -38,6 +40,7 @@ Future<void> pumpForm(
       locale: const Locale('pt', 'BR'),
       home: QrFormScreen(
         encoder: encoder,
+        check: check ?? FakeQrAppearanceCheck(),
         initialValues: values,
         onExport: onExport ?? (_) async {},
         onCustomize: onCustomize ?? (_, _, _) async => null,

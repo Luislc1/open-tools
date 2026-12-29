@@ -295,4 +295,128 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get qrLinkUnencrypted => 'Com http://, a conexão não é criptografada.';
+
+  @override
+  String get qrStyleTitle => 'Aparência';
+
+  @override
+  String get qrStyleUse => 'Usar esta aparência';
+
+  @override
+  String get qrStylePreview => 'Prévia do QR Code';
+
+  @override
+  String get qrStyleHex => 'HEX';
+
+  @override
+  String get qrStyleRedLetter => 'R';
+
+  @override
+  String get qrStyleGreenLetter => 'G';
+
+  @override
+  String get qrStyleBlueLetter => 'B';
+
+  @override
+  String get qrStyleRed => 'Vermelho';
+
+  @override
+  String get qrStyleGreen => 'Verde';
+
+  @override
+  String get qrStyleBlue => 'Azul';
+
+  @override
+  String qrStyleCodeSwatch(String hex) {
+    return 'Cor atual do código: $hex';
+  }
+
+  @override
+  String qrStyleBackgroundSwatch(String hex) {
+    return 'Cor atual do fundo: $hex';
+  }
+
+  @override
+  String qrStyleHexError(String color) {
+    return 'Use # e 6 caracteres, de 0 a 9 e de A a F. A cor continua $color.';
+  }
+
+  @override
+  String qrStyleChannelError(String color) {
+    return 'Use um número de 0 a 255. A cor continua $color.';
+  }
+
+  @override
+  String qrContrastGood(double ratio) {
+    final intl.NumberFormat ratioNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String ratioString = ratioNumberFormat.format(ratio);
+
+    return 'Contraste de $ratioString para 1, bom para leitura';
+  }
+
+  @override
+  String qrContrastLow(double ratio) {
+    final intl.NumberFormat ratioNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String ratioString = ratioNumberFormat.format(ratio);
+
+    return 'Contraste de $ratioString para 1, pode não ser lido';
+  }
+
+  @override
+  String get qrContrastNotDarker =>
+      'O código precisa ser mais escuro que o fundo';
+
+  @override
+  String get qrLogoNone => 'Sem logo';
+
+  @override
+  String get qrLogoChosen => 'Seu logo';
+
+  @override
+  String get qrLogoChoose => 'Escolher imagem';
+
+  @override
+  String get qrLogoReplace => 'Trocar imagem';
+
+  @override
+  String get qrLogoRemove => 'Remover';
+
+  @override
+  String get qrLogoRemoveLabel => 'Remover logo';
+
+  @override
+  String get qrLogoDeniedTitle => 'O Open Tool não tem acesso às fotos';
+
+  @override
+  String get qrLogoDeniedMessage =>
+      'Para usar um logo, abra os Ajustes do iPhone, entre em Open Tool e permita Fotos. Sem logo, o código funciona do mesmo jeito.';
+
+  @override
+  String get qrLogoRetry => 'Tentar de novo';
+
+  @override
+  String get qrLogoInvalidTitle => 'Não deu para usar esta imagem';
+
+  @override
+  String get qrLogoInvalidMessage =>
+      'O arquivo pode ser grande demais, estar com defeito ou em um formato que o app não lê. Escolha outra imagem.';
+
+  @override
+  String get qrReadingOk => 'Leitura conferida neste aparelho';
+
+  @override
+  String get qrReadingFailed =>
+      'Este código pode não ser lido. Aumente o contraste ou tire o logo.';
+
+  @override
+  String get qrReadingUnavailable =>
+      'Não deu para conferir a leitura neste aparelho. Teste com a câmera antes de imprimir.';
 }

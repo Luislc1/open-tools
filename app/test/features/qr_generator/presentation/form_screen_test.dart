@@ -518,7 +518,8 @@ void main() {
       find.descendant(of: find.byType(QrPreview), matching: find.byType(Image)),
     );
     // Matriz falsa de 21 módulos, mais 2 de margem de cada lado, em 262.
-    final side = 262 * 21 / 25 * 0.25;
+    // A área lisa tem 5 módulos, e a imagem, 3, como no arquivo exportado.
+    final side = 262 / 25 * 3;
     expect(logo.width, closeTo(side, 0.01));
     // Decodificado no tamanho em que aparece.
     final provider = logo.image as ResizeImage;
