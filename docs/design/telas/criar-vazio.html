@@ -4,27 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Criar: Wi-Fi ainda vazio · Open Tool</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
 <link rel="stylesheet" href="base.css">
 <script src="base.js"></script>
 </head>
 <body>
-<div class="tela">
-  <header class="topo"><a href="inicio.html" aria-label="Voltar"><svg aria-hidden="true" width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M11 1L2 10l9 9"/></svg></a><h1>QR Code</h1><span></span></header>
-  <main class="rolagem">
-    <div class="previa">
-      <svg role="img" aria-label="Sem prévia" width="262" height="262" viewBox="0 0 33 33" shape-rendering="crispEdges" fill="var(--controle)"><path transform="translate(2 2)" fill-rule="evenodd" d="M0 0h7v7H0zM1 1h5v5H1zM2 2h3v3H2z"/><path transform="translate(24 2)" fill-rule="evenodd" d="M0 0h7v7H0zM1 1h5v5H1zM2 2h3v3H2z"/><path transform="translate(2 24)" fill-rule="evenodd" d="M0 0h7v7H0zM1 1h5v5H1zM2 2h3v3H2z"/></svg>
-      <div class="aparencia">
-      <a href="personalizar.html"><span class="amostra" style="--cor: #000000"></span><span>Código<br>#000000</span></a>
-      <a href="personalizar.html"><span class="amostra" style="--cor: #FFFFFF"></span><span>Fundo<br>#FFFFFF</span></a>
-      <a href="personalizar.html"><span class="amostra"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 0v18M0 9h18"/></svg></span><span>Logo</span></a>
-    </div>
-    </div>
-    <nav class="tipos" aria-label="Tipo de conteúdo"><a href="criar-wifi.html" aria-current="page">Wi-Fi</a><a href="criar-link.html">Link</a><a href="criar-texto.html">Texto</a><a href="criar-contato.html">Contato</a></nav>
-    <div class="campo"><label for="rede">Rede</label><input id="rede" type="text" value="" placeholder="Nome da rede"></div>
-    <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" value="" placeholder="Senha da rede"></div>
-    <div class="campo"><label for="seg">Segurança</label><select id="seg"><option>WPA</option><option>WEP</option><option>Sem senha</option></select></div>
-    <p class="aviso neutro">Escreva o nome da rede e a senha para gerar o código.</p>
+<div class="tela dentro">
+  <div class="hora" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 25 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="21" height="11" rx="3"/><path d="M23.5 4v4" stroke-width="2"/><rect x="2" y="2" width="18" height="8" rx="1.8" fill="currentColor" stroke="none"/></svg></div>
+  <header class="topo-placa"><span class="furo e"></span><span class="furo d"></span><a class="voltar" href="inicio.html" aria-label="Voltar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7"/></svg></a><h1>Criar: Wi-Fi</h1></header>
+  <main class="rolagem corpo">
+    <nav class="opcoes tipos" aria-label="Tipo de conteúdo"><a class="opcao" href="criar-wifi.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.6a13 13 0 0 1 18 0M6.4 13.4a8.2 8.2 0 0 1 11.2 0"/><circle class="c" cx="12" cy="17.6" r="1.3"/></svg>Wi-Fi</a><a class="opcao" href="criar-link.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.2 4.2 0 0 0 6 0l3.2-3.2a4.2 4.2 0 0 0-6-6L12 6M14 10a4.2 4.2 0 0 0-6 0l-3.2 3.2a4.2 4.2 0 0 0 6 6L12 18"/></svg>Link</a><a class="opcao" href="criar-texto.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12.5h8M8 16.5h4"/></svg>Texto</a><a class="opcao" href="criar-contato.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.6" cy="10.3" r="1.6"/><path d="M6 15.4c.5-1.2 1.4-1.8 2.6-1.8s2.1.6 2.6 1.8M14.8 10h2.8M14.8 14h2.8"/></svg>Contato</a></nav>
+    <div class="previa"><div class="sem-codigo">O código aparece aqui</div></div>
+    <p class="aviso neutro centro"><span>Escreva o nome da rede e a senha para gerar o código.</span></p>
+    <div class="campo"><label for="rede">Nome da rede</label><div class="caixa"><input id="rede" type="text" value="" autocomplete="off"></div></div>
+    <div class="campo"><label for="senha">Senha</label><div class="caixa"><input id="senha" type="password" value="" autocomplete="off"></div></div>
+    <div class="campo"><span class="rotulo" id="seg">Segurança</span><div class="opcoes" role="group" aria-labelledby="seg" data-grupo><button class="opcao" type="button" aria-pressed="true">WPA</button><button class="opcao" type="button" aria-pressed="false">WEP</button><button class="opcao" type="button" aria-pressed="false">Sem senha</button></div></div>
+    <nav class="opcoes" aria-label="Aparência"><a class="opcao" href="personalizar.html"><span class="amostra" style="--cor: #000000"></span>Código</a><a class="opcao" href="personalizar.html" data-aba="fundo"><span class="amostra" style="--cor: #FFFFFF"></span>Fundo</a><a class="opcao" href="personalizar-sem-logo.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Logo</a></nav>
   </main>
   <footer class="acao"><button class="botao" type="button" disabled>Exportar</button></footer>
 </div>
