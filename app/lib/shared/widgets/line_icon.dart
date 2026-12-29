@@ -21,6 +21,17 @@ enum LineIcons {
     _Line([Offset(1, 1), Offset(8, 8), Offset(1, 15)]),
   ]),
 
+  /// Abre uma lista de opções.
+  down(Size(10, 7), [
+    _Line([Offset(1, 1), Offset(5, 5), Offset(9, 1)]),
+  ], stroke: 2),
+
+  /// Acrescentar, como na amostra do logo.
+  plus(Size(18, 18), [
+    _Line([Offset(9, 0), Offset(9, 18)]),
+    _Line([Offset(0, 9), Offset(18, 9)]),
+  ]),
+
   check(Size(16, 12), [
     _Line([Offset(1, 6), Offset(6, 11), Offset(15, 1)]),
   ]),

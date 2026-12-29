@@ -5,7 +5,7 @@ import 'pixel_grid.dart';
 import 'scaled_text.dart';
 
 /// Os três cantos de um QR Code, na grade de 33 módulos do desenho.
-final List<String> _finderCorners = _buildFinderCorners();
+final List<String> finderCorners = _buildFinderCorners();
 
 List<String> _buildFinderCorners() {
   const corners = [(2, 2), (24, 2), (2, 24)];
@@ -44,7 +44,7 @@ class EmptyState extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PixelGrid(
-            _finderCorners,
+            finderCorners,
             size: AppSizes.emptyIllustration,
             color: colors.control,
           ),
