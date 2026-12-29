@@ -10,7 +10,7 @@ Uma caixa de ferramentas digital, gratuita e de código aberto, que processa seu
   <img src="docs/capturas/aparencia.png" width="200" alt="Escolha da cor do código em HEX e RGB, com o contraste">
 </p>
 <p align="center">
-  <img src="docs/capturas/exportar.png" width="200" alt="Exportação em PNG ou SVG, com a largura">
+  <img src="docs/capturas/exportar.png" width="200" alt="Exportação em PNG ou SVG, com a folha de compartilhamento do iOS">
   <img src="docs/capturas/historico.png" width="200" alt="Histórico com um Wi-Fi sem a senha guardada e um link">
   <img src="docs/capturas/menu-escuro.png" width="200" alt="Menu no tema escuro">
 </p>
@@ -33,7 +33,7 @@ A primeira versão é para iOS e roda localmente no simulador. Ainda não há pu
 
 - Cria códigos de link, texto, Wi-Fi e contato, com prévia enquanto você digita.
 - Cor do código e do fundo em HEX ou RGB, com aviso de contraste, e logo da galeria.
-- Antes de exportar, lê o próprio código com o detector da Apple para conferir que ele funciona.
+- Antes de exportar, lê o próprio código com o detector da Apple e avisa se não conseguir ler.
 - Exporta em PNG (512 a 4096 px) ou SVG e entrega pela folha de compartilhamento do iOS.
 - Guarda um histórico no aparelho, que pode ser desligado. A senha de Wi-Fi nunca é gravada.
 - O Perfil gera o seu cartão de contato em QR Code.
@@ -41,7 +41,7 @@ A primeira versão é para iOS e roda localmente no simulador. Ainda não há pu
 
 ## Privacidade
 
-Nada sai do aparelho sem você pedir. O app não acessa a internet, não tem conta nem telemetria. O banco e os logos ficam numa pasta fora do backup, os arquivos exportados são apagados depois do compartilhamento, e a tela fica coberta no seletor de apps quando mostra uma senha de rede.
+Nada sai do aparelho sem você pedir. O app não acessa a internet, não tem conta nem telemetria. O banco e os logos ficam numa pasta fora do backup, os arquivos exportados são apagados pouco depois do compartilhamento ou na próxima abertura, e a tela fica coberta no seletor de apps quando mostra uma senha de rede.
 
 ## Decisões de arquitetura
 

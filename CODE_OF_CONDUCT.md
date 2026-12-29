@@ -21,7 +21,12 @@ O Open Tool quer ser um lugar acolhedor para quem usa, testa, desenha ou program
 
 ## Como relatar
 
-Se algo aconteceu com você ou você viu acontecer, use a opção "Report content" do GitHub no comentário ou na issue. Para falar direto com o mantenedor, [Luislc1](https://github.com/Luislc1), abra uma issue curta pedindo contato, sem os detalhes do caso. O relato é tratado com sigilo, e quem relata de boa-fé não sofre represália.
+Se algo aconteceu com você ou você viu acontecer:
+
+- **Para denunciar ao GitHub**, use a opção "Report content" no comentário ou na issue. Ela vai para a equipe do GitHub, sem passar por nada público.
+- **Para falar com o mantenedor**, [Luislc1](https://github.com/Luislc1), abra uma issue curta pedindo contato. A issue é pública: não escreva nomes nem detalhes do caso, e o mantenedor responde por um canal privado.
+
+O relato é tratado com sigilo, e quem relata de boa-fé não sofre represália.
 
 ## O que pode acontecer
 

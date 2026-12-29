@@ -221,7 +221,7 @@ O QR Code usa `features/qr_generator/`.
 
 Entidades imutáveis e válidas desde a criação, mais as interfaces das fronteiras.
 
-- **Entidades:** `QrContent` é uma `sealed class` com `LinkContent`, `TextContent`, `WifiContent` e `ContactContent`. Cada tipo sabe gerar o próprio texto com o escape correto. `QrStyle` garante cores com contraste suficiente.
+- **Entidades:** `QrContent` é uma `sealed class` com `LinkContent`, `TextContent`, `WifiContent` e `ContactContent`. Cada tipo sabe gerar o próprio texto com o escape correto. `QrStyle` guarda a aparência e avalia o contraste das cores (`contrast`), para a tela avisar.
 - **Interfaces:** `QrEncoder`, `QrExporter`, `QrReadabilityChecker`, `LogoPicker`, `FileSharer` e `HistoryRepository`. Cada uma devolve `Result`, com as falhas esperadas tipadas.
 
 ### 3. Implemente `data/`
@@ -246,7 +246,7 @@ const qrHistoryMigrations = <Migration>[
 ];
 ```
 
-Um módulo nunca lê a tabela de outro. Consultas são parametrizadas e paginadas.
+Declare a lista em `data/` e entregue ao módulo pelo construtor, em `app/module_registry.dart`: o `<módulo>_module.dart` não pode importar `data/`. Um módulo nunca lê a tabela de outro. Consultas são parametrizadas e paginadas.
 
 ### 5. Escreva as telas
 
@@ -254,12 +254,22 @@ Uma tela, um ViewModel e estados `sealed`. As telas recebem as interfaces do dom
 
 ### 6. Implemente o `ToolModule`
 
+Regras que o app confere ao abrir (um `ArgumentError` aponta o que está errado):
+
+- O `id` usa letras minúsculas, números e `_`, começa com letra e não pode ser `app`, `history` nem `profile`.
+- Todas as rotas, atalhos e o `contactPath` ficam sob `/<id>`, e uma das rotas é o próprio `/<id>`.
+- Os textos de `name`, `category` e `description` entram em `app/lib/l10n/app_pt.arb`. O Flutter gera as classes de tradução no `flutter pub get` ou com `flutter gen-l10n`.
+
 Trecho resumido do `qr_generator_module.dart` (os `...` marcam o que foi omitido):
 
 ```dart
 class QrGeneratorModule extends ToolModule {
-  // As implementações chegam pelo construtor, montadas em app/.
-  QrGeneratorModule({required this._encoder, required this._exporter});
+  // As implementações e as migrações chegam pelo construtor, montadas em app/.
+  QrGeneratorModule({
+    required this._encoder,
+    required this._exporter,
+    required this.migrations,
+  });
 
   final QrEncoder _encoder;
   final QrExporter _exporter;
@@ -286,7 +296,7 @@ class QrGeneratorModule extends ToolModule {
   ];
 
   @override
-  List<Migration> get migrations => qrHistoryMigrations;
+  final List<Migration> migrations; // qrHistoryMigrations, de data/
 }
 ```
 
@@ -301,6 +311,8 @@ Opcionais:
 | `cleanUpAtStartup` | Limpeza ao abrir o app, sem atrasar a primeira tela | Apaga exportados e cópias de logo esquecidos |
 | `onResume` | Ação quando o app volta à frente | Apaga exportados com prazo vencido |
 
+Hoje os `shortcuts` só aparecem na placa do primeiro módulo da lista, e a aba Histórico e o botão do Perfil usam só o primeiro módulo que tiver `historyBuilder` ou `contactPath`. A seção do Perfil (`historySectionBuilder`) vale para todos. Quem precisar disso para um segundo módulo pode propor a mudança em `app/` numa issue.
+
 Na rota vai só o necessário para abrir a tela, nunca conteúdo do usuário. Dados vão no `extra`, conferidos pelo tipo.
 
 ### 7. Registre o módulo
@@ -308,8 +320,13 @@ Na rota vai só o necessário para abrir a tela, nunca conteúdo do usuário. Da
 Em `app/lib/app/module_registry.dart`, monte as implementações e acrescente o módulo à lista. A ordem da lista é a ordem do menu:
 
 ```dart
-List<ToolModule> registeredModules(AppDatabase database, PrivateFolder folder) => [
-  _qrGenerator(database, folder),
+List<ToolModule> registeredModules(
+  AppDatabase database,
+  PrivateFolder folder, {
+  FileSharer? sharer,       // usados pelos testes do QR Code
+  QrFileExporter? exporter,
+}) => [
+  _qrGenerator(...),                // como já está
   _suaFerramenta(database, folder), // a nova
 ];
 ```
@@ -319,6 +336,8 @@ Se a ferramenta já aparece em "Em breve", use o mesmo `id` de `app/lib/app/menu
 ### 8. Teste
 
 Cubra domínio, `data/`, ViewModels e telas, como na tabela de testes. Rode `flutter test` e confira que `dependency_rules_test.dart` continua passando.
+
+Dois testes ainda esperam só o QR Code e usam `.single`: `test/app/tool_catalog_test.dart` e `test/app/module_registry_test.dart`. Com o segundo módulo, troque por `.firstWhere((m) => m.id == 'qr')`.
 
 ## Dúvidas
 

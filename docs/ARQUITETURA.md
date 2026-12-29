@@ -154,7 +154,7 @@ Se a verificação estiver indisponível, o app avisa que não conseguiu conferi
 - Nenhum log com conteúdo do QR Code ou do Perfil.
 - A barra de vidro usa fundo opaco quando o iOS pede mais contraste.
 - **Testes:** unidade para domínio, ViewModel e dados; widget para os fluxos principais; leitura de todos os tipos de QR Code no simulador.
-- **CI:** formatação, análise, testes e varredura de segredos em todo PR. A compilação para o simulador do iOS está desligada por decisão do Luis, para não gastar à toa: ela é feita uma vez no Mac antes do merge. Para religar no CI, crie a variável `BUILD_IOS_NO_PR` com o valor `true`; ela continua pulando PRs que só mudam `docs/`, `README.md`, `CLAUDE.md`, `LICENSE`, `CONTRIBUTING.md` ou `CODE_OF_CONDUCT.md`. Sem assinatura nem envio a lojas.
+- **CI:** formatação, análise, testes e varredura de segredos em todo PR. A compilação para o simulador do iOS está desligada por decisão do Luis, para não gastar à toa: ela é feita uma vez no Mac antes do merge. Para religar no CI, crie a variável `BUILD_IOS_NO_PR` com o valor `true`; ela continua pulando PRs para a `main` que só mudam `docs/`, `README.md`, `CLAUDE.md`, `LICENSE`, `CONTRIBUTING.md` ou `CODE_OF_CONDUCT.md`. Sem assinatura nem envio a lojas.
 - **Proibido:** acesso à rede, telemetria, dependência fora da seção 9 e regra de negócio em widget.
 
 ## 9. Pacotes
