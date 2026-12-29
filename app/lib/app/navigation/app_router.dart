@@ -12,6 +12,7 @@ import '../profile/privacy_screen.dart';
 import '../profile/profile_edit_screen.dart';
 import '../profile/profile_screen.dart';
 import '../tool_catalog.dart';
+import 'plate_route.dart';
 import 'tabs_shell.dart';
 
 abstract final class AppPaths {
@@ -54,7 +55,8 @@ GoRouter buildAppRouter(ToolCatalog catalog) {
         path: AppPaths.privacy,
         builder: (context, state) => const PrivacyScreen(),
       ),
-      for (final module in catalog.modules) ...module.routes,
+      for (final module in catalog.modules)
+        ...module.routes.map(withPlateEntry),
     ],
     errorBuilder: (context, state) {
       final l10n = AppLocalizations.of(context);

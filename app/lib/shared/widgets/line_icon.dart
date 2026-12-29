@@ -109,6 +109,7 @@ class LineIcon extends StatelessWidget {
     this.color,
     this.size = AppSizes.icon,
     this.fill,
+    this.drawn,
   });
 
   final ToolIcon icon;
@@ -121,6 +122,9 @@ class LineIcon extends StatelessWidget {
   /// nesta cor, que é a de trás.
   final Color? fill;
 
+  /// A parte do traço já desenhada, de 0 a 1. Sem valor, o ícone inteiro.
+  final Animation<double>? drawn;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
@@ -129,17 +133,20 @@ class LineIcon extends StatelessWidget {
         icon,
         color ?? DefaultTextStyle.of(context).style.color!,
         fill,
+        drawn,
       ),
     );
   }
 }
 
 class _LineIconPainter extends CustomPainter {
-  const _LineIconPainter(this.icon, this.color, this.knockout);
+  const _LineIconPainter(this.icon, this.color, this.knockout, this.drawn)
+    : super(repaint: drawn);
 
   final ToolIcon icon;
   final Color color;
   final Color? knockout;
+  final Animation<double>? drawn;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -174,13 +181,31 @@ class _LineIconPainter extends CustomPainter {
       if (solid || closed) {
         canvas.drawPath(path, paint..style = PaintingStyle.fill);
       }
-      canvas.drawPath(path, paint..style = PaintingStyle.stroke);
+      final shown = drawn?.value ?? 1;
+      canvas.drawPath(
+        shown < 1 ? _start(path, shown) : path,
+        paint..style = PaintingStyle.stroke,
+      );
     }
   }
 
   @override
   bool shouldRepaint(_LineIconPainter old) =>
-      old.icon != icon || old.color != color || old.knockout != knockout;
+      old.icon != icon ||
+      old.color != color ||
+      old.knockout != knockout ||
+      old.drawn != drawn;
+
+  static Path _start(Path path, double fraction) {
+    final result = Path();
+    for (final metric in path.computeMetrics()) {
+      result.addPath(
+        metric.extractPath(0, metric.length * fraction),
+        Offset.zero,
+      );
+    }
+    return result;
+  }
 }
 
 /// Lê o `d` de um `path` de SVG, só com os comandos que [IconPath] aceita.

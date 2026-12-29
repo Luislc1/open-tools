@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app/features/qr_generator/domain/qr_style.dart';
 import 'package:app/features/qr_generator/presentation/form/qr_form_values.dart';
 import 'package:app/features/qr_generator/presentation/form/qr_form_view_model.dart';
+import 'package:app/features/qr_generator/presentation/preview/qr_preview.dart';
 import 'package:app/features/qr_generator/presentation/preview/reading_check.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +57,52 @@ void main() {
       await tester.pump();
       expect(check.requests.single.expectedText, 'https://exemplo.com');
       expect(find.text(_ok), findsOneWidget);
+    });
+
+    testWidgets('a confirmação só é anunciada quando o resultado muda', (
+      tester,
+    ) async {
+      final check = FakeQrAppearanceCheck();
+      await pump(tester, check);
+      Future<List<String>> type(String address) async {
+        await enter(tester, 'Endereço', address);
+        await tester.pump(QrFormViewModel.previewDelay);
+        await tester.pump(wait);
+        await tester.pumpAndSettle();
+        return [for (final a in tester.takeAnnouncements()) a.message];
+      }
+
+      expect(await type('exemplo.org'), [_ok]);
+      expect(await type('exemplo.net'), isEmpty);
+      expect(await type('exemplo.dev'), isEmpty);
+      check.readable = false;
+      expect(await type('exemplo.com.br'), [_unreadable]);
+      expect(await type('exemplo.app'), isEmpty);
+      check.readable = true;
+      expect(await type('exemplo.info'), [_ok]);
+    });
+
+    testWidgets('a espera do resultado não muda o tamanho da prévia', (
+      tester,
+    ) async {
+      useScreen(tester, size: const Size(375, 812));
+      await pumpForm(
+        tester,
+        FakeQrEncoder(),
+        values: const QrFormValues.contact(name: 'Ana Lima'),
+      );
+      await enter(tester, 'Telefone', '+55 11 5550-1234');
+      await tester.pump(QrFormViewModel.previewDelay);
+      final before = tester.getSize(find.byType(QrPreview));
+
+      await tester.pump(wait);
+      await tester.pumpAndSettle();
+
+      expect(find.text(_ok), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(QrPreview)).width,
+        closeTo(before.width, 0.5),
+      );
     });
 
     testWidgets('código ilegível avisa e não bloqueia a exportação', (
