@@ -3,6 +3,17 @@ import 'package:go_router/go_router.dart';
 
 import '../database/migration.dart';
 
+/// Ícone de ferramenta desenhado em uma grade de [size] x [size], uma cor só:
+/// `#` pinta o quadrado e `.` deixa vazio. São [size] textos de [size]
+/// caracteres, um por linha, como em `docs/design/tokens.json`.
+final class ToolIcon {
+  const ToolIcon(this.rows);
+
+  static const size = 11;
+
+  final List<String> rows;
+}
+
 /// Uma ferramenta do app. Para incluir uma, implemente este contrato e
 /// registre em `app/module_registry.dart`.
 ///
@@ -18,7 +29,10 @@ abstract class ToolModule {
 
   String category(BuildContext context);
 
-  IconData get icon;
+  /// Frase curta mostrada no menu, como "Link, texto, Wi-Fi e contato".
+  String description(BuildContext context);
+
+  ToolIcon get icon;
 
   /// Rota de entrada, aberta pelo menu.
   String get path => '/$id';
