@@ -135,7 +135,8 @@ Ficam em `domain/` e retornam `Result<T>`.
 | `QrReadabilityChecker` | `check(imagem, texto esperado)` → legível ou não | Verificação indisponível |
 | `LogoPicker` | `pick()` → imagem ou cancelado | Permissão negada, formato não aceito |
 | `FileSharer` | `share(arquivo)` → concluído ou cancelado | Compartilhamento indisponível |
-| `HistoryRepository` | `list`, `save`, `delete`, `clear` | Leitura ou gravação |
+| `HistoryRepository` | `list` (página a partir do último item, sem logos), `loadLogo`, `save`, `delete`, `clear` | Leitura ou gravação |
+| `HistoryPreference` | `isEnabled`, `setEnabled` | Leitura ou gravação |
 
 Se a verificação estiver indisponível, o app avisa que não conseguiu conferir e permite exportar.
 

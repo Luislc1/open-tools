@@ -82,6 +82,78 @@ void main() {
     expect(err(HistoryText.restore(' \u200B')), isA<TextEmpty>());
   });
 
+  group('rede com senha dentro de outro conteúdo', () {
+    const network = 'WIFI:T:WPA;S:Loja;P:senha da padaria;;';
+
+    HistoryContent? text(String value) =>
+        HistoryContent.from(ok(TextContent.create(value)));
+
+    test('texto com a rede em qualquer posição não se guarda', () {
+      for (final value in [
+        'Rede:\n$network',
+        '"$network"',
+        'WIFI :T:WPA;P:x;;',
+        'wifi\u00A0: s:a; p : x',
+        'veja WiFi:P:x',
+        'WI\u200BFI\uFEFF:T:WPA;\u2060P\u200E:x',
+        'ＷＩＦＩ：Ｐ：x',
+        '\uFFFCWIFI:P:x',
+        '\u0301WIFI:P:x',
+        'a WIFI:T:WPA\nP:x',
+        'rede WIFI%3AT%3AWPA%3BP%3Ax',
+      ]) {
+        expect(text(value), isNull, reason: value);
+        expect(err(HistoryText.restore(value)), isA<TextNotStorable>());
+      }
+    });
+
+    test('começar com WIFI: já basta, mesmo com invisíveis antes', () {
+      for (final prefix in [
+        ' ',
+        '\n\n',
+        '\t',
+        '\uFEFF',
+        '\u00A0',
+        '\u3000',
+        '\u0000',
+        '\u00AD',
+        '\u3164',
+        '\u2800',
+        '\u{E0001}',
+      ]) {
+        expect(text('${prefix}wifi:S:a;;'), isNull);
+      }
+    });
+
+    test('link e todos os campos do contato também', () {
+      for (final address in [
+        'exemplo.com/$network'.replaceAll(' ', '_'),
+        'exemplo.com/?r=WIFI%3AT%3AWPA%3BP%3Ax',
+      ]) {
+        final link = ok(LinkContent.create(address));
+        expect(HistoryContent.from(link), isNull, reason: address);
+      }
+      // O telefone só aceita números; o e-mail não aceita `:` nem `;`.
+      for (final name in ['Ana $network', 'Ana\n$network']) {
+        final contact = ok(ContactContent.create(name: name, phone: '190'));
+        expect(HistoryContent.from(contact), isNull, reason: name);
+      }
+    });
+
+    test('o que não traz a rede continua sendo guardado', () {
+      for (final value in [
+        'Senha do WIFI: pergunte',
+        'Nosso WIFI: https://exemplo.com',
+        'P: antes, depois WIFI: livre',
+        'senha: 1234',
+      ]) {
+        expect(text(value), isA<HistoryText>(), reason: value);
+      }
+      final link = ok(LinkContent.create('exemplo.com/wifi'));
+      expect(HistoryContent.from(link), isA<HistoryLink>());
+    });
+  });
+
   test('a data do item fica em UTC', () {
     final entry = HistoryEntry(
       id: '1',
@@ -103,13 +175,17 @@ void main() {
       );
     }
 
-    Future<List<String>> titles({int limit = 100, int offset = 0}) async => [
-      for (final entry in ok(await history.list(limit: limit, offset: offset)))
+    Future<List<String>> titles({
+      int limit = 100,
+      HistoryEntry? after,
+    }) async => [
+      for (final entry in ok(await history.list(limit: limit, after: after)))
         entry.content.title,
     ];
 
     expect(await titles(limit: 2), ['três', 'dois']);
-    expect(await titles(limit: 2, offset: 2), ['um']);
+    final page = ok(await history.list(limit: 2));
+    expect(await titles(limit: 2, after: page.last), ['um']);
     expect(() => history.list(limit: 101), throwsRangeError);
     expect(() => history.list(limit: 0), throwsRangeError);
 

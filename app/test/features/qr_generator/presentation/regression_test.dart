@@ -10,6 +10,7 @@ import 'package:app/shared/widgets/primary_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/contrast.dart';
 import '../../../support/pump_app.dart';
 import '../support/fakes.dart';
 import 'support.dart';
@@ -365,7 +366,11 @@ void main() {
     expect(find.semantics.byValue(RegExp('segredo-ficticio')), findsNothing);
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    for (final brightness in Brightness.values) {
+      await pumpForm(tester, encoder, brightness: brightness);
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(appliedContrast));
+    }
     handle.dispose();
   });
 

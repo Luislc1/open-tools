@@ -142,7 +142,7 @@ class FakeHistoryRepository implements HistoryRepository {
   @override
   Future<Result<List<HistoryEntry>>> list({
     int limit = HistoryRepository.maxPageSize,
-    int offset = 0,
+    HistoryEntry? after,
   }) {
     RangeError.checkValueInInterval(
       limit,
@@ -150,9 +150,34 @@ class FakeHistoryRepository implements HistoryRepository {
       HistoryRepository.maxPageSize,
       'limit',
     );
-    RangeError.checkNotNegative(offset, 'offset');
-    return _run(() => List.unmodifiable(entries.skip(offset).take(limit)));
+    // Como o contrato pede, os itens saem sem o logo.
+    List<HistoryEntry> older() {
+      if (after == null) return entries;
+      final at = entries.indexWhere((entry) => entry.id == after.id);
+      if (at >= 0) return entries.sublist(at + 1);
+      return [
+        for (final entry in entries)
+          if (entry.createdAt.isBefore(after.createdAt)) entry,
+      ];
+    }
+
+    return _run(
+      () => List.unmodifiable([
+        for (final entry in older().take(limit))
+          HistoryEntry(
+            id: entry.id,
+            createdAt: entry.createdAt,
+            content: entry.content,
+            style: entry.style.withLogo(null),
+          ),
+      ]),
+    );
   }
+
+  @override
+  Future<Result<QrLogo?>> loadLogo(String id) => _run(
+    () => entries.where((entry) => entry.id == id).firstOrNull?.style.logo,
+  );
 
   @override
   Future<Result<HistoryEntry>> save({

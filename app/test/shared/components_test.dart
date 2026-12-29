@@ -10,7 +10,9 @@ import 'package:app/shared/widgets/section_title.dart';
 import 'package:app/shared/widgets/tab_title.dart';
 import 'package:app/shared/widgets/choice_group.dart';
 import 'package:app/shared/widgets/tool_header.dart';
+import 'package:app/shared/widgets/plate.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -362,5 +364,187 @@ void main() {
         moreOrLessEquals(expected, epsilon: 1e-9),
       );
     }
+  });
+
+  testWidgets('desligar com o dedo em cima não quebra', (tester) async {
+    Widget button({required bool on}) =>
+        PrimaryButton(label: 'Exportar', onPressed: on ? () {} : null);
+    await pumpThemed(tester, button(on: true));
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('Exportar')),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await pumpThemed(tester, button(on: false));
+    expect(tester.takeException(), isNull);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    // Ligado de novo, não continua apagado.
+    await pumpThemed(tester, button(on: true));
+    expect(
+      tester.widgetList<Opacity>(find.byType(Opacity)).map((o) => o.opacity),
+      everyElement(1),
+    );
+  });
+
+  for (final (name, child, probe) in [
+    (
+      'a face do botão principal',
+      PrimaryButton(label: 'Exportar', onPressed: () {}),
+      const Offset(30, 8),
+    ),
+    (
+      'o contorno do botão secundário',
+      SecondaryButton(label: 'Manter', onPressed: () {}),
+      const Offset(30, 0.5),
+    ),
+    (
+      'o contorno da opção',
+      ChoiceGroup(labels: const ['WPA'], selected: 0, onSelected: (_) {}),
+      const Offset(30, 1),
+    ),
+  ]) {
+    testWidgets('pressionado, $name vai a 80%', (tester) async {
+      const key = ValueKey('pressed');
+      await pumpThemed(
+        tester,
+        RepaintBoundary(
+          key: key,
+          child: ColoredBox(color: AppColors.light.background, child: child),
+        ),
+      );
+      Future<List<int>> pixel() async => (await tester.runAsync(() async {
+        final image = await captureImage(tester.element(find.byKey(key)));
+        final data = (await image.toByteData())!;
+        final at = (probe.dy.floor() * image.width + probe.dx.floor()) * 4;
+        image.dispose();
+        return [for (var i = 0; i < 3; i++) data.getUint8(at + i)];
+      }))!;
+
+      final before = await pixel();
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byKey(key)),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 200));
+      final during = await pixel();
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      final page = Theme.of(tester.element(find.byKey(key)))
+          .scaffoldBackgroundColor;
+      final behind = [page.r, page.g, page.b];
+      for (var i = 0; i < 3; i++) {
+        expect(during[i], closeTo(before[i] * 0.8 + behind[i] * 255 * 0.2, 2));
+      }
+      expect(during, isNot(before));
+    });
+  }
+
+  testWidgets('cabeçalho azul pede barra de status branca', (tester) async {
+    await pumpThemed(tester, const ToolHeader(title: 'QR Code'));
+    final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.descendant(
+        of: find.byType(ToolHeader),
+        matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      ),
+    );
+    expect(region.value, SystemUiOverlayStyle.light);
+  });
+
+  testWidgets('só a opção atual tem a borda grossa', (tester) async {
+    await pumpThemed(
+      tester,
+      ChoiceGroup(labels: const ['A', 'B'], selected: 0, onSelected: (_) {}),
+    );
+    double width(String label) {
+      final box = tester.widget<Container>(
+        find
+            .ancestor(of: find.text(label), matching: find.byType(Container))
+            .first,
+      );
+      final decoration = box.foregroundDecoration! as BoxDecoration;
+      return (decoration.border! as Border).top.width;
+    }
+
+    expect(width('A'), AppSizes.currentBorder);
+    expect(width('B'), AppSizes.controlBorder);
+  });
+
+  testWidgets('botão concluído não responde e é anunciado', (tester) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    await pumpThemed(
+      tester,
+      PrimaryButton(label: 'Pronto', onPressed: () => taps++, done: true),
+    );
+
+    await tester.tap(find.text('Pronto'));
+    expect(taps, 0);
+    expect(
+      tester.getSemantics(find.text('Pronto')),
+      matchesSemantics(
+        label: 'Pronto',
+        isButton: true,
+        hasEnabledState: true,
+        isLiveRegion: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('erro é anunciado e engrossa a borda do campo', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpThemed(
+      tester,
+      LabeledField(
+        label: 'Endereço',
+        controller: controller,
+        errorText: 'Tire o espaço',
+      ),
+    );
+
+    expect(
+      tester.getSemantics(find.byType(Notice)).flagsCollection.isLiveRegion,
+      isTrue,
+    );
+    final box = tester
+        .widgetList<Container>(
+          find.ancestor(
+            of: find.byType(TextField),
+            matching: find.byType(Container),
+          ),
+        )
+        .map((container) => container.foregroundDecoration)
+        .whereType<BoxDecoration>()
+        .first;
+    expect((box.border! as Border).top.width, AppSizes.errorBorder);
+    handle.dispose();
+  });
+
+  testWidgets('a placa desenha o filete branco e um furo de cada lado', (
+    tester,
+  ) async {
+    await pumpThemed(
+      tester,
+      const Plate(child: SizedBox(height: 100, width: double.infinity)),
+    );
+
+    expect(
+      find
+          .descendant(
+            of: find.byType(Plate),
+            matching: find.byType(CustomPaint),
+          )
+          .first,
+      paints
+        ..rrect(color: AppColors.light.plate)
+        ..rrect(color: AppColors.light.onPlate, style: PaintingStyle.stroke)
+        ..circle(color: AppColors.light.plate)
+        ..circle(color: AppColors.light.onPlate)
+        ..circle(color: AppColors.light.plate)
+        ..circle(color: AppColors.light.onPlate),
+    );
   });
 }
