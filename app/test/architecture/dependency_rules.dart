@@ -4,6 +4,12 @@ library;
 
 const _package = 'package:app/';
 const _layers = {'domain', 'data', 'presentation'};
+
+/// Implementações que moram em `core/`, com a mesma restrição das de `data/`.
+const _coreImplementations = {
+  'core/sharing/system_file_sharer.dart',
+  'core/sharing/temporary_exported_files.dart',
+};
 const _topFolders = {'app', 'core', 'shared', 'features', 'l10n'};
 
 /// Bibliotecas do SDK que não trazem Flutter, disco nem rede.
@@ -76,7 +82,7 @@ String? _check(
     case 'app':
       break;
   }
-  if (to.layer == 'data' &&
+  if ((to.layer == 'data' || _coreImplementations.contains(target)) &&
       from.area != 'app' &&
       !(from.area == 'features' && from.layer == 'data')) {
     return 'só app/ conhece as implementações';

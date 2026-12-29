@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:app/features/qr_generator/domain/file_sharer.dart';
+import 'package:app/core/sharing/file_sharer.dart';
 import 'package:app/features/qr_generator/domain/qr_exporter.dart';
 import 'package:app/features/qr_generator/domain/qr_readability_checker.dart';
 import 'package:app/features/qr_generator/domain/qr_style.dart';
@@ -61,6 +61,23 @@ void main() {
     expect(model.state, isA<ExportIdle>());
     model.dispose();
   });
+
+  for (final (format, mimeType) in [
+    (QrExportFormat.png, 'image/png'),
+    (QrExportFormat.svg, 'image/svg+xml'),
+  ]) {
+    testWidgets('entrega o ${format.name} como $mimeType, sem outro nome', (
+      tester,
+    ) async {
+      final model = build()..selectFormat(format);
+
+      await model.export();
+
+      expect(sharer.shared.single.mimeType, mimeType);
+      expect(sharer.shared.single.name, isNull);
+      model.dispose();
+    });
+  }
 
   testWidgets('o andamento só aparece depois de 300 ms; toque duplo ignorado', (
     tester,

@@ -222,7 +222,7 @@ O QR Code usa `features/qr_generator/`.
 Entidades imutáveis e válidas desde a criação, mais as interfaces das fronteiras.
 
 - **Entidades:** `QrContent` é uma `sealed class` com `LinkContent`, `TextContent`, `WifiContent` e `ContactContent`. Cada tipo sabe gerar o próprio texto com o escape correto. `QrStyle` guarda a aparência e avalia o contraste das cores (`contrast`), para a tela avisar.
-- **Interfaces:** `QrEncoder`, `QrExporter`, `QrReadabilityChecker`, `LogoPicker`, `FileSharer` e `HistoryRepository`. Cada uma devolve `Result`, com as falhas esperadas tipadas.
+- **Interfaces:** `QrEncoder`, `QrExporter`, `QrReadabilityChecker`, `LogoPicker` e `HistoryRepository`. Cada uma devolve `Result`, com as falhas esperadas tipadas. O que vários módulos usam, como `FileSharer` e `ExportedFiles`, fica em `core/sharing/`.
 
 ### 3. Implemente `data/`
 

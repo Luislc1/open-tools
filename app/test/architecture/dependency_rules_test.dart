@@ -10,10 +10,13 @@ const valid = {
   'app/registry.dart': '''
 import 'package:app/features/a/data/repo.dart';
 import '../features/a/presentation/screen.dart';
+import '../core/sharing/system_file_sharer.dart';
 ''',
   'core/result.dart': "import 'failure.dart';",
   'core/failure.dart': '',
   'core/database/db.dart': "import 'package:sqflite/sqflite.dart';",
+  'core/sharing/system_file_sharer.dart': '',
+  'core/sharing/temporary_exported_files.dart': '',
   'l10n/strings.dart': '',
   'features/a/domain/entity.dart': '''
 import 'dart:convert';
@@ -23,6 +26,7 @@ import '../../../core/result.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../../core/database/db.dart';
 import '../domain/entity.dart';
+import '../../../core/sharing/temporary_exported_files.dart';
 ''',
   'features/a/presentation/screen.dart': '''
 import 'package:material_ui/material_ui.dart';
@@ -155,6 +159,29 @@ void main() {
   test('detecta: pasta nova no topo de lib/', () {
     expect(findViolations({...valid, 'utils/x.dart': ''}), isNotEmpty);
   });
+
+  for (final path in [
+    screen,
+    entity,
+    'features/a/a_module.dart',
+    'core/barrel.dart',
+    'shared/w.dart',
+    'main.dart',
+  ]) {
+    for (final implementation in [
+      'system_file_sharer.dart',
+      'temporary_exported_files.dart',
+    ]) {
+      test('detecta: $path importa $implementation', () {
+        final source = "import 'package:app/core/sharing/$implementation';";
+
+        expect(
+          findViolations({...valid, path: source}),
+          contains(endsWith('só app/ conhece as implementações')),
+        );
+      });
+    }
+  }
 
   for (final MapEntry(key: name, value: (path, source)) in broken.entries) {
     test('detecta: $name', () {

@@ -1,11 +1,10 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
 import '../../../../core/result.dart';
-import '../../domain/exported_files.dart';
+import '../../../../core/sharing/temporary_exported_files.dart';
 import '../../domain/qr_exporter.dart';
 import '../../domain/qr_matrix.dart';
 import '../../domain/qr_style.dart';
@@ -14,21 +13,17 @@ import 'png_renderer.dart';
 import 'raster_image.dart';
 import 'svg_renderer.dart';
 
-/// [QrExporter] que grava o arquivo em uma pasta temporária do app.
+/// [QrExporter] que grava o arquivo em uma pasta temporária do app. O descarte
+/// vem de [TemporaryExportedFiles].
 ///
 /// O nome não diz nada sobre o conteúdo. O desenho roda em outro isolate; só a
 /// decodificação do logo passa pelo principal (ver [decodeLogo]).
-final class QrFileExporter implements QrExporter, ExportedFiles {
+final class QrFileExporter extends TemporaryExportedFiles
+    implements QrExporter {
   /// [directory] devolve a pasta dos arquivos exportados, que pode ainda não
   /// existir. Use uma pasta só para isso.
-  QrFileExporter({
-    required this._directory,
-    this.sharedFileGrace = const Duration(minutes: 10),
-    this._now = DateTime.now,
-  });
-
-  /// Quanto um arquivo entregue a outro app ainda fica no aparelho.
-  final Duration sharedFileGrace;
+  QrFileExporter({required super.directory, super.sharedFileGrace, super.now})
+    : super(owns: _ownName.hasMatch);
 
   /// A menor e a maior largura oferecidas na tela de exportação. Outra largura
   /// é erro de programação.
@@ -48,15 +43,7 @@ final class QrFileExporter implements QrExporter, ExportedFiles {
   /// "Sem espaço no dispositivo", no iOS, no macOS e no Linux.
   static const _noSpaceLeft = 28;
 
-  final Future<Directory> Function() _directory;
-  final DateTime Function() _now;
-
-  /// Os arquivos entregues e até quando ficam.
-  final _expiring = <ExportedFile, DateTime>{};
   final _random = Random.secure();
-
-  /// A limpeza em andamento, para ela não apagar um arquivo recém-criado.
-  Future<void>? _cleaning;
 
   @override
   Future<Result<ExportedFile>> export({
@@ -66,7 +53,7 @@ final class QrFileExporter implements QrExporter, ExportedFiles {
     required int width,
   }) async {
     RangeError.checkValueInInterval(width, minWidth, maxWidth, 'width');
-    await _cleaning;
+    await waitForCleanup();
     try {
       final logo = style.logo;
       RasterImage? raster;
@@ -103,72 +90,10 @@ final class QrFileExporter implements QrExporter, ExportedFiles {
     }
   }
 
-  /// Apaga os arquivos que esta classe criou, inclusive os que ficaram pela
-  /// metade se o app foi encerrado no meio. Não chame durante uma exportação.
-  ///
-  /// Uma falha em um arquivo não impede de apagar os demais; o retorno é `Err`
-  /// se algum ficou.
-  Future<Result<void>> deleteExportedFiles() {
-    final cleaning = _deleteAll();
-    _cleaning = cleaning;
-    return cleaning;
-  }
-
-  Future<Result<void>> _deleteAll() async {
-    var left = false;
-    try {
-      final directory = await _directory();
-      if (!await directory.exists()) return const Ok(null);
-      await for (final entry in directory.list(followLinks: false)) {
-        if (entry is! File || !_ownName.hasMatch(entry.path.split('/').last)) {
-          continue;
-        }
-        try {
-          await entry.delete();
-        } on PathNotFoundException {
-          // Já não existe, que é o que se queria.
-        } on FileSystemException {
-          left = true;
-        }
-      }
-    } on Exception {
-      return const Err(ExportWriteFailed());
-    }
-    return left ? const Err(ExportWriteFailed()) : const Ok(null);
-  }
-
-  @override
-  Future<void> discard(ExportedFile file) async {
-    if (!_ownName.hasMatch(file.path.split('/').last)) return;
-    try {
-      await File(file.path).delete();
-    } on FileSystemException {
-      // Já apagado, ou fica para a limpeza da próxima abertura.
-    }
-  }
-
-  @override
-  void discardLater(ExportedFile file) {
-    _expiring[file] = _now().add(sharedFileGrace);
-    Timer(sharedFileGrace, () => unawaited(_discardExpiring(file)));
-  }
-
-  /// Apaga o que já venceu. Para quando o app volta à frente: com ele
-  /// suspenso, o prazo de [discardLater] não corre.
-  Future<void> deleteExpiredFiles() async {
-    final now = _now();
-    for (final file in [
-      for (final MapEntry(:key, :value) in _expiring.entries)
-        if (!value.isAfter(now)) key,
-    ]) {
-      await _discardExpiring(file);
-    }
-  }
-
-  Future<void> _discardExpiring(ExportedFile file) {
-    _expiring.remove(file);
-    return discard(file);
-  }
+  /// [deleteAll], com a falha no tipo do módulo. Não chame durante uma
+  /// exportação.
+  Future<Result<void>> deleteExportedFiles() async =>
+      await deleteAll() ? const Ok(null) : const Err(ExportWriteFailed());
 
   // Estático para o isolate receber só os dados, sem levar o exportador junto.
   static Future<Uint8List> _render(
@@ -197,12 +122,12 @@ final class QrFileExporter implements QrExporter, ExportedFiles {
   /// Grava em um arquivo provisório e só então dá o nome final, para nunca
   /// sobrar um arquivo pela metade.
   Future<String> _write(Uint8List bytes, QrExportFormat format) async {
-    final directory = await (await _directory()).create(recursive: true);
+    final folder = await (await directory()).create(recursive: true);
     final id = [
       for (var i = 0; i < 8; i++)
         _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
     ].join();
-    final path = '${directory.path}/$_prefix$id.${format.name}';
+    final path = '${folder.path}/$_prefix$id.${format.name}';
     final partial = File('$path.part');
     try {
       await partial.writeAsBytes(bytes, flush: true);

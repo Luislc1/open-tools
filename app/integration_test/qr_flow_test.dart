@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:app/app/composition.dart';
 import 'package:app/app/module_registry.dart';
 import 'package:app/core/result.dart';
+import 'package:app/core/sharing/file_sharer.dart';
 import 'package:app/core/storage/backup_excluded_folder.dart';
-import 'package:app/features/qr_generator/domain/file_sharer.dart';
 import 'package:app/features/qr_generator/presentation/history/history_screen.dart';
 import 'package:app/features/qr_generator/presentation/style/qr_style_screen.dart';
 import 'package:app/main.dart';
@@ -22,11 +22,14 @@ import '../test/features/qr_generator/presentation/support.dart';
 /// fechar. O banco fica em uma pasta de teste, apagada no fim, e só há dados
 /// fictícios.
 class _KeepingSharer implements FileSharer {
-  final shared = <(QrExportFormat, List<int>)>[];
+  /// O tipo e o conteúdo de cada arquivo entregue.
+  final shared = <(String, List<int>)>[];
 
   @override
-  Future<Result<ShareOutcome>> share(ExportedFile file) async {
-    shared.add((file.format, await File(file.path).readAsBytes()));
+  Future<Result<ShareOutcome>> share(List<SharedFile> files) async {
+    for (final file in files) {
+      shared.add((file.mimeType, await File(file.path).readAsBytes()));
+    }
     return const Ok(ShareOutcome.completed);
   }
 }
@@ -135,9 +138,9 @@ void main() {
     }
     final (pngFormat, png) = sharer.shared[0];
     final (svgFormat, svg) = sharer.shared[1];
-    expect(pngFormat, QrExportFormat.png);
+    expect(pngFormat, 'image/png');
     expect(png.take(4), [0x89, 0x50, 0x4E, 0x47]);
-    expect(svgFormat, QrExportFormat.svg);
+    expect(svgFormat, 'image/svg+xml');
     expect(utf8.decode(svg).toUpperCase(), contains('#0047AB'));
     expect(utf8.decode(svg), isNot(contains(password)));
 

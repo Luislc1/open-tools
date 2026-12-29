@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app/app/theme/app_theme.dart';
-import 'package:app/features/qr_generator/domain/file_sharer.dart';
+import 'package:app/core/sharing/file_sharer.dart';
 import 'package:app/features/qr_generator/domain/qr_content.dart';
 import 'package:app/features/qr_generator/domain/qr_exporter.dart';
 import 'package:app/features/qr_generator/domain/qr_readability_checker.dart';

@@ -239,24 +239,36 @@ void main() {
     test('apaga já o arquivo, e repetir não falha', () async {
       final file = ok(await export());
 
-      await exporter.discard(file);
-      await exporter.discard(file);
+      await exporter.discard(file.path);
+      await exporter.discard(file.path);
 
       expect(names(), isEmpty);
     });
 
     test('o entregue a outro app só sai depois do prazo', () async {
-      final slow = QrFileExporter(
-        directory: () async => directory,
-        sharedFileGrace: const Duration(milliseconds: 300),
-      );
       final file = ok(await export());
+      // O temporizador é disparado à mão: nada aqui depende do relógio.
+      final timers = <(Duration, void Function())>[];
 
-      slow.discardLater(file);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      runZoned(
+        () => exporter.discardLater(file.path),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            timers.add((duration, callback));
+            return parent.createTimer(zone, Duration.zero, () {});
+          },
+        ),
+      );
+      await exporter.discard(file.path);
+
       expect(names(), hasLength(1));
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      expect(names(), isEmpty);
+      final (duration, expire) = timers.single;
+      expect(duration, exporter.sharedFileGrace);
+
+      expire();
+      while (names().isNotEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
     });
 
     test('ao voltar ao app, sai só o que já venceu', () async {
@@ -266,7 +278,7 @@ void main() {
         now: () => now,
       );
       final file = ok(await export());
-      waiting.discardLater(file);
+      waiting.discardLater(file.path);
 
       now = now.add(const Duration(minutes: 9));
       await waiting.deleteExpiredFiles();
@@ -315,9 +327,7 @@ void main() {
     test('não apaga o que o exportador não criou', () async {
       final other = File('${root.path}/foto.png')..writeAsStringSync('x');
 
-      await exporter.discard(
-        ExportedFile(path: other.path, format: QrExportFormat.png),
-      );
+      await exporter.discard(other.path);
 
       expect(other.existsSync(), isTrue);
     });

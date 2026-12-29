@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/result.dart';
+import '../../../../core/sharing/exported_files.dart';
+import '../../../../core/sharing/file_sharer.dart';
 import '../../../../shared/theme/tokens.dart';
-import '../../domain/exported_files.dart';
-import '../../domain/file_sharer.dart';
 import '../../domain/qr_appearance_check.dart';
 import '../../domain/qr_exporter.dart';
 import '../../domain/qr_readability_checker.dart';
@@ -114,7 +114,7 @@ class ExportViewModel extends ChangeNotifier {
   /// Uma escolha nova descarta o arquivo que esperava a decisão e o aviso.
   void _reset() {
     final state = _state;
-    if (state is ExportUnreadable) unawaited(_files.discard(state.file));
+    if (state is ExportUnreadable) unawaited(_files.discard(state.file.path));
     _done?.cancel();
     _readingUnavailable = false;
     _historyFailed = false;
@@ -155,7 +155,7 @@ class ExportViewModel extends ChangeNotifier {
       // existir, não fica presa.
       if (_state is ExportPreparing) {
         _fail(ExportFailure.write);
-        await _files.discard(file);
+        await _files.discard(file.path);
       }
     }
   }
@@ -211,7 +211,15 @@ class ExportViewModel extends ChangeNotifier {
     _set(const ExportSharing());
     Result<ShareOutcome>? shared;
     try {
-      shared = await _sharer.share(file);
+      shared = await _sharer.share([
+        SharedFile(
+          path: file.path,
+          mimeType: switch (file.format) {
+            QrExportFormat.png => 'image/png',
+            QrExportFormat.svg => 'image/svg+xml',
+          },
+        ),
+      ]);
     } finally {
       // Também se o compartilhamento lançar. A tela muda antes de apagar, e o
       // arquivo só é apagado agora: com a folha aberta, ele está em uso.
@@ -221,13 +229,13 @@ class ExportViewModel extends ChangeNotifier {
           if (!_disposed) {
             _done = Timer(AppMotion.doneHold, () => _set(const ExportIdle()));
           }
-          _files.discardLater(file);
+          _files.discardLater(file.path);
         case Ok(value: ShareOutcome.cancelled):
           _set(const ExportIdle());
-          await _files.discard(file);
+          await _files.discard(file.path);
         case Err() || null:
           _fail(ExportFailure.share);
-          await _files.discard(file);
+          await _files.discard(file.path);
       }
     }
     if (shared case Ok(value: ShareOutcome.completed)) {
@@ -254,7 +262,7 @@ class ExportViewModel extends ChangeNotifier {
   @override
   void dispose() {
     final state = _state;
-    if (state is ExportUnreadable) unawaited(_files.discard(state.file));
+    if (state is ExportUnreadable) unawaited(_files.discard(state.file.path));
     _disposed = true;
     _progress?.cancel();
     _done?.cancel();

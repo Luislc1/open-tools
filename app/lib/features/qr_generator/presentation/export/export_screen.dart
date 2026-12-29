@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/sharing/exported_files.dart';
+import '../../../../core/sharing/file_sharer.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/action_area.dart';
@@ -9,9 +11,7 @@ import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../../../shared/widgets/tool_header.dart';
-import '../../domain/exported_files.dart';
 import '../../domain/history_entry.dart';
-import '../../domain/file_sharer.dart';
 import '../../domain/qr_appearance_check.dart';
 import '../../domain/qr_exporter.dart';
 import '../../domain/qr_readability_checker.dart';
