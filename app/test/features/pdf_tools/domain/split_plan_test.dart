@@ -12,9 +12,25 @@ void main() {
 
     expect(plan.parts, const [PageRange(1, 3), PageRange(5, 5)]);
     expect(plan.fileNames('contrato.pdf'), [
-      'contrato-1.pdf',
-      'contrato-2.pdf',
+      'contrato-01.pdf',
+      'contrato-02.pdf',
     ]);
+  });
+
+  test('o número ganha os zeros que o total pedir', () {
+    String first(int pages) =>
+        SplitPlan.everyPage(pages).fileNames('ata').first;
+
+    expect(first(1), 'ata-01.pdf');
+    expect(first(99), 'ata-01.pdf');
+    expect(first(100), 'ata-001.pdf');
+  });
+
+  test('o começo do nome é limpo antes de numerar', () {
+    final plan = SplitPlan.everyPage(1);
+
+    expect(plan.fileNames('a/b.pdf'), ['a_b-01.pdf']);
+    expect(plan.fileNames(''), ['documento-01.pdf']);
   });
 
   test('repassa o motivo da recusa', () {

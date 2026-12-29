@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../../../core/result.dart';
 import 'page_ranges.dart';
 import 'pdf_file_name.dart';
@@ -44,11 +46,13 @@ final class SplitPlan {
   /// Se algum arquivo gerado deixa páginas de fora.
   bool get removesPages => parts.any((part) => part.length < pageCount);
 
-  /// Um nome para cada item de [parts], na mesma ordem. O número tem zeros à
-  /// esquerda para a ordem alfabética ser a mesma.
-  List<String> fileNames(String sourceName) {
-    final base = pdfBaseName(sourceName);
-    final width = '${parts.length}'.length;
+  /// Um nome para cada item de [parts], na mesma ordem, no formato
+  /// `<começo>-01.pdf`. [start] é o começo do nome, que passa por
+  /// [pdfBaseName]. O número tem pelo menos dois algarismos, ou quantos o total
+  /// de arquivos pedir, para a ordem alfabética ser a mesma.
+  List<String> fileNames(String start) {
+    final base = pdfBaseName(start);
+    final width = max(2, '${parts.length}'.length);
     return [
       for (var i = 1; i <= parts.length; i++)
         '$base-${'$i'.padLeft(width, '0')}.pdf',

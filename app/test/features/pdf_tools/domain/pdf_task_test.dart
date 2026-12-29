@@ -86,6 +86,7 @@ void main() {
     Future<Result<List<PdfOutput>>> split() => writer.split(
       fakeSource(pageCount: 2),
       SplitPlan.everyPage(2),
+      name: 'parte',
       onProgress: events.add,
       cancellation: cancellation,
     );
@@ -93,7 +94,7 @@ void main() {
     test('avisa a gravação final por último', () async {
       final outputs = ok(await split());
 
-      expect(outputs.map((o) => o.name), ['contrato-1.pdf', 'contrato-2.pdf']);
+      expect(outputs.map((o) => o.name), ['parte-01.pdf', 'parte-02.pdf']);
       expect(events.last, isA<PdfSaving>());
       expect(events.whereType<PdfSaving>(), hasLength(1));
       expect(writer.files, hasLength(2));

@@ -128,11 +128,12 @@ class FakePdfWriter extends FakePdfJob implements PdfWriter {
   Future<Result<List<PdfOutput>>> split(
     PdfSource source,
     SplitPlan plan, {
+    required String name,
     PdfProgressListener? onProgress,
     PdfCancellation? cancellation,
   }) {
     splits.add(plan);
-    return run(plan.fileNames(source.name), onProgress, cancellation);
+    return run(plan.fileNames(name), onProgress, cancellation);
   }
 
   @override

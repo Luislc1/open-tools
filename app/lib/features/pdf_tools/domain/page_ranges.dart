@@ -36,8 +36,7 @@ final class PageRangeEmpty extends PageRangeFailure {
 final class PageRangeBadFormat extends PageRangeFailure {
   const PageRangeBadFormat(this.part);
 
-  /// O trecho entre vírgulas, sem os espaços das pontas. Vazio quando sobra
-  /// uma vírgula.
+  /// O trecho entre vírgulas, sem os espaços das pontas.
   final String part;
 }
 
@@ -69,15 +68,20 @@ final class PageRangeTooMany extends PageRangeFailure {
 final _range = RegExp(r'^([0-9]+)(?:\s*[-\u2013\u2212]\s*([0-9]+))?$');
 
 /// Lê textos como `1-3, 5`. Os intervalos ficam na ordem digitada e podem se
-/// repetir ou se cruzar. Devolve o motivo do primeiro trecho errado, como
-/// [PageRangeFailure].
+/// repetir ou se cruzar. Trechos vazios, como o de uma vírgula sobrando, são
+/// ignorados; sem nenhum trecho, o campo está vazio. Devolve o motivo do
+/// primeiro trecho errado, como [PageRangeFailure].
 Result<List<PageRange>> parsePageRanges(
   String input, {
   required int pageCount,
 }) {
-  if (input.trim().isEmpty) return const Err(PageRangeEmpty());
+  final parts = input
+      .split(',')
+      .map((part) => part.trim())
+      .where((part) => part.isNotEmpty);
+  if (parts.isEmpty) return const Err(PageRangeEmpty());
   final ranges = <PageRange>[];
-  for (final part in input.split(',').map((part) => part.trim())) {
+  for (final part in parts) {
     final match = _range.firstMatch(part);
     if (match == null) return Err(PageRangeBadFormat(part));
     // `tryParse` falha em números grandes demais, que também estão fora.

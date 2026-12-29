@@ -44,6 +44,13 @@ void main() {
   test('recusa o campo vazio', () {
     failure<PageRangeEmpty>('');
     failure<PageRangeEmpty>('   ');
+    failure<PageRangeEmpty>(',');
+    failure<PageRangeEmpty>(' , , ');
+  });
+
+  test('ignora vírgulas sobrando', () {
+    expect(parse('1-3,'), const [PageRange(1, 3)]);
+    expect(parse(',1,, 3 , '), const [PageRange(1, 1), PageRange(3, 3)]);
   });
 
   test('recusa o formato errado e diz qual trecho', () {
@@ -51,8 +58,6 @@ void main() {
       expect(failure<PageRangeBadFormat>(input).part, input);
     }
     expect(failure<PageRangeBadFormat>('1, 2 3').part, '2 3');
-    expect(failure<PageRangeBadFormat>('1,,3').part, '');
-    expect(failure<PageRangeBadFormat>('1-3,').part, '');
   });
 
   test('recusa a página zero e a que passa do fim', () {

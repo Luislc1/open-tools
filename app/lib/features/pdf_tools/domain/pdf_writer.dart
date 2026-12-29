@@ -21,9 +21,9 @@ export 'split_plan.dart';
 /// conteúdo delas não fica escondido no arquivo. O espaço livre é conferido
 /// antes de gravar.
 ///
-/// O `name` recebido é uma sugestão sem extensão. O motor a passa por
-/// `pdfFileName`, que limpa o texto e acrescenta `.pdf`, e o resultado é o
-/// `PdfOutput.name`.
+/// O `name` recebido é uma sugestão sem extensão. Em [merge] e [organize], o
+/// motor a passa por `pdfFileName`, que limpa o texto e acrescenta `.pdf`, e o
+/// resultado é o `PdfOutput.name`. Em [split], é o começo dos nomes.
 ///
 /// Falhas de todas as operações: [PdfCorrupted], [PdfOutOfSpace],
 /// [PdfOutOfMemory], [PdfCancelled] e [PdfOperationFailed].
@@ -39,11 +39,13 @@ abstract interface class PdfWriter {
   });
 
   /// Um arquivo por item de `plan.parts`, na ordem, com os nomes de
-  /// `plan.fileNames(source.name)`. [plan] é do mesmo total de páginas de
-  /// [source].
+  /// `plan.fileNames(name)`: `<name>-01.pdf`, `<name>-02.pdf` e assim por
+  /// diante. [name] é o começo do nome que a pessoa pode editar na tela.
+  /// [plan] é do mesmo total de páginas de [source].
   Future<Result<List<PdfOutput>>> split(
     PdfSource source,
     SplitPlan plan, {
+    required String name,
     PdfProgressListener? onProgress,
     PdfCancellation? cancellation,
   });
