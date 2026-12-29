@@ -112,9 +112,14 @@ class ColorPanel extends StatelessWidget {
             margin: const EdgeInsets.symmetric(
               horizontal: AppSizes.screenMargin,
             ),
+            // Separa os campos quando a fonte grande os faz encher a linha.
+            padding: EdgeInsets.symmetric(
+              vertical: MediaQuery.textScalerOf(context).scale(2),
+            ),
             constraints: const BoxConstraints(minHeight: AppSizes.channelRow),
             child: Row(
-              spacing: 12,
+              // A área do cursor passa do trilho: o vão à vista continua 12.
+              spacing: 12 - ChannelSlider.overhang,
               children: [
                 ExcludeSemantics(
                   child: ConstrainedBox(

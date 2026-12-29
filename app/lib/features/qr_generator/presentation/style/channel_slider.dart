@@ -23,6 +23,10 @@ class ChannelSlider extends StatelessWidget {
   final Color from;
   final Color to;
 
+  /// Quanto o toque passa, de cada lado, das pontas do trilho desenhado: o
+  /// que o anel precisa para ter 48 de área também em 0 e em 255.
+  static const overhang = (AppSizes.minTouch - AppSizes.channelThumb) / 2;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -66,12 +70,28 @@ class ChannelSlider extends StatelessWidget {
   }
 }
 
-/// O trilho vai de ponta a ponta; o cursor para antes, sem sair dele.
+/// O centro do anel anda meio toque para dentro da área do [Slider], e o
+/// trilho desenhado acaba onde o anel encosta, em 0 e em 255.
 class _GradientTrack extends RectangularSliderTrackShape {
   const _GradientTrack(this.from, this.to);
 
   final Color from;
   final Color to;
+
+  /// O caminho do centro do anel, que o [Slider] também usa para ler o toque.
+  @override
+  Rect getPreferredRect({
+    required RenderBox parentBox,
+    Offset offset = Offset.zero,
+    required SliderThemeData sliderTheme,
+    bool isEnabled = false,
+    bool isDiscrete = false,
+  }) => Rect.fromLTWH(
+    offset.dx + AppSizes.minTouch / 2,
+    offset.dy + (parentBox.size.height - AppSizes.channelTrack) / 2,
+    parentBox.size.width - AppSizes.minTouch,
+    AppSizes.channelTrack,
+  );
 
   @override
   void paint(
@@ -86,11 +106,16 @@ class _GradientTrack extends RectangularSliderTrackShape {
     bool isDiscrete = false,
     bool isEnabled = false,
   }) {
-    final track = Rect.fromLTWH(
-      offset.dx,
-      offset.dy + (parentBox.size.height - AppSizes.channelTrack) / 2,
-      parentBox.size.width,
-      AppSizes.channelTrack,
+    final path = getPreferredRect(
+      parentBox: parentBox,
+      offset: offset,
+      sliderTheme: sliderTheme,
+    );
+    final track = Rect.fromLTRB(
+      path.left - AppSizes.channelThumb / 2,
+      path.top,
+      path.right + AppSizes.channelThumb / 2,
+      path.bottom,
     );
     final shape = RRect.fromRectAndRadius(
       track,
