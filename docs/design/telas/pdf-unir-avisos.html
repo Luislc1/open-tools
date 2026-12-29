@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unir: o que pode se perder · Open Tool</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<script src="base.js"></script>
+</head>
+<body>
+<div class="tela dentro pdf">
+  <div class="hora" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 25 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="21" height="11" rx="3"/><path d="M23.5 4v4" stroke-width="2"/><rect x="2" y="2" width="18" height="8" rx="1.8" fill="currentColor" stroke="none"/></svg></div>
+  <header class="topo-placa"><span class="furo e"></span><span class="furo d"></span><a class="voltar" href="inicio-pdf.html" aria-label="Voltar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7"/></svg></a><h1>Unir PDFs</h1></header>
+  <main class="rolagem corpo">
+    <div class="lista-titulo"><span class="rotulo" id="quantos" data-um="arquivo" data-varios="arquivos">3 arquivos</span></div>
+    <ul class="arquivos" data-ordenar data-vazio="pdf-unir-vazio.html" aria-labelledby="quantos"><li class="arquivo" data-nome="contrato-padaria.pdf"><button class="alca" type="button" aria-label="Mover contrato-padaria.pdf. Arraste para mudar a ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><span class="dados"><b>contrato-<wbr>padaria.pdf</b><small>12 páginas · 1,4 MB</small><span class="etiqueta">Assinado</span></span><button class="tirar" type="button" aria-label="Tirar contrato-padaria.pdf da lista"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></li><li class="arquivo" data-nome="ficha-inscricao-feira.pdf"><button class="alca" type="button" aria-label="Mover ficha-inscricao-feira.pdf. Arraste para mudar a ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><span class="dados"><b>ficha-<wbr>inscricao-<wbr>feira.pdf</b><small>2 páginas · 0,3 MB</small><span class="etiqueta">Formulário</span></span><button class="tirar" type="button" aria-label="Tirar ficha-inscricao-feira.pdf da lista"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></li><li class="arquivo" data-nome="cardapio-verao.pdf" data-marcadores><button class="alca" type="button" aria-label="Mover cardapio-verao.pdf. Arraste para mudar a ordem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><span class="dados"><b>cardapio-<wbr>verao.pdf</b><small>4 páginas · 6,8 MB</small></span><button class="tirar" type="button" aria-label="Tirar cardapio-verao.pdf da lista"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></li></ul>
+    <div class="adicionar"><button class="botao contorno" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar PDF</button></div>
+    <section class="perdas" aria-label="Antes de unir"><b>Antes de unir</b><ul><li data-de="contrato-padaria.pdf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.3v5M12 7.7h.01"/></svg><span><b>Assinatura:</b> a de contrato-padaria.pdf deixa de valer no arquivo novo.</span></li><li data-de="ficha-inscricao-feira.pdf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.3v5M12 7.7h.01"/></svg><span><b>Formulário:</b> o que foi preenchido em ficha-inscricao-feira.pdf continua visível, mas os campos podem deixar de ser editáveis.</span></li><li data-marcadores><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.3v5M12 7.7h.01"/></svg><span><b>Marcadores:</b> ficam só os do primeiro arquivo da lista. Os de cardapio-verao.pdf saem.</span></li></ul></section>
+    <p class="apoio fim-lista">O PDF sai na ordem da lista. Os originais não mudam.</p>
+  </main>
+  <footer class="acao"><p class="apoio" id="falta" hidden style="margin-bottom:10px">Escolha pelo menos dois PDFs.</p><button class="botao" type="button" id="gerar" data-ir="pdf-pronto.html" data-modelo="Unir {n} PDFs" data-minimo="2" data-falta="Unir">Unir 3 PDFs</button></footer>
+  <p class="so-leitor" id="anuncio" aria-live="polite"></p>
+</div>
+</body>
+</html>

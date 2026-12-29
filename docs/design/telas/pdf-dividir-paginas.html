@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dividir: uma página por arquivo · Open Tool</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<script src="base.js"></script>
+</head>
+<body>
+<div class="tela dentro pdf">
+  <div class="hora" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 25 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="21" height="11" rx="3"/><path d="M23.5 4v4" stroke-width="2"/><rect x="2" y="2" width="18" height="8" rx="1.8" fill="currentColor" stroke="none"/></svg></div>
+  <header class="topo-placa"><span class="furo e"></span><span class="furo d"></span><a class="voltar" href="inicio-pdf.html" aria-label="Voltar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7"/></svg></a><h1>Dividir PDF</h1></header>
+  <main class="rolagem corpo">
+    <ul class="arquivos" aria-label="Arquivo escolhido"><li class="arquivo" data-nome="contrato-padaria.pdf"><span class="selo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.5H7.5a2.5 2.5 0 0 0-2.5 2.5v12a2.5 2.5 0 0 0 2.5 2.5h9a2.5 2.5 0 0 0 2.5-2.5V9zM13.5 3.5V9H19M9 13h6M9 16.6h4"/></svg></span><span class="dados"><b>contrato-<wbr>padaria.pdf</b><small>12 páginas · 1,4 MB</small><span class="etiqueta">Assinado</span></span><a class="texto-acao" href="pdf-dividir-vazio.html">Trocar</a></li></ul>
+    <div class="grupo"><span class="rotulo" id="como">Como dividir</span><div class="opcoes" id="modo" role="group" aria-labelledby="como" data-grupo><button class="opcao larga" type="button" aria-pressed="false" id="por-intervalo"><span>Por intervalos de páginas</span><svg class="i marcado" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8 5.3-5.7"/></svg></button><button class="opcao larga" type="button" aria-pressed="true" id="por-pagina"><span>Uma página por arquivo</span><svg class="i marcado" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8 5.3-5.7"/></svg></button></div></div>
+    <div class="campo" id="bloco-intervalos" hidden><label for="intervalos">Páginas de cada arquivo</label><div class="caixa"><input id="intervalos" value="1-3, 5" inputmode="text" autocomplete="off" spellcheck="false" data-total="12" aria-describedby="ajuda-intervalo erro-intervalo"></div><p class="aviso erro" id="erro-intervalo" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.3v5.2M12 16.4h.01"/></svg><span></span></p><p class="apoio" id="ajuda-intervalo" style="margin-top:6px">Hífen junta páginas e vírgula separa arquivos. O arquivo tem 12 páginas.</p></div>
+    <div class="resultado" id="resultado" aria-live="polite"><b>Vai gerar 2 arquivos</b><ol><li>Páginas 1 a 3</li><li>Página 5</li></ol></div>
+    <section class="perdas" aria-label="Antes de dividir"><b>Antes de dividir</b><ul><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.3v5M12 7.7h.01"/></svg><span><b>Assinatura:</b> a de contrato-padaria.pdf deixa de valer nos arquivos novos.</span></li><li data-se-tirar><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.3v5M12 7.7h.01"/></svg><span><b>Links:</b> os que levam a páginas de outro arquivo são retirados.</span></li><li data-se-tirar><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.3v5M12 7.7h.01"/></svg><span><b>Marcadores:</b> os que levam a páginas de outro arquivo são retirados.</span></li></ul></section>
+  </main>
+  <footer class="acao"><button class="botao" type="button" id="gerar" data-ir="pdf-dividir-pronto.html">Dividir em 2 arquivos</button></footer>
+  <p class="so-leitor" id="anuncio" aria-live="polite"></p>
+</div>
+</body>
+</html>

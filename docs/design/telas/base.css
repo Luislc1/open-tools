@@ -3,7 +3,7 @@
 
 :root {
   --fundo: #FFFFFF; --tinta: #121416; --secundaria: #5B6168; --linha: #E1E4E7; --controle: #7C838B; --leve: #F1F2F4; --erro: #C4001A;
-  --placa: #0047AB; --desligado: #E4E6E8;
+  --placa: #0047AB; --placa-pdf: #00663A; --desligado: #E4E6E8;
   --vidro: rgba(255, 255, 255, 0.62); --vidro-borda: rgba(255, 255, 255, 0.9);
   --vidro-sombra: 0 10px 30px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.14);
   --moldura: #D9DCDF;
@@ -15,7 +15,7 @@
 }
 :root[data-tema="preto"] {
   --fundo: #000000; --tinta: #FFFFFF; --secundaria: #A3A9B0; --linha: #2B2E32; --controle: #7F868E; --leve: #1B1D20; --erro: #FF7A7A;
-  --placa: #1F62D0; --desligado: #26292D;
+  --placa: #1F62D0; --placa-pdf: #1B7A43; --desligado: #26292D;
   --vidro: rgba(30, 30, 30, 0.76); --vidro-borda: rgba(255, 255, 255, 0.28);
   --vidro-sombra: 0 10px 30px rgba(0, 0, 0, 0.6);
   --moldura: #3A3D41;
@@ -246,3 +246,139 @@ svg { display: block; flex: none; }
 :root[data-fonte="grande"] .linha { padding: 6px 0; }
 :root[data-fonte="grande"] .seu-logo { align-items: flex-start; }
 :root[data-fonte="grande"] .aviso.centro { justify-content: flex-start; text-align: left; }
+
+/* PDF: a segunda placa, em verde. A cor continua sendo da ferramenta */
+.pdf { --placa: var(--placa-pdf); }
+.placas { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.placas .placa-ferramenta { margin-top: 0; }
+.placa-cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.placa-cabeca > div { min-width: 0; }
+.placa-cabeca p { margin-top: 8px; }
+.favoritar { position: relative; z-index: 1; flex: none; width: 48px; height: 48px; margin: -12px -14px -8px 0; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+.favoritar[aria-pressed="true"] path { fill: currentColor; }
+.favoritar:active { opacity: 0.8; }
+
+/* Arquivos escolhidos: alça, nome, páginas e tamanho, tirar */
+.lista-titulo { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; min-height: 48px; }
+.lista-titulo .rotulo { margin: 0; }
+.arquivos { margin: 0; padding: 0; list-style: none; }
+.arquivo { position: relative; min-height: 68px; padding: 8px 0; display: flex; align-items: center; background: var(--fundo); }
+.arquivo + .arquivo { box-shadow: inset 0 1px 0 var(--linha); }
+.arquivo .alca, .arquivo .tirar { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+.arquivo .alca { margin-left: -12px; color: var(--secundaria); cursor: grab; touch-action: none; }
+.arquivo .tirar { margin-right: -12px; }
+.arquivo .selo { margin-right: 14px; }
+.arquivo .dados { flex: 1; min-width: 0; padding-right: 4px; }
+.arquivo .dados > b { display: block; font-weight: 600; font-size: calc(17px * var(--f)); line-height: 1.25; overflow-wrap: anywhere; }
+.arquivo .dados > small { display: block; font-size: calc(15px * var(--f)); line-height: 1.3; color: var(--secundaria); }
+.arquivo .texto-acao { margin-right: -12px; padding: 0 12px; }
+.arquivo.arrastando { z-index: 3; border-radius: 10px; box-shadow: inset 0 0 0 2.5px var(--tinta); }
+.arquivo.arrastando .alca { cursor: grabbing; color: var(--tinta); }
+.arquivo .lendo { display: flex; align-items: center; gap: 8px; }
+.miniatura { flex: none; width: 44px; height: 44px; margin-right: 12px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--controle); }
+.miniatura svg { width: 100%; height: 100%; }
+.etiqueta { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 1px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--controle); font-size: calc(15px * var(--f)); line-height: 1.3; color: var(--tinta); }
+.etiqueta .i { width: 16px; height: 16px; stroke-width: 2.4; }
+.adicionar { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.adicionar .botao { flex: 1 1 0; min-width: max-content; min-height: 48px; }
+.apoio.fim-lista { margin-top: 14px; }
+
+/* Vazio: a folha tracejada que ainda não foi escolhida */
+.vazio-pdf { display: flex; flex-direction: column; align-items: flex-start; padding-top: 28px; }
+.folha-vazia { position: relative; width: 92px; height: 120px; margin-bottom: 22px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--controle); border-radius: 10px; color: var(--secundaria); }
+.folha-vazia .i { width: 34px; height: 34px; }
+.vazio-pdf .nome + p { margin-top: 8px; }
+.acao .botao + .botao { margin-top: 10px; }
+
+/* O que pode se perder: só aparece quando o arquivo tem o item */
+.perdas { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--leve); color: var(--tinta); }
+.perdas > b { display: block; font-weight: 600; font-size: calc(16px * var(--f)); }
+.perdas ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.perdas li { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; font-size: calc(15px * var(--f)); line-height: 1.35; }
+.perdas li span { min-width: 0; overflow-wrap: anywhere; }
+.perdas .i { width: calc(20px * var(--ft)); height: calc(20px * var(--ft)); margin-top: calc((20.25px * var(--f) - 20px * var(--ft)) / 2); }
+
+/* Arquivos que não entraram: o motivo de cada um; os outros ficam */
+.recusados { margin: 8px 0 6px; padding: 10px 14px 2px; border-radius: 10px; box-shadow: inset 0 0 0 2.5px var(--erro); }
+.recusados ul { margin: 6px 0 0; padding: 0 0 0 28px; font-size: calc(15px * var(--f)); line-height: 1.35; }
+.recusados li + li { margin-top: 6px; }
+.recusados li b { font-weight: 600; overflow-wrap: anywhere; }
+.recusados .texto-acao { margin-left: 28px; }
+
+/* Andamento: número, trilho e cancelar */
+.andamento { margin-bottom: 12px; }
+.andamento p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; font-weight: 600; }
+.andamento p span:last-child { font-weight: 400; color: var(--secundaria); }
+.trilho { height: 10px; margin-top: 8px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--controle); overflow: hidden; }
+.trilho i { display: block; height: 100%; width: var(--feito, 0%); border-radius: 5px; background: var(--tinta); }
+.trao .trilho i { width: 100%; background: repeating-linear-gradient(90deg, var(--tinta) 0 8px, transparent 8px 12px); }
+.ocupado .alca, .ocupado .tirar, .ocupado .adicionar, .ocupado .lista-titulo .texto-acao { visibility: hidden; }
+
+/* Dividir */
+.resultado { margin-top: 12px; }
+.resultado > b { display: block; font-weight: 600; }
+.resultado ol { margin: 4px 0 0; padding: 0 0 0 24px; color: var(--secundaria); font-size: calc(15px * var(--f)); }
+.resultado li { padding: 2px 0; }
+.caixa .sufixo { flex: none; padding-right: 14px; color: var(--secundaria); }
+.caixa .sufixo + input, .caixa input:has(+ .sufixo) { padding-right: 4px; }
+
+/* Organizar: miniaturas; a escolhida tem borda grossa e visto */
+.linha-paginas { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; min-height: 48px; }
+.linha-paginas > span { font-weight: 600; }
+.linha-paginas > div { display: flex; flex-wrap: wrap; column-gap: 4px; margin-right: -12px; }
+.texto-acao .i { width: 20px; height: 20px; margin-right: 6px; }
+.texto-acao.com-icone { padding: 0 12px; text-decoration: none; }
+.texto-acao.com-icone span { text-decoration: underline; text-underline-offset: 4px; }
+.texto-acao:disabled { color: var(--secundaria); }
+.texto-acao:disabled span { text-decoration: none; }
+.paginas { margin: 6px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 12px; }
+.pagina { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; touch-action: manipulation; }
+.pagina > button { position: relative; width: 100%; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+.pagina > button:active { opacity: 0.8; }
+.pagina .papel { width: 70%; height: auto; transition: transform 0.2s var(--suave); }
+.pagina[data-giro="90"] .papel { transform: rotate(90deg) scale(0.75); }
+.pagina[data-giro="180"] .papel { transform: rotate(180deg); }
+.pagina[data-giro="270"] .papel { transform: rotate(270deg) scale(0.75); }
+:root[data-reduzido] .pagina .papel { transition: none; }
+.pagina > button[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--tinta); }
+.pagina .marcado { position: absolute; top: 6px; right: 6px; visibility: hidden; }
+.pagina > button[aria-pressed="true"] .marcado { visibility: visible; }
+.pagina > span { text-align: center; font-size: calc(15px * var(--f)); line-height: 1.25; color: var(--secundaria); }
+.pagina.arrastando { z-index: 3; }
+.pagina.arrastando > button { background: var(--fundo); box-shadow: inset 0 0 0 2.5px var(--tinta); }
+.pagina .carregando { width: 70%; aspect-ratio: 1 / 1.414; display: flex; align-items: center; justify-content: center; border-radius: 3px; border: 2px dashed var(--controle); }
+.ferramentas { display: flex; flex-wrap: wrap; gap: 8px; }
+.ferramentas button { flex: 1 1 0; min-width: max-content; min-height: 56px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--controle); font-size: calc(15px * var(--f)); line-height: 1.15; font-weight: 600; }
+.ferramentas button:active { opacity: 0.8; }
+.ferramentas button:disabled { background: var(--desligado); color: var(--secundaria); box-shadow: none; }
+.acao .aviso { margin-bottom: 10px; }
+
+/* Pronto: o arquivo criado, com nome sugerido */
+.pronto { margin: 8px 0 18px; display: flex; align-items: center; gap: 16px; }
+.pronto .folhas { flex: none; width: 84px; }
+.pronto > div { min-width: 0; }
+.saidas { margin: 4px 0 14px; padding: 0; list-style: none; }
+.saidas li { min-height: 48px; padding: 6px 0; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--linha); }
+.saidas b { font-weight: 600; overflow-wrap: anywhere; }
+.saidas small { font-size: calc(15px * var(--f)); color: var(--secundaria); }
+
+:root[data-fonte="grande"] .pronto { flex-direction: column; align-items: flex-start; }
+:root[data-fonte="grande"] .favoritar .i { width: 34px; height: 34px; }
+:root[data-fonte="grande"] .arquivo .miniatura { display: none; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.placa-ferramenta[data-atalhos="2"] .atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.placa-ferramenta[data-atalhos="1"] .atalhos { grid-template-columns: minmax(0, 1fr); }
+.placa-ferramenta[data-atalhos="1"] .atalhos a { min-height: 56px; flex-direction: row; justify-content: flex-start; gap: 14px; padding: 8px 16px; }
+.resultado li.sem-numero { list-style: none; }
+.arquivos + .grupo { margin-top: 12px; }
+.opcao.meia { min-width: 0; }
+.falha { margin: 8px 0 4px; }
+.aviso.solto { margin-top: 16px; }
+
+/* Fonte grande: "Trocar" desce para a linha de baixo, e o nome usa a largura toda */
+:root[data-fonte="grande"] .arquivo:has(> .texto-acao) { flex-wrap: wrap; }
+:root[data-fonte="grande"] .arquivo:has(> .texto-acao) .dados { flex-basis: calc(100% - 58px); }
+:root[data-fonte="grande"] .arquivo > .texto-acao { margin: 0 0 0 46px; padding: 0 12px; }
+/* Fonte grande: Girar, Excluir e Extrair cabem numa linha, com o rótulo parando em 150%, como na barra */
+:root[data-fonte="grande"] .ferramentas { flex-wrap: nowrap; gap: 6px; }
+:root[data-fonte="grande"] .ferramentas button { min-width: 0; padding: 6px 4px; font-size: calc(15px * var(--ft)); }
