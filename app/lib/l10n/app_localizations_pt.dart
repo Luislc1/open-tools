@@ -1070,4 +1070,352 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get pdfMergeShareOutOfSpace =>
       'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get pdfSplitTitle => 'Dividir PDF';
+
+  @override
+  String get pdfSplitEmptyTitle => 'Escolha um PDF';
+
+  @override
+  String get pdfSplitEmptyMessage =>
+      'Depois diga quais páginas vão para cada arquivo. O original não muda.';
+
+  @override
+  String get pdfSplitChoose => 'Escolher PDF';
+
+  @override
+  String get pdfSplitChange => 'Trocar';
+
+  @override
+  String get pdfSplitChangeLabel => 'Trocar o PDF';
+
+  @override
+  String get pdfSplitOnlyFirst =>
+      'Só dá para dividir um PDF por vez. Os outros que você escolheu ficaram de fora.';
+
+  @override
+  String pdfSplitDetails(int count, double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0 · $sizeString MB';
+  }
+
+  @override
+  String pdfSplitChosen(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get pdfSplitReadingFile => 'Lendo o arquivo';
+
+  @override
+  String get pdfSplitCopying => 'Copiando o arquivo';
+
+  @override
+  String get pdfSplitSigned => 'Assinado';
+
+  @override
+  String get pdfSplitForm => 'Formulário';
+
+  @override
+  String get pdfSplitMode => 'Como dividir';
+
+  @override
+  String get pdfSplitByRanges => 'Por intervalos de páginas';
+
+  @override
+  String get pdfSplitEveryPage => 'Uma página por arquivo';
+
+  @override
+  String get pdfSplitRangesLabel => 'Páginas de cada arquivo';
+
+  @override
+  String get pdfSplitRangesHint => '1-3, 5';
+
+  @override
+  String pdfSplitRangesHelp(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other:
+          'Hífen junta páginas e vírgula separa arquivos. O arquivo tem $total páginas.',
+      one: 'Hífen junta páginas e vírgula separa arquivos. O arquivo tem 1 página.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfSplitErrorEmpty =>
+      'Escreva as páginas de cada arquivo. Exemplo: 1-3, 5.';
+
+  @override
+  String get pdfSplitErrorCharacters =>
+      'Use só números, hífen e vírgula. Exemplo: 1-3, 5.';
+
+  @override
+  String pdfSplitErrorFormat(String part) {
+    return '“$part” não é um intervalo. Use o formato 1-3.';
+  }
+
+  @override
+  String get pdfSplitErrorZero => 'As páginas começam em 1.';
+
+  @override
+  String pdfSplitErrorOutside(String page, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'A página $page não existe. O arquivo tem $total páginas.',
+      one: 'A página $page não existe. O arquivo tem 1 página.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfSplitErrorInverted(String first, String last) {
+    return 'Escreva do menor para o maior: $last-$first, não $first-$last.';
+  }
+
+  @override
+  String pdfSplitErrorTooMany(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other:
+          'São $count intervalos, e o arquivo tem $max páginas. Faça no máximo $max arquivos.',
+      one:
+          'São $count intervalos, e o arquivo tem 1 página. Faça no máximo 1 arquivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfSplitPreview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vai gerar $count arquivos',
+      one: 'Vai gerar 1 arquivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfSplitPreviewEveryPage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vai gerar $count arquivos, um por página',
+      one: 'Vai gerar 1 arquivo, um por página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfSplitPages(String first, String last) {
+    return 'Páginas $first a $last';
+  }
+
+  @override
+  String pdfSplitPage(String page) {
+    return 'Página $page';
+  }
+
+  @override
+  String pdfSplitMore(int count) {
+    return 'E mais $count';
+  }
+
+  @override
+  String pdfSplitMany(int count) {
+    return 'São $count arquivos. Pode demorar. Dá para cancelar a qualquer momento.';
+  }
+
+  @override
+  String get pdfSplitBefore => 'Antes de dividir';
+
+  @override
+  String pdfSplitLossSignature(String name) {
+    return 'Assinatura: a de $name deixa de valer nos arquivos novos.';
+  }
+
+  @override
+  String pdfSplitLossForm(String name) {
+    return 'Formulário: o que foi preenchido em $name continua visível, mas os campos podem deixar de ser editáveis.';
+  }
+
+  @override
+  String get pdfSplitLossLinks =>
+      'Links: os que levam a páginas de outro arquivo são retirados.';
+
+  @override
+  String get pdfSplitLossBookmarks =>
+      'Marcadores: os que levam a páginas de outro arquivo são retirados.';
+
+  @override
+  String get pdfSplitRefusedTitle => 'O arquivo não entrou.';
+
+  @override
+  String get pdfSplitRefusedTitleKept =>
+      'O arquivo não entrou. O anterior continua aqui.';
+
+  @override
+  String pdfSplitRefusedPassword(String name) {
+    return '$name tem senha. O Open Tool não abre arquivos com senha.';
+  }
+
+  @override
+  String pdfSplitRefusedCorrupted(String name) {
+    return '$name está danificado e não abre.';
+  }
+
+  @override
+  String pdfSplitRefusedRestricted(String name) {
+    return '$name não permite alterações. Quem criou o arquivo bloqueou mudanças.';
+  }
+
+  @override
+  String pdfSplitRefusedPages(String name, int max) {
+    return '$name tem mais de $max páginas. O Open Tool abre até $max.';
+  }
+
+  @override
+  String pdfSplitRefusedMemory(String name) {
+    return '$name não abriu porque o aparelho ficou sem memória.';
+  }
+
+  @override
+  String pdfSplitRefusedOther(String name) {
+    return 'Não deu para abrir $name.';
+  }
+
+  @override
+  String get pdfSplitDismiss => 'Entendi';
+
+  @override
+  String get pdfSplitAction => 'Dividir';
+
+  @override
+  String get pdfSplitActionOne => 'Criar 1 arquivo';
+
+  @override
+  String pdfSplitActionCount(int count) {
+    return 'Dividir em $count arquivos';
+  }
+
+  @override
+  String get pdfSplitSplitting => 'Dividindo o arquivo';
+
+  @override
+  String pdfSplitSplittingCount(int done, int total) {
+    return 'Dividindo o arquivo: $done de $total';
+  }
+
+  @override
+  String pdfSplitPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get pdfSplitSaving => 'Gravando o arquivo';
+
+  @override
+  String get pdfSplitCancel => 'Cancelar';
+
+  @override
+  String get pdfSplitCancelNote =>
+      'Se cancelar, nada é salvo. O original não muda.';
+
+  @override
+  String get pdfSplitCancelling => 'Cancelando.';
+
+  @override
+  String get pdfSplitCancellingSave =>
+      'Cancelando. Os arquivos são descartados assim que a gravação terminar.';
+
+  @override
+  String get pdfSplitCancelled => 'Cancelado. Nada foi salvo.';
+
+  @override
+  String pdfSplitOutOfSpace(int size) {
+    return 'Não deu para criar os arquivos porque falta espaço no aparelho. Libere uns $size MB e tente de novo.';
+  }
+
+  @override
+  String get pdfSplitCopyOutOfSpace =>
+      'Não deu para copiar o arquivo porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get pdfSplitOutOfMemory =>
+      'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.';
+
+  @override
+  String get pdfSplitFailed =>
+      'Não deu para concluir. O original não mudou. Tente de novo.';
+
+  @override
+  String get pdfSplitRetry => 'Tentar de novo';
+
+  @override
+  String pdfSplitReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count PDFs prontos',
+      one: '1 PDF pronto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfSplitFrom(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String get pdfSplitFileName => 'Começo do nome';
+
+  @override
+  String get pdfSplitFileNameEmpty => 'Escreva o começo do nome.';
+
+  @override
+  String get pdfSplitNotKept =>
+      'O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.';
+
+  @override
+  String get pdfSplitShare => 'Salvar ou compartilhar';
+
+  @override
+  String pdfSplitShareCount(int count) {
+    return 'Salvar ou compartilhar os $count';
+  }
+
+  @override
+  String get pdfSplitDone => 'Pronto';
+
+  @override
+  String get pdfSplitShareFailed =>
+      'Não deu para abrir o compartilhamento. Tente de novo.';
+
+  @override
+  String get pdfSplitShareOutOfSpace =>
+      'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
 }
