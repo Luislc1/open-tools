@@ -23,6 +23,8 @@ typedef _Plan = ({String name, List<_Step> steps});
 /// Depois de unir, os widgets das páginas não são os objetos listados em
 /// `/AcroForm/Fields`: o PDFKit cria cópias soltas. Os valores aparecem, mas um
 /// leitor estrito pode não tratar os campos como preenchíveis.
+/// Conforme o primeiro arquivo, o iOS grava os campos dos seguintes sem nome, e
+/// um grupo de opções deixa de ser um grupo.
 final class ApplePdfWriter implements PdfWriter {
   ApplePdfWriter({required this._files, PdfWriterApi? api})
     : _api = api ?? PdfWriterApi();

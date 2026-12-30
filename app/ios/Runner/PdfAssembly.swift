@@ -88,7 +88,7 @@ final class PdfAssembly {
     var names = Set<String>()
     for index in 0..<document.pageCount {
       let widgets = document.page(at: index).map(Self.widgets) ?? []
-      current.append(widgets.map { Self.field($0, name: $0.fieldName) })
+      current.append(widgets.filter(Self.hasValue).map { Self.field($0, name: $0.fieldName) })
       names.formUnion(widgets.compactMap(\.fieldName))
     }
     // Nenhum nome já usado começa assim, então nenhum dos novos colide.
@@ -98,7 +98,7 @@ final class PdfAssembly {
 
     let widgets = pages.map(Self.widgets)
     let added = widgets.map { page in
-      page.map { Self.field($0, name: $0.fieldName.map { prefix + $0 }) }
+      page.filter(Self.hasValue).map { Self.field($0, name: $0.fieldName.map { prefix + $0 }) }
     }
     // Renomear um botão de opção o desmarca; a marca é reposta no fim.
     let checked = widgets.joined().filter {
@@ -147,24 +147,38 @@ final class PdfAssembly {
   /// Com páginas excluídas, apaga o XMP do documento, que o PDFKit copia e que
   /// pode guardar miniaturas delas. Título, autor e os demais dados ficam.
   ///
-  /// Com páginas acrescentadas, reabre o arquivo e falha se algum campo de
-  /// formulário não saiu como o seu arquivo o tinha (ver `Field`).
+  /// Com páginas acrescentadas, reabre o arquivo e falha se os campos de
+  /// formulário não saíram como estavam (ver `checkFields`).
   func write(to path: String) throws {
     let url = URL(fileURLWithPath: path)
     guard document.write(to: url) else { throw Failure.failed }
     if removedPages { try Self.eraseMetadata(at: url) }
-    guard let fields, fields.contains(where: { !$0.isEmpty }) else { return }
+    if let fields { try Self.checkFields(of: url, expecting: fields) }
+  }
+
+  /// Cada widget tem de sair com a marca e o valor do seu arquivo, e nenhum
+  /// nome pode servir a dois campos, o que mostraria o valor de um no outro.
+  ///
+  /// O nome em si não é comparado: conforme o documento que recebe as páginas, o
+  /// iOS grava os campos sem nome, mesmo sem renomear, e ao reabrir eles ganham
+  /// nomes como `text3`, um por widget.
+  private static func checkFields(of url: URL, expecting fields: [[Field]]) throws {
+    guard fields.contains(where: { !$0.isEmpty }) else { return }
     guard let written = PDFDocument(url: url), written.pageCount == fields.count else {
       throw Failure.failed
     }
+    var originalNames: [String: String] = [:]
     for (index, expected) in fields.enumerated() {
-      var found = (written.page(at: index).map(Self.widgets) ?? []).map {
-        Self.field($0, name: $0.fieldName)
+      var found = (written.page(at: index).map(widgets) ?? []).filter(hasValue).map {
+        field($0, name: $0.fieldName)
       }
       guard found.count == expected.count else { throw Failure.failed }
-      for field in expected {
-        guard let match = found.firstIndex(where: field.accepts) else { throw Failure.failed }
-        found.remove(at: match)
+      for before in expected {
+        guard let match = found.firstIndex(where: before.accepts) else { throw Failure.failed }
+        let after = found.remove(at: match)
+        guard !before.name.isEmpty else { continue }
+        guard originalNames.updateValue(before.name, forKey: after.name) ?? before.name == before.name
+        else { throw Failure.failed }
       }
     }
   }
@@ -340,6 +354,12 @@ final class PdfAssembly {
     page.annotations.filter { $0.type == "Widget" }
   }
 
+  /// Um botão de ação, como "Limpar", não guarda valor e fica fora da
+  /// conferência.
+  private static func hasValue(_ widget: PDFAnnotation) -> Bool {
+    widget.widgetFieldType != .button || widget.widgetControlType != .pushButtonControl
+  }
+
   /// O que se confere de um campo depois de gravar: o bastante para pegar o
   /// valor de outro arquivo ou uma marca perdida, sem recusar o que o PDFKit
   /// apenas escreve de outro jeito.
@@ -352,11 +372,12 @@ final class PdfAssembly {
     let isOn: Bool
     /// O texto como o PDFKit o mostra e, depois dele, o `/V`: numa lista com
     /// rótulos, ou num texto maior que o limite do campo, um pode sair no lugar
-    /// do outro. Vazio nos botões, que não têm texto a conferir.
+    /// do outro. Vazio em caixas e botões de opção, que não têm texto a
+    /// conferir.
     let values: [String]
 
     func accepts(_ written: Field) -> Bool {
-      name == written.name && origin == written.origin && isOn == written.isOn
+      origin == written.origin && isOn == written.isOn
         && (values.isEmpty || written.values.first.map(values.contains) == true)
     }
   }
@@ -368,8 +389,7 @@ final class PdfAssembly {
     return Field(
       name: name ?? "",
       origin: [Int(widget.bounds.minX.rounded()), Int(widget.bounds.minY.rounded())],
-      isOn: isButton && widget.widgetControlType != .pushButtonControl
-        && widget.buttonWidgetState == .onState,
+      isOn: isButton && widget.buttonWidgetState == .onState,
       values: isButton ? [] : [text] + (raw.map { [$0] } ?? []))
   }
 

@@ -364,8 +364,35 @@ void main() {
       expect(first, isA<Ok<PdfOutput>>(), reason: key);
       expect(second, isA<Ok<PdfOutput>>(), reason: key);
       expect((await open(ok(first))).fields(0).keys, ['c'], reason: key);
-      expect((await open(ok(second))).fields(1).keys, ['f2_c'], reason: key);
+      // O iOS pode trocar o nome ao regravar; o campo continua lá.
+      expect((await open(ok(second))).fields(1), hasLength(1), reason: key);
+
+      // Duas vezes o mesmo campo: cada página fica com o seu.
+      final twice = await open(ok(await writer.merge([odd, odd], name: 'x')));
+      expect(
+        twice.fields(0).keys.single,
+        isNot(twice.fields(1).keys.single),
+        reason: key,
+      );
     }
+
+    // Depois de um documento sem formulário, o iOS grava os campos sem nome.
+    // Cada página ainda tem de mostrar o que o seu arquivo mostrava.
+    final joana = await source(
+      _form(text: 'JOANA', checked: false, radio: 'B', child: 'BIA'),
+    );
+    final maria = await source(
+      _form(text: 'MARIA', checked: true, radio: 'A', child: 'ANA'),
+    );
+    final merged = ok(await writer.merge([other, joana], name: 'x'));
+    final shown = await pixels(
+      ok(await reader.read(PickedFile(path: merged.path, name: merged.name))),
+      2,
+    );
+    expect(
+      difference(shown, await pixels(joana, 1)),
+      lessThan(difference(shown, await pixels(maria, 1))),
+    );
   }, timeout: timeout);
 
   testWidgets('excluir páginas apaga o XMP e mantém título e autor', (_) async {
@@ -815,7 +842,9 @@ class _Pdf {
       final widget = _objects[reference]!;
       final parent = _reference(widget, 'Parent');
       final field = parent == null ? '' : _objects[parent]!;
-      final name = entry(widget, 'T') ?? entry(field, 'T')!;
+      // Sem `/T`, o campo saiu sem nome.
+      final name =
+          entry(widget, 'T') ?? entry(field, 'T') ?? 'sem nome $reference';
       found[name] = entry(widget, 'V') ?? entry(field, 'V') ?? '';
       final state = entry(widget, 'AS');
       if (state != null) (states[name] ??= []).add(state);
