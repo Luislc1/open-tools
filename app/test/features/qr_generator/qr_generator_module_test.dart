@@ -9,9 +9,9 @@ import 'package:app/features/qr_generator/data/history/sqlite_history_repository
 import 'package:app/features/qr_generator/domain/history_repository.dart';
 import 'package:app/features/qr_generator/presentation/export/export_screen.dart';
 import 'package:app/features/qr_generator/presentation/form/qr_form_screen.dart';
-import 'package:app/features/qr_generator/presentation/privacy_cover.dart';
 import 'package:app/features/qr_generator/presentation/style/qr_style_screen.dart';
 import 'package:app/features/qr_generator/qr_generator_module.dart';
+import 'package:app/shared/widgets/privacy_cover.dart';
 import 'package:app/shared/widgets/tool_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

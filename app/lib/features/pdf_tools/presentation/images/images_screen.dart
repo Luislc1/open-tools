@@ -12,6 +12,7 @@ import '../../../../shared/widgets/dashed_border.dart';
 import '../../../../shared/widgets/line_icon.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/privacy_cover.dart';
 import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../../../shared/widgets/tool_header.dart';
@@ -257,41 +258,49 @@ class _ImagesState extends State<_Images> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) viewModel.backToList();
       },
-      child: Scaffold(
-        body: Column(
-          children: [
-            _PdfHeader(title: l10n.pdfImagesTitle),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  // Com fonte grande a ação rola junto, menos o andamento:
-                  // Cancelar fica sempre à vista.
-                  final fixed = state is ImagesReady
-                      ? constraints.maxHeight >= _minHeightForReadyAction
-                      : _showsProgress(state)
-                      ? constraints.maxHeight >= _minHeightForProgress
-                      : AppTextScale.of(context) < AppTextScale.singleColumn &&
-                            constraints.maxHeight >= _minHeightForFixedAction;
-                  _fixedAction = fixed;
-                  final action = ActionArea(child: _action(l10n, viewModel));
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: CustomScrollView(
-                          controller: _scroll,
-                          slivers: [
-                            ..._content(l10n, viewModel),
-                            if (!fixed) SliverToBoxAdapter(child: action),
-                          ],
+      child: PrivacyCover(
+        // As imagens e os nomes não vão para a miniatura do iPhone.
+        active:
+            state is ImagesReady ||
+            viewModel.items.isNotEmpty ||
+            viewModel.refusals.isNotEmpty,
+        child: Scaffold(
+          body: Column(
+            children: [
+              _PdfHeader(title: l10n.pdfImagesTitle),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Com fonte grande a ação rola junto, menos o andamento:
+                    // Cancelar fica sempre à vista.
+                    final fixed = state is ImagesReady
+                        ? constraints.maxHeight >= _minHeightForReadyAction
+                        : _showsProgress(state)
+                        ? constraints.maxHeight >= _minHeightForProgress
+                        : AppTextScale.of(context) <
+                                  AppTextScale.singleColumn &&
+                              constraints.maxHeight >= _minHeightForFixedAction;
+                    _fixedAction = fixed;
+                    final action = ActionArea(child: _action(l10n, viewModel));
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: CustomScrollView(
+                            controller: _scroll,
+                            slivers: [
+                              ..._content(l10n, viewModel),
+                              if (!fixed) SliverToBoxAdapter(child: action),
+                            ],
+                          ),
                         ),
-                      ),
-                      if (fixed) action,
-                    ],
-                  );
-                },
+                        if (fixed) action,
+                      ],
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

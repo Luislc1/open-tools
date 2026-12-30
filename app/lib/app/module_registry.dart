@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../core/database/app_database.dart';
 import '../core/module/tool_module.dart';
+import '../core/photos/system_photo_picker.dart';
 import '../core/sharing/file_sharer.dart';
 import '../core/sharing/system_file_sharer.dart';
 import '../core/storage/private_folder.dart';

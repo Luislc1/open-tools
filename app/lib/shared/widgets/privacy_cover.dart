@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../shared/theme/tokens.dart';
+import '../theme/tokens.dart';
 
 /// Cobre a tela quando o app sai da frente, para o que é sensível não aparecer
 /// na miniatura que o iPhone guarda.
