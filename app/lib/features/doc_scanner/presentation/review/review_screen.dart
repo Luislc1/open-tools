@@ -100,6 +100,7 @@ class ScannerReviewScreen extends StatelessWidget {
         files: files,
         sizeOf: sizeOf,
         now: now,
+        initialPhotos: initialPhotos,
       ),
       child: _Review(screen: this),
     );
@@ -142,9 +143,8 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
 
   Future<void> _enter() async {
     if (!mounted) return;
-    final photos = widget.screen.initialPhotos;
-    if (photos != null) {
-      await _viewModel.addPhotos(() async => photos);
+    if (widget.screen.initialPhotos != null) {
+      await _viewModel.addInitialPhotos();
     } else if (widget.screen.startWithCamera) {
       final outcome = await _viewModel.addFromCamera(onEntry: true);
       // Desistir da primeira captura volta ao menu, sem aviso.
@@ -168,11 +168,27 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
     if (!mounted || outcome == AddOutcome.ignored) return;
     final l10n = AppLocalizations.of(context);
     final messages = _noticeMessages(l10n, _viewModel.notice);
-    if (messages.isNotEmpty) {
-      announce(context, messages.map((message) => message.text).join(' '));
+    final spoken = [
+      ..._refusalMessages(l10n),
+      for (final message in messages) message.text,
+    ];
+    if (spoken.isNotEmpty) {
+      announce(context, spoken.join(' '));
     } else if (outcome == AddOutcome.added) {
       announce(context, l10n.scannerPageCount(_viewModel.pages.length));
     }
+  }
+
+  /// O título e um motivo por foto que não entrou.
+  List<String> _refusalMessages(AppLocalizations l10n) {
+    final refusals = _viewModel.refusals;
+    if (refusals.isEmpty) return const [];
+    return [
+      _viewModel.pages.isEmpty
+          ? l10n.scannerAllRefused(refusals.length)
+          : l10n.scannerRefused(refusals.length),
+      for (final refusal in refusals) refusalMessage(l10n, refusal),
+    ];
   }
 
   /// Os avisos, com os que são de erro marcados.
@@ -182,13 +198,6 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
   ) => [
     if (notice.failure case final failure?)
       (text: addFailureMessage(l10n, failure), error: true),
-    if (notice.refused > 0)
-      (
-        text: _viewModel.pages.isEmpty
-            ? l10n.scannerAllRefused(notice.refused)
-            : l10n.scannerRefused(notice.refused),
-        error: true,
-      ),
     if (notice.leftOut > 0)
       (
         text: l10n.scannerOverLimit(ScanSession.maxPages, notice.leftOut),
@@ -341,6 +350,7 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
               ? _pages(context, viewModel)
               : CameraProblemScreen(
                   failure: problem,
+                  adding: viewModel.adding,
                   pageCount: viewModel.pages.length,
                   onAddPhotos: widget.screen.onAddPhotos == null
                       ? null
@@ -362,9 +372,16 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
       for (final (i, page) in pages.indexed)
         if (viewModel.needsAdjust(page)) i + 1,
     ];
-    final allRefused = pages.isEmpty && notice.refused > 0;
+    final refused = _refusalMessages(l10n);
+    final allRefused = pages.isEmpty && refused.isNotEmpty;
     final undo = _UndoButton(onPressed: viewModel.canUndo ? _undo : null);
     final notices = [
+      if (refused.isNotEmpty)
+        _Refused(
+          title: refused.first,
+          reasons: refused.sublist(1),
+          onDismiss: pages.isEmpty ? null : viewModel.dismissRefusals,
+        ),
       for (final message in _noticeMessages(l10n, notice))
         if (message.error)
           Notice.error(message.text, live: false)
@@ -400,14 +417,21 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
                       child: viewModel.canUndo ? undo : null,
                     ),
                     if (canAddPhotos && !viewModel.adding)
-                      _Pair(
-                        first: SecondaryButton(
-                          label: l10n.scannerPhotosFromGallery,
-                          onPressed: () => _photos(ScanPhotoOrigin.gallery),
-                        ),
-                        second: SecondaryButton(
-                          label: l10n.scannerPhotosFromFiles,
-                          onPressed: () => _photos(ScanPhotoOrigin.files),
+                      Padding(
+                        padding: scannerSide.copyWith(top: 8),
+                        child: ScannerPair(
+                          first: SecondaryButton(
+                            label: allRefused
+                                ? l10n.scannerOtherFromGallery
+                                : l10n.scannerPhotosFromGallery,
+                            onPressed: () => _photos(ScanPhotoOrigin.gallery),
+                          ),
+                          second: SecondaryButton(
+                            label: allRefused
+                                ? l10n.scannerOtherFromFiles
+                                : l10n.scannerPhotosFromFiles,
+                            onPressed: () => _photos(ScanPhotoOrigin.files),
+                          ),
                         ),
                       ),
                   ],
@@ -477,12 +501,15 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
         if (widget.screen.onAddPhotos == null)
           Padding(padding: scannerSide.copyWith(top: 8), child: camera)
         else
-          _Pair(
-            first: camera,
-            second: IconOutlineButton(
-              icon: photosIcon,
-              label: l10n.scannerAddPhotos,
-              onPressed: enabled ? () => _photos(null) : null,
+          Padding(
+            padding: scannerSide.copyWith(top: 8),
+            child: ScannerPair(
+              first: camera,
+              second: IconOutlineButton(
+                icon: photosIcon,
+                label: l10n.scannerAddPhotos,
+                onPressed: enabled ? () => _photos(null) : null,
+              ),
             ),
           ),
         if (full)
@@ -546,30 +573,52 @@ class _UndoButton extends StatelessWidget {
   }
 }
 
-/// Dois botões lado a lado ou, com fonte grande, em coluna.
-class _Pair extends StatelessWidget {
-  const _Pair({required this.first, required this.second});
+/// As fotos que não entraram, cada uma com o motivo. Fica até o "Entendi".
+class _Refused extends StatelessWidget {
+  const _Refused({
+    required this.title,
+    required this.reasons,
+    required this.onDismiss,
+  });
 
-  final Widget first;
-  final Widget second;
+  final String title;
+  final List<String> reasons;
+
+  /// Sem valor, não há o que manter na tela e o botão não aparece.
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
-    final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
-    return Padding(
-      padding: scannerSide.copyWith(top: 8),
-      child: large
-          ? Column(spacing: AppSizes.choiceGap, children: [first, second])
-          : IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSizes.choiceGap,
-                children: [
-                  Expanded(child: first),
-                  Expanded(child: second),
-                ],
+    final colors = context.colors;
+    return Container(
+      margin: scannerSide.copyWith(top: 8, bottom: 6),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        border: Border.all(color: colors.error, width: AppSizes.errorBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          Notice.errorTitle(title, live: false),
+          for (final reason in reasons)
+            Text(reason, style: AppText.support.copyWith(color: colors.ink)),
+          if (onDismiss != null)
+            TextButton(
+              onPressed: onDismiss,
+              style: TextButton.styleFrom(
+                foregroundColor: colors.ink,
+                minimumSize: const Size.square(AppSizes.minTouch),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                textStyle: AppText.bodyStrong.copyWith(
+                  decoration: TextDecoration.underline,
+                ),
               ),
+              child: Text(AppLocalizations.of(context).scannerDismiss),
             ),
+        ],
+      ),
     );
   }
 }

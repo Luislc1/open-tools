@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
+import '../../../../shared/widgets/line_icon.dart';
 import '../../domain/scan_page.dart';
 import 'page_previews.dart';
 import 'scanner_messages.dart';
@@ -25,7 +26,7 @@ const _spacing = 12.0;
 const _rowSpacing = 16.0;
 
 /// As páginas, montadas só quando aparecem. Segurar e arrastar muda a ordem.
-class ReviewGrid extends StatelessWidget {
+class ReviewGrid extends StatefulWidget {
   const ReviewGrid({
     super.key,
     required this.pages,
@@ -44,14 +45,61 @@ class ReviewGrid extends StatelessWidget {
   final ValueChanged<int>? onAdjust;
 
   @override
+  State<ReviewGrid> createState() => _ReviewGridState();
+}
+
+class _ReviewGridState extends State<ReviewGrid> {
+  int? _dragged;
+
+  /// Onde a página arrastada ficaria se fosse solta agora.
+  int? _target;
+
+  void _dragStarted(int id) => setState(() {
+    _dragged = id;
+    _target = null;
+  });
+
+  void _hover(int index) {
+    if (index != _target) setState(() => _target = index);
+  }
+
+  void _dragEnded() {
+    final id = _dragged;
+    final target = _target;
+    // A grade pode ter saído antes de o dedo levantar.
+    if (!mounted || id == null) return;
+    setState(() {
+      _dragged = null;
+      _target = null;
+    });
+    if (target != null) widget.actions.move(id, target);
+  }
+
+  /// A ordem na tela: as outras abrem espaço para a arrastada.
+  List<ScanPage> get _shown {
+    final from = widget.pages.indexWhere((page) => page.id == _dragged);
+    final to = _target;
+    if (from < 0 || to == null || to >= widget.pages.length) {
+      return widget.pages;
+    }
+    final next = [...widget.pages];
+    next.insert(to, next.removeAt(from));
+    return next;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ReviewGrid(:pages, :needsAdjust, :previews, :actions, :onAdjust) =
+        widget;
+    final shown = _shown;
     final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
     // Sempre duas linhas: o nome do filtro pode descer.
     final label =
         MediaQuery.textScalerOf(context).scale(AppText.support.fontSize!) *
         AppText.support.height! *
         2;
-    final tag = pages.any(needsAdjust) ? label / 2 + 4 : 0.0;
+    // Uma linha, a borda e a folga acima da etiqueta.
+    final tag = pages.any(needsAdjust) ? label / 2 + 10 : 0.0;
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(
         AppSizes.screenMargin,
@@ -83,20 +131,27 @@ class ReviewGrid extends StatelessWidget {
             // A célula acompanha a página, e com ela o foco do VoiceOver.
             findChildIndexCallback: (key) {
               final id = (key as ValueKey<int>).value;
-              final index = pages.indexWhere((page) => page.id == id);
+              final index = shown.indexWhere((page) => page.id == id);
               return index < 0 ? null : index;
             },
-            itemBuilder: (context, index) => _PageCell(
-              key: ValueKey(pages[index].id),
-              page: pages[index],
-              index: index,
-              count: pages.length,
-              needsAdjust: needsAdjust(pages[index]),
-              previewSize: Size(width, preview),
-              previews: previews,
-              actions: actions,
-              onAdjust: onAdjust,
-            ),
+            itemBuilder: (context, index) {
+              final page = shown[index];
+              return _PageCell(
+                key: ValueKey(page.id),
+                page: page,
+                // O número só se refaz ao soltar.
+                index: pages.indexOf(page),
+                count: pages.length,
+                needsAdjust: needsAdjust(page),
+                previewSize: Size(width, preview),
+                previews: previews,
+                actions: actions,
+                onAdjust: onAdjust,
+                onDragStarted: () => _dragStarted(page.id),
+                onDragOver: () => _hover(index),
+                onDragEnded: _dragEnded,
+              );
+            },
           );
         },
       ),
@@ -115,6 +170,9 @@ class _PageCell extends StatefulWidget {
     required this.previews,
     required this.actions,
     required this.onAdjust,
+    required this.onDragStarted,
+    required this.onDragOver,
+    required this.onDragEnded,
   });
 
   final ScanPage page;
@@ -125,6 +183,11 @@ class _PageCell extends StatefulWidget {
   final PagePreviews previews;
   final ReviewPageActions actions;
   final ValueChanged<int>? onAdjust;
+  final VoidCallback onDragStarted;
+
+  /// Outra página foi arrastada para cima desta.
+  final VoidCallback onDragOver;
+  final VoidCallback onDragEnded;
 
   @override
   State<_PageCell> createState() => _PageCellState();
@@ -147,6 +210,7 @@ class _PageCellState extends State<_PageCell>
   void _dragEnded() {
     widget.actions.dragEnded();
     _setDragging(false);
+    widget.onDragEnded();
   }
 
   @override
@@ -187,8 +251,11 @@ class _PageCellState extends State<_PageCell>
       },
       child: ExcludeSemantics(
         child: DragTarget<int>(
-          onWillAcceptWithDetails: (details) => details.data != id,
-          onAcceptWithDetails: (details) => actions.move(details.data, index),
+          onWillAcceptWithDetails: (details) {
+            if (details.data == id) return false;
+            widget.onDragOver();
+            return true;
+          },
           // A legenda também abre a página.
           builder: (context, candidates, _) => GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -202,6 +269,7 @@ class _PageCellState extends State<_PageCell>
                   delay: const Duration(milliseconds: 400),
                   onDragStarted: () {
                     _setDragging(true);
+                    widget.onDragStarted();
                     actions.dragStarted(context);
                   },
                   onDragUpdate: (details) =>
@@ -225,16 +293,7 @@ class _PageCellState extends State<_PageCell>
                   overflow: TextOverflow.ellipsis,
                   style: AppText.support.copyWith(color: colors.secondary),
                 ),
-                if (widget.needsAdjust)
-                  Text(
-                    l10n.scannerAdjustTag,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    style: AppText.support.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                if (widget.needsAdjust) const Center(child: _AdjustTag()),
               ],
             ),
           ),
@@ -267,6 +326,37 @@ class _PageCellState extends State<_PageCell>
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Ajustar", na página em que a folha não foi encontrada.
+class _AdjustTag extends StatelessWidget {
+  const _AdjustTag();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadii.swatch),
+          border: Border.all(color: colors.control),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            LineIcon(LineIcons.alert, color: colors.ink, size: 16),
+            Text(
+              AppLocalizations.of(context).scannerAdjustTag,
+              style: AppText.support.copyWith(color: colors.ink),
+            ),
+          ],
         ),
       ),
     );

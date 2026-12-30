@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/features/doc_scanner/domain/scan_export.dart';
+import 'package:app/features/doc_scanner/presentation/review/scanner_widgets.dart';
 import 'package:app/shared/widgets/privacy_cover.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +71,11 @@ void main() {
     expect(find.text('O Open Tool não tem acesso à câmera'), findsOneWidget);
     await tapText(tester, 'Abrir os Ajustes');
     expect(opened, 1);
-    await tapText(tester, 'Escolher na galeria');
+    expect(
+      tester.getTopLeft(find.text('Da galeria')).dy,
+      tester.getTopLeft(find.text('Dos arquivos')).dy,
+    );
+    await tapText(tester, 'Da galeria');
     expect(find.text('1 página'), findsOneWidget);
   });
 
@@ -305,6 +310,241 @@ void main() {
     await goBack(tester);
     await tapText(tester, 'Exportar');
     await expectCovered();
+  });
+
+  testWidgets('Fotografar mais fica desligado durante o pedido', (
+    tester,
+  ) async {
+    final fakes = ReviewFakes();
+    await pumpReview(
+      tester,
+      fakes.screen(onAddPhotos: (_, _) async => const []),
+    );
+    fakes.camera.gate = Completer<void>();
+    VoidCallback? action(String label) => tester
+        .widget<IconOutlineButton>(
+          find.widgetWithText(IconOutlineButton, label),
+        )
+        .onPressed;
+    expect(action('Fotografar mais'), isNotNull);
+
+    await tester.tap(find.text('Fotografar mais'));
+    await tester.pump();
+
+    expect(action('Fotografar mais'), isNull);
+    expect(action('Adicionar fotos'), isNull);
+    fakes.camera.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(action('Fotografar mais'), isNotNull);
+  });
+
+  testWidgets('sem câmera, os botões esperam o pedido com andamento', (
+    tester,
+  ) async {
+    final fakes = ReviewFakes();
+    fakes.camera.failure = const ScanCameraUnavailable();
+    final gate = Completer<List<ScanInput>>();
+    var calls = 0;
+    await pumpReview(
+      tester,
+      fakes.screen(
+        onAddPhotos: (_, _) {
+          calls++;
+          return gate.future;
+        },
+      ),
+    );
+
+    await tester.tap(find.text('Escolher na galeria'));
+    await tester.pump();
+
+    expect(find.text('Gravando as páginas'), findsOneWidget);
+    await tester.tap(find.text('Escolher nos arquivos'));
+    await tester.pump();
+    expect(calls, 1);
+    gate.complete(const []);
+    await tester.pumpAndSettle();
+    expect(find.text('Gravando as páginas'), findsNothing);
+  });
+
+  testWidgets('cada foto recusada mostra o motivo, até o Entendi', (
+    tester,
+  ) async {
+    final fakes = ReviewFakes(pages: 4);
+    final failures = [
+      const ScanImageRejected(ScanImageProblem.tooLarge),
+      const ScanImageRejected(ScanImageProblem.unsupportedFormat),
+      const ScanImageRejected(ScanImageProblem.unreadable),
+    ];
+    for (final (i, failure) in failures.indexed) {
+      fakes.processor.failures[paths(4)[i]] = failure;
+    }
+    await pumpReview(tester, fakes.screen());
+
+    expect(
+      find.text('3 fotos não entraram. As outras continuam aqui.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Foto 1 é grande demais'), findsOneWidget);
+    expect(find.textContaining('Foto 2 não é JPEG'), findsOneWidget);
+    expect(find.textContaining('Foto 3 não abriu'), findsOneWidget);
+    expect(find.textContaining('pagina-1'), findsNothing);
+
+    await tapText(tester, 'Entendi');
+    expect(find.textContaining('Foto 1'), findsNothing);
+    expect(find.text('1 página'), findsOneWidget);
+  });
+
+  testWidgets('nenhuma foto entrou: motivo e outras fotos', (tester) async {
+    final fakes = ReviewFakes(pages: 1);
+    fakes.processor.failures[paths(1).first] = const ScanImageRejected(
+      ScanImageProblem.unreadable,
+    );
+    await pumpReview(
+      tester,
+      fakes.screen(onAddPhotos: (_, _) async => const []),
+    );
+
+    expect(find.text('Nenhuma foto entrou'), findsOneWidget);
+    expect(find.textContaining('Foto 1 não abriu'), findsOneWidget);
+    expect(find.text('Outras da galeria'), findsOneWidget);
+    expect(find.text('Entendi'), findsNothing);
+  });
+
+  testWidgets('a folha não encontrada tem a etiqueta Ajustar', (tester) async {
+    final fakes = ReviewFakes();
+    await pumpReview(
+      tester,
+      fakes.screen(
+        startWithCamera: false,
+        initialPhotos: const [ScanInput('/temporario/f.jpg')],
+      ),
+    );
+
+    expect(find.text('Ajustar'), findsOneWidget);
+  });
+
+  testWidgets('ao arrastar, as outras abrem espaço antes de soltar', (
+    tester,
+  ) async {
+    final fakes = ReviewFakes();
+    await pumpReview(tester, fakes.screen());
+    Offset at(String caption) => tester.getCenter(find.text(caption));
+    final places = [at('1 · Realçar'), at('2 · Realçar'), at('3 · Realçar')];
+
+    final gesture = await tester.startGesture(places[0] - const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 500));
+    await gesture.moveTo(places[2] - const Offset(0, 60));
+    await tester.pump();
+
+    // Os números só se refazem ao soltar.
+    expect(at('2 · Realçar'), places[0]);
+    expect(at('3 · Realçar'), places[1]);
+    expect(at('1 · Realçar'), places[2]);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(at('1 · Realçar'), places[0]);
+  });
+
+  for (final reduce in [false, true]) {
+    testWidgets('girar anima, menos com Reduzir Movimento: $reduce', (
+      tester,
+    ) async {
+      final fakes = ReviewFakes(pages: 1);
+      await pumpReview(tester, fakes.screen());
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(reduceMotion: reduce);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await tapText(tester, '1 · Realçar');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Girar'));
+      await tester.pump();
+
+      expect(tester.hasRunningAnimations && !reduce, !reduce);
+      final turning = tester
+          .widgetList<Transform>(
+            find.descendant(
+              of: find.byType(PagePreview).first,
+              matching: find.byType(Transform),
+            ),
+          )
+          .first;
+      expect(turning.transform.getRotation().entry(0, 1) == 0, reduce);
+      await tester.pumpAndSettle();
+    });
+  }
+
+  testWidgets('PDF e JPEG ficam lado a lado a partir de 390 pontos', (
+    tester,
+  ) async {
+    for (final (width, side) in [(390.0, true), (375.0, false)]) {
+      useScreen(tester, size: Size(width, 844));
+      final fakes = ReviewFakes();
+      await pumpReview(tester, fakes.screen());
+      await tapText(tester, 'Exportar');
+
+      expect(
+        tester.getTopLeft(find.text('PDF')).dy ==
+            tester.getTopLeft(find.text('JPEG')).dy,
+        side,
+        reason: '$width',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('em paisagem com fonte 200%, Cancelar continua à vista', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(667, 375), textScale: 2);
+    final fakes = ReviewFakes();
+    fakes.exporter.gate = Completer<void>();
+    await pumpReview(tester, fakes.screen());
+    await tester.scrollUntilVisible(
+      find.text('Exportar'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tapText(tester, 'Exportar');
+    await tester.scrollUntilVisible(
+      find.text('Criar PDF'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Criar PDF'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Criar PDF'));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Cancelar').hitTestable(), findsOneWidget);
+    expect(
+      find.text('Preparando as páginas: 0 de 3').hitTestable(),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancelar'));
+    fakes.exporter.gate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Anterior e Próxima com o filtro no alto em fonte 200%', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(320, 568), textScale: 2);
+    final fakes = ReviewFakes();
+    await pumpReview(tester, fakes.screen());
+    await tapText(tester, '1 · Realçar');
+    await tapText(tester, 'Próxima');
+
+    final previous = tester.getRect(find.text('Anterior'));
+    final next = tester.getRect(find.text('Próxima'));
+    final name = tester.getRect(find.text('Realçar').first);
+    expect(previous.center.dy, next.center.dy);
+    expect(name.bottom, lessThanOrEqualTo(previous.top));
+    expect(previous.right, lessThanOrEqualTo(next.left));
+    expect(tester.takeException(), isNull);
   });
 
   for (final brightness in Brightness.values) {

@@ -2668,4 +2668,42 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get scannerShareOutOfSpace =>
       'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String scannerPhotoTooLarge(int number) {
+    return 'Foto $number é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.';
+  }
+
+  @override
+  String scannerPhotoFormat(int number) {
+    return 'Foto $number não é JPEG, PNG nem HEIC.';
+  }
+
+  @override
+  String scannerPhotoUnreadable(int number) {
+    return 'Foto $number não abriu. Escolha outra imagem.';
+  }
+
+  @override
+  String scannerPhotoMemory(int number) {
+    return 'Foto $number não abriu porque o aparelho ficou sem memória.';
+  }
+
+  @override
+  String get scannerDismiss => 'Entendi';
+
+  @override
+  String get scannerOtherFromGallery => 'Outras da galeria';
+
+  @override
+  String get scannerOtherFromFiles => 'Outras dos arquivos';
+
+  @override
+  String get scannerFromGallery => 'Da galeria';
+
+  @override
+  String get scannerFromFiles => 'Dos arquivos';
+
+  @override
+  String get scannerCameraSwitch => 'Câmera';
 }

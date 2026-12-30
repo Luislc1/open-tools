@@ -43,10 +43,15 @@ class ScannerViewModel extends ChangeNotifier {
     this._sizeOf = readScanFileSize,
     this._now = DateTime.now,
     this._sharedFileGrace = const Duration(minutes: 10),
-  }) : previews = PagePreviews(_processor);
+    List<ScanInput>? initialPhotos,
+  }) : previews = PagePreviews(_processor),
+       _pending = initialPhotos;
 
   /// Antes disso, nenhum andamento aparece.
   static const progressDelay = Duration(milliseconds: 300);
+
+  /// Quantos passos o Desfazer guarda.
+  static const maxUndo = 20;
 
   final DocumentCamera _camera;
   final PageProcessor _processor;
@@ -59,6 +64,10 @@ class ScannerViewModel extends ChangeNotifier {
   final PagePreviews previews;
 
   ScanSession _session = const ScanSession();
+
+  /// As fotos recebidas ao abrir, até entrarem.
+  List<ScanInput>? _pending;
+  List<ScanRefusal> _refusals = const [];
 
   /// Uma sessão por passo que o Desfazer volta.
   final _history = <ScanSession>[];
@@ -102,6 +111,9 @@ class ScannerViewModel extends ChangeNotifier {
   bool get problemOnEntry => _problemOnEntry;
 
   ReviewNotice get notice => _notice;
+
+  /// As fotos que não entraram no último pedido, até o "Entendi".
+  List<ScanRefusal> get refusals => _refusals;
   bool get canUndo => _history.isNotEmpty;
   bool get needsExitConfirmation =>
       !_session.isEmpty && !identical(_session, _sharedSession);
@@ -155,6 +167,20 @@ class ScannerViewModel extends ChangeNotifier {
     }
   }
 
+  /// As fotos recebidas ao abrir a tela.
+  Future<AddOutcome> addInitialPhotos() async {
+    final inputs = _pending;
+    if (_disposed || _adding || inputs == null) return AddOutcome.ignored;
+    _pending = null;
+    return addPhotos(() async => inputs);
+  }
+
+  void dismissRefusals() {
+    if (_refusals.isEmpty) return;
+    _refusals = const [];
+    _notify();
+  }
+
   /// As fotos já tiradas, que [pick] entrega como arquivos de trabalho.
   Future<AddOutcome> addPhotos(Future<List<ScanInput>> Function() pick) async {
     if (_disposed || _adding) return AddOutcome.ignored;
@@ -175,16 +201,16 @@ class ScannerViewModel extends ChangeNotifier {
   void _startAdding() {
     _adding = true;
     _notice = const ReviewNotice();
+    _refusals = const [];
     _notify();
   }
 
   Future<AddOutcome> _accept(List<ScanInput> inputs, bool fromPhotos) async {
     final accepted = <ScanInput>[];
     final rejected = <String>[];
-    var refused = 0;
+    final refusals = <ScanRefusal>[];
     var leftOut = 0;
-    ScanFailure? failure;
-    for (final input in inputs) {
+    for (final (i, input) in inputs.indexed) {
       if (_disposed) break;
       if (accepted.length >= _session.remainingPages) {
         leftOut++;
@@ -193,9 +219,12 @@ class ScannerViewModel extends ChangeNotifier {
       }
       final result = await _processor.inspect(input.path);
       if (result case Err(failure: final reason)) {
-        refused++;
         rejected.add(input.path);
-        failure = reason is ScanOutOfMemory ? reason : failure;
+        refusals.add((
+          number: i + 1,
+          problem: reason is ScanImageRejected ? reason.problem : null,
+          failure: reason as ScanFailure,
+        ));
       } else {
         accepted.add(input);
       }
@@ -234,17 +263,20 @@ class ScannerViewModel extends ChangeNotifier {
     _notice = ReviewNotice(
       added: before > 0 ? accepted.length : 0,
       filtered: filtered,
-      refused: refused,
       leftOut: leftOut,
-      failure: failure,
     );
+    _refusals = List.unmodifiable(refusals);
     _notify();
     if (accepted.isNotEmpty) return AddOutcome.added;
     return inputs.isEmpty ? AddOutcome.gaveUp : AddOutcome.failed;
   }
 
+  /// Apaga o que nem a sessão nem o Desfazer alcançam mais.
   void _discardRemoved() {
-    final kept = {for (final page in pages) page.path};
+    final kept = {
+      for (final session in [_session, ..._history])
+        for (final page in session.pages) page.path,
+    };
     final removed = _workFiles.difference(kept).toList();
     if (removed.isEmpty) return;
     _workFiles.removeAll(removed);
@@ -295,6 +327,10 @@ class ScannerViewModel extends ChangeNotifier {
     _history.add(_session);
     _session = next;
     _notice = notice;
+    if (_history.length > maxUndo) {
+      _history.removeAt(0);
+      _discardRemoved();
+    }
     _notify();
     return true;
   }
@@ -558,7 +594,7 @@ class ScannerViewModel extends ChangeNotifier {
       unawaited(_discardOutputs(outputs));
     }
     previews.dispose();
-    final copies = _workFiles.toList();
+    final copies = [..._workFiles, ...?_pending?.map((input) => input.path)];
     if (copies.isNotEmpty) {
       unawaited(_generation.whenComplete(() => _processor.discard(copies)));
     }

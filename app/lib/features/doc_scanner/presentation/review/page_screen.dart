@@ -245,40 +245,81 @@ class _ScannerPageScreenState extends State<ScannerPageScreen> {
     int count,
   ) {
     final colors = context.colors;
-    Widget button(String text, String label, int offset, bool visible) =>
-        Visibility(
-          visible: visible,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: Semantics(
-            button: true,
-            label: label,
-            onTap: () => _go(offset),
-            excludeSemantics: true,
-            child: TextButton(
-              onPressed: () => _go(offset),
-              style: TextButton.styleFrom(
-                foregroundColor: colors.ink,
-                minimumSize: const Size.square(AppSizes.minTouch),
-                textStyle: AppText.bodyStrong,
+    final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
+    final name = Text(
+      filterName(l10n, page.filter),
+      textAlign: TextAlign.center,
+      style: AppText.support.copyWith(color: colors.secondary),
+    );
+    Widget button(int offset, bool visible) {
+      final next = offset > 0;
+      final children = [
+        LineIcon(
+          next ? LineIcons.forward : LineIcons.back,
+          color: colors.ink,
+          size: 20,
+        ),
+        Text(
+          next ? l10n.scannerNext : l10n.scannerPrevious,
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: AppTextScale.large),
+          style: AppText.bodyStrong.copyWith(
+            color: colors.ink,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ];
+      return Visibility(
+        visible: visible,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: Semantics(
+          button: true,
+          label: next ? l10n.scannerNextPage : l10n.scannerPreviousPage,
+          onTap: () => _go(offset),
+          excludeSemantics: true,
+          child: TextButton(
+            onPressed: () => _go(offset),
+            style: TextButton.styleFrom(
+              foregroundColor: colors.ink,
+              minimumSize: const Size.square(AppSizes.minTouch),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
+            // Encolhe em vez de partir a palavra.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: next ? [...children.reversed] : children,
               ),
-              child: Text(text),
             ),
           ),
-        );
+        ),
+      );
+    }
+
+    Widget side(int offset, bool visible) => Expanded(
+      child: Align(
+        alignment: offset < 0 ? Alignment.centerLeft : Alignment.centerRight,
+        child: button(offset, visible),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          button(l10n.scannerPrevious, l10n.scannerPreviousPage, -1, index > 0),
-          Text(
-            filterName(l10n, page.filter),
-            style: AppText.support.copyWith(color: colors.secondary),
+          // Com fonte grande, o nome vai numa linha própria, no alto.
+          if (large) name,
+          Row(
+            children: [
+              side(-1, index > 0),
+              if (!large) name,
+              side(1, index < count - 1),
+            ],
           ),
-          button(l10n.scannerNext, l10n.scannerNextPage, 1, index < count - 1),
         ],
       ),
     );

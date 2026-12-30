@@ -4,7 +4,7 @@ import 'package:app/app/theme/app_theme.dart';
 import 'package:app/core/result.dart';
 import 'package:app/core/sharing/exported_files.dart';
 import 'package:app/core/sharing/file_sharer.dart';
-import 'package:app/features/doc_scanner/domain/scan_session.dart';
+import 'package:app/features/doc_scanner/domain/page_processor.dart';
 import 'package:app/features/doc_scanner/presentation/review/review_screen.dart';
 import 'package:app/features/doc_scanner/presentation/review/review_view_model.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -53,7 +53,13 @@ class ReviewFakes {
   final files = FakeFiles();
   DateTime clock = DateTime(2026, 12, 30, 23, 30);
 
-  ScannerViewModel viewModel() => ScannerViewModel(
+  ScannerViewModel viewModel() => viewModelWith(processor: processor);
+
+  ScannerViewModel viewModelWith({
+    required PageProcessor processor,
+    List<ScanInput>? initialPhotos,
+  }) => ScannerViewModel(
+    initialPhotos: initialPhotos,
     camera: camera,
     processor: processor,
     exporter: exporter,

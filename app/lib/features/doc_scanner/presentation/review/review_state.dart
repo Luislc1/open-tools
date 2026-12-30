@@ -1,12 +1,19 @@
 import '../../../../core/sharing/file_sharer.dart';
 import '../../domain/scan_export.dart';
 
+/// Uma foto que não entrou: a posição dela entre as pedidas e o motivo. Sem
+/// [problem], ela não abriu por outra falha, em [failure].
+typedef ScanRefusal = ({
+  int number,
+  ScanImageProblem? problem,
+  ScanFailure failure,
+});
+
 /// O que aconteceu na última entrada ou exclusão, para a tela avisar.
 final class ReviewNotice {
   const ReviewNotice({
     this.added = 0,
     this.filtered = false,
-    this.refused = 0,
     this.leftOut = 0,
     this.deleted,
     this.failure,
@@ -18,9 +25,6 @@ final class ReviewNotice {
   /// Todas as novas entraram com o filtro inicial.
   final bool filtered;
 
-  /// Fotos que não abriram.
-  final int refused;
-
   /// Fotos que passaram do limite de páginas.
   final int leftOut;
 
@@ -31,11 +35,7 @@ final class ReviewNotice {
   final ScanFailure? failure;
 
   bool get isEmpty =>
-      added == 0 &&
-      refused == 0 &&
-      leftOut == 0 &&
-      deleted == null &&
-      failure == null;
+      added == 0 && leftOut == 0 && deleted == null && failure == null;
 }
 
 /// Como terminou um pedido de páginas novas.

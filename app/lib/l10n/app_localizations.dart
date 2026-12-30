@@ -3826,6 +3826,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
   String get scannerShareOutOfSpace;
+
+  /// No description provided for @scannerPhotoTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.'**
+  String scannerPhotoTooLarge(int number);
+
+  /// No description provided for @scannerPhotoFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} não é JPEG, PNG nem HEIC.'**
+  String scannerPhotoFormat(int number);
+
+  /// No description provided for @scannerPhotoUnreadable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} não abriu. Escolha outra imagem.'**
+  String scannerPhotoUnreadable(int number);
+
+  /// No description provided for @scannerPhotoMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} não abriu porque o aparelho ficou sem memória.'**
+  String scannerPhotoMemory(int number);
+
+  /// No description provided for @scannerDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get scannerDismiss;
+
+  /// No description provided for @scannerOtherFromGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outras da galeria'**
+  String get scannerOtherFromGallery;
+
+  /// No description provided for @scannerOtherFromFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outras dos arquivos'**
+  String get scannerOtherFromFiles;
+
+  /// No description provided for @scannerFromGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da galeria'**
+  String get scannerFromGallery;
+
+  /// No description provided for @scannerFromFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dos arquivos'**
+  String get scannerFromFiles;
+
+  /// No description provided for @scannerCameraSwitch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Câmera'**
+  String get scannerCameraSwitch;
 }
 
 class _AppLocalizationsDelegate

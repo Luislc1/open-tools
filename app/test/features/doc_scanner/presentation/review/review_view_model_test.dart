@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:app/core/result.dart';
 import 'package:app/core/sharing/file_sharer.dart';
@@ -6,6 +8,7 @@ import 'package:app/features/doc_scanner/domain/scan_export.dart';
 import 'package:app/features/doc_scanner/presentation/review/page_previews.dart';
 import 'package:app/features/doc_scanner/presentation/review/review_state.dart';
 import 'package:app/features/doc_scanner/presentation/review/review_view_model.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
@@ -93,7 +96,8 @@ void main() {
       await viewModel.addFromCamera();
 
       expect(viewModel.pages, hasLength(2));
-      expect(viewModel.notice.refused, 1);
+      expect(viewModel.refusals.single.number, 2);
+      expect(viewModel.refusals.single.problem, ScanImageProblem.unreadable);
       expect(fakes.processor.discarded, ['/temporario/pagina-2.jpg']);
     });
 
@@ -312,6 +316,78 @@ void main() {
     });
   });
 
+  group('descartes e histórico', () {
+    test('o Desfazer guarda 20 passos e apaga o que ficou para trás', () async {
+      final (fakes, viewModel) = await withPages();
+      viewModel.delete(viewModel.pages.first.id);
+      final id = viewModel.pages.first.id;
+
+      for (var i = 1; i < ScannerViewModel.maxUndo; i++) {
+        viewModel.rotate(id);
+      }
+      expect(fakes.processor.discarded, isEmpty);
+      viewModel.rotate(id);
+
+      expect(fakes.processor.discarded, [paths(3).first]);
+      var steps = 0;
+      while (viewModel.canUndo) {
+        viewModel.undo();
+        steps++;
+      }
+      expect(steps, ScannerViewModel.maxUndo);
+    });
+
+    test('fotos iniciais que não entraram são apagadas ao sair', () async {
+      final processor = FakePageProcessor();
+      final viewModel = ReviewFakes().viewModelWith(
+        processor: processor,
+        initialPhotos: const [ScanInput('/temporario/a.jpg')],
+      );
+
+      viewModel.dispose();
+      await settle();
+
+      expect(processor.discarded, ['/temporario/a.jpg']);
+      expect(await viewModel.addInitialPhotos(), AddOutcome.ignored);
+    });
+
+    test('fotos iniciais que entram são apagadas uma vez só', () async {
+      final processor = FakePageProcessor();
+      final viewModel = ReviewFakes().viewModelWith(
+        processor: processor,
+        initialPhotos: const [ScanInput('/temporario/a.jpg')],
+      );
+
+      expect(await viewModel.addInitialPhotos(), AddOutcome.added);
+      viewModel.dispose();
+      await settle();
+
+      expect(processor.discarded, ['/temporario/a.jpg']);
+    });
+
+    test('ao sair, o ViewModel fecha as prévias', () async {
+      final processor = _PreviewProcessor();
+      final viewModel = ReviewFakes().viewModelWith(processor: processor);
+      await viewModel.addPhotos(
+        () async => const [ScanInput('/temporario/a.jpg')],
+      );
+      // Só a prévia fica presa: a entrada já passou pelo `inspect`.
+      processor.gate = Completer<void>();
+      final image = viewModel.previews.show(
+        viewModel.pages.single,
+        PagePreviews.chipSide,
+      );
+      await settle();
+
+      viewModel.dispose();
+
+      expect(processor.cancellations.single.isCancelled, isTrue);
+      processor.gate!.complete();
+      await settle();
+      expect(image.value, isNull);
+    });
+  });
+
   group('prévias', () {
     const page = ScanPage(id: 1, path: '/temporario/a.jpg', quarterTurns: 1);
 
@@ -327,6 +403,35 @@ void main() {
 
       expect(processor.previewed.single.quarterTurns, 0);
       expect(image.value, isNull);
+    });
+
+    test('a prévia que sai da tela é cancelada', () async {
+      final processor = _PreviewProcessor()..gate = Completer<void>();
+      final previews = PagePreviews(processor);
+      addTearDown(previews.dispose);
+      previews.show(page, PagePreviews.chipSide);
+      await settle();
+      expect(processor.cancellations.single.isCancelled, isFalse);
+
+      previews.hide(PagePreviews.keyOf(page, PagePreviews.chipSide));
+
+      expect(processor.cancellations.single.isCancelled, isTrue);
+      processor.gate!.complete();
+    });
+
+    test('ao fechar, a imagem sai do cache do Flutter', () async {
+      final processor = _PreviewProcessor();
+      final previews = PagePreviews(processor);
+      final image = previews.show(page, PagePreviews.chipSide);
+      await settle();
+      final key = MemoryImage((image.value! as Ok<Uint8List>).value);
+      key.resolve(ImageConfiguration.empty);
+      final cache = PaintingBinding.instance.imageCache;
+      expect(cache.statusForKey(key).tracked, isTrue);
+
+      previews.dispose();
+
+      expect(cache.statusForKey(key).tracked, isFalse);
     });
 
     test('guarda a prévia e permite tentar de novo', () async {
@@ -347,4 +452,25 @@ void main() {
       expect(processor.previewed, hasLength(2));
     });
   });
+}
+
+/// Devolve uma imagem de verdade, de 1 por 1, e guarda os cancelamentos.
+class _PreviewProcessor extends FakePageProcessor {
+  final cancellations = <ScanCancellation>[];
+
+  @override
+  Future<Result<Uint8List>> preview(
+    ScanPage page, {
+    required int maxSide,
+    ScanCancellation? cancellation,
+  }) async {
+    cancellations.add(cancellation!);
+    await gate?.future;
+    return Ok(
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9Q'
+        'DwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      ),
+    );
+  }
 }

@@ -1479,5 +1479,19 @@
   "@scannerShareAll": {"placeholders": {"count": {"type": "int"}}},
   "scannerDone": "Pronto",
   "scannerShareFailed": "Não deu para abrir o compartilhamento. Tente de novo.",
-  "scannerShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo."
+  "scannerShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.",
+  "scannerPhotoTooLarge": "Foto {number} é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.",
+  "@scannerPhotoTooLarge": {"placeholders": {"number": {"type": "int"}}},
+  "scannerPhotoFormat": "Foto {number} não é JPEG, PNG nem HEIC.",
+  "@scannerPhotoFormat": {"placeholders": {"number": {"type": "int"}}},
+  "scannerPhotoUnreadable": "Foto {number} não abriu. Escolha outra imagem.",
+  "@scannerPhotoUnreadable": {"placeholders": {"number": {"type": "int"}}},
+  "scannerPhotoMemory": "Foto {number} não abriu porque o aparelho ficou sem memória.",
+  "@scannerPhotoMemory": {"placeholders": {"number": {"type": "int"}}},
+  "scannerDismiss": "Entendi",
+  "scannerOtherFromGallery": "Outras da galeria",
+  "scannerOtherFromFiles": "Outras dos arquivos",
+  "scannerFromGallery": "Da galeria",
+  "scannerFromFiles": "Dos arquivos",
+  "scannerCameraSwitch": "Câmera"
 }

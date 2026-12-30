@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/module/tool_module.dart';
 import '../../../../core/failure.dart';
 import '../../../../core/result.dart';
+import '../../../../shared/theme/motion.dart';
 import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/dashed_border.dart';
 import '../../../../shared/widgets/line_icon.dart';
@@ -76,10 +79,8 @@ class ScannerBody extends StatelessWidget {
   final Widget? action;
   final ScrollController? controller;
 
-  /// Com andamento, Cancelar fica sempre à vista.
+  /// Com andamento, Cancelar fica sempre à vista, em qualquer altura.
   final bool keepActionFixed;
-
-  static const _minHeightForProgress = 300.0;
 
   @override
   Widget build(BuildContext context) {
@@ -90,11 +91,10 @@ class ScannerBody extends StatelessWidget {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final fixed = keepActionFixed
-                    ? constraints.maxHeight >= _minHeightForProgress
-                    : AppTextScale.of(context) < AppTextScale.singleColumn &&
-                          constraints.maxHeight >=
-                              scannerMinHeightForFixedAction;
+                final fixed =
+                    keepActionFixed ||
+                    AppTextScale.of(context) < AppTextScale.singleColumn &&
+                        constraints.maxHeight >= scannerMinHeightForFixedAction;
                 return Column(
                   children: [
                     Expanded(
@@ -107,7 +107,17 @@ class ScannerBody extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (fixed && action != null) action!,
+                    // Se nem a ação couber, ela rola e o pé fica à vista.
+                    if (fixed && action != null)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight,
+                        ),
+                        child: SingleChildScrollView(
+                          reverse: true,
+                          child: action,
+                        ),
+                      ),
                   ],
                 );
               },
@@ -186,14 +196,14 @@ class ScannerEmpty extends StatelessWidget {
 class IconOutlineButton extends StatelessWidget {
   const IconOutlineButton({
     super.key,
-    required this.icon,
+    this.icon,
     required this.label,
     required this.onPressed,
     this.below = false,
     this.semanticLabel,
   });
 
-  final ToolIcon icon;
+  final ToolIcon? icon;
   final String label;
   final VoidCallback? onPressed;
 
@@ -207,7 +217,7 @@ class IconOutlineButton extends StatelessWidget {
     final enabled = onPressed != null;
     final color = enabled ? colors.ink : colors.secondary;
     final content = [
-      LineIcon(icon, color: color),
+      if (icon case final icon?) LineIcon(icon, color: color),
       Flexible(
         child: Text(
           label,
@@ -262,6 +272,45 @@ class IconOutlineButton extends StatelessWidget {
   }
 }
 
+/// Dois lado a lado, na mesma altura, ou em coluna.
+class ScannerPair extends StatelessWidget {
+  const ScannerPair({
+    super.key,
+    required this.first,
+    required this.second,
+    this.stacked,
+  });
+
+  final Widget first;
+  final Widget second;
+
+  /// Sem valor, empilha com fonte grande.
+  final bool? stacked;
+
+  @override
+  Widget build(BuildContext context) {
+    final column =
+        stacked ?? AppTextScale.of(context) >= AppTextScale.singleColumn;
+    if (column) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSizes.choiceGap,
+        children: [first, second],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSizes.choiceGap,
+        children: [
+          Expanded(child: first),
+          Expanded(child: second),
+        ],
+      ),
+    );
+  }
+}
+
 /// A prévia de uma página, já girada. A página é clara nos dois temas, porque é
 /// o documento.
 class PagePreview extends StatefulWidget {
@@ -289,7 +338,20 @@ class PagePreview extends StatefulWidget {
 /// A falha de uma prévia e como pedir de novo.
 typedef ScanFailureView = ({Failure failure, VoidCallback retry});
 
-class _PagePreviewState extends State<PagePreview> {
+class _PagePreviewState extends State<PagePreview>
+    with SingleTickerProviderStateMixin {
+  static const _turn = Duration(milliseconds: 200);
+
+  late final _rotation = AnimationController(
+    vsync: this,
+    duration: _turn,
+    value: 1,
+    // Quem decide se anima é [reduceMotionOf].
+    animationBehavior: AnimationBehavior.preserve,
+  );
+
+  /// De que lado veio o último giro: 1 é no sentido horário.
+  var _from = 0;
   late PreviewKey _key;
   late ValueListenable<Result<Uint8List>?> _image;
 
@@ -307,6 +369,15 @@ class _PagePreviewState extends State<PagePreview> {
   @override
   void didUpdateWidget(PagePreview old) {
     super.didUpdateWidget(old);
+    final turned = (widget.page.quarterTurns - old.page.quarterTurns) % 4;
+    if (turned != 0 && widget.page.id == old.page.id) {
+      _from = turned == 3 ? -1 : turned;
+      if (reduceMotionOf(context)) {
+        _rotation.value = 1;
+      } else {
+        _rotation.forward(from: 0);
+      }
+    }
     if (PagePreviews.keyOf(widget.page, widget.side) != _key) {
       final previous = _key;
       _show();
@@ -317,6 +388,7 @@ class _PagePreviewState extends State<PagePreview> {
   @override
   void dispose() {
     widget.previews.hide(_key);
+    _rotation.dispose();
     super.dispose();
   }
 
@@ -331,33 +403,42 @@ class _PagePreviewState extends State<PagePreview> {
         child: Center(child: child),
       ),
     );
-    return Center(
-      child: ValueListenableBuilder(
-        valueListenable: _image,
-        builder: (context, result, _) => switch (result) {
-          null =>
-            widget.loadingChild ??
-                sheet(LineIcon(LineIcons.image, color: colors.onShortcut)),
-          Err(:final failure) =>
-            widget.failureChild?.call((
-                  failure: failure,
-                  retry: () => widget.previews.retry(_key),
-                )) ??
-                sheet(LineIcon(LineIcons.alert, color: colors.onShortcut)),
-          Ok(:final value) => RotatedBox(
-            quarterTurns: widget.page.quarterTurns,
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(border: border),
-              child: Image.memory(
-                value,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) =>
-                    sheet(LineIcon(LineIcons.alert, color: colors.onShortcut)),
+    return AnimatedBuilder(
+      animation: _rotation,
+      builder: (context, child) => Transform.rotate(
+        angle:
+            -_from * pi / 2 * (1 - Curves.easeOut.transform(_rotation.value)),
+        child: child,
+      ),
+      child: Center(
+        child: ValueListenableBuilder(
+          valueListenable: _image,
+          builder: (context, result, _) => switch (result) {
+            null =>
+              widget.loadingChild ??
+                  sheet(LineIcon(LineIcons.image, color: colors.onShortcut)),
+            Err(:final failure) =>
+              widget.failureChild?.call((
+                    failure: failure,
+                    retry: () => widget.previews.retry(_key),
+                  )) ??
+                  sheet(LineIcon(LineIcons.alert, color: colors.onShortcut)),
+            Ok(:final value) => RotatedBox(
+              quarterTurns: widget.page.quarterTurns,
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(border: border),
+                child: Image.memory(
+                  value,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) => sheet(
+                    LineIcon(LineIcons.alert, color: colors.onShortcut),
+                  ),
+                ),
               ),
             ),
-          ),
-        },
+          },
+        ),
       ),
     );
   }

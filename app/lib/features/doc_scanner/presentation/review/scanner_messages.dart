@@ -7,12 +7,27 @@ import 'dart:math';
 import '../../../../core/sharing/file_sharer.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/scan_export.dart';
+import 'review_state.dart';
 
 String filterName(AppLocalizations l10n, ScanFilter filter) => switch (filter) {
   ScanFilter.original => l10n.scannerFilterOriginal,
   ScanFilter.enhance => l10n.scannerFilterEnhance,
   ScanFilter.grayscale => l10n.scannerFilterGrayscale,
   ScanFilter.blackAndWhite => l10n.scannerFilterBlackAndWhite,
+};
+
+/// "Foto 2 não é JPEG, PNG nem HEIC." Sem o nome do arquivo.
+String refusalMessage(
+  AppLocalizations l10n,
+  ScanRefusal refusal,
+) => switch (refusal.problem) {
+  ScanImageProblem.tooLarge => l10n.scannerPhotoTooLarge(refusal.number),
+  ScanImageProblem.unsupportedFormat => l10n.scannerPhotoFormat(refusal.number),
+  ScanImageProblem.unreadable => l10n.scannerPhotoUnreadable(refusal.number),
+  null when refusal.failure is ScanOutOfMemory => l10n.scannerPhotoMemory(
+    refusal.number,
+  ),
+  null => l10n.scannerPhotoUnreadable(refusal.number),
 };
 
 /// "Realçar em 2 · Tons de cinza em 1".

@@ -184,13 +184,22 @@ class _ScannerExportScreenState extends State<ScannerExportScreen> {
                 l10n.scannerFormat,
                 style: AppText.support.copyWith(color: colors.secondary),
               ),
-              // Um embaixo do outro, para caber em qualquer largura e fonte.
-              option(
-                ScanFormat.pdf,
-                l10n.scannerPdf,
-                l10n.scannerPdfNote(pages.length),
+              ScannerPair(
+                // Lado a lado quando cabe.
+                stacked:
+                    MediaQuery.sizeOf(context).width < 390 ||
+                    AppTextScale.of(context) >= AppTextScale.singleColumn,
+                first: option(
+                  ScanFormat.pdf,
+                  l10n.scannerPdf,
+                  l10n.scannerPdfNote(pages.length),
+                ),
+                second: option(
+                  ScanFormat.jpeg,
+                  l10n.scannerJpeg,
+                  l10n.scannerJpegNote,
+                ),
               ),
-              option(ScanFormat.jpeg, l10n.scannerJpeg, l10n.scannerJpegNote),
             ],
           ),
         ),
