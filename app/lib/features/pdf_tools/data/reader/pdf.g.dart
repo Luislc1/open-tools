@@ -651,7 +651,7 @@ class PdfWriterApi {
 /// Os pedidos são atendidos um de cada vez, na ordem.
 ///
 /// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
-/// `out-of-space`, `out-of-memory` ou `failed`.
+/// `too-large`, `out-of-space`, `out-of-memory` ou `failed`.
 class PdfImageApi {
   /// Constructor for [PdfImageApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default

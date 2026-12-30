@@ -182,6 +182,7 @@ void main() {
     final cases = <String, Type>{
       'unreadable': PdfUnsupportedImage,
       'unsupported-format': PdfUnsupportedImage,
+      'too-large': PdfUnsupportedImage,
       'out-of-space': PdfOutOfSpace,
       'out-of-memory': PdfOutOfMemory,
       'failed': PdfOperationFailed,
@@ -202,7 +203,12 @@ void main() {
       expect(result.runtimeType, type, reason: code);
       if (result case PdfUnsupportedImage(:final name, :final reason)) {
         expect(name, 'b.jpg');
-        expect(reason, UnsupportedImageReason.unreadable);
+        expect(
+          reason,
+          code == 'too-large'
+              ? UnsupportedImageReason.tooLarge
+              : UnsupportedImageReason.unreadable,
+        );
       }
       expect(api.calls.last, 'discard', reason: code);
       expect(files(), isEmpty, reason: code);

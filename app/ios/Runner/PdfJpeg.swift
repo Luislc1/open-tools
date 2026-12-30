@@ -11,8 +11,11 @@ enum PdfJpeg {
   /// A estrutura está quebrada ou o arquivo está cortado.
   struct Broken: Error {}
 
-  /// `nil` se o PDF não aceitar este JPEG como está: só aceita baseline,
-  /// sequencial estendido e progressivo, com 8 bits.
+  /// Sem perdas, hierárquico ou aritmético: o PDF não aceita, e o app recusa.
+  struct Unsupported: Error {}
+
+  /// `nil` se for baseline, sequencial estendido ou progressivo sem ser de 8
+  /// bits: o PDF não o aceita como está, mas os pixels podem ser redesenhados.
   static func stripped(_ source: Data) throws -> Data? {
     try source.withUnsafeBytes { try strip($0.bindMemory(to: UInt8.self)) }
   }
@@ -58,9 +61,9 @@ enum PdfJpeg {
         keep()
       case 0xC4, 0xDB, 0xDD:
         keep()
-      // Os demais tipos de quadro: sem perdas, hierárquico e aritmético.
-      case 0xC3, 0xC5...0xC7, 0xC9...0xCF:
-        return nil
+      // Os demais tipos de quadro. `C4` é tabela e `CC`, condicionamento.
+      case 0xC3, 0xC5...0xCB, 0xCD...0xCF:
+        throw Unsupported()
       case 0xE0 where payload.starts(with: Array("JFIF\0".utf8)) && payload.count >= 14:
         // Versão e densidade. A miniatura, que pode mostrar o que a pessoa
         // cortou, fica de fora.

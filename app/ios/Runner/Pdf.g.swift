@@ -688,7 +688,7 @@ class PdfWriterApiSetup {
 /// Os pedidos são atendidos um de cada vez, na ordem.
 ///
 /// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
-/// `out-of-space`, `out-of-memory` ou `failed`.
+/// `too-large`, `out-of-space`, `out-of-memory` ou `failed`.
 ///
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol PdfImageApi {

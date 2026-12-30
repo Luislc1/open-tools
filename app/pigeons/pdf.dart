@@ -159,7 +159,7 @@ class PdfImagePlacement {
 /// Os pedidos são atendidos um de cada vez, na ordem.
 ///
 /// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
-/// `out-of-space`, `out-of-memory` ou `failed`.
+/// `too-large`, `out-of-space`, `out-of-memory` ou `failed`.
 @HostApi()
 abstract class PdfImageApi {
   /// Reconhece JPEG, PNG e HEIC pelos primeiros bytes.

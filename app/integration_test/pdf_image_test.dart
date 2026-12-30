@@ -180,6 +180,73 @@ void main() {
     }
   }, timeout: timeout);
 
+  testWidgets('JPEG de 12 bits é redesenhado, sem levar o arquivo', (_) async {
+    final photo = jpegPhoto(deep: true);
+
+    final output = await build([
+      await picked(photo.dirty),
+    ], ImagePageSize.image);
+    final pdf = await contents(output);
+
+    expectNoPersonalData(pdf);
+    expect(pdf, isNot(contains('DCTDecode')));
+    expect((await look(output, 1)).$1, 'RGBW');
+  }, timeout: timeout);
+
+  testWidgets('JPEG sem perdas é recusado, sem levar o arquivo', (_) async {
+    final lossless = losslessJpeg();
+    for (final text in ['CameraFicticia', 'COMENTARIO-FICTICIO', 'Exif']) {
+      expect(latin1.decode(lossless), contains(text));
+    }
+    final file = await picked(lossless);
+
+    final inspected = await builder.inspect(file);
+
+    expect(
+      (inspected as Err<PdfImage>).failure,
+      isA<PdfUnsupportedImage>().having(
+        (f) => f.reason,
+        'reason',
+        UnsupportedImageReason.unsupportedFormat,
+      ),
+    );
+
+    // Como se o arquivo tivesse mudado depois da inspeção: nem a ponte o
+    // desenha, e a página seguinte sai limpa.
+    final api = PdfImageApi();
+    final path = await PdfTemporaryFiles(temporary: temporary)
+        .newFilePath('pdf');
+    final placement = PdfImagePlacement(
+      pageWidth: 64,
+      pageHeight: 32,
+      left: 0,
+      top: 0,
+      width: 64,
+      height: 32,
+      exifOrientation: 1,
+    );
+    await api.begin(-3, path);
+    await expectLater(
+      api.addImage(-3, file.path, placement, 0),
+      throwsA(
+        isA<PlatformException>().having(
+          (e) => e.code,
+          'code',
+          'unsupported-format',
+        ),
+      ),
+    );
+    await api.addImage(
+      -3,
+      (await picked(jpegPhoto().dirty)).path,
+      placement,
+      0,
+    );
+    await api.finish(-3);
+
+    expectNoPersonalData(await contents(PdfOutput(path: path, name: 'x.pdf')));
+  }, timeout: timeout);
+
   testWidgets('a orientação é aplicada no desenho, sem corte', (_) async {
     for (final MapEntry(key: orientation, value: quadrants) in seen.entries) {
       for (final bytes in [

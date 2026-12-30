@@ -113,6 +113,7 @@ final class PdfImageBuilder: PdfImageApi {
             switch error {
             case .unreadable: "unreadable"
             case .unsupportedFormat: "unsupported-format"
+            case .tooLarge: "too-large"
             case .outOfMemory: "out-of-memory"
             }
           continuation.resume(throwing: PdfWriter.failure(code))

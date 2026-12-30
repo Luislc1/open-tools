@@ -7,8 +7,11 @@ import os
 ///
 /// Só os pixels e o perfil de cor chegam ao arquivo: nenhum dicionário de
 /// propriedades da imagem é levado adiante.
+///
+/// Ficam no PDF, e são conhecidos: o perfil ICC da foto, inteiro, com os textos
+/// que ele tiver; e o `Producer` e a data de geração, que o iOS põe no arquivo.
 enum PdfImagePages {
-  enum Failure: Error { case unreadable, unsupportedFormat, outOfMemory }
+  enum Failure: Error { case unreadable, unsupportedFormat, tooLarge, outOfMemory }
 
   struct Info {
     let width: Int
@@ -26,45 +29,64 @@ enum PdfImagePages {
 
   private enum Format { case jpeg, png, heic }
 
+  /// Uma imagem aberta, com o que o cabeçalho diz dela.
+  private struct Opened {
+    let source: CGImageSource
+    let index: Int
+    let data: Data
+    let format: Format
+
+    /// Os bytes limpos de um JPEG que o PDF aceita como está.
+    let jpeg: Data?
+
+    let properties: [CFString: Any]
+    let width: Int
+    let height: Int
+
+    /// 8 com mais de 8 bits por canal, como o PNG de 16 e o HEIC de 10.
+    var bytesPerPixel: Int {
+      properties[kCGImagePropertyDepth] as? Int ?? 8 > 8 ? 8 : 4
+    }
+  }
+
+  /// O mesmo de `PdfImage.maxPixels`, conferido aqui sem depender do Dart.
+  private static let maxPixels = 100_000_000
+
   /// Qualidade do JPEG em que o HEIC é convertido.
   private static let heicQuality = 0.92
 
   /// Lê o cabeçalho e confere se o arquivo está inteiro, sem decodificar.
   static func info(path: String) throws -> Info {
-    let (source, index, data, format) = try open(path: path)
-    // O ImageIO dá como completo um JPEG ou um PNG cortado.
-    switch format {
-    case .jpeg: _ = try stripped(data)
-    case .png: try requireWholePng(data)
-    case .heic: try requireWholeHeic(data)
-    }
-    guard
-      let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
-      let width = properties[kCGImagePropertyPixelWidth] as? Int,
-      let height = properties[kCGImagePropertyPixelHeight] as? Int,
-      width > 0, height > 0
-    else { throw Failure.unreadable }
-    let orientation = properties[kCGImagePropertyOrientation] as? Int ?? 1
+    let opened = try open(path: path)
+    let orientation = opened.properties[kCGImagePropertyOrientation] as? Int ?? 1
     return Info(
-      width: width, height: height,
+      width: opened.width, height: opened.height,
       orientation: (1...8).contains(orientation) ? orientation : 1)
   }
 
   static func load(path: String) throws -> Drawable {
-    let (source, index, data, format) = try open(path: path)
-    switch format {
+    let opened = try open(path: path)
+    let pixels = try pixelCount(opened.width, opened.height)
+    switch opened.format {
     case .jpeg:
-      if let jpeg = try stripped(data), let drawable = passThrough(jpeg) {
-        return drawable
+      if let jpeg = opened.jpeg {
+        // O Core Graphics ainda pode abrir os pixels ao desenhar.
+        try requireMemory(pixels, bytesPerPixel: opened.bytesPerPixel)
+        if let drawable = passThrough(jpeg) {
+          _ = try pixelCount(drawable.image.width, drawable.image.height)
+          return drawable
+        }
       }
-      // Um JPEG que o PDF não aceita como está vai como pixels, sem perda.
-      return try decoded(source, index)
+      // Um JPEG que o PDF não aceita como está vai como pixels. A imagem
+      // decodificada e a redesenhada ficam na memória ao mesmo tempo.
+      try requireMemory(pixels, bytesPerPixel: 2 * opened.bytesPerPixel)
+      return drawable(try redrawn(try decoded(opened)), bytesPerPixel: opened.bytesPerPixel)
     case .png:
-      try requireWholePng(data)
-      return try decoded(source, index)
+      try requireMemory(pixels, bytesPerPixel: opened.bytesPerPixel)
+      return drawable(try decoded(opened), bytesPerPixel: opened.bytesPerPixel)
     case .heic:
-      try requireWholeHeic(data)
-      let image = try decoded(source, index).image
+      try requireMemory(pixels, bytesPerPixel: opened.bytesPerPixel)
+      let image = try decoded(opened)
       let output = NSMutableData()
       guard
         let destination = CGImageDestinationCreateWithData(
@@ -106,7 +128,11 @@ enum PdfImagePages {
   }
 
   private static func stripped(_ jpeg: Data) throws -> Data? {
-    do { return try PdfJpeg.stripped(jpeg) } catch { throw Failure.unreadable }
+    do { return try PdfJpeg.stripped(jpeg) } catch is PdfJpeg.Unsupported {
+      throw Failure.unsupportedFormat
+    } catch {
+      throw Failure.unreadable
+    }
   }
 
   /// Anda pelos blocos, depois da assinatura de 8 bytes, até o `IEND`. Cada um
@@ -139,19 +165,35 @@ enum PdfImagePages {
     }
   }
 
-  private static func open(path: String) throws -> (CGImageSource, Int, Data, Format) {
+  private static func open(path: String) throws -> Opened {
     guard
       let data = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
       !data.isEmpty
     else { throw Failure.unreadable }
     let format = try format(of: data)
+    // O ImageIO dá como completo um JPEG ou um PNG cortado. O JPEG é conferido
+    // antes dele, para o tipo recusado não depender do que o ImageIO abre.
+    var jpeg: Data?
+    switch format {
+    case .jpeg: jpeg = try stripped(data)
+    case .png: try requireWholePng(data)
+    case .heic: try requireWholeHeic(data)
+    }
     let options = [kCGImageSourceShouldCache: false] as CFDictionary
     guard let source = CGImageSourceCreateWithData(data as CFData, options),
       CGImageSourceGetCount(source) > 0
     else { throw Failure.unreadable }
     // Um HEIC pode guardar várias imagens; a foto é a principal.
     let index = format == .heic ? CGImageSourceGetPrimaryImageIndex(source) : 0
-    return (source, index, data, format)
+    guard
+      let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
+      let width = properties[kCGImagePropertyPixelWidth] as? Int,
+      let height = properties[kCGImagePropertyPixelHeight] as? Int,
+      width > 0, height > 0
+    else { throw Failure.unreadable }
+    return Opened(
+      source: source, index: index, data: data, format: format, jpeg: jpeg,
+      properties: properties, width: width, height: height)
   }
 
   /// Pelos primeiros bytes, nunca pela extensão.
@@ -178,14 +220,17 @@ enum PdfImagePages {
     }
   }
 
+  private static func pixelCount(_ width: Int, _ height: Int) throws -> Int {
+    let (pixels, overflow) = width.multipliedReportingOverflow(by: height)
+    guard !overflow, pixels <= maxPixels else { throw Failure.tooLarge }
+    return pixels
+  }
+
   /// Recusa antes de abrir os pixels, se não couberem: sem isso o iOS encerra o
   /// app. Quando o sistema não informa a memória livre, deixa tentar.
-  private static func requireMemory(_ source: CGImageSource, _ index: Int) throws {
-    let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
-    let width = properties?[kCGImagePropertyPixelWidth] as? Int ?? 0
-    let height = properties?[kCGImagePropertyPixelHeight] as? Int ?? 0
+  private static func requireMemory(_ pixels: Int, bytesPerPixel: Int) throws {
     let available = os_proc_available_memory()
-    if available > 0, width * height * 4 > available { throw Failure.outOfMemory }
+    if available > 0, pixels * bytesPerPixel > available { throw Failure.outOfMemory }
   }
 
   /// O Core Graphics grava os bytes do JPEG no PDF, como DCT.
@@ -199,14 +244,44 @@ enum PdfImagePages {
     return Drawable(image: image, estimatedBytes: Int64(jpeg.count))
   }
 
-  private static func decoded(_ source: CGImageSource, _ index: Int) throws -> Drawable {
-    try requireMemory(source, index)
+  private static func decoded(_ opened: Opened) throws -> CGImage {
     let options = [kCGImageSourceShouldCache: false] as CFDictionary
     guard
-      let image = CGImageSourceCreateImageAtIndex(source, index, options),
-      CGImageSourceGetStatusAtIndex(source, index) == .statusComplete
+      let image = CGImageSourceCreateImageAtIndex(opened.source, opened.index, options),
+      CGImageSourceGetStatusAtIndex(opened.source, opened.index) == .statusComplete
     else { throw Failure.unreadable }
-    // O pior caso: os pixels sem compressão nenhuma.
-    return Drawable(image: image, estimatedBytes: Int64(image.width) * Int64(image.height) * 4)
+    _ = try pixelCount(image.width, image.height)
+    return image
+  }
+
+  /// Os pixels de [image] num bitmap novo. A imagem que vem do arquivo de um
+  /// JPEG leva o arquivo junto: o Core Graphics o copiaria inteiro para o PDF,
+  /// com os metadados.
+  private static func redrawn(_ image: CGImage) throws -> CGImage {
+    var space = CGColorSpaceCreateDeviceRGB()
+    if let own = image.colorSpace, own.supportsOutput,
+      [.rgb, .monochrome, .cmyk].contains(own.model)
+    {
+      space = own
+    }
+    // Mais de 8 bits seguem com 16, para não perder precisão.
+    let deep = image.bitsPerComponent > 8
+    var layout = space.model == .rgb ? CGImageAlphaInfo.noneSkipLast.rawValue : 0
+    if deep { layout |= CGBitmapInfo.byteOrder16Little.rawValue }
+    guard
+      let context = CGContext(
+        data: nil, width: image.width, height: image.height, bitsPerComponent: deep ? 16 : 8,
+        bytesPerRow: 0, space: space, bitmapInfo: layout)
+    else { throw Failure.unreadable }
+    context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    guard let copy = context.makeImage() else { throw Failure.outOfMemory }
+    return copy
+  }
+
+  /// O pior caso no arquivo: os pixels sem compressão nenhuma.
+  private static func drawable(_ image: CGImage, bytesPerPixel: Int) -> Drawable {
+    Drawable(
+      image: image,
+      estimatedBytes: Int64(image.width) * Int64(image.height) * Int64(bytesPerPixel))
   }
 }

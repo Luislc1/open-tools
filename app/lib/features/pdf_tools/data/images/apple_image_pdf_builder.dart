@@ -127,6 +127,10 @@ final class AppleImagePdfBuilder implements ImagePdfBuilder {
           drawing.name,
           UnsupportedImageReason.unreadable,
         ),
+        'too-large' => PdfUnsupportedImage(
+          drawing.name,
+          UnsupportedImageReason.tooLarge,
+        ),
         'out-of-space' => const PdfOutOfSpace(),
         'out-of-memory' => const PdfOutOfMemory(),
         _ => const PdfOperationFailed(),

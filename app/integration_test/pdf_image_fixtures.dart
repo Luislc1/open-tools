@@ -100,6 +100,7 @@ List<int> _segment(int marker, List<int> payload) => [
   int height = 32,
   int orientation = 1,
   bool progressive = false,
+  bool deep = false,
 }) {
   final bits = StringBuffer();
   final previous = [0, 0, 0];
@@ -140,9 +141,11 @@ List<int> _segment(int marker, List<int> payload) => [
   // Densidade de 72 por polegada, sem miniatura.
   const jfif = [74, 70, 73, 70, 0, 1, 1, 1, 0, 72, 0, 72];
   final image = [
-    ..._segment(0xDB, [0, ...List.filled(64, 1)]),
-    ..._segment(progressive ? 0xC2 : 0xC0, [
-      8,
+    // Com 12 bits, os valores são 16 vezes maiores, e o passo de 16 deixa os
+    // mesmos coeficientes.
+    ..._segment(0xDB, [0, ...List.filled(64, deep ? 16 : 1)]),
+    ..._segment(progressive ? 0xC2 : (deep ? 0xC1 : 0xC0), [
+      deep ? 12 : 8,
       ..._big(height, 2),
       ..._big(width, 2),
       3,
@@ -210,6 +213,38 @@ List<int> _segment(int marker, List<int> payload) => [
     ]),
   );
 }
+
+/// Um JPEG sem perdas (SOF3) de 8 bits, todo cinza, com os dados de uma
+/// câmera. O PDF não aceita esse tipo.
+Uint8List losslessJpeg() => Uint8List.fromList([
+  0xFF,
+  0xD8,
+  ..._segment(0xE1, [...latin1.encode('Exif\x00\x00'), ..._tiff(1)]),
+  ..._segment(0xFE, latin1.encode('COMENTARIO-FICTICIO')),
+  ..._segment(0xC3, [
+    8,
+    ..._big(32, 2),
+    ..._big(64, 2),
+    3,
+    for (var id = 1; id <= 3; id++) ...[id, 0x11, 0],
+  ]),
+  ..._segment(0xC4, [
+    0x00,
+    ...[0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    ...List.generate(12, (i) => i),
+  ]),
+  ..._segment(0xDA, [
+    3,
+    for (var id = 1; id <= 3; id++) ...[id, 0],
+    1,
+    0,
+    0,
+  ]),
+  // Diferença zero em todas as amostras: 4 bits para cada uma.
+  ...List.filled(64 * 32 * 3 ~/ 2, 0),
+  0xFF,
+  0xD9,
+]);
 
 int _crc(List<int> bytes) {
   var crc = 0xFFFFFFFF;
