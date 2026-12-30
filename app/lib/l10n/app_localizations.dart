@@ -2692,6 +2692,384 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count, plural, =1{1 página, extraída de {name}} other{{count} páginas, extraídas de {name}}}'**
   String pdfOrganizeExtracted(int count, String name);
+
+  /// No description provided for @pdfImagesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagens para PDF'**
+  String get pdfImagesTitle;
+
+  /// No description provided for @pdfImagesEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha as imagens'**
+  String get pdfImagesEmptyTitle;
+
+  /// No description provided for @pdfImagesEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada imagem vira uma página. Pode ser JPEG, PNG ou HEIC.'**
+  String get pdfImagesEmptyMessage;
+
+  /// No description provided for @pdfImagesChooseGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher na galeria'**
+  String get pdfImagesChooseGallery;
+
+  /// No description provided for @pdfImagesChooseFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher nos arquivos'**
+  String get pdfImagesChooseFiles;
+
+  /// No description provided for @pdfImagesAddGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da galeria'**
+  String get pdfImagesAddGallery;
+
+  /// No description provided for @pdfImagesAddFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dos arquivos'**
+  String get pdfImagesAddFiles;
+
+  /// No description provided for @pdfImagesCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 imagem} other{{count} imagens}}'**
+  String pdfImagesCount(int count);
+
+  /// No description provided for @pdfImagesPages.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}}'**
+  String pdfImagesPages(int count);
+
+  /// No description provided for @pdfImagesDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}} · {size} MB'**
+  String pdfImagesDetails(int count, double size);
+
+  /// No description provided for @pdfImagesSize.
+  ///
+  /// In pt, this message translates to:
+  /// **'{size} MB'**
+  String pdfImagesSize(double size);
+
+  /// No description provided for @pdfImagesReadingFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo a imagem'**
+  String get pdfImagesReadingFile;
+
+  /// No description provided for @pdfImagesReading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo as imagens'**
+  String get pdfImagesReading;
+
+  /// No description provided for @pdfImagesCopying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiando as imagens'**
+  String get pdfImagesCopying;
+
+  /// No description provided for @pdfImagesPosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'posição {position} de {total}'**
+  String pdfImagesPosition(int position, int total);
+
+  /// No description provided for @pdfImagesHandle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover {name}. Arraste para mudar a ordem'**
+  String pdfImagesHandle(String name);
+
+  /// No description provided for @pdfImagesMoveUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para cima'**
+  String get pdfImagesMoveUp;
+
+  /// No description provided for @pdfImagesMoveDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para baixo'**
+  String get pdfImagesMoveDown;
+
+  /// No description provided for @pdfImagesMoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, posição {position} de {total}'**
+  String pdfImagesMoved(String name, int position, int total);
+
+  /// No description provided for @pdfImagesRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name} da lista'**
+  String pdfImagesRemove(String name);
+
+  /// No description provided for @pdfImagesRemoveAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar da lista'**
+  String get pdfImagesRemoveAction;
+
+  /// No description provided for @pdfImagesRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} saiu da lista'**
+  String pdfImagesRemoved(String name);
+
+  /// No description provided for @pdfImagesOrderNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada imagem vira uma página, na ordem da lista.'**
+  String get pdfImagesOrderNote;
+
+  /// No description provided for @pdfImagesPageSize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tamanho da página'**
+  String get pdfImagesPageSize;
+
+  /// No description provided for @pdfImagesSizeA4.
+  ///
+  /// In pt, this message translates to:
+  /// **'A4'**
+  String get pdfImagesSizeA4;
+
+  /// No description provided for @pdfImagesSizeA4Note.
+  ///
+  /// In pt, this message translates to:
+  /// **'De pé ou deitada, como a imagem'**
+  String get pdfImagesSizeA4Note;
+
+  /// No description provided for @pdfImagesSizeImage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da imagem'**
+  String get pdfImagesSizeImage;
+
+  /// No description provided for @pdfImagesSizeImageNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'A página fica do tamanho da foto'**
+  String get pdfImagesSizeImageNote;
+
+  /// No description provided for @pdfImagesMetadata.
+  ///
+  /// In pt, this message translates to:
+  /// **'A localização, a data e outros dados das fotos não vão para o PDF.'**
+  String get pdfImagesMetadata;
+
+  /// No description provided for @pdfImagesAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar PDF'**
+  String get pdfImagesAction;
+
+  /// No description provided for @pdfImagesActionCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Criar PDF com 1 imagem} other{Criar PDF com {count} imagens}}'**
+  String pdfImagesActionCount(int count);
+
+  /// No description provided for @pdfImagesRefusedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 imagem não entrou.} other{{count} imagens não entraram.}}'**
+  String pdfImagesRefusedTitle(int count);
+
+  /// No description provided for @pdfImagesRefusedTitleKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 imagem não entrou. As outras continuam na lista.} other{{count} imagens não entraram. As outras continuam na lista.}}'**
+  String pdfImagesRefusedTitleKept(int count);
+
+  /// No description provided for @pdfImagesRefusedTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.'**
+  String pdfImagesRefusedTooLarge(String name);
+
+  /// No description provided for @pdfImagesRefusedFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não é JPEG, PNG nem HEIC.'**
+  String pdfImagesRefusedFormat(String name);
+
+  /// No description provided for @pdfImagesRefusedUnreadable.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não abriu. Escolha outra imagem.'**
+  String pdfImagesRefusedUnreadable(String name);
+
+  /// No description provided for @pdfImagesRefusedMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não abriu porque o aparelho ficou sem memória.'**
+  String pdfImagesRefusedMemory(String name);
+
+  /// No description provided for @pdfImagesRefusedOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir {name}.'**
+  String pdfImagesRefusedOther(String name);
+
+  /// No description provided for @pdfImagesDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get pdfImagesDismiss;
+
+  /// No description provided for @pdfImagesGenerating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criando o PDF'**
+  String get pdfImagesGenerating;
+
+  /// No description provided for @pdfImagesGeneratingCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criando o PDF: {done} de {total}'**
+  String pdfImagesGeneratingCount(int done, int total);
+
+  /// No description provided for @pdfImagesPercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'{percent}%'**
+  String pdfImagesPercent(int percent);
+
+  /// No description provided for @pdfImagesSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gravando o arquivo'**
+  String get pdfImagesSaving;
+
+  /// No description provided for @pdfImagesCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get pdfImagesCancel;
+
+  /// No description provided for @pdfImagesCancelNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se cancelar, nada é salvo. Os originais não mudam.'**
+  String get pdfImagesCancelNote;
+
+  /// No description provided for @pdfImagesCancelling.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando.'**
+  String get pdfImagesCancelling;
+
+  /// No description provided for @pdfImagesCancellingSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando. O arquivo é descartado assim que a gravação terminar.'**
+  String get pdfImagesCancellingSave;
+
+  /// No description provided for @pdfImagesCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado. Nada foi salvo.'**
+  String get pdfImagesCancelled;
+
+  /// No description provided for @pdfImagesOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar o PDF porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfImagesOutOfSpace;
+
+  /// No description provided for @pdfImagesCopyOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para copiar as imagens porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfImagesCopyOutOfSpace;
+
+  /// No description provided for @pdfImagesOutOfMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos imagens e tente de novo.'**
+  String get pdfImagesOutOfMemory;
+
+  /// No description provided for @pdfImagesPermissionDenied.
+  ///
+  /// In pt, this message translates to:
+  /// **'O aparelho não deixou o app abrir a galeria. Escolha nos arquivos ou confira as restrições do aparelho.'**
+  String get pdfImagesPermissionDenied;
+
+  /// No description provided for @pdfImagesBrokenWhileGenerating.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não abriu. Tire essa imagem da lista e crie o PDF de novo.'**
+  String pdfImagesBrokenWhileGenerating(String name);
+
+  /// No description provided for @pdfImagesFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para concluir. Os originais não mudaram. Tente de novo.'**
+  String get pdfImagesFailed;
+
+  /// No description provided for @pdfImagesRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get pdfImagesRetry;
+
+  /// No description provided for @pdfImagesReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'PDF pronto'**
+  String get pdfImagesReady;
+
+  /// No description provided for @pdfImagesFileName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do arquivo'**
+  String get pdfImagesFileName;
+
+  /// No description provided for @pdfImagesFileNameEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva um nome para o arquivo.'**
+  String get pdfImagesFileNameEmpty;
+
+  /// No description provided for @pdfImagesNotKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.'**
+  String get pdfImagesNotKept;
+
+  /// No description provided for @pdfImagesShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar ou compartilhar'**
+  String get pdfImagesShare;
+
+  /// No description provided for @pdfImagesDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get pdfImagesDone;
+
+  /// No description provided for @pdfImagesShareFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o compartilhamento. Tente de novo.'**
+  String get pdfImagesShareFailed;
+
+  /// No description provided for @pdfImagesShareOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfImagesShareOutOfSpace;
 }
 
 class _AppLocalizationsDelegate
