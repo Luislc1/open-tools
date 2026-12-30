@@ -51,6 +51,17 @@ List<PickedCopy> copies(int count) => [
 class PathPageProcessor extends FakePageProcessor {
   final found = <String, ScanCorners>{};
   final detectFailures = <String, ScanFailure>{};
+  final previewCancellations = <ScanCancellation>[];
+
+  @override
+  Future<Result<Uint8List>> preview(
+    ScanPage page, {
+    required int maxSide,
+    ScanCancellation? cancellation,
+  }) {
+    if (cancellation != null) previewCancellations.add(cancellation);
+    return super.preview(page, maxSide: maxSide, cancellation: cancellation);
+  }
 
   @override
   Future<Result<ScanCorners>> detectCorners(

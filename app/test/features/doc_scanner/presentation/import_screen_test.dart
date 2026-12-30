@@ -4,6 +4,7 @@ import 'package:app/core/photos/photo_picker.dart';
 import 'package:app/features/doc_scanner/presentation/import/import_result.dart';
 import 'package:app/features/doc_scanner/presentation/import/import_screen.dart';
 import 'package:app/features/doc_scanner/presentation/import/photo_source_sheet.dart';
+import 'package:app/shared/widgets/primary_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -131,6 +132,86 @@ void main() {
     await tester.tap(find.text('Tentar de novo'));
     await tester.pumpAndSettle();
     expect(returned.value!.photos, hasLength(2));
+  });
+
+  testWidgets('tentar de novo repete a última origem', (tester) async {
+    useScreen(tester, size: const Size(390, 1100));
+    rejectAll();
+    await open(tester);
+    picker.failure = const PickFailed();
+    await tester.tap(find.text('Outras dos arquivos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+    expect(picker.sources, [
+      PhotoSource.gallery,
+      PhotoSource.files,
+      PhotoSource.files,
+    ]);
+  });
+
+  testWidgets('desistir do seletor volta a "Nenhuma foto entrou"', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(390, 1100));
+    rejectAll();
+    final returned = await open(tester);
+    for (final giveUp in [
+      () => picker.picked = const [],
+      () => picker.failure = const PickCancelled(),
+    ]) {
+      giveUp();
+      await tester.tap(find.text('Outras da galeria'));
+      await tester.pumpAndSettle();
+      expect(returned.closed, isFalse);
+      expect(find.text('Nenhuma das 2 fotos entrou.'), findsOneWidget);
+      expect(find.text('Fotografar'), findsOneWidget);
+    }
+  });
+
+  testWidgets('não fecha a tela que está por cima', (tester) async {
+    useScreen(tester);
+    processor.gate = Completer<void>();
+    final returned = await open(tester, settle: false);
+    unawaited(
+      Navigator.of(
+        tester.element(find.byType(ImportScreen)),
+      ).push(MaterialPageRoute<void>(builder: (_) => const Text('por cima'))),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    processor.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('por cima'), findsOneWidget);
+    expect(returned.closed, isFalse);
+  });
+
+  testWidgets('o toque duplo na folha de origem não fecha a tela de baixo', (
+    tester,
+  ) async {
+    useScreen(tester);
+    final chosen = <PhotoSource?>[];
+    final returned = await pumpRoute<void>(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async =>
+                chosen.add(await showPhotoSourceSheet(context)),
+            child: const Text('origem'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('origem'));
+    await tester.pumpAndSettle();
+    final gallery = tester.widget<PrimaryButton>(find.byType(PrimaryButton));
+    gallery.onPressed!();
+    gallery.onPressed!();
+    await tester.pumpAndSettle();
+    expect(chosen, [PhotoSource.gallery]);
+    expect(returned.closed, isFalse);
+    expect(find.text('origem'), findsOneWidget);
   });
 
   testWidgets('com Reduzir Movimento, o andamento fica parado', (tester) async {

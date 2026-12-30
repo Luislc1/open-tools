@@ -47,8 +47,8 @@ class CropEditor extends StatefulWidget {
   /// O toque de cada alça.
   static const handleTouch = 48.0;
 
-  /// Em volta da foto, para as alças da beirada continuarem inteiras.
-  static const margin = handleTouch / 2;
+  /// Em volta da foto.
+  static const margin = 18.0;
 
   static Key handleKey(ScanCorner corner) => ValueKey(corner);
   static const magnifierKey = ValueKey('crop-magnifier');
@@ -150,13 +150,7 @@ class _CropEditorState extends State<CropEditor> {
               ),
             ),
             for (final corner in ScanCorner.values)
-              Positioned.fromRect(
-                rect: Rect.fromCircle(
-                  center: cornerOffset(photo, widget.points[corner.index]),
-                  radius: CropEditor.handleTouch / 2,
-                ),
-                child: _handle(l10n, corner, photo.size),
-              ),
+              _positioned(l10n, corner, photo, area),
             // No meio da borda oposta ao canto, longe do dedo.
             Positioned(
               left: photo.center.dx - CropMagnifier.size / 2,
@@ -189,7 +183,38 @@ class _CropEditorState extends State<CropEditor> {
     );
   }
 
-  Widget _handle(AppLocalizations l10n, ScanCorner corner, Size photo) {
+  /// Na beirada, o toque desliza para dentro da área, para continuar inteiro,
+  /// e o círculo fica no canto.
+  Widget _positioned(
+    AppLocalizations l10n,
+    ScanCorner corner,
+    Rect photo,
+    Size area,
+  ) {
+    const touch = CropEditor.handleTouch;
+    final center = cornerOffset(photo, widget.points[corner.index]);
+    final left = max(0.0, min(center.dx - touch / 2, area.width - touch));
+    final top = max(0.0, min(center.dy - touch / 2, area.height - touch));
+    return Positioned(
+      left: left,
+      top: top,
+      width: touch,
+      height: touch,
+      child: _handle(
+        l10n,
+        corner,
+        photo.size,
+        center - Offset(left + touch / 2, top + touch / 2),
+      ),
+    );
+  }
+
+  Widget _handle(
+    AppLocalizations l10n,
+    ScanCorner corner,
+    Size photo,
+    Offset knob,
+  ) {
     final point = widget.points[corner.index];
     String after(double dx, double dy) => cornerPosition(
       l10n,
@@ -240,6 +265,7 @@ class _CropEditorState extends State<CropEditor> {
             painter: _Knob(
               dragging: _drag?.corner == corner,
               ink: cropInkOf(context),
+              offset: knob,
             ),
           ),
         ),
@@ -251,14 +277,21 @@ class _CropEditorState extends State<CropEditor> {
 /// Um círculo branco com dois anéis; arrastando, vira um anel vazio, para o
 /// ponto exato ficar à vista.
 class _Knob extends CustomPainter {
-  const _Knob({required this.dragging, required this.ink});
+  const _Knob({
+    required this.dragging,
+    required this.ink,
+    required this.offset,
+  });
+
+  /// Do meio do toque até o canto.
+  final Offset offset;
 
   final bool dragging;
   final CropInk ink;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
+    final center = size.center(offset);
     void ring(double inner, double width, Color color) => canvas.drawCircle(
       center,
       inner + width / 2,
@@ -278,5 +311,6 @@ class _Knob extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Knob old) => old.dragging != dragging || old.ink != ink;
+  bool shouldRepaint(_Knob old) =>
+      old.dragging != dragging || old.ink != ink || old.offset != offset;
 }

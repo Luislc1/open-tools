@@ -158,6 +158,74 @@ void main() {
     expect(returned.closed, isFalse);
   });
 
+  testWidgets('a foto não muda de tamanho durante o arrasto', (tester) async {
+    useScreen(tester);
+    await open(tester);
+    const still = [
+      ScanCorner.topRight,
+      ScanCorner.bottomRight,
+      ScanCorner.bottomLeft,
+    ];
+    List<Offset> others() => [for (final corner in still) at(tester, corner)];
+    final before = others();
+    final size = photo(tester);
+    final gesture = await tester.startGesture(at(tester, ScanCorner.topLeft));
+    await gesture.moveBy(Offset(size.width * 0.5, size.height * 0.5));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(_notConvex), findsOneWidget);
+    expect(others(), before);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    // Solto, a foto cede lugar ao aviso.
+    expect(others(), isNot(before));
+
+    // O aviso some no meio do arrasto, e a foto também não cresce.
+    final invalid = others();
+    final back = await tester.startGesture(at(tester, ScanCorner.topLeft));
+    await back.moveBy(Offset(-size.width * 0.5, -size.height * 0.5));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(_notConvex), findsNothing);
+    expect(others(), invalid);
+    await back.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('o segundo dedo não move outro canto', (tester) async {
+    useScreen(tester);
+    await open(tester);
+    final other = at(tester, ScanCorner.bottomRight);
+    final first = await tester.startGesture(at(tester, ScanCorner.topLeft));
+    final second = await tester.startGesture(other);
+    await second.moveBy(const Offset(-40, -40));
+    await tester.pump();
+    expect(at(tester, ScanCorner.bottomRight), other);
+    await second.up();
+
+    final start = at(tester, ScanCorner.topLeft);
+    await first.moveBy(const Offset(20, 20));
+    await tester.pump();
+    expect(
+      at(tester, ScanCorner.topLeft),
+      offsetMoreOrLessEquals(start + const Offset(20, 20), epsilon: 0.01),
+    );
+    await first.up();
+  });
+
+  testWidgets('o canto na beirada mantém o toque de 48 dentro da área', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await open(tester);
+    await drag(tester, ScanCorner.topLeft, const Offset(-200, 0));
+    final area = tester.getRect(find.byType(CropEditor));
+    final touch = tester.getRect(handle(ScanCorner.topLeft));
+    expect(touch.size, const Size(48, 48));
+    expect(touch.left, greaterThanOrEqualTo(area.left));
+  });
+
   testWidgets('volta ao recorte automático', (tester) async {
     useScreen(tester);
     final heard = listenAnnouncements(tester);

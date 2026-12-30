@@ -4,13 +4,12 @@ import 'package:app/features/doc_scanner/domain/page_processor.dart';
 import 'package:app/features/doc_scanner/presentation/crop/crop_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/fakes.dart';
 import 'support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late FakePageProcessor processor;
+  late PathPageProcessor processor;
   late FakeDecoder decoder;
   final page = ScanPage(
     id: 1,
@@ -22,7 +21,7 @@ void main() {
   );
 
   setUp(() {
-    processor = FakePageProcessor();
+    processor = PathPageProcessor();
     decoder = FakeDecoder();
   });
 
@@ -79,7 +78,9 @@ void main() {
     final loading = viewModel.load();
     unawaited(viewModel.load());
     expect(processor.previewed, hasLength(1));
+    expect(processor.previewCancellations.single.isCancelled, isFalse);
     viewModel.dispose();
+    expect(processor.previewCancellations.single.isCancelled, isTrue);
     processor.gate!.complete();
     await loading;
     expect(changes, 1);

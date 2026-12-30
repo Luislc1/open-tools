@@ -62,6 +62,11 @@ class ImportViewModel extends ChangeNotifier {
 
   ImportState _state = const ImportPicking();
   ImportResult? _result;
+  PhotoSource? _lastSource;
+
+  /// A tela "Nenhuma foto entrou", para onde se volta ao desistir do seletor
+  /// aberto a partir dela.
+  ImportNothing? _nothing;
   final _cancellation = ScanCancellation();
   bool _running = false;
   bool _disposed = false;
@@ -76,9 +81,15 @@ class ImportViewModel extends ChangeNotifier {
     return result;
   }
 
+  /// Repete a última origem tentada.
+  Future<void> retry() async {
+    if (_lastSource case final source?) await run(source);
+  }
+
   Future<void> run(PhotoSource source) async {
     if (_running || _disposed) return;
     _running = true;
+    _lastSource = source;
     try {
       await _run(source);
     } finally {
@@ -106,14 +117,12 @@ class ImportViewModel extends ChangeNotifier {
       case Err(:final failure):
         final pick = failure is PickFailure ? failure : const PickFailed();
         // Desistir não é erro.
-        return _set(
-          pick is PickCancelled ? const ImportDone() : ImportFailed(pick),
-        );
+        return pick is PickCancelled ? _giveUp() : _set(ImportFailed(pick));
     }
     // Só os caminhos: o nome do arquivo não é usado.
     final paths = [for (final copy in copies) copy.path];
     if (_disposed) return _picker.discard(paths);
-    if (paths.isEmpty) return _set(const ImportDone());
+    if (paths.isEmpty) return _giveUp();
     if (paths.length > remaining) {
       await _picker.discard(paths);
       return _end(remainingAtLimit: remaining);
@@ -144,6 +153,9 @@ class ImportViewModel extends ChangeNotifier {
     _end(photos: photos, refusals: refusals);
   }
 
+  /// Só a desistência da primeira escolha fecha a tela.
+  void _giveUp() => _set(_nothing ?? const ImportDone());
+
   /// Confere a foto e procura a folha.
   Future<Result<ScanInput>> _read(String path) async {
     if (await _processor.inspect(path) case Err(:final failure)) {
@@ -171,7 +183,7 @@ class ImportViewModel extends ChangeNotifier {
     if (_disposed) return;
     if (photos.isEmpty && pageCount == 0) {
       return _set(
-        ImportNothing(
+        _nothing = ImportNothing(
           refusals: List.unmodifiable(refusals),
           remainingAtLimit: remainingAtLimit,
         ),

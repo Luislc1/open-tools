@@ -5,9 +5,11 @@ import '../../../../core/photos/photo_picker.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/action_area.dart';
-import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/dashed_border.dart';
+import '../../../../shared/widgets/line_icon.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../domain/page_processor.dart';
 import '../crop/scanner_header.dart';
@@ -126,7 +128,7 @@ class _ImportViewState extends State<_ImportView> {
     ImportFailed() => ActionArea(
       child: PrimaryButton(
         label: l10n.scannerImportRetry,
-        onPressed: () => _viewModel.run(widget.source),
+        onPressed: _viewModel.retry,
       ),
     ),
     ImportPicking() || ImportDone() => null,
@@ -185,7 +187,7 @@ class _ImportViewState extends State<_ImportView> {
           children: [
             if (refusals.isNotEmpty)
               ImportRefusals(refusals: refusals, othersStayed: false),
-            EmptyState(
+            _Nothing(
               title: l10n.scannerImportNoneTitle,
               message: remainingAtLimit != null
                   ? importOverLimitMessage(l10n, remainingAtLimit)
@@ -216,5 +218,57 @@ class _ImportViewState extends State<_ImportView> {
       case ImportDone():
         return const SizedBox.expand();
     }
+  }
+}
+
+/// "Nenhuma foto entrou", com a folha em pé do protótipo.
+class _Nothing extends StatelessWidget {
+  const _Nothing({required this.title, required this.message});
+
+  final String title;
+  final String message;
+
+  static const _sheet = Size(92, 120);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.screenMargin,
+        28,
+        AppSizes.screenMargin,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox.fromSize(
+            size: _sheet,
+            child: CustomPaint(
+              painter: DashedBorderPainter(colors.control),
+              child: Center(
+                child: LineIcon(
+                  LineIcons.scanner,
+                  size: AppSizes.largeIcon,
+                  color: colors.secondary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          ScaledText(
+            title,
+            style: AppText.headline,
+            maxScale: AppTextScale.large,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            style: AppText.support.copyWith(color: colors.secondary),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -8,6 +8,11 @@ import '../../domain/page_processor.dart';
 /// Quanto o lado de fora da folha escurece.
 const _veilOpacity = 0.5;
 
+/// A sombra da lupa.
+const _shadowOpacity = 0.3;
+const _shadowBlur = 18.0;
+const _shadowDrop = 6.0;
+
 const _borderWidth = 2.0;
 const _borderUnderWidth = 4.5;
 const _dash = 6.0;
@@ -168,6 +173,15 @@ class _MagnifierPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final radius = size.width / 2;
+    // Antes da foto, que cobre o que a sombra tem por dentro.
+    canvas.drawCircle(
+      center.translate(0, _shadowDrop),
+      radius + 4.5,
+      BoxShadow(
+        color: Colors.black.withValues(alpha: _shadowOpacity),
+        blurRadius: _shadowBlur,
+      ).toPaint(),
+    );
     final circle = Path()
       ..addOval(Rect.fromCircle(center: center, radius: radius));
     canvas.save();
