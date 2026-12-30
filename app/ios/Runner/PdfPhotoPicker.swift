@@ -29,10 +29,7 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
   }
 
   private func choose() async throws -> [PHPickerResult] {
-    // Recusada a apresentação, nenhum aviso viria: confere antes. Só sobra uma
-    // tela apresentada quando ela está fechando.
-    guard let presenter = Self.topViewController(), presenter.presentedViewController == nil
-    else { throw Self.failure("failed") }
+    guard let presenter = await Self.freeViewController() else { throw Self.failure("failed") }
     var configuration = PHPickerConfiguration()
     configuration.filter = .images
     configuration.selectionLimit = 0
@@ -51,8 +48,14 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
   }
 
   func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-    picker.dismiss(animated: true)
-    finish(.success(results))
+    // Responde só com o seletor fechado, para o pedido seguinte poder abrir.
+    // Sem tela que o apresente, o aviso do fechamento pode não vir.
+    guard picker.presentingViewController != nil else {
+      picker.dismiss(animated: true)
+      finish(.success(results))
+      return
+    }
+    picker.dismiss(animated: true) { self.finish(.success(results)) }
   }
 
   /// Fechado com o gesto de arrastar para baixo.
@@ -64,6 +67,21 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
   private func finish(_ result: Result<[PHPickerResult], Error>) {
     waiting?.resume(with: result)
     waiting = nil
+  }
+
+  /// A tela que pode apresentar o seletor. Recusada a apresentação, nenhum
+  /// aviso viria: se outra tela ainda está fechando, espera até 2 s.
+  private static func freeViewController() async -> UIViewController? {
+    for _ in 0..<20 {
+      // Só sobra uma tela apresentada quando ela está fechando.
+      if let top = topViewController(), top.presentedViewController == nil,
+        !top.isBeingDismissed
+      {
+        return top
+      }
+      try? await Task.sleep(nanoseconds: 100_000_000)
+    }
+    return nil
   }
 
   private static func topViewController() -> UIViewController? {
@@ -137,7 +155,10 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
     }
     for identifier in identifiers {
       guard let type = UTType(identifier), type.conforms(to: .image) else { continue }
-      return (identifier, type.preferredFilenameExtension ?? "img")
+      // A extensão vem de quem declarou o tipo e entra no nome do arquivo.
+      let preferred = type.preferredFilenameExtension ?? ""
+      let plain = preferred.range(of: #"\A[A-Za-z0-9]{1,5}\z"#, options: .regularExpression)
+      return (identifier, plain == nil ? "img" : preferred)
     }
     return (UTType.image.identifier, "img")
   }
