@@ -29,8 +29,9 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 
 ### S-01 Desenhar as telas do digitalizador
 - **Objetivo:** as telas seguirem a direção Placa de balcão antes do código.
-- **Arquivos:** `docs/design/telas/**`, `docs/design/icones/**`, `docs/design/identidade.md`.
+- **Arquivos:** `docs/design/telas/**`, `docs/design/icones/**`, `docs/design/identidade.md` e `docs/design/tokens.json` (só a cor da placa nova e os contrastes dela).
 - **Critérios de aceite:**
+  - [ ] Cor própria da placa, diferente do azul do QR Code, do verde do PDF e do vermelho de erro, com contraste conferido nos dois temas.
   - [ ] Placa Digitalizar no menu, com os atalhos Câmera e Fotos.
   - [ ] Câmera indisponível e permissão negada, com o caminho para os Ajustes do iPhone.
   - [ ] Revisão: páginas em grade, reordenar por arrastar, girar, excluir, fotografar mais e confirmar a saída sem exportar.
