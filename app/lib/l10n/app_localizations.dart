@@ -3107,6 +3107,786 @@ abstract class AppLocalizations {
   /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
   String get pdfImagesShareOutOfSpace;
 
+  /// No description provided for @scannerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitalizar'**
+  String get scannerTitle;
+
+  /// No description provided for @scannerPageCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}}'**
+  String scannerPageCount(int count);
+
+  /// No description provided for @scannerUndo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get scannerUndo;
+
+  /// No description provided for @scannerUndone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfeito'**
+  String get scannerUndone;
+
+  /// No description provided for @scannerReviewHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque numa página para mudar o filtro, girar ou ajustar os cantos. Segure e arraste para mudar a ordem.'**
+  String get scannerReviewHint;
+
+  /// No description provided for @scannerPageLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página {number} de {count}, {filter}'**
+  String scannerPageLabel(int number, int count, String filter);
+
+  /// No description provided for @scannerPageCaption.
+  ///
+  /// In pt, this message translates to:
+  /// **'{number} · {filter}'**
+  String scannerPageCaption(int number, String filter);
+
+  /// No description provided for @scannerTapToEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para editar'**
+  String get scannerTapToEdit;
+
+  /// No description provided for @scannerRotatedDegrees.
+  ///
+  /// In pt, this message translates to:
+  /// **'{degrees, plural, =0{Na posição original} other{Girada {degrees} graus}}'**
+  String scannerRotatedDegrees(int degrees);
+
+  /// No description provided for @scannerSheetNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folha não encontrada, ajuste os cantos'**
+  String get scannerSheetNotFound;
+
+  /// No description provided for @scannerAdjustTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar'**
+  String get scannerAdjustTag;
+
+  /// No description provided for @scannerMoveEarlier.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para antes'**
+  String get scannerMoveEarlier;
+
+  /// No description provided for @scannerMoveLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para depois'**
+  String get scannerMoveLater;
+
+  /// No description provided for @scannerMoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página movida para a posição {position} de {count}'**
+  String scannerMoved(int position, int count);
+
+  /// No description provided for @scannerRotate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Girar'**
+  String get scannerRotate;
+
+  /// No description provided for @scannerCorners.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cantos'**
+  String get scannerCorners;
+
+  /// No description provided for @scannerAdjustCorners.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar os cantos'**
+  String get scannerAdjustCorners;
+
+  /// No description provided for @scannerDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get scannerDelete;
+
+  /// No description provided for @scannerDeletePage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir a página {number}'**
+  String scannerDeletePage(int number);
+
+  /// No description provided for @scannerDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página {number} excluída. Dá para desfazer.'**
+  String scannerDeleted(int number);
+
+  /// No description provided for @scannerCameraMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotografar mais'**
+  String get scannerCameraMore;
+
+  /// No description provided for @scannerAddPhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar fotos'**
+  String get scannerAddPhotos;
+
+  /// No description provided for @scannerTakePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotografar'**
+  String get scannerTakePhoto;
+
+  /// No description provided for @scannerExport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar'**
+  String get scannerExport;
+
+  /// No description provided for @scannerSavingPages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gravando as páginas'**
+  String get scannerSavingPages;
+
+  /// No description provided for @scannerPhotosFromGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos da galeria'**
+  String get scannerPhotosFromGallery;
+
+  /// No description provided for @scannerPhotosFromFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos dos arquivos'**
+  String get scannerPhotosFromFiles;
+
+  /// No description provided for @scannerEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma página'**
+  String get scannerEmptyTitle;
+
+  /// No description provided for @scannerEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotografe uma folha ou escolha fotos já tiradas.'**
+  String get scannerEmptyMessage;
+
+  /// No description provided for @scannerDeletedAllMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você excluiu todas as páginas. Fotografe uma folha ou escolha fotos já tiradas.'**
+  String get scannerDeletedAllMessage;
+
+  /// No description provided for @scannerNoPhotoTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma foto entrou'**
+  String get scannerNoPhotoTitle;
+
+  /// No description provided for @scannerNoPhotoMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'As fotos escolhidas não dão para usar. Escolha outras ou fotografe uma folha.'**
+  String get scannerNoPhotoMessage;
+
+  /// No description provided for @scannerAllRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{A foto não entrou.} other{Nenhuma das {count} fotos entrou.}}'**
+  String scannerAllRefused(int count);
+
+  /// No description provided for @scannerRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 foto não entrou. As outras continuam aqui.} other{{count} fotos não entraram. As outras continuam aqui.}}'**
+  String scannerRefused(int count);
+
+  /// No description provided for @scannerOverLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Cabem no máximo {max} páginas. 1 foto ficou de fora.} other{Cabem no máximo {max} páginas. {count} fotos ficaram de fora.}}'**
+  String scannerOverLimit(int max, int count);
+
+  /// No description provided for @scannerLimitReached.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você chegou a {max} páginas, o máximo de uma digitalização.'**
+  String scannerLimitReached(int max);
+
+  /// No description provided for @scannerAdded.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página nova entrou no fim.} other{{count} páginas novas entraram no fim.}}'**
+  String scannerAdded(int count);
+
+  /// No description provided for @scannerAddedFiltered.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página nova entrou no fim, com o filtro {filter}.} other{{count} páginas novas entraram no fim, com o filtro {filter}.}}'**
+  String scannerAddedFiltered(int count, String filter);
+
+  /// No description provided for @scannerNotFoundNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Na página {number} a folha não foi encontrada, e a foto entrou inteira. Toque nela e ajuste os cantos.} other{Em {count} páginas a folha não foi encontrada, e a foto entrou inteira. Toque nelas e ajuste os cantos.}}'**
+  String scannerNotFoundNotice(int count, int number);
+
+  /// No description provided for @scannerLeaveQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair sem exportar?'**
+  String get scannerLeaveQuestion;
+
+  /// No description provided for @scannerLeaveDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{A página é descartada. O Open Tool não guarda digitalizações.} other{As {count} páginas são descartadas. O Open Tool não guarda digitalizações.}}'**
+  String scannerLeaveDetail(int count);
+
+  /// No description provided for @scannerLeaveDiscard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar e sair'**
+  String get scannerLeaveDiscard;
+
+  /// No description provided for @scannerLeaveKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar revisando'**
+  String get scannerLeaveKeep;
+
+  /// No description provided for @scannerUnavailableTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A câmera não está disponível'**
+  String get scannerUnavailableTitle;
+
+  /// No description provided for @scannerUnavailableMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este aparelho não tem câmera, ou outro app está usando a câmera agora.'**
+  String get scannerUnavailableMessage;
+
+  /// No description provided for @scannerUsePhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dá para digitalizar fotos que você já tirou.'**
+  String get scannerUsePhotos;
+
+  /// No description provided for @scannerDeniedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Open Tool não tem acesso à câmera'**
+  String get scannerDeniedTitle;
+
+  /// No description provided for @scannerDeniedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para fotografar documentos, permita a câmera nos Ajustes do iPhone. O Open Tool não envia as fotos para lugar nenhum.'**
+  String get scannerDeniedMessage;
+
+  /// No description provided for @scannerStepOpenSettings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em Abrir os Ajustes.'**
+  String get scannerStepOpenSettings;
+
+  /// No description provided for @scannerStepSettingsByHand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra os Ajustes do iPhone e entre em Open Tool.'**
+  String get scannerStepSettingsByHand;
+
+  /// No description provided for @scannerStepEnableCamera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligue Câmera.'**
+  String get scannerStepEnableCamera;
+
+  /// No description provided for @scannerStepComeBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volte ao Open Tool.'**
+  String get scannerStepComeBack;
+
+  /// No description provided for @scannerMeanwhile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enquanto isso, dá para digitalizar fotos que você já tirou.'**
+  String get scannerMeanwhile;
+
+  /// No description provided for @scannerOpenSettings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir os Ajustes'**
+  String get scannerOpenSettings;
+
+  /// No description provided for @scannerChooseGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher na galeria'**
+  String get scannerChooseGallery;
+
+  /// No description provided for @scannerChooseFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher nos arquivos'**
+  String get scannerChooseFiles;
+
+  /// No description provided for @scannerPagesKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{A página continua na revisão. Voltar leva até ela.} other{As {count} páginas continuam na revisão. Voltar leva até elas.}}'**
+  String scannerPagesKept(int count);
+
+  /// No description provided for @scannerCameraFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir a câmera. Tente de novo.'**
+  String get scannerCameraFailed;
+
+  /// No description provided for @scannerPhotosOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para guardar as fotos porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get scannerPhotosOutOfSpace;
+
+  /// No description provided for @scannerPageTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página {number} de {count}'**
+  String scannerPageTitle(int number, int count);
+
+  /// No description provided for @scannerPreviewOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prévia da página {number}'**
+  String scannerPreviewOf(int number);
+
+  /// No description provided for @scannerPreviewLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparando a prévia'**
+  String get scannerPreviewLoading;
+
+  /// No description provided for @scannerPreviewFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para mostrar a prévia.'**
+  String get scannerPreviewFailed;
+
+  /// No description provided for @scannerPreviewOutOfMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'A prévia não coube na memória do aparelho. Feche outros apps e tente de novo.'**
+  String get scannerPreviewOutOfMemory;
+
+  /// No description provided for @scannerPrevious.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anterior'**
+  String get scannerPrevious;
+
+  /// No description provided for @scannerPreviousPage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página anterior'**
+  String get scannerPreviousPage;
+
+  /// No description provided for @scannerNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima'**
+  String get scannerNext;
+
+  /// No description provided for @scannerNextPage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima página'**
+  String get scannerNextPage;
+
+  /// No description provided for @scannerFilter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtro'**
+  String get scannerFilter;
+
+  /// No description provided for @scannerFilterOriginal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Original'**
+  String get scannerFilterOriginal;
+
+  /// No description provided for @scannerFilterEnhance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Realçar'**
+  String get scannerFilterEnhance;
+
+  /// No description provided for @scannerFilterGrayscale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tons de cinza'**
+  String get scannerFilterGrayscale;
+
+  /// No description provided for @scannerFilterBlackAndWhite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preto e branco'**
+  String get scannerFilterBlackAndWhite;
+
+  /// No description provided for @scannerFilterCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{filter} em {count}'**
+  String scannerFilterCount(String filter, int count);
+
+  /// No description provided for @scannerFilterScope.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar o filtro em'**
+  String get scannerFilterScope;
+
+  /// No description provided for @scannerScopeThis.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta página'**
+  String get scannerScopeThis;
+
+  /// No description provided for @scannerScopeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Todas (1 página)} other{Todas as {count} páginas}}'**
+  String scannerScopeAll(int count);
+
+  /// No description provided for @scannerFilterOnThis.
+  ///
+  /// In pt, this message translates to:
+  /// **'{filter} nesta página'**
+  String scannerFilterOnThis(String filter);
+
+  /// No description provided for @scannerFilterOnAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{{filter} em todas (1 página)} other{{filter} em todas as {count} páginas}}'**
+  String scannerFilterOnAll(String filter, int count);
+
+  /// No description provided for @scannerFilterApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{{filter} vale para a página.} other{{filter} vale para as {count} páginas.}}'**
+  String scannerFilterApplied(String filter, int count);
+
+  /// No description provided for @scannerOriginalKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto original não muda. O filtro só é aplicado ao exportar.'**
+  String get scannerOriginalKept;
+
+  /// No description provided for @scannerFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formato'**
+  String get scannerFormat;
+
+  /// No description provided for @scannerPdf.
+  ///
+  /// In pt, this message translates to:
+  /// **'PDF'**
+  String get scannerPdf;
+
+  /// No description provided for @scannerPdfNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Um arquivo com a página} other{Um arquivo com as {count} páginas}}'**
+  String scannerPdfNote(int count);
+
+  /// No description provided for @scannerJpeg.
+  ///
+  /// In pt, this message translates to:
+  /// **'JPEG'**
+  String get scannerJpeg;
+
+  /// No description provided for @scannerJpegNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma imagem por página'**
+  String get scannerJpegNote;
+
+  /// No description provided for @scannerMetadata.
+  ///
+  /// In pt, this message translates to:
+  /// **'A localização, a data e os outros dados das fotos não vão para o arquivo.'**
+  String get scannerMetadata;
+
+  /// No description provided for @scannerCreatePdf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar PDF'**
+  String get scannerCreatePdf;
+
+  /// No description provided for @scannerCreateJpeg.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Criar 1 imagem JPEG} other{Criar {count} imagens JPEG}}'**
+  String scannerCreateJpeg(int count);
+
+  /// No description provided for @scannerPreparing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparando as páginas'**
+  String get scannerPreparing;
+
+  /// No description provided for @scannerPreparingCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparando as páginas: {done} de {total}'**
+  String scannerPreparingCount(int done, int total);
+
+  /// No description provided for @scannerSavingFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gravando o arquivo'**
+  String get scannerSavingFile;
+
+  /// No description provided for @scannerPercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'{percent}%'**
+  String scannerPercent(int percent);
+
+  /// No description provided for @scannerCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get scannerCancel;
+
+  /// No description provided for @scannerCancelNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se cancelar, nada é salvo. As páginas continuam aqui.'**
+  String get scannerCancelNote;
+
+  /// No description provided for @scannerCancelling.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando.'**
+  String get scannerCancelling;
+
+  /// No description provided for @scannerCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado. Nada foi salvo.'**
+  String get scannerCancelled;
+
+  /// No description provided for @scannerPdfOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar o PDF porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get scannerPdfOutOfSpace;
+
+  /// No description provided for @scannerJpegOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar as imagens porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get scannerJpegOutOfSpace;
+
+  /// No description provided for @scannerOutOfMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.'**
+  String get scannerOutOfMemory;
+
+  /// No description provided for @scannerPageRejected.
+  ///
+  /// In pt, this message translates to:
+  /// **'A página {number} não abriu, e o arquivo não foi criado. Exclua essa página ou fotografe de novo e tente outra vez.'**
+  String scannerPageRejected(int number);
+
+  /// No description provided for @scannerExportFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para concluir. As páginas continuam aqui. Tente de novo.'**
+  String get scannerExportFailed;
+
+  /// No description provided for @scannerRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get scannerRetry;
+
+  /// No description provided for @scannerBackToPages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar às páginas'**
+  String get scannerBackToPages;
+
+  /// No description provided for @scannerReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivo pronto'**
+  String get scannerReady;
+
+  /// No description provided for @scannerPdfReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'PDF pronto'**
+  String get scannerPdfReady;
+
+  /// No description provided for @scannerImagesReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 imagem pronta} other{{count} imagens prontas}}'**
+  String scannerImagesReady(int count);
+
+  /// No description provided for @scannerPdfDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página · {size} MB} other{{count} páginas · {size} MB}}'**
+  String scannerPdfDetails(int count, double size);
+
+  /// No description provided for @scannerJpegDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'JPEG · {size} MB no total'**
+  String scannerJpegDetails(double size);
+
+  /// No description provided for @scannerFileName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do arquivo'**
+  String get scannerFileName;
+
+  /// No description provided for @scannerFileNameStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começo do nome'**
+  String get scannerFileNameStart;
+
+  /// No description provided for @scannerFileNameEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva um nome para o arquivo.'**
+  String get scannerFileNameEmpty;
+
+  /// No description provided for @scannerPageNumber.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página {number}'**
+  String scannerPageNumber(int number);
+
+  /// No description provided for @scannerMoreFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{E mais 1 arquivo.} other{E mais {count} arquivos.}}'**
+  String scannerMoreFiles(int count);
+
+  /// No description provided for @scannerNotKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Open Tool não guarda digitalizações. Salve ou compartilhe antes de sair desta tela.'**
+  String get scannerNotKept;
+
+  /// No description provided for @scannerShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar ou compartilhar'**
+  String get scannerShare;
+
+  /// No description provided for @scannerShareAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Salvar ou compartilhar} other{Salvar ou compartilhar as {count}}}'**
+  String scannerShareAll(int count);
+
+  /// No description provided for @scannerDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get scannerDone;
+
+  /// No description provided for @scannerShareFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o compartilhamento. Tente de novo.'**
+  String get scannerShareFailed;
+
+  /// No description provided for @scannerShareOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get scannerShareOutOfSpace;
+
+  /// No description provided for @scannerPhotoTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.'**
+  String scannerPhotoTooLarge(int number);
+
+  /// No description provided for @scannerPhotoFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} não é JPEG, PNG nem HEIC.'**
+  String scannerPhotoFormat(int number);
+
+  /// No description provided for @scannerPhotoUnreadable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} não abriu. Escolha outra imagem.'**
+  String scannerPhotoUnreadable(int number);
+
+  /// No description provided for @scannerPhotoMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number} não abriu porque o aparelho ficou sem memória.'**
+  String scannerPhotoMemory(int number);
+
+  /// No description provided for @scannerDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get scannerDismiss;
+
+  /// No description provided for @scannerOtherFromGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outras da galeria'**
+  String get scannerOtherFromGallery;
+
+  /// No description provided for @scannerOtherFromFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outras dos arquivos'**
+  String get scannerOtherFromFiles;
+
+  /// No description provided for @scannerFromGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da galeria'**
+  String get scannerFromGallery;
+
+  /// No description provided for @scannerFromFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dos arquivos'**
+  String get scannerFromFiles;
+
+  /// No description provided for @scannerCameraSwitch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Câmera'**
+  String get scannerCameraSwitch;
+
   /// No description provided for @scannerCropTitle.
   ///
   /// In pt, this message translates to:

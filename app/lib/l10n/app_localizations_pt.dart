@@ -2090,6 +2090,624 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
 
   @override
+  String get scannerTitle => 'Digitalizar';
+
+  @override
+  String scannerPageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerUndo => 'Desfazer';
+
+  @override
+  String get scannerUndone => 'Desfeito';
+
+  @override
+  String get scannerReviewHint =>
+      'Toque numa página para mudar o filtro, girar ou ajustar os cantos. Segure e arraste para mudar a ordem.';
+
+  @override
+  String scannerPageLabel(int number, int count, String filter) {
+    return 'Página $number de $count, $filter';
+  }
+
+  @override
+  String scannerPageCaption(int number, String filter) {
+    return '$number · $filter';
+  }
+
+  @override
+  String get scannerTapToEdit => 'Toque para editar';
+
+  @override
+  String scannerRotatedDegrees(int degrees) {
+    String _temp0 = intl.Intl.pluralLogic(
+      degrees,
+      locale: localeName,
+      other: 'Girada $degrees graus',
+      zero: 'Na posição original',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerSheetNotFound => 'Folha não encontrada, ajuste os cantos';
+
+  @override
+  String get scannerAdjustTag => 'Ajustar';
+
+  @override
+  String get scannerMoveEarlier => 'Mover para antes';
+
+  @override
+  String get scannerMoveLater => 'Mover para depois';
+
+  @override
+  String scannerMoved(int position, int count) {
+    return 'Página movida para a posição $position de $count';
+  }
+
+  @override
+  String get scannerRotate => 'Girar';
+
+  @override
+  String get scannerCorners => 'Cantos';
+
+  @override
+  String get scannerAdjustCorners => 'Ajustar os cantos';
+
+  @override
+  String get scannerDelete => 'Excluir';
+
+  @override
+  String scannerDeletePage(int number) {
+    return 'Excluir a página $number';
+  }
+
+  @override
+  String scannerDeleted(int number) {
+    return 'Página $number excluída. Dá para desfazer.';
+  }
+
+  @override
+  String get scannerCameraMore => 'Fotografar mais';
+
+  @override
+  String get scannerAddPhotos => 'Adicionar fotos';
+
+  @override
+  String get scannerTakePhoto => 'Fotografar';
+
+  @override
+  String get scannerExport => 'Exportar';
+
+  @override
+  String get scannerSavingPages => 'Gravando as páginas';
+
+  @override
+  String get scannerPhotosFromGallery => 'Fotos da galeria';
+
+  @override
+  String get scannerPhotosFromFiles => 'Fotos dos arquivos';
+
+  @override
+  String get scannerEmptyTitle => 'Nenhuma página';
+
+  @override
+  String get scannerEmptyMessage =>
+      'Fotografe uma folha ou escolha fotos já tiradas.';
+
+  @override
+  String get scannerDeletedAllMessage =>
+      'Você excluiu todas as páginas. Fotografe uma folha ou escolha fotos já tiradas.';
+
+  @override
+  String get scannerNoPhotoTitle => 'Nenhuma foto entrou';
+
+  @override
+  String get scannerNoPhotoMessage =>
+      'As fotos escolhidas não dão para usar. Escolha outras ou fotografe uma folha.';
+
+  @override
+  String scannerAllRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nenhuma das $count fotos entrou.',
+      one: 'A foto não entrou.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos não entraram. As outras continuam aqui.',
+      one: '1 foto não entrou. As outras continuam aqui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerOverLimit(int max, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cabem no máximo $max páginas. $count fotos ficaram de fora.',
+      one: 'Cabem no máximo $max páginas. 1 foto ficou de fora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerLimitReached(int max) {
+    return 'Você chegou a $max páginas, o máximo de uma digitalização.';
+  }
+
+  @override
+  String scannerAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas novas entraram no fim.',
+      one: '1 página nova entrou no fim.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerAddedFiltered(int count, String filter) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas novas entraram no fim, com o filtro $filter.',
+      one: '1 página nova entrou no fim, com o filtro $filter.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerNotFoundNotice(int count, int number) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Em $count páginas a folha não foi encontrada, e a foto entrou inteira. Toque nelas e ajuste os cantos.',
+      one:
+          'Na página $number a folha não foi encontrada, e a foto entrou inteira. Toque nela e ajuste os cantos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerLeaveQuestion => 'Sair sem exportar?';
+
+  @override
+  String scannerLeaveDetail(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'As $count páginas são descartadas. O Open Tool não guarda digitalizações.',
+      one: 'A página é descartada. O Open Tool não guarda digitalizações.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerLeaveDiscard => 'Descartar e sair';
+
+  @override
+  String get scannerLeaveKeep => 'Continuar revisando';
+
+  @override
+  String get scannerUnavailableTitle => 'A câmera não está disponível';
+
+  @override
+  String get scannerUnavailableMessage =>
+      'Este aparelho não tem câmera, ou outro app está usando a câmera agora.';
+
+  @override
+  String get scannerUsePhotos => 'Dá para digitalizar fotos que você já tirou.';
+
+  @override
+  String get scannerDeniedTitle => 'O Open Tool não tem acesso à câmera';
+
+  @override
+  String get scannerDeniedMessage =>
+      'Para fotografar documentos, permita a câmera nos Ajustes do iPhone. O Open Tool não envia as fotos para lugar nenhum.';
+
+  @override
+  String get scannerStepOpenSettings => 'Toque em Abrir os Ajustes.';
+
+  @override
+  String get scannerStepSettingsByHand =>
+      'Abra os Ajustes do iPhone e entre em Open Tool.';
+
+  @override
+  String get scannerStepEnableCamera => 'Ligue Câmera.';
+
+  @override
+  String get scannerStepComeBack => 'Volte ao Open Tool.';
+
+  @override
+  String get scannerMeanwhile =>
+      'Enquanto isso, dá para digitalizar fotos que você já tirou.';
+
+  @override
+  String get scannerOpenSettings => 'Abrir os Ajustes';
+
+  @override
+  String get scannerChooseGallery => 'Escolher na galeria';
+
+  @override
+  String get scannerChooseFiles => 'Escolher nos arquivos';
+
+  @override
+  String scannerPagesKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'As $count páginas continuam na revisão. Voltar leva até elas.',
+      one: 'A página continua na revisão. Voltar leva até ela.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerCameraFailed =>
+      'Não deu para abrir a câmera. Tente de novo.';
+
+  @override
+  String get scannerPhotosOutOfSpace =>
+      'Não deu para guardar as fotos porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String scannerPageTitle(int number, int count) {
+    return 'Página $number de $count';
+  }
+
+  @override
+  String scannerPreviewOf(int number) {
+    return 'Prévia da página $number';
+  }
+
+  @override
+  String get scannerPreviewLoading => 'Preparando a prévia';
+
+  @override
+  String get scannerPreviewFailed => 'Não deu para mostrar a prévia.';
+
+  @override
+  String get scannerPreviewOutOfMemory =>
+      'A prévia não coube na memória do aparelho. Feche outros apps e tente de novo.';
+
+  @override
+  String get scannerPrevious => 'Anterior';
+
+  @override
+  String get scannerPreviousPage => 'Página anterior';
+
+  @override
+  String get scannerNext => 'Próxima';
+
+  @override
+  String get scannerNextPage => 'Próxima página';
+
+  @override
+  String get scannerFilter => 'Filtro';
+
+  @override
+  String get scannerFilterOriginal => 'Original';
+
+  @override
+  String get scannerFilterEnhance => 'Realçar';
+
+  @override
+  String get scannerFilterGrayscale => 'Tons de cinza';
+
+  @override
+  String get scannerFilterBlackAndWhite => 'Preto e branco';
+
+  @override
+  String scannerFilterCount(String filter, int count) {
+    return '$filter em $count';
+  }
+
+  @override
+  String get scannerFilterScope => 'Usar o filtro em';
+
+  @override
+  String get scannerScopeThis => 'Esta página';
+
+  @override
+  String scannerScopeAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Todas as $count páginas',
+      one: 'Todas (1 página)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerFilterOnThis(String filter) {
+    return '$filter nesta página';
+  }
+
+  @override
+  String scannerFilterOnAll(String filter, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$filter em todas as $count páginas',
+      one: '$filter em todas (1 página)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerFilterApplied(String filter, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$filter vale para as $count páginas.',
+      one: '$filter vale para a página.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerOriginalKept =>
+      'A foto original não muda. O filtro só é aplicado ao exportar.';
+
+  @override
+  String get scannerFormat => 'Formato';
+
+  @override
+  String get scannerPdf => 'PDF';
+
+  @override
+  String scannerPdfNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Um arquivo com as $count páginas',
+      one: 'Um arquivo com a página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerJpeg => 'JPEG';
+
+  @override
+  String get scannerJpegNote => 'Uma imagem por página';
+
+  @override
+  String get scannerMetadata =>
+      'A localização, a data e os outros dados das fotos não vão para o arquivo.';
+
+  @override
+  String get scannerCreatePdf => 'Criar PDF';
+
+  @override
+  String scannerCreateJpeg(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Criar $count imagens JPEG',
+      one: 'Criar 1 imagem JPEG',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerPreparing => 'Preparando as páginas';
+
+  @override
+  String scannerPreparingCount(int done, int total) {
+    return 'Preparando as páginas: $done de $total';
+  }
+
+  @override
+  String get scannerSavingFile => 'Gravando o arquivo';
+
+  @override
+  String scannerPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get scannerCancel => 'Cancelar';
+
+  @override
+  String get scannerCancelNote =>
+      'Se cancelar, nada é salvo. As páginas continuam aqui.';
+
+  @override
+  String get scannerCancelling => 'Cancelando.';
+
+  @override
+  String get scannerCancelled => 'Cancelado. Nada foi salvo.';
+
+  @override
+  String get scannerPdfOutOfSpace =>
+      'Não deu para criar o PDF porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get scannerJpegOutOfSpace =>
+      'Não deu para criar as imagens porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get scannerOutOfMemory =>
+      'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.';
+
+  @override
+  String scannerPageRejected(int number) {
+    return 'A página $number não abriu, e o arquivo não foi criado. Exclua essa página ou fotografe de novo e tente outra vez.';
+  }
+
+  @override
+  String get scannerExportFailed =>
+      'Não deu para concluir. As páginas continuam aqui. Tente de novo.';
+
+  @override
+  String get scannerRetry => 'Tentar de novo';
+
+  @override
+  String get scannerBackToPages => 'Voltar às páginas';
+
+  @override
+  String get scannerReady => 'Arquivo pronto';
+
+  @override
+  String get scannerPdfReady => 'PDF pronto';
+
+  @override
+  String scannerImagesReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imagens prontas',
+      one: '1 imagem pronta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerPdfDetails(int count, double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas · $sizeString MB',
+      one: '1 página · $sizeString MB',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerJpegDetails(double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return 'JPEG · $sizeString MB no total';
+  }
+
+  @override
+  String get scannerFileName => 'Nome do arquivo';
+
+  @override
+  String get scannerFileNameStart => 'Começo do nome';
+
+  @override
+  String get scannerFileNameEmpty => 'Escreva um nome para o arquivo.';
+
+  @override
+  String scannerPageNumber(int number) {
+    return 'Página $number';
+  }
+
+  @override
+  String scannerMoreFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'E mais $count arquivos.',
+      one: 'E mais 1 arquivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerNotKept =>
+      'O Open Tool não guarda digitalizações. Salve ou compartilhe antes de sair desta tela.';
+
+  @override
+  String get scannerShare => 'Salvar ou compartilhar';
+
+  @override
+  String scannerShareAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salvar ou compartilhar as $count',
+      one: 'Salvar ou compartilhar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerDone => 'Pronto';
+
+  @override
+  String get scannerShareFailed =>
+      'Não deu para abrir o compartilhamento. Tente de novo.';
+
+  @override
+  String get scannerShareOutOfSpace =>
+      'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String scannerPhotoTooLarge(int number) {
+    return 'Foto $number é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.';
+  }
+
+  @override
+  String scannerPhotoFormat(int number) {
+    return 'Foto $number não é JPEG, PNG nem HEIC.';
+  }
+
+  @override
+  String scannerPhotoUnreadable(int number) {
+    return 'Foto $number não abriu. Escolha outra imagem.';
+  }
+
+  @override
+  String scannerPhotoMemory(int number) {
+    return 'Foto $number não abriu porque o aparelho ficou sem memória.';
+  }
+
+  @override
+  String get scannerDismiss => 'Entendi';
+
+  @override
+  String get scannerOtherFromGallery => 'Outras da galeria';
+
+  @override
+  String get scannerOtherFromFiles => 'Outras dos arquivos';
+
+  @override
+  String get scannerFromGallery => 'Da galeria';
+
+  @override
+  String get scannerFromFiles => 'Dos arquivos';
+
+  @override
+  String get scannerCameraSwitch => 'Câmera';
+
+  @override
   String get scannerCropTitle => 'Ajustar cantos';
 
   @override
