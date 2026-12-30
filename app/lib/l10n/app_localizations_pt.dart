@@ -2706,4 +2706,216 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get scannerCameraSwitch => 'Câmera';
+
+  @override
+  String get scannerCropTitle => 'Ajustar cantos';
+
+  @override
+  String get scannerCropPhoto => 'Foto da página';
+
+  @override
+  String get scannerCropLoading => 'Abrindo a foto';
+
+  @override
+  String get scannerCropHint =>
+      'Arraste cada canto até a ponta da folha. A página sai recortada e endireitada.';
+
+  @override
+  String get scannerCropReset => 'Voltar ao recorte automático';
+
+  @override
+  String get scannerCropResetDone => 'Voltou ao recorte automático';
+
+  @override
+  String get scannerCropUse => 'Usar este recorte';
+
+  @override
+  String get scannerCropCornerTopLeft => 'Canto de cima, à esquerda';
+
+  @override
+  String get scannerCropCornerTopRight => 'Canto de cima, à direita';
+
+  @override
+  String get scannerCropCornerBottomRight => 'Canto de baixo, à direita';
+
+  @override
+  String get scannerCropCornerBottomLeft => 'Canto de baixo, à esquerda';
+
+  @override
+  String scannerCropPosition(int x, int y) {
+    return 'a $x% da esquerda e $y% do alto';
+  }
+
+  @override
+  String get scannerCropMoveLeft => 'Mover para a esquerda';
+
+  @override
+  String get scannerCropMoveRight => 'Mover para a direita';
+
+  @override
+  String get scannerCropMoveUp => 'Mover para cima';
+
+  @override
+  String get scannerCropMoveDown => 'Mover para baixo';
+
+  @override
+  String get scannerCropNotConvex =>
+      'Os cantos não formam uma folha. Arraste até as linhas não se cruzarem.';
+
+  @override
+  String get scannerCropTooSmall =>
+      'A área ficou pequena demais. Afaste os cantos.';
+
+  @override
+  String get scannerCropOutside =>
+      'Um canto ficou fora da foto. Traga o canto de volta para dentro.';
+
+  @override
+  String get scannerCropOutOfMemory =>
+      'Não deu para abrir a foto porque o aparelho ficou sem memória. Feche outros apps e tente de novo.';
+
+  @override
+  String get scannerCropUnreadable =>
+      'A foto não abriu. Exclua essa página e escolha ou fotografe de novo.';
+
+  @override
+  String get scannerCropFailed =>
+      'Não deu para abrir a foto. A página continua como estava. Tente de novo.';
+
+  @override
+  String get scannerCropRetry => 'Tentar de novo';
+
+  @override
+  String get scannerImportTitle => 'Digitalizar';
+
+  @override
+  String get scannerImportSourceTitle => 'De onde vêm as fotos?';
+
+  @override
+  String get scannerImportSourceMessage =>
+      'Cada foto vira uma página. Pode ser JPEG, PNG ou HEIC.';
+
+  @override
+  String get scannerImportGallery => 'Da galeria';
+
+  @override
+  String get scannerImportFiles => 'Dos arquivos';
+
+  @override
+  String get scannerImportCancel => 'Cancelar';
+
+  @override
+  String get scannerImportCopying => 'Copiando as fotos';
+
+  @override
+  String scannerImportReading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lendo $count fotos',
+      one: 'Lendo 1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerImportReadingNote =>
+      'Procurando a folha em cada foto. A localização e a data das fotos não são usadas.';
+
+  @override
+  String scannerImportPhotoLabel(int number) {
+    return 'Foto $number, procurando a folha';
+  }
+
+  @override
+  String get scannerImportExport => 'Exportar';
+
+  @override
+  String scannerImportRefusedNone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nenhuma das $count fotos entrou.',
+      one: 'A foto não entrou.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerImportRefusedKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos não entraram. As outras continuam aqui.',
+      one: '1 foto não entrou. As outras continuam aqui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerImportRefusedTooLarge(int number) {
+    return 'A foto $number é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.';
+  }
+
+  @override
+  String scannerImportRefusedFormat(int number) {
+    return 'A foto $number não é JPEG, PNG nem HEIC.';
+  }
+
+  @override
+  String scannerImportRefusedUnreadable(int number) {
+    return 'A foto $number não abriu. Escolha outra imagem.';
+  }
+
+  @override
+  String scannerImportRefusedMemory(int number) {
+    return 'A foto $number não abriu porque o aparelho ficou sem memória.';
+  }
+
+  @override
+  String scannerImportRefusedOther(int number) {
+    return 'Não deu para abrir a foto $number.';
+  }
+
+  @override
+  String get scannerImportDismiss => 'Entendi';
+
+  @override
+  String scannerImportOverLimit(int max, int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: 'só cabem mais $remaining',
+      one: 'só cabe mais 1',
+      zero: 'esta já está completa',
+    );
+    return 'Cada digitalização tem até $max páginas, e $_temp0. Nenhuma foto entrou.';
+  }
+
+  @override
+  String get scannerImportNoneTitle => 'Nenhuma foto entrou';
+
+  @override
+  String get scannerImportNoneMessage =>
+      'As fotos escolhidas não dão para usar. Escolha outras ou fotografe uma folha.';
+
+  @override
+  String get scannerImportOtherGallery => 'Outras da galeria';
+
+  @override
+  String get scannerImportOtherFiles => 'Outras dos arquivos';
+
+  @override
+  String get scannerImportTakePhoto => 'Fotografar';
+
+  @override
+  String get scannerImportOutOfSpace =>
+      'Não deu para copiar as fotos porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get scannerImportFailed =>
+      'Não deu para abrir as fotos. Tente de novo.';
+
+  @override
+  String get scannerImportRetry => 'Tentar de novo';
 }
