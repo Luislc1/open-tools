@@ -76,14 +76,14 @@ final class PdfWriter: PdfWriterApi {
   }
 
   /// A pasta `pdf_tools` dentro da temporária do app, com os atalhos resolvidos.
-  private static func isPdfFolder(_ folder: URL) -> Bool {
+  static func isPdfFolder(_ folder: URL) -> Bool {
     let temporary = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
     let resolved = folder.resolvingSymlinksInPath().pathComponents
     return resolved.last == "pdf_tools" && resolved.starts(with: temporary.pathComponents)
   }
 
   /// Sem resposta do iOS, deixa a gravação tentar.
-  private static func hasSpace(_ bytes: Int64, in folder: URL) -> Bool {
+  static func hasSpace(_ bytes: Int64, in folder: URL) -> Bool {
     let values = try? folder.resourceValues(forKeys: [
       .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey,
     ])
@@ -96,7 +96,7 @@ final class PdfWriter: PdfWriterApi {
     return available >= bytes
   }
 
-  private static func failure(_ code: String) -> PigeonError {
+  static func failure(_ code: String) -> PigeonError {
     PigeonError(code: code, message: nil, details: nil)
   }
 }
