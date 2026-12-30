@@ -19,7 +19,8 @@ enum ImageOrigin { gallery, files }
 /// `Err(PdfCancelled())`. Se o seletor ainda não respondeu, a resposta sai na
 /// hora e o que ele entregar depois é apagado.
 ///
-/// Falhas: [PdfOutOfSpace], [PdfCancelled] e [PdfOperationFailed].
+/// Falhas: [PdfPermissionDenied], [PdfOutOfSpace], [PdfCancelled] e
+/// [PdfOperationFailed].
 abstract interface class PdfFilePicker {
   Future<Result<List<PickedFile>>> pickPdfs({
     PdfProgressListener? onProgress,

@@ -271,6 +271,65 @@ void main() {
     expect(File(documents.single.path).lengthSync(), bytes.length);
   });
 
+  test('cancelar depois do último andamento não entrega cópias', () async {
+    documents = [await inbox('a.pdf'), await inbox('b.pdf')];
+    final cancellation = PdfCancellation();
+
+    final result = await picker().pickPdfs(
+      cancellation: cancellation,
+      onProgress: (progress) {
+        // No evento seguinte, já com o último arquivo trazido.
+        if ((progress as PdfProcessing).fraction == 1) {
+          Timer.run(cancellation.cancel);
+        }
+      },
+    );
+
+    expect(result, fails<PdfCancelled>());
+    expect(workFiles(), isEmpty);
+    for (final document in documents) {
+      expect(File(document.path).existsSync(), isFalse);
+    }
+  });
+
+  test('cancelar para a cópia no bloco seguinte', () async {
+    documents = [
+      await file('${elsewhere.path}/grande.pdf', List.filled(1024 * 1024, 7)),
+    ];
+    final cancellation = PdfCancellation();
+    var writes = 0;
+    final subject = picker();
+
+    await IOOverrides.runZoned(
+      () => subject.pickPdfs(
+        cancellation: cancellation,
+        onProgress: (progress) {
+          if ((progress as PdfProcessing).completed > 0) cancellation.cancel();
+        },
+      ),
+      createFile: (path) {
+        final real = Zone.root.run(() => File(path));
+        return path.contains('/pdf_tools/')
+            ? _CountingFile(real, () => writes++)
+            : real;
+      },
+    );
+
+    expect(writes, 1);
+    expect(workFiles(), isEmpty);
+  });
+
+  test('a pasta vizinha da temporária não é tratada como temporária', () async {
+    final neighbor = Directory('${temporary.path}X');
+    addTearDown(() => neighbor.delete(recursive: true));
+    documents = [await file('${neighbor.path}/original.pdf')];
+
+    final result = picked(await picker().pickPdfs());
+
+    expect(File(documents.single.path).existsSync(), isTrue);
+    expect(result.single.path, isNot(documents.single.path));
+  });
+
   test('descartar apaga só as cópias do módulo', () async {
     documents = [await inbox('a.pdf')];
     final subject = picker();
@@ -303,6 +362,48 @@ void main() {
     expect(File(work).existsSync(), isFalse);
     expect(File(other.path).existsSync(), isTrue);
   });
+}
+
+/// Um destino que conta os blocos gravados.
+class _CountingFile extends Fake implements File {
+  _CountingFile(this._file, this._onWrite);
+
+  final File _file;
+  final void Function() _onWrite;
+
+  @override
+  String get path => _file.path;
+
+  @override
+  Future<RandomAccessFile> open({FileMode mode = FileMode.read}) async =>
+      _CountingAccess(await _file.open(mode: mode), _onWrite);
+
+  @override
+  Future<File> delete({bool recursive = false}) async {
+    await _file.delete(recursive: recursive);
+    return this;
+  }
+}
+
+class _CountingAccess extends Fake implements RandomAccessFile {
+  _CountingAccess(this._access, this._onWrite);
+
+  final RandomAccessFile _access;
+  final void Function() _onWrite;
+
+  @override
+  Future<RandomAccessFile> writeFrom(
+    List<int> buffer, [
+    int start = 0,
+    int? end,
+  ]) async {
+    _onWrite();
+    await _access.writeFrom(buffer, start, end);
+    return this;
+  }
+
+  @override
+  Future<void> close() => _access.close();
 }
 
 /// Um destino em um aparelho sem espaço.

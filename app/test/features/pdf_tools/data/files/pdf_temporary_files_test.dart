@@ -45,6 +45,28 @@ void main() {
     expect(outside.existsSync(), isTrue);
   });
 
+  test('a limpeza não toca no que o módulo não criou', () async {
+    await create('pdf');
+    final other = await File('${temporary.path}/pdf_tools/alheio.pdf').create();
+
+    await files.deleteAll();
+
+    expect(other.existsSync(), isTrue);
+  });
+
+  test('um caminho pedido durante a limpeza espera ela terminar', () async {
+    for (var i = 0; i < 20; i++) {
+      await create('pdf');
+    }
+    var cleaned = false;
+    final cleaning = files.deleteAll().then((_) => cleaned = true);
+
+    await files.newFilePath('pdf');
+
+    expect(cleaned, isTrue);
+    await cleaning;
+  });
+
   test('ao voltar, só o entregue e vencido é apagado', () async {
     final shared = await create('pdf');
     final working = await create('pdf');

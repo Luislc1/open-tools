@@ -236,6 +236,9 @@ final class SystemPdfFilePicker implements PdfFilePicker {
         if (_isCancelled(cancellation)) return _cancelled;
         kept.add(PickedFile(path: target, name: nameOf(source)));
       }
+      await _deleteThrowaways(sources);
+      // Depois do último `await`: um cancelamento até aqui ainda vale.
+      if (_isCancelled(cancellation)) return _cancelled;
       delivered = true;
       return Ok(List.unmodifiable(kept));
     } on FileSystemException catch (error) {
@@ -249,11 +252,15 @@ final class SystemPdfFilePicker implements PdfFilePicker {
         for (final path in written) {
           await _files.discard(path);
         }
+        await _deleteThrowaways(sources);
       }
-      // As cópias do plugin que não foram movidas não ficam para trás.
-      for (final source in sources) {
-        if (await _isThrowaway(source)) await _delete(File(source));
-      }
+    }
+  }
+
+  /// As cópias do plugin que não foram movidas não ficam para trás.
+  Future<void> _deleteThrowaways(List<String> sources) async {
+    for (final source in sources) {
+      if (await _isThrowaway(source)) await _delete(File(source));
     }
   }
 
