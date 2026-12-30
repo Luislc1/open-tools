@@ -136,3 +136,42 @@ class DocumentCameraApiSetup {
     }
   }
 }
+/// Só para o teste de integração, registrada apenas na compilação de depuração:
+/// grava uma imagem como uma página da câmera, que o simulador não tem.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol ScannerPageTestApi {
+  /// Lê [sourcePath], que está em [folder], e devolve o caminho da página
+  /// gravada ali. As regras de [folder] e [prefix] são as de
+  /// `DocumentCameraApi.scan`.
+  func writePage(sourcePath: String, folder: String, prefix: String) throws -> String
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class ScannerPageTestApiSetup {
+  static var codec: FlutterStandardMessageCodec { ScannerPigeonCodec.shared }
+  /// Sets up an instance of `ScannerPageTestApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: ScannerPageTestApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Lê [sourcePath], que está em [folder], e devolve o caminho da página
+    /// gravada ali. As regras de [folder] e [prefix] são as de
+    /// `DocumentCameraApi.scan`.
+    let writePageChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScannerPageTestApi.writePage\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      writePageChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let sourcePathArg = args[0] as! String
+        let folderArg = args[1] as! String
+        let prefixArg = args[2] as! String
+        do {
+          let result = try api.writePage(sourcePath: sourcePathArg, folder: folderArg, prefix: prefixArg)
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      writePageChannel.setMessageHandler(nil)
+    }
+  }
+}

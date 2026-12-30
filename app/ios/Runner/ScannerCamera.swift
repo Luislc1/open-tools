@@ -7,7 +7,9 @@ import VisionKit
 ///
 /// Os erros levam só um código fixo, sem caminho nem nome.
 @MainActor
-final class ScannerCamera: NSObject, DocumentCameraApi, VNDocumentCameraViewControllerDelegate {
+final class ScannerCamera: NSObject, DocumentCameraApi,
+  @preconcurrency VNDocumentCameraViewControllerDelegate
+{
   /// Um pedido por vez, até a última página estar gravada.
   private var busy = false
 
@@ -25,10 +27,7 @@ final class ScannerCamera: NSObject, DocumentCameraApi, VNDocumentCameraViewCont
     guard VNDocumentCameraViewController.isSupported else { throw Self.failure("unavailable") }
     try await Self.authorize()
     guard let scan = try await capture() else { return [] }
-    // Fora da thread principal: são várias fotos grandes.
-    let names = try await Task.detached(priority: .userInitiated) {
-      try Self.write(scan, into: target, prefix: prefix)
-    }.value
+    let names = try await Self.save(scan, into: target, prefix: prefix)
     // No mesmo formato em que a pasta foi pedida, sem os atalhos resolvidos.
     return names.map { (folder as NSString).appendingPathComponent($0) }
   }
@@ -51,8 +50,23 @@ final class ScannerCamera: NSObject, DocumentCameraApi, VNDocumentCameraViewCont
     camera.modalPresentationStyle = .fullScreen
     return try await withCheckedThrowingContinuation { continuation in
       waiting = continuation
-      presenter.present(camera, animated: true)
+      // Recusada a apresentação, nenhum aviso da câmera viria, e o pedido
+      // ficaria sem resposta. O iOS pode nem chamar o bloco, então a conferência
+      // também é feita logo depois.
+      let check = {
+        if camera.presentingViewController == nil {
+          self.finish(.failure(Self.failure("failed")))
+        }
+      }
+      presenter.present(camera, animated: true, completion: check)
+      check()
     }
+  }
+
+  /// Só a primeira resposta vale.
+  private func finish(_ result: Result<VNDocumentCameraScan?, Error>) {
+    waiting?.resume(with: result)
+    waiting = nil
   }
 
   func documentCameraViewController(
@@ -75,34 +89,28 @@ final class ScannerCamera: NSObject, DocumentCameraApi, VNDocumentCameraViewCont
   private func close(
     _ controller: UIViewController, with result: Result<VNDocumentCameraScan?, Error>
   ) {
-    let finish = {
-      // Só a primeira resposta vale.
-      self.waiting?.resume(with: result)
-      self.waiting = nil
-    }
-    guard controller.presentingViewController != nil else { return finish() }
-    controller.dismiss(animated: true, completion: finish)
+    guard controller.presentingViewController != nil else { return finish(result) }
+    controller.dismiss(animated: true) { self.finish(result) }
   }
 
   /// Uma página por vez na memória. É tudo ou nada. Devolve os nomes em
   /// `folder`.
-  private nonisolated static func write(
+  ///
+  /// A câmera é lida na thread principal; o redesenho e a gravação de cada
+  /// página, que são demorados, ficam fora dela.
+  private static func save(
     _ scan: VNDocumentCameraScan, into folder: URL, prefix: String
-  ) throws -> [String] {
+  ) async throws -> [String] {
     var pages: [URL] = []
     do {
       for index in 0..<scan.pageCount {
-        try autoreleasepool {
-          let data = try ScannerPageWriter.jpeg(from: scan.imageOfPage(at: index))
-          guard PdfWriter.hasSpace(Int64(data.count), in: folder) else {
-            throw failure("out-of-space")
-          }
-          let page = folder.appendingPathComponent("\(prefix)\(UUID().uuidString).jpg")
-          // Entra antes de gravar, para a limpeza cobrir a página pela metade.
-          // Sem gravação atômica, que criaria um arquivo sem o prefixo.
-          pages.append(page)
-          try data.write(to: page)
-        }
+        let image = autoreleasepool { scan.imageOfPage(at: index) }
+        let page = folder.appendingPathComponent("\(prefix)\(UUID().uuidString).jpg")
+        // Entra antes de gravar, para a limpeza cobrir a página pela metade.
+        pages.append(page)
+        try await Task.detached(priority: .userInitiated) {
+          try Self.write(image, to: page)
+        }.value
       }
     } catch {
       for page in pages {
@@ -112,6 +120,17 @@ final class ScannerCamera: NSObject, DocumentCameraApi, VNDocumentCameraViewCont
       throw failure(isOutOfSpace(error) ? "out-of-space" : "failed")
     }
     return pages.map(\.lastPathComponent)
+  }
+
+  private nonisolated static func write(_ image: UIImage, to page: URL) throws {
+    try autoreleasepool {
+      let data = try ScannerPageWriter.jpeg(from: image)
+      guard PdfWriter.hasSpace(Int64(data.count), in: page.deletingLastPathComponent()) else {
+        throw failure("out-of-space")
+      }
+      // Sem gravação atômica, que criaria um arquivo sem o prefixo.
+      try data.write(to: page)
+    }
   }
 
   private nonisolated static func isOutOfSpace(_ error: Error) -> Bool {

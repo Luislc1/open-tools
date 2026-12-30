@@ -36,3 +36,13 @@ abstract class DocumentCameraApi {
   @async
   List<String> scan(String folder, String prefix);
 }
+
+/// Só para o teste de integração, registrada apenas na compilação de depuração:
+/// grava uma imagem como uma página da câmera, que o simulador não tem.
+@HostApi()
+abstract class ScannerPageTestApi {
+  /// Lê [sourcePath], que está em [folder], e devolve o caminho da página
+  /// gravada ali. As regras de [folder] e [prefix] são as de
+  /// `DocumentCameraApi.scan`.
+  String writePage(String sourcePath, String folder, String prefix);
+}

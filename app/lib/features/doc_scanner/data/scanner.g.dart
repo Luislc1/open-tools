@@ -107,3 +107,50 @@ class DocumentCameraApi {
     return (pigeonVar_replyValue! as List<Object?>).cast<String>();
   }
 }
+
+/// Só para o teste de integração, registrada apenas na compilação de depuração:
+/// grava uma imagem como uma página da câmera, que o simulador não tem.
+class ScannerPageTestApi {
+  /// Constructor for [ScannerPageTestApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  ScannerPageTestApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Lê [sourcePath], que está em [folder], e devolve o caminho da página
+  /// gravada ali. As regras de [folder] e [prefix] são as de
+  /// `DocumentCameraApi.scan`.
+  Future<String> writePage(
+    String sourcePath,
+    String folder,
+    String prefix,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScannerPageTestApi.writePage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[sourcePath, folder, prefix],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as String;
+  }
+}

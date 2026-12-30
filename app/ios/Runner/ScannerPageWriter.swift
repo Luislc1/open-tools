@@ -24,3 +24,24 @@ enum ScannerPageWriter {
     return clean
   }
 }
+
+#if DEBUG
+  /// Entrega ao teste de integração o que a câmera, que o simulador não tem,
+  /// entregaria ao [ScannerPageWriter]. Não existe no app publicado.
+  final class ScannerPageTest: ScannerPageTestApi {
+    func writePage(sourcePath: String, folder: String, prefix: String) throws -> String {
+      let source = URL(fileURLWithPath: sourcePath).resolvingSymlinksInPath()
+      guard let target = TemporaryFolder.allowed(folder), TemporaryFolder.isValidPrefix(prefix),
+        source.deletingLastPathComponent().path == target.path,
+        let image = UIImage(contentsOfFile: source.path)
+      else { throw PigeonError(code: "failed", message: nil, details: nil) }
+      let name = "\(prefix)\(UUID().uuidString).jpg"
+      do {
+        try ScannerPageWriter.jpeg(from: image).write(to: target.appendingPathComponent(name))
+      } catch {
+        throw PigeonError(code: "failed", message: nil, details: nil)
+      }
+      return (folder as NSString).appendingPathComponent(name)
+    }
+  }
+#endif

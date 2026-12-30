@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:app/core/files/temporary_files.dart';
 import 'package:app/features/doc_scanner/data/camera/apple_document_camera.dart';
 import 'package:app/features/doc_scanner/data/scanner.g.dart';
 import 'package:app/features/doc_scanner/domain/document_camera.dart';
@@ -24,6 +25,15 @@ class _FakeApi implements DocumentCameraApi {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A pasta temporária com o disco cheio.
+class _FullDisk extends TemporaryFiles {
+  _FullDisk() : super('doc_scanner', prefix: 'scan_');
+
+  @override
+  Future<String> newFilePath(String extension) async =>
+      throw const FileSystemException('', '', OSError('', 28));
 }
 
 void main() {
@@ -77,6 +87,13 @@ void main() {
       expect(err(await camera.scan()), failure);
     });
   }
+
+  test('sem espaço para criar a pasta, avisa que falta espaço', () async {
+    final camera = AppleDocumentCamera(files: _FullDisk(), api: api);
+
+    expect(err(await camera.scan()), isA<ScanOutOfSpace>());
+    expect(api.requests, isEmpty);
+  });
 
   test('sem poder criar a pasta, falha sem abrir a câmera', () async {
     // Um arquivo no lugar da pasta.
