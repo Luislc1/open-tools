@@ -82,7 +82,7 @@ class MergeRow extends StatelessWidget {
             child: Semantics(
               container: true,
               label: [
-                item.name,
+                isolated(item.name),
                 details,
                 ...tags,
                 l10n.pdfMergePosition(index + 1, count),
@@ -121,7 +121,7 @@ class MergeRow extends StatelessWidget {
             locked,
             Semantics(
               button: true,
-              label: l10n.pdfMergeRemove(item.name),
+              label: l10n.pdfMergeRemove(isolated(item.name)),
               child: InkWell(
                 onTap: onRemove,
                 child: SizedBox.square(
@@ -207,7 +207,7 @@ class _Handle extends StatelessWidget {
       ],
       builder: (context, menu, _) => Semantics(
         button: true,
-        label: l10n.pdfMergeHandle(name),
+        label: l10n.pdfMergeHandle(isolated(name)),
         child: InkWell(
           onTap: () => menu.isOpen ? menu.close() : menu.open(),
           child: SizedBox.square(
@@ -343,13 +343,14 @@ class MergeLosses extends StatelessWidget {
     final lines = [
       for (final item in items) ...[
         if (has(item, PdfFeature.signature))
-          l10n.pdfMergeLossSignature(item.name),
-        if (has(item, PdfFeature.form)) l10n.pdfMergeLossForm(item.name),
+          l10n.pdfMergeLossSignature(isolated(item.name)),
+        if (has(item, PdfFeature.form))
+          l10n.pdfMergeLossForm(isolated(item.name)),
       ],
       // Os marcadores do primeiro ficam.
       for (final item in items.skip(1))
         if (has(item, PdfFeature.bookmarks))
-          l10n.pdfMergeLossBookmarks(item.name),
+          l10n.pdfMergeLossBookmarks(isolated(item.name)),
     ];
     final style = AppText.support.copyWith(color: colors.ink);
     return Container(

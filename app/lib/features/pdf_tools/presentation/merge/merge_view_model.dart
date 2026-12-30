@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 
 import '../../../../core/result.dart';
 import '../../../../core/sharing/exported_files.dart';
@@ -44,6 +45,9 @@ class MergeViewModel extends ChangeNotifier {
   final _refusals = <MergeRefusal>[];
   MergeState _state = const MergeEditing();
   String _name = '';
+
+  /// O nome digitado vale para a nova tentativa de gerar o mesmo PDF.
+  bool _keepName = false;
   int _nextId = 0;
   bool _disposed = false;
 
@@ -82,6 +86,7 @@ class MergeViewModel extends ChangeNotifier {
     if (_disposed || _state is! MergeEditing) return;
     final cancellation = _pickCancellation = PdfCancellation();
     _refusals.clear();
+    _keepName = false;
     _set(const MergeAdding());
 
     PdfProcessing? copying;
@@ -181,23 +186,36 @@ class MergeViewModel extends ChangeNotifier {
   bool get _canEdit => _state is MergeEditing || _state is MergeAdding;
 
   /// Leva o arquivo da posição [from] para a posição [to].
-  void move(int from, int to) {
-    if (_disposed || !_canEdit || from == to) return;
-    if (to < 0 || to >= _items.length) return;
+  /// Se a ordem mudou.
+  bool move(int from, int to) {
+    if (_disposed || !_canEdit || from == to) return false;
+    if (to < 0 || to >= _items.length) return false;
     _items.insert(to, _items.removeAt(from));
     _listChanged();
+    return true;
   }
 
-  void remove(int id) {
+  /// Se o arquivo saiu.
+  bool remove(int id) {
     final item = _find(id);
-    if (_disposed || !_canEdit || item == null) return;
+    if (_disposed || !_canEdit || item == null) return false;
     _items.remove(item);
+    _evictThumbnail(item);
     unawaited(_picker.discard([item.file]));
     _listChanged();
+    return true;
+  }
+
+  /// A página decodificada não fica na memória.
+  void _evictThumbnail(MergeItem item) {
+    if (item.thumbnail case final bytes?) {
+      PaintingBinding.instance.imageCache.evict(MemoryImage(bytes));
+    }
   }
 
   /// Uma falha anterior não vale para a lista nova.
   void _listChanged() {
+    _keepName = false;
     if (_state is MergeEditing) _state = const MergeEditing();
     notifyListeners();
   }
@@ -210,8 +228,18 @@ class MergeViewModel extends ChangeNotifier {
 
   Future<void> merge() async {
     if (_disposed || _state is! MergeEditing || !canMerge) return;
-    _name = '${pdfBaseName(_items.first.name)}-unido';
+    if (!_keepName) _name = _suggestedName(_items.first.name);
     await (_generation = _generate());
+  }
+
+  /// Corta o começo, e não o sufixo, quando o nome não cabe inteiro.
+  static String _suggestedName(String first) {
+    const suffix = '-unido';
+    var base = pdfBaseName(first);
+    while (base.isNotEmpty && pdfBaseName('$base$suffix') != '$base$suffix') {
+      base = String.fromCharCodes(base.runes.toList()..removeLast());
+    }
+    return '$base$suffix';
   }
 
   void cancelMerge() {
@@ -315,6 +343,7 @@ class MergeViewModel extends ChangeNotifier {
     if (_expiresAt case final expiresAt?) {
       // O prazo passou e o arquivo já pode ter saído: gera de novo.
       if (!_now().isBefore(expiresAt)) {
+        _keepName = true;
         return _generation = _generate(thenShare: true);
       }
       // Ainda existe: renova o prazo para não sair com a folha aberta.
@@ -382,6 +411,7 @@ class MergeViewModel extends ChangeNotifier {
     _done?.cancel();
     unawaited(_files.discard(state.output.path));
     _expiresAt = null;
+    _keepName = false;
     _set(const MergeEditing());
   }
 
@@ -408,6 +438,7 @@ class MergeViewModel extends ChangeNotifier {
         when share != MergeShare.sharing) {
       unawaited(_files.discard(output.path));
     }
+    _items.forEach(_evictThumbnail);
     final copies = [for (final item in _items) item.file];
     if (copies.isNotEmpty) {
       unawaited(_generation.whenComplete(() => _picker.discard(copies)));

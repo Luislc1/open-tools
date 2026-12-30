@@ -44,7 +44,7 @@ class MergeFakes {
       fakeFile('cardapio-verao.pdf'),
     ];
   final reader = FakePdfReader();
-  final writer = FakePdfWriter();
+  FakePdfWriter writer = FakePdfWriter();
   final sharer = FakeSharer();
   final files = FakeFiles();
   DateTime clock = DateTime(2026, 12, 30, 12);

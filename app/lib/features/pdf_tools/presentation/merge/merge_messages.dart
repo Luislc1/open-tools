@@ -8,8 +8,13 @@ import 'merge_state.dart';
 /// Em megabytes, como o iOS conta, e nunca "0,0".
 double megabytes(int bytes) => max(0.1, bytes / 1000000);
 
+/// Isola o nome, para letras que invertem a direção não embaralharem a frase.
+/// As marcas de isolamento do próprio nome saem, para ele não escapar.
+String isolated(String name) =>
+    '\u2068${name.replaceAll(RegExp(r'[\u2066-\u2069]'), '')}\u2069';
+
 String refusalMessage(AppLocalizations l10n, MergeRefusal refusal) {
-  final name = refusal.name;
+  final name = isolated(refusal.name);
   return switch (refusal.failure) {
     PdfPasswordProtected() => l10n.pdfMergeRefusedPassword(name),
     PdfCorrupted() => l10n.pdfMergeRefusedCorrupted(name),

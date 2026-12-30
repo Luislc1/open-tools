@@ -78,7 +78,6 @@ class _MergeState extends State<_Merge> {
   final _scroll = ScrollController();
 
   late MergeState _previous;
-  var _refused = 0;
   var _quarter = 0;
 
   @override
@@ -109,22 +108,6 @@ class _MergeState extends State<_Merge> {
     final previous = _previous;
     _previous = state;
 
-    final refusals = _viewModel.refusals;
-    if (refusals.length > _refused) {
-      _announce(
-        [
-          MergeRefused.title(
-            l10n,
-            refusals.length,
-            othersStayed: _viewModel.items.isNotEmpty,
-          ),
-          refusalMessage(l10n, refusals.last),
-        ].join(' '),
-      );
-      _showTop();
-    }
-    _refused = refusals.length;
-
     switch (state) {
       case MergeEditing(:final failure, :final whileGenerating):
         if (failure != null &&
@@ -140,8 +123,8 @@ class _MergeState extends State<_Merge> {
           _showTop();
         } else if (previous is MergeRunning && failure == null) {
           _announce(l10n.pdfMergeCancelled);
-        } else if (previous is MergeAdding && _viewModel.items.isNotEmpty) {
-          _announce(l10n.pdfMergeCount(_viewModel.items.length));
+        } else if (previous is MergeAdding) {
+          _reportAdded(l10n);
         }
       case MergeAdding(:final copying):
         if (copying != null &&
@@ -158,6 +141,23 @@ class _MergeState extends State<_Merge> {
         } else if (shareFailure != null && previous.shareFailure == null) {
           _announce(shareFailureMessage(l10n, shareFailure));
         }
+    }
+  }
+
+  /// Um anúncio só, ao fim da leitura: um segundo atropelaria o primeiro.
+  void _reportAdded(AppLocalizations l10n) {
+    final refusals = _viewModel.refusals;
+    final count = _viewModel.items.length;
+    if (refusals.isNotEmpty) {
+      _announce(
+        [
+          MergeRefused.title(l10n, refusals.length, othersStayed: count > 0),
+          for (final refusal in refusals) refusalMessage(l10n, refusal),
+        ].join(' '),
+      );
+      _showTop();
+    } else if (count > 0) {
+      _announce(l10n.pdfMergeCount(count));
     }
   }
 
@@ -298,7 +298,7 @@ class _MergeState extends State<_Merge> {
     final colors = context.colors;
     final items = viewModel.items;
     final refusals = viewModel.refusals;
-    final locked = state is MergeRunning;
+    final locked = state is MergeRunning && state.visible;
     final losses = viewModel.losses;
     final support = AppText.support.copyWith(color: colors.secondary);
     const side = EdgeInsets.symmetric(horizontal: AppSizes.screenMargin);
@@ -361,13 +361,15 @@ class _MergeState extends State<_Merge> {
             locked: locked,
             onMove: (to) {
               final name = items[index].name;
-              viewModel.move(index, to);
-              _announce(l10n.pdfMergeMoved(name, to + 1, items.length));
+              if (!viewModel.move(index, to)) return;
+              _announce(
+                l10n.pdfMergeMoved(isolated(name), to + 1, items.length),
+              );
             },
             onRemove: () {
               final item = items[index];
-              viewModel.remove(item.id);
-              _announce(l10n.pdfMergeRemoved(item.name));
+              if (!viewModel.remove(item.id)) return;
+              _announce(l10n.pdfMergeRemoved(isolated(item.name)));
             },
           ),
         ),

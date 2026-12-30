@@ -5,6 +5,7 @@ import 'package:app/core/sharing/file_sharer.dart';
 import 'package:app/features/pdf_tools/domain/pdf_writer.dart';
 import 'package:app/features/pdf_tools/presentation/merge/merge_state.dart';
 import 'package:app/features/pdf_tools/presentation/merge/merge_view_model.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
@@ -13,6 +14,9 @@ import 'merge_support.dart';
 void main() {
   late MergeFakes fakes;
   late MergeViewModel viewModel;
+
+  // O descarte das miniaturas passa pelo cache de imagens.
+  TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
     fakes = MergeFakes();
@@ -266,14 +270,91 @@ void main() {
   });
 
   test('sair com o seletor aberto apaga o que chegar', () async {
-    fakes.picker.gate = Completer<void>();
+    // O seletor entrega mesmo depois do cancelamento.
+    fakes.picker = _LatePicker()..picked = [fakeFile('contrato-padaria.pdf')];
+    viewModel = fakes.viewModel();
     final adding = viewModel.addFiles();
     viewModel.dispose();
+    expect(fakes.picker.discarded, isEmpty);
     fakes.picker.gate!.complete();
     await adding;
 
-    expect(fakes.picker.discarded, isEmpty);
+    expect(fakes.picker.discarded, ['/temporario/contrato-padaria.pdf']);
     expect(viewModel.items, isEmpty);
+  });
+
+  test('o PDF que fica pronto depois de sair é apagado', () async {
+    // O motor responde pronto mesmo cancelado.
+    fakes.writer = _LateWriter()..gate = Completer<void>();
+    viewModel = fakes.viewModel();
+    await viewModel.addFiles();
+    final merging = viewModel.merge();
+    viewModel.dispose();
+    fakes.writer.gate!.complete();
+    await merging;
+
+    expect(fakes.files.discarded, ['/temporario/contrato-padaria-unido.pdf']);
+  });
+
+  test('carrega a miniatura de cada arquivo', () async {
+    await viewModel.addFiles();
+    await pumpEventQueue();
+
+    expect(
+      [for (final item in viewModel.items) item.thumbnail],
+      [
+        [1],
+        [1],
+      ],
+    );
+  });
+
+  test('sair e tirar esvaziam o cache das miniaturas', () async {
+    await viewModel.addFiles();
+    await pumpEventQueue();
+    final cache = PaintingBinding.instance.imageCache;
+    final keys = [
+      for (final item in viewModel.items) MemoryImage(item.thumbnail!),
+    ];
+    for (final key in keys) {
+      cache.putIfAbsent(
+        key,
+        () => OneFrameImageStreamCompleter(Completer<ImageInfo>().future),
+      );
+      expect(cache.containsKey(key), isTrue);
+    }
+
+    viewModel.remove(viewModel.items.first.id);
+    expect(cache.containsKey(keys.first), isFalse);
+    viewModel.dispose();
+    expect(cache.containsKey(keys.last), isFalse);
+  });
+
+  test('mudar a lista limpa a falha anterior', () async {
+    await viewModel.addFiles();
+    fakes.writer.failure = const PdfOperationFailed();
+    for (final change in [
+      () => viewModel.move(0, 1),
+      () => viewModel.remove(viewModel.items.first.id),
+    ]) {
+      await viewModel.merge();
+      expect((viewModel.state as MergeEditing).failure, isNotNull);
+      change();
+      expect((viewModel.state as MergeEditing).failure, isNull);
+    }
+  });
+
+  test('um nome longo é cortado antes do sufixo', () async {
+    fakes.picker.picked = [
+      fakeFile('${'ç' * 99}ab.pdf'),
+      fakeFile('cardapio-verao.pdf'),
+    ];
+    await viewModel.addFiles();
+    await viewModel.merge();
+
+    expect(viewModel.name, '${'ç' * 97}-unido');
+    await viewModel.share();
+    expect(fakes.sharer.shared.single.name, '${viewModel.name}.pdf');
   });
 
   test('sair com a folha aberta não apaga o arquivo em uso', () async {
@@ -288,4 +369,28 @@ void main() {
 
     expect(fakes.files.later, hasLength(1));
   });
+}
+
+/// Entrega os arquivos mesmo depois de cancelado.
+class _LatePicker extends FakePdfFilePicker {
+  _LatePicker() {
+    gate = Completer<void>();
+  }
+
+  @override
+  Future<Result<List<PickedFile>>> pickPdfs({
+    PdfProgressListener? onProgress,
+    PdfCancellation? cancellation,
+  }) => super.pickPdfs();
+}
+
+/// Termina o PDF mesmo depois de cancelado.
+class _LateWriter extends FakePdfWriter {
+  @override
+  Future<Result<PdfOutput>> merge(
+    List<PdfSource> sources, {
+    required String name,
+    PdfProgressListener? onProgress,
+    PdfCancellation? cancellation,
+  }) => super.merge(sources, name: name);
 }
