@@ -98,11 +98,14 @@ final class ScannerPages: ScanPageApi {
     }
   }
 
-  /// Com os atalhos e os `..` resolvidos: só o que está em uma pasta temporária
-  /// do app é aberto.
+  /// Com os atalhos e os `..` resolvidos: só o que está na pasta do
+  /// digitalizador é aberto.
   private static func file(_ path: String) throws -> String {
     let file = URL(fileURLWithPath: path).resolvingSymlinksInPath()
-    guard TemporaryFolder.allowed(file.deletingLastPathComponent().path) != nil else {
+    // O mesmo nome de `scanTemporaryFiles`, direto na temporária do app.
+    let scanner = FileManager.default.temporaryDirectory
+      .appendingPathComponent("doc_scanner", isDirectory: true).resolvingSymlinksInPath()
+    guard file.deletingLastPathComponent().path == scanner.path else {
       throw failure("failed")
     }
     return file.path

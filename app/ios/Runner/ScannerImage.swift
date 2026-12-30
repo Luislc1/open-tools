@@ -31,8 +31,12 @@ enum ScannerImage {
   /// de Otsu, para uma folha quase em branco não virar ruído.
   private static let blackAndWhiteThreshold: Float = 0.45
 
-  /// Abaixo disto, o que o Vision achou não é tratado como folha.
-  private static let minConfidence: VNConfidence = 0.5
+  /// Abaixo disto, o que o Vision achou não é tratado como folha. Com imagens
+  /// desenhadas, folhas ficaram entre 0,92 e 0,99; fundos lisos, perto de 0,55,
+  /// e um documento ocupando a foto inteira, até 0,70, com o recorte no meio
+  /// dele. Errar para menos deixa a foto inteira, que se ajusta à mão.
+  /// **Falta calibrar com fotos reais.**
+  private static let minConfidence: VNConfidence = 0.8
 
   /// O lado em que a folha é procurada: o Vision reduz a foto de qualquer forma.
   private static let detectionSide = 2048
@@ -80,8 +84,13 @@ enum ScannerImage {
   /// esquerda, ou vazio sem folha.
   static func detect(path: String) throws -> [CGPoint] {
     let photo = try size(path: path)
-    try requireMemory(pixels: photo.width * photo.height)
-    let image = try pixels(path: path, side: min(detectionSide, max(photo.width, photo.height)))
+    let longest = max(photo.width, photo.height)
+    let side = min(detectionSide, longest)
+    // A memória é a da imagem reduzida, que é a decodificada.
+    let scale = Double(side) / Double(longest)
+    try requireMemory(
+      pixels: Int(Double(photo.width) * scale) * Int(Double(photo.height) * scale))
+    let image = try pixels(path: path, side: side)
     let request = VNDetectDocumentSegmentationRequest()
     #if targetEnvironment(simulator)
       // O simulador nem sempre cria o contexto de inferência da GPU.

@@ -53,6 +53,21 @@ void main() {
     );
   });
 
+  test('quatro pontos quase nos cantos da foto são a imagem inteira', () {
+    expect(
+      detectedCorners(
+        _vision([(0.007, 0.01), (0.99, 0.004), (1, 0.98), (0.03, 0.97)]),
+      ),
+      ScanCorners.full,
+    );
+  });
+
+  test('um canto longe da borda mantém o recorte', () {
+    const almost = [(0.01, 0.01), (0.99, 0.01), (0.99, 0.99), (0.01, 0.9)];
+
+    _expectPoints(detectedCorners(_vision(almost)), almost);
+  });
+
   test('sem folha, ou com o que não vale, é a imagem inteira', () {
     for (final values in [
       <double>[],

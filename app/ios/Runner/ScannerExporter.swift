@@ -9,8 +9,9 @@ import Foundation
 /// [discard] responde, nada mais está sendo escrito. O cancelamento fica no
 /// Dart, entre um pedido e outro; a gravação final não é interrompida.
 ///
-/// Os arquivos entregues levam `FileProtectionType.complete`: enquanto o
-/// aparelho está bloqueado, o documento não pode ser lido.
+/// Tudo o que é gravado aqui, inclusive o que ainda está em construção, leva
+/// `FileProtectionType.complete`: enquanto o aparelho está bloqueado, o
+/// documento não pode ser lido.
 ///
 /// Os erros levam só um código fixo, sem caminho nem nome.
 final class ScannerExporter: ScanExportApi {
@@ -52,9 +53,15 @@ final class ScannerExporter: ScanExportApi {
         let name = "\(prefix)\(UUID().uuidString).pdf"
         let url = target.appendingPathComponent(name)
         files.append(url)
+        // O arquivo nasce protegido, antes de receber a primeira página.
+        FileManager.default.createFile(
+          atPath: url.path, contents: nil, attributes: [.protectionKey: FileProtectionType.complete])
         guard let context = CGContext(url as CFURL, mediaBox: nil, nil) else {
+          Self.remove(files)
           throw ScannerPages.failure("failed")
         }
+        // De novo, caso o Core Graphics tenha trocado o arquivo.
+        Self.protect(url)
         document = (name, context)
       }
       self.job = Job(
@@ -76,7 +83,7 @@ final class ScannerExporter: ScanExportApi {
       current.spareBytes = spareBytes
       self.job = current
       // Sem gravação atômica, que criaria um arquivo sem o prefixo.
-      try data.write(to: url)
+      try data.write(to: url, options: .completeFileProtection)
       return RenderedPage(width: Int64(image.width), height: Int64(image.height))
     }
   }
@@ -121,11 +128,12 @@ final class ScannerExporter: ScanExportApi {
             current.target.appendingPathComponent(pdf.name), pages: current.drawn,
             spareBytes: current.spareBytes)
           names = [pdf.name]
+          // Um JPEG intermediário que não tenha saído ao ser desenhado.
+          Self.remove(current.files.filter { $0.lastPathComponent != pdf.name })
+          // O arquivo foi alterado ao ser conferido.
+          Self.protect(current.target.appendingPathComponent(pdf.name))
         } else {
           names = current.pages
-        }
-        for name in names {
-          Self.protect(current.target.appendingPathComponent(name))
         }
         return names.map(current.path)
       } catch {
@@ -180,7 +188,8 @@ final class ScannerExporter: ScanExportApi {
   }
 
   /// Sem o resultado conferido: o arquivo já está numa pasta temporária, que o
-  /// iOS protege até o primeiro desbloqueio.
+  /// iOS protege até o primeiro desbloqueio. O PDF é criado pelo Core Graphics,
+  /// que não aceita a proteção como opção.
   private static func protect(_ url: URL) {
     try? FileManager.default.setAttributes(
       [.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)

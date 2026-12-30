@@ -258,6 +258,23 @@ void main() {
     });
   }
 
+  test('depois de cancelar, nenhum andamento é avisado', () async {
+    final cancellation = ScanCancellation();
+    final progress = <String>[];
+    api.onStep = (step) {
+      if (step == 'renderPage 1') cancellation.cancel();
+    };
+
+    // Em JPEG, nada separa a página pronta do aviso dela.
+    await exporter.export(
+      request(format: ScanFormat.jpeg),
+      onProgress: (value) => progress.add(describe(value)),
+      cancellation: cancellation,
+    );
+
+    expect(progress, ['0/2']);
+  });
+
   test('cancelar durante a gravação final apaga o que foi gravado', () async {
     final cancellation = ScanCancellation();
     final progress = <String>[];

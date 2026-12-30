@@ -83,6 +83,34 @@ List<int> _exif(int orientation) {
 Future<String> _newPath(String extension) =>
     scanTemporaryFiles().newFilePath(extension);
 
+/// Um papel claro que enche a foto inteira, com ou sem texto: não há folha
+/// para recortar.
+Future<String> _paper({required bool text}) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder);
+  ui.Paint color(int value) => ui.Paint()..color = ui.Color(value);
+  canvas.drawRect(
+    const ui.Rect.fromLTWH(0, 0, _width * 1.0, _height * 1.0),
+    color(0xFFEDECEA),
+  );
+  if (text) {
+    for (var i = 0; i < 24; i++) {
+      canvas.drawRect(
+        ui.Rect.fromLTWH(100, 120 + i * 58, 700 + (i * 137) % 300, 22),
+        color(0xFF1A1A1A),
+      );
+    }
+  }
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(_width, _height);
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  picture.dispose();
+  final path = await _newPath('png');
+  File(path).writeAsBytesSync(png!.buffer.asUint8List());
+  return path;
+}
+
 /// A folha como foto JPEG, com os dados de uma câmera.
 Future<String> _photo({bool sheet = true, int orientation = 1}) async {
   final png = File(
@@ -185,6 +213,17 @@ void main() {
 
     expect(_ok(await processor.detectCorners(path)), ScanCorners.full);
   });
+
+  for (final (name, text) in [
+    ('um documento que ocupa a foto inteira', true),
+    ('um fundo liso claro', false),
+  ]) {
+    testWidgets('$name não é recortado', (tester) async {
+      final path = await _paper(text: text);
+
+      expect(_ok(await processor.detectCorners(path)), ScanCorners.full);
+    });
+  }
 
   testWidgets('a prévia recorta, gira, respeita o teto e não amplia', (
     tester,
@@ -306,7 +345,7 @@ void main() {
       _expectNoPersonalData(bytes);
       final text = latin1.decode(bytes);
       expect(text, isNot(contains('/Author')));
-      expect(text, isNot(contains('/Creator ')));
+      expect(text, isNot(matches(RegExp(r'/Creator\b'))));
       expect(text, isNot(contains('xpacket')));
       // Só o dia: hora e fuso zerados.
       final dates = RegExp(r'/(?:CreationDate|ModDate)\s*\(D:\d{8}([^)]*)\)')
