@@ -15,6 +15,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 | 2, uma por vez | P-05 Gravar: unir, dividir e organizar | `flutter-dev` | P-04 | RF-18 a RF-20, RF-24 |
 | 2, uma por vez | P-06 Criar PDF com imagens | `flutter-dev` | P-04 | RF-21, RF-24 |
 | 2, uma por vez | P-14 Escolher fotos da galeria sem recompressão | `flutter-dev` | P-04, P-07 | RF-21 |
+| 3, depois da P-11 | P-15 Miniaturas de imagens no Swift | `flutter-dev` | P-06, P-11 | RF-21 |
 | 2, em paralelo | P-07 Escolher arquivos e cuidar dos temporários | `flutter-dev` | P-02, P-03 | RF-17, RF-22 |
 | 3, em paralelo | P-08 Tela de unir | `flutter-dev` | P-01, P-05, P-07 | RF-18, RF-22 a RF-24 |
 | 3, em paralelo | P-09 Tela de dividir | `flutter-dev` | P-01, P-05, P-07 | RF-19, RF-22 a RF-24 |
@@ -25,7 +26,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 
 **Em todo PR:** CI verde, validação do `qa`, revisão do `cybersec` e ok do Luis antes do merge.
 
-**Compilação:** os agentes não compilam o app a cada rodada. Só as tasks com código Swift (P-04, P-05, P-06 e P-14) compilam e rodam o teste de integração no simulador, uma vez por entrega. Eu compilo uma vez antes de cada merge.
+**Compilação:** os agentes não compilam o app a cada rodada. Só as tasks com código Swift (P-04, P-05, P-06, P-14 e P-15) compilam e rodam o teste de integração no simulador, uma vez por entrega. Eu compilo uma vez antes de cada merge.
 
 **PDFs de teste:** só arquivos gerados pelos próprios testes, com conteúdo fictício. Nenhum PDF real de terceiros no repositório.
 
@@ -113,6 +114,16 @@ Incluída em 30/12/2026, com o ok do Luis: o `image_picker` regrava o JPEG da ga
   - [ ] Sem pedir permissão da fototeca; desistir devolve lista vazia.
   - [ ] Cópias na pasta própria do PDF, apagadas ao cancelar e ao falhar; foto só no iCloud sem rede dá falha, sem travar.
   - [ ] A etapa do PDF deixa de usar o `image_picker`, que segue só no logo do QR Code.
+
+### P-15 Miniaturas de imagens no Swift
+Incluída em 30/12/2026: na P-11, as miniaturas são abertas pelo Flutter, que decodifica PNG e HEIC no tamanho original. Para não estourar a memória, a P-11 fica no ícone acima de 16 MP, e as fotos HEIC de 24 MP das câmeras atuais do iPhone ficam sem miniatura.
+- **Objetivo:** a miniatura de cada imagem sair do ImageIO já reduzida e na orientação certa, sem dependência nova.
+- **Arquivos:** `app/pigeons/pdf.dart`, `app/ios/Runner/Pdf*.swift`, `app/ios/Runner/AppDelegate.swift`, `app/ios/Runner.xcodeproj/project.pbxproj`, `app/lib/features/pdf_tools/data/reader/pdf.g.dart`, `app/lib/features/pdf_tools/data/images/**`, `app/lib/features/pdf_tools/domain/**` (só o contrato da miniatura), `app/lib/features/pdf_tools/presentation/images/**`, `app/integration_test/pdf_*`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Miniatura de JPEG, PNG e HEIC até o limite de 100 MP da P-06, com o maior lado pedido e a orientação EXIF aplicada (as 8), sem decodificar a imagem inteira.
+  - [ ] Imagem que não abre, ou de formato sem suporte, fica no ícone, sem travar.
+  - [ ] Pedidos fora da tela ou depois de sair são cancelados ou descartados; nada de nome ou conteúdo em log.
+  - [ ] A tela de imagens deixa de decodificar no Flutter e de ter o limite de 16 MP.
 
 ## Onda 3
 
