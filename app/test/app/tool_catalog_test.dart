@@ -62,11 +62,28 @@ void main() {
     expect(catalog.planned.map((t) => t.id), isNot(contains('qr')));
   });
 
+  test('o app real registra o digitalizador no lugar planejado', () {
+    final catalog = composeApp(databaseFactory: databaseFactoryFfi).catalog;
+
+    final scanner = catalog.modules.firstWhere((m) => m.id == 'scanner');
+    expect(scanner.shortcuts.map((s) => s.path), [
+      '/scanner/camera',
+      '/scanner/photos',
+    ]);
+    expect(scanner.routes.whereType<GoRoute>().map((r) => r.path), [
+      '/scanner',
+      '/scanner/camera',
+      '/scanner/photos',
+    ]);
+    expect(scanner.migrations, isEmpty);
+    expect(catalog.planned.map((t) => t.id), isNot(contains('scanner')));
+  });
+
   test('o app real registra o PDF, que ocupa o lugar planejado', () {
     final catalog = composeApp(databaseFactory: databaseFactoryFfi).catalog;
 
     final pdf = catalog.modules.firstWhere((m) => m.id == 'pdf');
-    expect(catalog.modules.map((m) => m.id), ['qr', 'pdf']);
+    expect(catalog.modules.map((m) => m.id), ['qr', 'pdf', 'scanner']);
     expect(pdf.shortcuts.map((s) => s.path), [
       '/pdf/merge',
       '/pdf/split',

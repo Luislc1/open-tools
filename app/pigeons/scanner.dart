@@ -37,6 +37,17 @@ abstract class DocumentCameraApi {
   List<String> scan(String folder, String prefix);
 }
 
+/// Os Ajustes do iPhone.
+///
+/// Os erros levam só o código `failed`.
+@HostApi()
+abstract class AppSettingsApi {
+  /// Abre a página do Open Tool nos Ajustes, onde fica a chave da câmera. O
+  /// endereço é o fixo do iOS: nada vem do Dart.
+  @async
+  void open();
+}
+
 /// O tamanho de uma foto como ela é vista, com a orientação aplicada.
 class PageHeader {
   PageHeader({required this.width, required this.height});

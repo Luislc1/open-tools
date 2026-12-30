@@ -204,7 +204,7 @@ Teste o comportamento, não a implementação: um teste deve falhar quando o có
 
 ## Como criar uma ferramenta
 
-Uma ferramenta é um módulo que implementa o contrato `ToolModule`, de `app/lib/core/module/tool_module.dart`. O app monta o menu, as rotas, o banco e as abas a partir dos módulos registrados, então uma ferramenta nova não altera as que já existem. O módulo de QR Code serve de exemplo em cada passo. O de PDF (`features/pdf_tools/`) é o exemplo de um módulo sem banco, com uma tela por atalho e cor própria.
+Uma ferramenta é um módulo que implementa o contrato `ToolModule`, de `app/lib/core/module/tool_module.dart`. O app monta o menu, as rotas, o banco e as abas a partir dos módulos registrados, então uma ferramenta nova não altera as que já existem. O módulo de QR Code serve de exemplo em cada passo. O de PDF (`features/pdf_tools/`) é o exemplo de um módulo sem banco, com uma tela por atalho e cor própria. O digitalizador (`features/doc_scanner/`) mostra um fluxo em que o `<módulo>_module.dart` liga várias telas e o código Swift é chamado pelo Pigeon.
 
 ### 1. Crie a pasta
 
@@ -220,7 +220,7 @@ O QR Code usa `features/qr_generator/`.
 
 ### 2. Escreva o domínio
 
-Entidades imutáveis e válidas desde a criação, mais as interfaces das fronteiras.
+Entidades imutáveis e válidas desde a criação, mais as interfaces das fronteiras. Se o módulo cria arquivos, use `TemporaryFiles`, de `core/files/`, com uma pasta própria, limpa em `cleanUpAtStartup` e `onResume`; para escolher imagens, há o `PhotoPicker`, de `core/photos/`.
 
 - **Entidades:** `QrContent` é uma `sealed class` com `LinkContent`, `TextContent`, `WifiContent` e `ContactContent`. Cada tipo sabe gerar o próprio texto com o escape correto. `QrStyle` guarda a aparência e avalia o contraste das cores (`contrast`), para a tela avisar.
 - **Interfaces:** `QrEncoder`, `QrExporter`, `QrReadabilityChecker`, `LogoPicker` e `HistoryRepository`. Cada uma devolve `Result`, com as falhas esperadas tipadas. O que vários módulos usam, como `FileSharer` e `ExportedFiles`, fica em `core/sharing/`.
@@ -305,8 +305,8 @@ Opcionais:
 
 | Membro | Para quê | No QR Code |
 |---|---|---|
-| `shortcuts` | Botões na placa do menu. Cada um pode ter `title`, o título da tela que abre (sem ele, "Criar: nome"), e `minWidth`, se o nome for longo | Wi-Fi, Link, Texto e Contato |
-| `plateColor` | Cor da placa e do cabeçalho na virada; sem ela, o azul | Não usa; o PDF devolve o verde |
+| `shortcuts` | Botões na placa do menu. Cada um pode ter `title`, o título da tela que abre (sem ele, "Criar: nome"), `semanticLabel`, o que o VoiceOver diz (sem ele, o título), e `minWidth`, se o nome for longo | Wi-Fi, Link, Texto e Contato |
+| `plateColor` | Cor da placa e do cabeçalho na virada; sem ela, o azul | Não usa; o PDF devolve o verde, e o digitalizador, o roxo-ameixa |
 | `contactPath` | Rota que recebe um `ContactData` do Perfil | `/qr/contact` |
 | `historyBuilder` | Tela da aba Histórico | Lista de códigos exportados |
 | `historySectionBuilder` | Seção do histórico no Perfil | Opção de guardar e "Apagar histórico" |
@@ -331,6 +331,7 @@ List<ToolModule> registeredModules(
   return [
     _qrGenerator(...),                // como já está
     _pdfTools(...),                   // como já está
+    _docScanner(...),                 // como já está
     _suaFerramenta(database, folder), // a nova
   ];
 }

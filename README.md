@@ -2,7 +2,7 @@
 
 Uma caixa de ferramentas digital, gratuita e de código aberto, que processa seus arquivos no próprio aparelho. Sem cadastro, sem anúncios e sem telemetria.
 
-> **Status:** os módulos de QR Code e de PDF estão prontos e rodam no simulador do iOS.
+> **Status:** os módulos de QR Code e de PDF estão prontos e rodam no simulador do iOS. O digitalizador está no menu, com testes automatizados, e ainda precisa do teste no iPhone.
 
 <p align="center">
   <img src="docs/capturas/menu.png" width="200" alt="Menu com a placa do QR Code e as ferramentas em breve">
@@ -30,7 +30,8 @@ Gerar um QR Code ou unir PDFs é simples, mas muitas opções pedem cadastro, mo
 |---|---|---|
 | 1 | **QR Code:** link, texto, Wi-Fi e contato, com cores, logo e exportação em PNG e SVG | Pronto |
 | 2 | **PDF:** unir, dividir, organizar páginas e criar PDF com imagens | Pronto |
-| Depois | Digitalizador, imagens e utilitários | Sem ordem definida |
+| 3 | **Digitalizar:** fotografar ou importar folhas, ajustar, filtrar e exportar em PDF ou JPEG | Implementado; falta o teste no iPhone |
+| Depois | Imagens e utilitários | Sem ordem definida |
 
 A primeira versão é para iOS e roda localmente no simulador. Ainda não há publicação em lojas.
 
@@ -52,9 +53,19 @@ A primeira versão é para iOS e roda localmente no simulador. Ainda não há pu
 - Cria um PDF com imagens JPEG, PNG ou HEIC, em A4 ou no tamanho da imagem, sem a localização, a data e os outros dados da foto.
 - Trabalha em cópias: o arquivo original não muda. PDF com senha, corrompido ou com restrição é recusado com o motivo.
 
+## O que o digitalizador faz
+
+- Fotografa várias páginas com a câmera de documentos da Apple, que acha a folha, ou importa fotos da galeria e dos arquivos (JPEG, PNG ou HEIC).
+- Ajusta os quatro cantos, gira, reordena, exclui e desfaz.
+- Aplica os filtros Original, Realçar, Tons de cinza e Preto e branco, em uma página ou em todas.
+- Exporta um PDF ou um JPEG por página, sem a localização, a data e os outros dados da foto.
+- O simulador não tem câmera: lá, o app avisa e oferece as fotos.
+
+As capturas do digitalizador entram depois do teste no iPhone.
+
 ## Privacidade
 
-Nada sai do aparelho sem você pedir. O app não acessa a internet, não tem conta nem telemetria. O banco e os logos ficam numa pasta fora do backup, os arquivos exportados são apagados pouco depois do compartilhamento ou na próxima abertura, e a tela fica coberta no seletor de apps quando mostra uma senha de rede.
+Nada sai do aparelho sem você pedir. O app não acessa a internet, não tem conta nem telemetria. O banco e os logos ficam numa pasta fora do backup, o PDF e o digitalizador trabalham em cópias temporárias, apagadas ao sair da ferramenta, os arquivos exportados são apagados pouco depois do compartilhamento ou na próxima abertura, e a tela fica coberta no seletor de apps quando mostra uma senha de rede ou um documento.
 
 ## Decisões de arquitetura
 
@@ -116,6 +127,7 @@ app/lib/
 ├── core/        # Result, banco de dados, contrato ToolModule e pasta protegida
 ├── shared/      # componentes reutilizados
 └── features/
+    ├── doc_scanner/     # mesmas pastas do QR Code
     ├── pdf_tools/       # mesmas pastas do QR Code
     └── qr_generator/
         ├── domain/

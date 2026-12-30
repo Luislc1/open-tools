@@ -127,6 +127,56 @@ void main() {
     });
   });
 
+  group('fotografar no lugar das fotos', () {
+    test(
+      'sem fotos (`null`), a câmera abre e a página entra realçada',
+      () async {
+        final fakes = ReviewFakes(pages: 1);
+        final viewModel = fakes.viewModel();
+        addTearDown(viewModel.dispose);
+
+        final outcome = await viewModel.addPhotos(() async => null);
+
+        expect(outcome, AddOutcome.added);
+        expect(viewModel.pages.single.filter, ScanFilter.enhance);
+        expect(viewModel.adding, isFalse);
+      },
+    );
+
+    test(
+      'escolher não é gravar: `saving` só depois que as fotos chegam',
+      () async {
+        final fakes = ReviewFakes();
+        final viewModel = fakes.viewModel();
+        addTearDown(viewModel.dispose);
+        final chosen = Completer<List<ScanInput>>();
+        fakes.processor.gate = Completer<void>();
+
+        final request = viewModel.addPhotos(() => chosen.future);
+        expect((viewModel.adding, viewModel.saving), (true, false));
+
+        chosen.complete(const [ScanInput('/temporario/f.jpg')]);
+        await Future<void>.delayed(Duration.zero);
+        expect((viewModel.adding, viewModel.saving), (true, true));
+
+        fakes.processor.gate!.complete();
+        await request;
+        expect((viewModel.adding, viewModel.saving), (false, false));
+      },
+    );
+
+    test('desistir da câmera não conta como desistir das fotos', () async {
+      final fakes = ReviewFakes(pages: 0);
+      final viewModel = fakes.viewModel();
+      addTearDown(viewModel.dispose);
+
+      final outcome = await viewModel.addPhotos(() async => null);
+
+      expect(outcome, AddOutcome.ignored);
+      expect(viewModel.adding, isFalse);
+    });
+  });
+
   group('edição', () {
     test('excluir guarda o arquivo enquanto dá para desfazer', () async {
       final (fakes, viewModel) = await withPages();

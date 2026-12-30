@@ -19,7 +19,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 
 **Em todo PR:** CI verde, validação do `qa`, revisão do `cybersec` e ok do Luis antes do merge.
 
-**Compilação:** os agentes não compilam o app a cada rodada. Só as tasks com código Swift (S-03, S-04 e S-05) compilam e rodam o teste de integração no simulador "Open Tool testes", uma vez por entrega. Eu compilo uma vez antes de cada merge.
+**Compilação:** ninguém compila o app nem roda o simulador, por decisão do Luis. O teste de integração é escrito e não é executado, o Swift passa só pela checagem de tipos, e o Luis testa no aparelho dele.
 
 **Câmera:** o simulador não tem câmera. Lá, o app mostra o aviso de câmera indisponível, e o resto do fluxo é testado com fotos fictícias geradas pelos testes ou pela galeria. A câmera de verdade é conferida pelo Luis no iPhone dele, pelo TestFlight, antes do merge da S-08.
 
@@ -28,6 +28,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 ## Onda 0
 
 ### S-01 Desenhar as telas do digitalizador
+- **Status:** feita ([PR #83](https://github.com/Luislc1/open-tools/pull/83)).
 - **Objetivo:** as telas seguirem a direção Placa de balcão antes do código.
 - **Arquivos:** `docs/design/telas/**`, `docs/design/icones/**`, `docs/design/identidade.md` e `docs/design/tokens.json` (só a cor da placa nova e os contrastes dela).
 - **Critérios de aceite:**
@@ -41,6 +42,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
   - [ ] Telas claras e escuras, com fonte em 200% e 320 pontos de largura.
 
 ### S-02 Criar o domínio do digitalizador
+- **Status:** feita ([PR #82](https://github.com/Luislc1/open-tools/pull/82)).
 - **Objetivo:** regras do digitalizador em Dart puro, testáveis sem o iOS.
 - **Arquivos:** `app/lib/features/doc_scanner/domain/**`, testes e fakes correspondentes.
 - **Critérios de aceite:**
@@ -54,25 +56,29 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 ## Onda 1
 
 ### S-03 Levar para `core/` e `shared/` o que o PDF e o digitalizador dividem
+- **Status:** feita ([PR #84](https://github.com/Luislc1/open-tools/pull/84)).
 - **Objetivo:** o digitalizador usar a mesma pasta temporária, o mesmo seletor de fotos e a mesma capa de privacidade do PDF e do QR Code, sem um módulo importar o outro. É o segundo uso real, como pede a regra de `shared/` e `core/`.
 - **Arquivos:** `app/lib/core/files/**`, `app/lib/core/photos/**`, `app/pigeons/photos.dart` (novo), `app/pigeons/pdf.dart`, `app/ios/Runner/Photo*.swift`, `app/ios/Runner/PdfPhotoPicker.swift`, `app/ios/Runner/AppDelegate.swift`, `app/ios/Runner.xcodeproj/project.pbxproj`, `app/lib/shared/widgets/privacy_cover.dart`, `app/lib/features/qr_generator/presentation/**` (só os imports), `app/lib/features/pdf_tools/**` (só imports, classes movidas e a capa nas telas), `app/lib/app/module_registry.dart`, `app/integration_test/pdf_*`, testes correspondentes.
 - **Critérios de aceite:**
   - [ ] A pasta temporária vira uma classe de `core/` com o nome da pasta como parâmetro; o PDF continua em `pdf_tools`, com o mesmo comportamento.
   - [ ] O seletor de fotos (PHPicker) ganha ponte própria em `core/`, sem pedir permissão da fototeca e com os bytes originais.
+  - [ ] `core/photos` também escolhe imagens pelos Arquivos, com o `file_selector`.
   - [ ] `PrivacyCover` vai para `shared/` e passa a cobrir também as telas do PDF no seletor de apps (pendência da etapa anterior).
   - [ ] As suítes do QR Code e do PDF continuam passando sem mudar os testes de comportamento.
 
 ### S-04 Abrir a câmera de documentos no Swift
+- **Status:** feita ([PR #85](https://github.com/Luislc1/open-tools/pull/85)).
 - **Objetivo:** fotografar uma ou mais páginas com a câmera de documentos da Apple.
 - **Arquivos:** `app/pigeons/scanner.dart` (novo), `app/ios/Runner/Scanner*.swift`, `app/ios/Runner/AppDelegate.swift`, `app/ios/Runner.xcodeproj/project.pbxproj`, `app/ios/Runner/Info.plist` (só `NSCameraUsageDescription`), `app/lib/features/doc_scanner/data/camera/**`, `app/integration_test/scanner_*`, testes correspondentes.
 - **Critérios de aceite:**
   - [ ] Cada página vira um JPEG na pasta temporária `doc_scanner` assim que volta da câmera, sem guardar todas na memória e sem os dados da foto.
   - [ ] Desistir devolve lista vazia; câmera indisponível (simulador) e permissão negada voltam como falhas tipadas.
-  - [ ] Texto da permissão em português, explicando que a foto não sai do aparelho.
+  - [ ] Texto da permissão em português, com a frase aprovada "O Open Tool não envia as fotos para lugar nenhum."
   - [ ] Registro na issue: se a câmera da Apple devolve a página já recortada e com o filtro dela, conferido no iPhone do Luis.
 - **Testes:** unidade com câmera falsa no CI; integração no simulador para o caso de câmera indisponível.
 
 ### S-05 Recortar, filtrar e exportar no Swift
+- **Status:** feita ([PR #86](https://github.com/Luislc1/open-tools/pull/86)).
 - **Objetivo:** encontrar a folha, endireitar, aplicar o filtro e gerar o PDF ou os JPEGs.
 - **Arquivos:** `app/pigeons/scanner.dart`, `app/ios/Runner/Scanner*.swift`, `app/ios/Runner/PdfImagePages.swift` e `app/ios/Runner/PdfJpeg.swift` (só para reaproveitar, sem mudar o comportamento do PDF), `app/ios/Runner.xcodeproj/project.pbxproj`, `app/lib/features/doc_scanner/data/processing/**`, `app/lib/features/doc_scanner/data/export/**`, `app/integration_test/scanner_*`, testes correspondentes.
 - **Critérios de aceite:**
@@ -86,6 +92,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 ## Onda 2
 
 ### S-06 Tela de revisão, filtros e exportação
+- **Status:** feita ([PR #88](https://github.com/Luislc1/open-tools/pull/88)).
 - **Objetivo:** o fluxo principal do digitalizador, seguindo a S-01.
 - **Arquivos:** `app/lib/features/doc_scanner/presentation/review/**`, `app/lib/l10n/**` (só as chaves novas com prefixo `scanner`), testes correspondentes.
 - **Critérios de aceite:**
@@ -97,6 +104,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 - **Testes:** widget e ViewModel com câmera e processador falsos.
 
 ### S-07 Tela de ajustar os cantos e fotos já tiradas
+- **Status:** feita ([PR #87](https://github.com/Luislc1/open-tools/pull/87)).
 - **Objetivo:** corrigir o recorte de qualquer página e digitalizar fotos da galeria ou dos arquivos.
 - **Arquivos:** `app/lib/features/doc_scanner/presentation/crop/**`, `app/lib/features/doc_scanner/presentation/import/**`, `app/lib/l10n/**` (só as chaves novas com prefixo `scannerCrop` ou `scannerImport`), testes correspondentes.
 - **Critérios de aceite:**
