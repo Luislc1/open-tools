@@ -653,7 +653,7 @@
   "pdfSplitChoose": "Escolher PDF",
   "pdfSplitChange": "Trocar",
   "pdfSplitChangeLabel": "Trocar o PDF",
-  "pdfSplitOnlyFirst": "Só dá para dividir um PDF por vez. Ficou o primeiro que você escolheu.",
+  "pdfSplitOnlyFirst": "Só dá para dividir um PDF por vez. Os outros que você escolheu ficaram de fora.",
   "pdfSplitDetails": "{count, plural, =1{1 página} other{{count} páginas}} · {size} MB",
   "@pdfSplitDetails": {
     "placeholders": {

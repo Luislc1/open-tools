@@ -77,6 +77,9 @@ class _SplitReadyHeaderState extends State<SplitReadyHeader> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // No topo, para aparecer mesmo em tela pequena e com fonte grande.
+        if (widget.shareFailure case final failure?)
+          Notice.error(failure, live: false),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSizes.screenMargin,
@@ -99,6 +102,8 @@ class _SplitReadyHeaderState extends State<SplitReadyHeader> {
                 ),
         ),
         LabeledField(
+          // O aviso acima não recria o campo.
+          key: const ValueKey('nome'),
           label: l10n.pdfSplitFileName,
           controller: _controller,
           autocorrect: false,
@@ -108,8 +113,6 @@ class _SplitReadyHeaderState extends State<SplitReadyHeader> {
               ? l10n.pdfSplitFileNameEmpty
               : null,
         ),
-        if (widget.shareFailure case final failure?)
-          Notice.error(failure, live: false),
       ],
     );
   }

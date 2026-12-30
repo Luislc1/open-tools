@@ -1092,7 +1092,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pdfSplitOnlyFirst =>
-      'Só dá para dividir um PDF por vez. Ficou o primeiro que você escolheu.';
+      'Só dá para dividir um PDF por vez. Os outros que você escolheu ficaram de fora.';
 
   @override
   String pdfSplitDetails(int count, double size) {

@@ -64,6 +64,10 @@ class SplitScreen extends StatelessWidget {
 /// Abaixo desta altura útil, a ação rola junto com o conteúdo.
 const _minHeightForFixedAction = 420.0;
 
+/// No "Pronto" a lista pode ter milhares de linhas, e a ação só rola quando
+/// nem ela caberia, como com o teclado aberto numa tela pequena.
+const _minHeightForReadyAction = 240.0;
+
 class _Split extends StatefulWidget {
   const _Split();
 
@@ -139,6 +143,7 @@ class _SplitScreenState extends State<_Split> {
           _showTop();
         } else if (shareFailure != null && previous.shareFailure == null) {
           _announce(shareFailureMessage(l10n, shareFailure));
+          _showTop();
         }
     }
   }
@@ -151,8 +156,11 @@ class _SplitScreenState extends State<_Split> {
     _previousSource = source;
     if (refusal != null) {
       _announce(
-        '${SplitRefused.title(l10n, kept: source != null)} '
-        '${refusalMessage(l10n, refusal)}',
+        [
+          SplitRefused.title(l10n, kept: source != null),
+          refusalMessage(l10n, refusal),
+          if (_viewModel.onlyFirst) l10n.pdfSplitOnlyFirst,
+        ].join(' '),
       );
       _showTop();
     } else if (changed && source != null) {
@@ -280,10 +288,11 @@ class _SplitScreenState extends State<_Split> {
                 builder: (context, constraints) {
                   // Com fonte grande a ação rola junto, menos o andamento:
                   // Cancelar fica sempre à vista.
-                  final fixed =
-                      (AppTextScale.of(context) < AppTextScale.singleColumn ||
-                          _showsProgress(state)) &&
-                      constraints.maxHeight >= _minHeightForFixedAction;
+                  final fixed = state is SplitReady
+                      ? constraints.maxHeight >= _minHeightForReadyAction
+                      : (AppTextScale.of(context) < AppTextScale.singleColumn ||
+                                _showsProgress(state)) &&
+                            constraints.maxHeight >= _minHeightForFixedAction;
                   final action = ActionArea(child: _action(l10n, viewModel));
                   return Column(
                     children: [
@@ -318,6 +327,8 @@ class _SplitScreenState extends State<_Split> {
     final state = viewModel.state;
     final source = viewModel.source;
     if (state is SplitReady) {
+      // Sem o começo, não há nomes a mostrar: o campo pede um.
+      final named = viewModel.name.trim().isNotEmpty;
       final names = viewModel.fileNames;
       final parts = viewModel.plan!.parts;
       return [
@@ -335,7 +346,7 @@ class _SplitScreenState extends State<_Split> {
         ),
         // Podem ser milhares: só os que aparecem são montados.
         SliverList.builder(
-          itemCount: names.length,
+          itemCount: named ? names.length : 0,
           itemBuilder: (context, index) =>
               SplitOutputRow(name: names[index], part: parts[index]),
         ),

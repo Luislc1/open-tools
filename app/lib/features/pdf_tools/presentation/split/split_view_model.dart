@@ -205,13 +205,13 @@ class SplitViewModel extends ChangeNotifier {
     if (_disposed) return;
     _stopSlow();
     _pending = null;
+    _onlyFirst = onlyFirst;
     switch (result) {
       case Ok(:final value):
         final old = _source?.file;
         _evictThumbnail();
         _thumbnail = null;
         _source = value;
-        _onlyFirst = onlyFirst;
         _ranges = '';
         _showRangeError = false;
         _replan();

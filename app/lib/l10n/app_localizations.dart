@@ -1820,7 +1820,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdfSplitOnlyFirst.
   ///
   /// In pt, this message translates to:
-  /// **'Só dá para dividir um PDF por vez. Ficou o primeiro que você escolheu.'**
+  /// **'Só dá para dividir um PDF por vez. Os outros que você escolheu ficaram de fora.'**
   String get pdfSplitOnlyFirst;
 
   /// No description provided for @pdfSplitDetails.

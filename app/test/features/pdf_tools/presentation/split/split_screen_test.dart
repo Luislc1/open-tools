@@ -87,6 +87,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> start(WidgetTester tester) async {
+    await choose(tester);
+    await type(tester, '1-3, 5');
+  }
+
   VoidCallback? action(WidgetTester tester) =>
       tester.widget<PrimaryButton>(find.byType(PrimaryButton)).onPressed;
 
@@ -169,7 +174,7 @@ void main() {
   testWidgets('o nome fica isolado nos textos e nos anúncios', (tester) async {
     useScreen(tester, size: const Size(390, 1400));
     final heard = listenAnnouncements(tester);
-    fakes.reader.features = {PdfFeature.signature};
+    fakes.reader.features = {PdfFeature.signature, PdfFeature.form};
     fakes.picker.picked = [fakeFile('ata\u2069\u202Efdp.pdf')];
     await choose(tester);
     const name = '\u2068ata\u202Efdp.pdf\u2069';
@@ -177,6 +182,13 @@ void main() {
     expect(heard, ['$name, 12 páginas']);
     expect(
       find.text('Assinatura: a de $name deixa de valer nos arquivos novos.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Formulário: o que foi preenchido em $name continua visível, mas os '
+        'campos podem deixar de ser editáveis.',
+      ),
       findsOneWidget,
     );
     await tap(tester, 'Uma página por arquivo');
@@ -231,6 +243,16 @@ void main() {
     expect(find.text('Dividir em 12 arquivos'), findsOneWidget);
     expect(find.textContaining('Pode demorar'), findsNothing);
     expect(heard, [title]);
+  });
+
+  testWidgets('com 300 arquivos ainda não avisa', (tester) async {
+    useScreen(tester, size: const Size(390, 1400));
+    fakes.reader.pageCount = 300;
+    await choose(tester);
+    await tap(tester, 'Uma página por arquivo');
+
+    expect(find.text('Dividir em 300 arquivos'), findsOneWidget);
+    expect(find.textContaining('Pode demorar'), findsNothing);
   });
 
   testWidgets('avisa que centenas de arquivos demoram', (tester) async {
@@ -313,16 +335,162 @@ void main() {
     await choose(tester);
 
     const note =
-        'Só dá para dividir um PDF por vez. Ficou o primeiro que você '
-        'escolheu.';
+        'Só dá para dividir um PDF por vez. Os outros que você escolheu '
+        'ficaram de fora.';
     expect(find.text(note), findsOneWidget);
     expect(heard.single, endsWith(note));
   });
 
-  Future<void> start(WidgetTester tester) async {
+  testWidgets('o primeiro de vários recusado avisa dos outros', (tester) async {
+    useScreen(tester);
+    final heard = listenAnnouncements(tester);
+    fakes.picker.picked = [
+      fakeFile('orcamento.pdf'),
+      fakeFile('cardapio-verao.pdf'),
+    ];
+    fakes.reader.failures['orcamento.pdf'] = const PdfCorrupted();
     await choose(tester);
-    await type(tester, '1-3, 5');
+
+    const note =
+        'Só dá para dividir um PDF por vez. Os outros que você escolheu '
+        'ficaram de fora.';
+    expect(find.text('O arquivo não entrou.'), findsOneWidget);
+    expect(find.text(note), findsOneWidget);
+    expect(heard.single, endsWith(note));
+    expect(fakes.picker.discarded, hasLength(2));
+  });
+
+  double offset(WidgetTester tester) => tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position
+      .pixels;
+
+  void scrollToEnd(WidgetTester tester) {
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    position.jumpTo(position.maxScrollExtent);
   }
+
+  /// Os PDFs prontos, um por página.
+  Future<void> everyPage(WidgetTester tester, int pageCount) async {
+    fakes.reader.pageCount = pageCount;
+    await choose(tester);
+    await tap(tester, 'Uma página por arquivo');
+    await tap(tester, 'Dividir em $pageCount arquivos');
+  }
+
+  testWidgets('com fonte grande, a entrega fica fixa', (tester) async {
+    useScreen(tester, size: const Size(320, 568), textScale: 2);
+    await everyPage(tester, 301);
+
+    final share = find.text('Salvar ou compartilhar os 301');
+    expect(share.hitTestable(), findsOneWidget);
+    scrollToEnd(tester);
+    await tester.pumpAndSettle();
+    expect(share.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('com o teclado numa tela pequena, nada estoura', (tester) async {
+    useScreen(tester, size: const Size(320, 568), textScale: 2);
+    await everyPage(tester, 12);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a falha ao compartilhar aparece com a lista rolada', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(320, 568), textScale: 2);
+    fakes.sharer.result = const Err(SharingUnavailable());
+    await everyPage(tester, 40);
+    scrollToEnd(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar ou compartilhar os 40'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find
+          .text('Não deu para abrir o compartilhamento. Tente de novo.')
+          .hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a falha ao gerar aparece com a tela rolada', (tester) async {
+    useScreen(tester, size: const Size(320, 568), textScale: 2);
+    await start(tester);
+    fakes.writer.failure = const PdfOperationFailed();
+    scrollToEnd(tester);
+    await tester.pumpAndSettle();
+    expect(offset(tester), greaterThan(0));
+    await tester.tap(find.text('Dividir em 2 arquivos'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find
+          .text('Não deu para concluir. O original não mudou. Tente de novo.')
+          .hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  for (final reduceMotion in [false, true]) {
+    testWidgets('volta ao topo, Reduzir Movimento $reduceMotion', (
+      tester,
+    ) async {
+      useScreen(tester);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(reduceMotion: reduceMotion);
+      fakes.sharer.result = const Err(SharingUnavailable());
+      await everyPage(tester, 40);
+      scrollToEnd(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salvar ou compartilhar os 40'));
+      await tester.pump();
+
+      // Sem movimento é um salto; com ele, ainda está a caminho.
+      expect(offset(tester), reduceMotion ? 0 : greaterThan(0));
+      await tester.pumpAndSettle();
+      expect(offset(tester), 0);
+    });
+  }
+
+  testWidgets('um anúncio de andamento a cada quarto', (tester) async {
+    useScreen(tester);
+    final writer = _SteppedWriter();
+    fakes.writer = writer;
+    await choose(tester);
+    await tap(tester, 'Uma página por arquivo');
+    final heard = listenAnnouncements(tester);
+    await tester.tap(find.text('Dividir em 12 arquivos'));
+    await tester.pump(const Duration(milliseconds: 350));
+    for (var done = 1; done <= 12; done++) {
+      writer.report(PdfProcessing(completed: done, total: 12));
+      await tester.pump();
+    }
+
+    expect(heard, [
+      for (final done in [0, 3, 6, 9, 12]) 'Dividindo o arquivo: $done de 12',
+    ]);
+    writer.gate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('começo apagado esconde os nomes', (tester) async {
+    useScreen(tester);
+    await start(tester);
+    await tap(tester, 'Dividir em 2 arquivos');
+    await tester.enterText(find.byType(TextField), '  ');
+    await tester.pump();
+    expect(find.byType(SplitOutputRow), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'ata');
+    await tester.pump();
+    expect(find.text('ata-02.pdf'), findsOneWidget);
+  });
 
   testWidgets('andamento só depois de 300 ms, com cancelar', (tester) async {
     useScreen(tester);
@@ -596,5 +764,28 @@ class _CopyingPicker extends FakePdfFilePicker {
   }) {
     onProgress?.call(const PdfProcessing(completed: 1, total: 4));
     return super.pickPdfs(cancellation: cancellation);
+  }
+}
+
+/// Avisa o andamento quando o teste manda.
+class _SteppedWriter extends FakePdfWriter {
+  _SteppedWriter() {
+    gate = Completer<void>();
+  }
+
+  late PdfProgressListener report;
+
+  @override
+  Future<Result<List<PdfOutput>>> split(
+    PdfSource source,
+    SplitPlan plan, {
+    required String name,
+    PdfProgressListener? onProgress,
+    PdfCancellation? cancellation,
+  }) async {
+    report = onProgress!;
+    report(PdfProcessing(completed: 0, total: plan.parts.length));
+    await gate!.future;
+    return const Err(PdfOperationFailed());
   }
 }

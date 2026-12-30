@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:app/core/result.dart';
 import 'package:app/core/sharing/file_sharer.dart';
@@ -254,6 +255,48 @@ void main() {
     expect(fakes.sharer.shared.last.name, 'ata-02.pdf');
   });
 
+  testWidgets('mudar o plano depois da falha volta ao começo sugerido', (
+    tester,
+  ) async {
+    await ready();
+    await viewModel.split();
+    viewModel.rename('ata');
+    await viewModel.share();
+    await tester.pump(AppMotion.doneHold);
+    fakes.clock = fakes.clock.add(const Duration(minutes: 10));
+    fakes.writer.failure = const PdfOperationFailed();
+    await viewModel.share();
+    expect(viewModel.fileNames.first, 'ata-01.pdf');
+
+    viewModel.setRanges('2');
+    expect(viewModel.fileNames, ['contrato-padaria-01.pdf']);
+    fakes.writer.failure = null;
+    await viewModel.split();
+    expect(viewModel.name, 'contrato-padaria');
+  });
+
+  test('a miniatura atrasada do arquivo anterior é ignorada', () async {
+    final reader = _SlowThumbnails();
+    final viewModel = SplitViewModel(
+      picker: fakes.picker,
+      reader: reader,
+      writer: fakes.writer,
+      sharer: fakes.sharer,
+      files: fakes.files,
+    );
+    await viewModel.choose();
+    fakes.picker.picked = [fakeFile('cardapio-verao.pdf')];
+    await viewModel.choose();
+
+    reader.thumbnails['cardapio-verao.pdf']!.complete(2);
+    await pumpEventQueue();
+    reader.thumbnails['contrato-padaria.pdf']!.complete(1);
+    await pumpEventQueue();
+
+    expect(viewModel.thumbnail, [2]);
+    viewModel.dispose();
+  });
+
   testWidgets('falhou ao refazer: tentar de novo mantém o começo', (
     tester,
   ) async {
@@ -442,4 +485,19 @@ class _LateWriter extends FakePdfWriter {
     PdfProgressListener? onProgress,
     PdfCancellation? cancellation,
   }) => super.split(source, plan, name: name);
+}
+
+/// Entrega cada miniatura quando o teste manda.
+class _SlowThumbnails extends FakePdfReader {
+  final thumbnails = <String, Completer<int>>{};
+
+  @override
+  Future<Result<Uint8List>> thumbnail(
+    PdfSource source, {
+    required int pageNumber,
+    required int maxSide,
+  }) async {
+    final completer = thumbnails[source.name] = Completer<int>();
+    return Ok(Uint8List.fromList([await completer.future]));
+  }
 }
