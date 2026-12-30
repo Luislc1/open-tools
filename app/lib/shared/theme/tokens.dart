@@ -19,6 +19,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.error,
     required this.plate,
     required this.pdfPlate,
+    required this.scannerPlate,
     required this.onPlate,
     required this.shortcut,
     required this.onShortcut,
@@ -37,6 +38,7 @@ class AppColors extends ThemeExtension<AppColors> {
     error: Color(0xFFC4001A),
     plate: Color(0xFF0047AB),
     pdfPlate: Color(0xFF00663A),
+    scannerPlate: Color(0xFF7E2A72),
     onPlate: Color(0xFFFFFFFF),
     shortcut: Color(0xFFFFFFFF),
     onShortcut: Color(0xFF121416),
@@ -80,6 +82,7 @@ class AppColors extends ThemeExtension<AppColors> {
     error: Color(0xFFFF7A7A),
     plate: Color(0xFF1F62D0),
     pdfPlate: Color(0xFF1B7A43),
+    scannerPlate: Color(0xFFA0338E),
     onPlate: Color(0xFFFFFFFF),
     shortcut: Color(0xFFFFFFFF),
     onShortcut: Color(0xFF121416),
@@ -132,6 +135,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// A cor do PDF: placa do início e cabeçalho.
   final Color pdfPlate;
+
+  /// A cor do digitalizador: placa do início e cabeçalho.
+  final Color scannerPlate;
 
   /// Texto e filete sobre a placa.
   final Color onPlate;
