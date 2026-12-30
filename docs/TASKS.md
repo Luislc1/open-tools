@@ -109,7 +109,7 @@ Incluída em 30/12/2026, com o ok do Luis: o `image_picker` regrava o JPEG da ga
 - **Objetivo:** fotos da galeria chegarem com os bytes originais, por um seletor próprio em Swift (PHPicker), sem dependência nova.
 - **Arquivos:** `app/pigeons/pdf.dart`, `app/ios/Runner/Pdf*.swift`, `app/ios/Runner/AppDelegate.swift`, `app/ios/Runner.xcodeproj/project.pbxproj`, `app/lib/features/pdf_tools/data/reader/pdf.g.dart`, `app/lib/features/pdf_tools/data/picker/**`, `app/integration_test/pdf_*`, testes correspondentes.
 - **Critérios de aceite:**
-  - [ ] JPEG, PNG e HEIC chegam como estão na fototeca, sem decodificar nem regravar; outros formatos viram JPEG pelo próprio iOS.
+  - [ ] JPEG, PNG e HEIC chegam como estão na fototeca, sem decodificar nem regravar; outros formatos chegam como estão, e a P-06 recusa os que não usa.
   - [ ] Sem pedir permissão da fototeca; desistir devolve lista vazia.
   - [ ] Cópias na pasta própria do PDF, apagadas ao cancelar e ao falhar; foto só no iCloud sem rede dá falha, sem travar.
   - [ ] A etapa do PDF deixa de usar o `image_picker`, que segue só no logo do QR Code.
