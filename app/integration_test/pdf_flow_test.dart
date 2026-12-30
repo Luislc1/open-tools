@@ -36,10 +36,14 @@ class _Sharer implements FileSharer {
   var shared = <List<int>>[];
   var calls = 0;
 
+  /// O que outro app recebeu: fica no aparelho por 10 minutos.
+  final delivered = <List<int>>[];
+
   @override
   Future<Result<ShareOutcome>> share(List<SharedFile> files) async {
     calls++;
     shared = [for (final file in files) await File(file.path).readAsBytes()];
+    if (outcome == ShareOutcome.completed) delivered.addAll(shared);
     return Ok(outcome);
   }
 }
@@ -241,15 +245,25 @@ void main() {
     }
     await home(tester);
 
-    // Os originais intactos, e nada nos temporários depois da abertura.
+    // Os originais intactos.
     for (final MapEntry(:key, :value) in contents.entries) {
       expect(await File(original(key)).readAsBytes(), value, reason: key);
     }
+
+    // Antes da limpeza, só o que foi entregue: as cópias da escolha já saíram.
+    // Sair da tela as apaga sem que ninguém espere.
+    expect(sharer.delivered, hasLength(6));
+    List<FileSystemEntity> left() => generated.listSync();
+    for (var i = 0; i < 50 && left().length > sharer.delivered.length; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(left(), hasLength(sharer.delivered.length));
+    expect([
+      for (final entry in left()) await File(entry.path).readAsBytes(),
+    ], unorderedEquals(sharer.delivered));
+
+    // Na abertura seguinte, nada.
     await composition.cleanUp();
-    expect(
-      !generated.existsSync() || generated.listSync().isEmpty,
-      isTrue,
-      reason: 'sobrou temporário do PDF',
-    );
+    expect(left(), isEmpty, reason: 'sobrou temporário do PDF');
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

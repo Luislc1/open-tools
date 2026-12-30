@@ -5,6 +5,7 @@ import 'package:app/core/module/tool_module.dart';
 import 'package:app/core/result.dart';
 import 'package:app/core/storage/private_folder.dart';
 import 'package:app/shared/theme/tokens.dart';
+import 'package:app/shared/widgets/line_icon.dart';
 import 'package:app/shared/widgets/plate.dart';
 import 'package:app/shared/widgets/tool_header.dart';
 import 'package:flutter/rendering.dart';
@@ -139,6 +140,21 @@ void main() {
       await pumpApp(tester, modules: _modules());
 
       expect(await _columns(tester), columns);
+      // Sozinho na linha, o ícone vai à esquerda do nome; senão, em cima.
+      for (final label in _titles.keys) {
+        final icon = tester.getRect(
+          find.descendant(
+            of: _shortcut(label),
+            matching: find.byType(LineIcon),
+          ),
+        );
+        final name = tester.getRect(_name(label));
+        if (columns == 1) {
+          expect(icon.right, lessThan(name.left), reason: label);
+        } else {
+          expect(icon.bottom, lessThan(name.top), reason: label);
+        }
+      }
       // Nenhum nome parte no meio.
       for (final label in _titles.keys) {
         final paragraph = tester.renderObject<RenderParagraph>(_name(label));
