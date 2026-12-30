@@ -35,12 +35,19 @@ sealed class ImagesState {
 
 /// Montando a lista. [failure] é da última escolha ou geração.
 final class ImagesEditing extends ImagesState {
-  const ImagesEditing({this.failure, this.whileGenerating = false});
+  const ImagesEditing({
+    this.failure,
+    this.whileGenerating = false,
+    this.gaveUp = false,
+  });
 
   final PdfFailure? failure;
 
   /// A falha foi ao gerar, e dá para tentar de novo.
   final bool whileGenerating;
+
+  /// A pessoa desistiu de escolher: não há novidade a dizer.
+  final bool gaveUp;
 }
 
 /// Escolhendo e lendo imagens.

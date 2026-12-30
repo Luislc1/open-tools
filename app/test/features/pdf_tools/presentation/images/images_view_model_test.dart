@@ -61,6 +61,48 @@ void main() {
     expect(viewModel.refusals, isEmpty);
   });
 
+  test('desistir de somar mantém a recusa', () async {
+    fakes.builder.unsupported['vista.png'] = UnsupportedImageReason.unreadable;
+    await add();
+
+    fakes.picker.picked = [];
+    await add();
+    expect(viewModel.refusals, hasLength(1));
+    fakes.picker.failure = const PdfCancelled();
+    await add();
+    expect(viewModel.refusals, hasLength(1));
+
+    fakes.picker
+      ..failure = null
+      ..picked = [fakeFile('outra.jpg')];
+    await add();
+    expect(viewModel.refusals, isEmpty);
+  });
+
+  test('esvaziada na leitura, dá para escolher de novo', () async {
+    final gate = fakes.builder.gate = Completer<void>();
+    final first = add();
+    await pump();
+    for (final item in viewModel.items) {
+      viewModel.remove(item.id);
+    }
+    expect(viewModel.state, isA<ImagesEditing>());
+
+    fakes.picker
+      ..gate = Completer<void>()
+      ..picked = [fakeFile('nova.jpg')];
+    final second = add();
+    gate.complete();
+    await first;
+    // A leitura antiga não encerra a escolha nova.
+    expect(viewModel.state, isA<ImagesAdding>());
+
+    fakes.picker.gate!.complete();
+    await second;
+    expect(names(), ['nova.jpg']);
+    expect(viewModel.state, isA<ImagesEditing>());
+  });
+
   test('falha da escolha vira estado, e cancelar não é falha', () async {
     fakes.picker.failure = const PdfOutOfSpace();
     await add();
@@ -203,19 +245,28 @@ void main() {
   });
 
   test(
-    'o nome digitado vale para tentar de novo, e muda com a lista',
+    'o nome sobrevive à falha na regeneração e sai quando a lista muda',
     () async {
       await add();
       await viewModel.generate();
       viewModel.rename('ata');
-      fakes.clock = fakes.clock.add(const Duration(minutes: 10));
-      fakes.builder.failure = const PdfOperationFailed();
-      await viewModel.share();
-      fakes.builder.failure = null;
+
+      Future<void> expireAndFail() async {
+        await viewModel.share();
+        await Future<void>.delayed(const Duration(milliseconds: 1600));
+        fakes.clock = fakes.clock.add(const Duration(minutes: 10));
+        fakes.builder.failure = const PdfOperationFailed();
+        await viewModel.share();
+        fakes.builder.failure = null;
+      }
+
+      await expireAndFail();
+      expect(fakes.builder.built, hasLength(2));
+      expect(viewModel.state, isA<ImagesEditing>());
       await viewModel.generate();
       expect(viewModel.name, 'ata');
 
-      viewModel.backToList();
+      await expireAndFail();
       viewModel.setPageSize(ImagePageSize.image);
       await viewModel.generate();
       expect(viewModel.name, 'imagens-09-12-2026');

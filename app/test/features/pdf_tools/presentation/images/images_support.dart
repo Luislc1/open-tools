@@ -64,9 +64,12 @@ class FakeThumbnails {
 
 /// Os motores falsos da tela de imagens.
 class ImagesFakes {
+  ImagesFakes({FakeImagePdfBuilder? builder})
+    : builder = builder ?? FakeImagePdfBuilder();
+
   FakePdfFilePicker picker = FakePdfFilePicker()
     ..picked = [fakeFile('quadro-aula.jpg'), fakeFile('vista.png')];
-  final builder = FakeImagePdfBuilder();
+  final FakeImagePdfBuilder builder;
   final sharer = FakeSharer();
   final files = FakeFiles();
   final thumbnails = FakeThumbnails();

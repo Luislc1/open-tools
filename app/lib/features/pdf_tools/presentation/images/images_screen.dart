@@ -94,6 +94,9 @@ class _ImagesState extends State<_Images> {
   late ImagesState _previous;
   var _quarter = 0;
 
+  /// Se a ação está presa no pé da tela, fora da rolagem.
+  var _fixedAction = true;
+
   @override
   void initState() {
     super.initState();
@@ -123,21 +126,16 @@ class _ImagesState extends State<_Images> {
     _previous = state;
 
     switch (state) {
-      case ImagesEditing(:final failure, :final whileGenerating):
+      case ImagesEditing(:final failure, :final whileGenerating, :final gaveUp):
         if (failure != null &&
             (previous is! ImagesEditing || previous.failure != failure)) {
           _announce(
-            failureMessage(
-              l10n,
-              failure,
-              whileGenerating: whileGenerating,
-              sourceBytes: _viewModel.totalBytes,
-            ),
+            failureMessage(l10n, failure, whileGenerating: whileGenerating),
           );
           _showTop();
         } else if (previous is ImagesRunning && failure == null) {
           _announce(l10n.pdfImagesCancelled);
-        } else if (previous is ImagesAdding) {
+        } else if (previous is ImagesAdding && !gaveUp) {
           _reportAdded(l10n);
         }
       case ImagesAdding(:final copying):
@@ -232,14 +230,15 @@ class _ImagesState extends State<_Images> {
     });
   }
 
-  /// Onde a ação rola com o conteúdo, o andamento está no fim.
-  void _showAction() {
+  /// Onde a ação rola com o conteúdo, o andamento está no fim. A lista é
+  /// montada aos poucos, e o fim só é conhecido depois de chegar perto dele.
+  void _showAction([int tries = 4]) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
+      if (!mounted || !_scroll.hasClients || _fixedAction) return;
       final position = _scroll.position;
-      // Em tela alta o bastante, a ação fica fixa e nada precisa rolar.
-      if (position.viewportDimension >= _minHeightForFixedAction / 2) return;
+      if (position.pixels >= position.maxScrollExtent) return;
       _scroll.jumpTo(position.maxScrollExtent);
+      if (tries > 1) _showAction(tries - 1);
     });
   }
 
@@ -269,6 +268,7 @@ class _ImagesState extends State<_Images> {
                       ? constraints.maxHeight >= _minHeightForProgress
                       : AppTextScale.of(context) < AppTextScale.singleColumn &&
                             constraints.maxHeight >= _minHeightForFixedAction;
+                  _fixedAction = fixed;
                   final action = ActionArea(child: _action(l10n, viewModel));
                   return Column(
                     children: [
@@ -328,12 +328,7 @@ class _ImagesState extends State<_Images> {
               :final whileGenerating,
             ))
               Notice.error(
-                failureMessage(
-                  l10n,
-                  failure,
-                  whileGenerating: whileGenerating,
-                  sourceBytes: viewModel.totalBytes,
-                ),
+                failureMessage(l10n, failure, whileGenerating: whileGenerating),
                 live: false,
               ),
             if (refusals.isNotEmpty)
@@ -399,7 +394,14 @@ class _ImagesState extends State<_Images> {
               if (!locked)
                 Padding(
                   padding: side.copyWith(top: 8),
-                  child: _AddButtons(onAdd: viewModel.addImages),
+                  child: _AddButtons(
+                    // Ocupado, não há o que escolher.
+                    onAdd: switch (state) {
+                      ImagesAdding(slow: true) => null,
+                      ImagesAdding(copying: _?) => null,
+                      _ => viewModel.addImages,
+                    },
+                  ),
                 ),
               if (locked)
                 Notice.neutral(l10n.pdfImagesCancelNote, info: true)
@@ -502,20 +504,19 @@ class _ImagesState extends State<_Images> {
 class _AddButtons extends StatelessWidget {
   const _AddButtons({required this.onAdd});
 
-  final ValueChanged<ImageOrigin> onAdd;
+  /// Sem valor, os botões ficam desligados.
+  final ValueChanged<ImageOrigin>? onAdd;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    Widget button(String label, ImageOrigin origin) => switch (onAdd) {
+      final add? => SecondaryButton(label: label, onPressed: () => add(origin)),
+      null => _DisabledButton(label),
+    };
     final buttons = [
-      SecondaryButton(
-        label: l10n.pdfImagesAddGallery,
-        onPressed: () => onAdd(ImageOrigin.gallery),
-      ),
-      SecondaryButton(
-        label: l10n.pdfImagesAddFiles,
-        onPressed: () => onAdd(ImageOrigin.files),
-      ),
+      button(l10n.pdfImagesAddGallery, ImageOrigin.gallery),
+      button(l10n.pdfImagesAddFiles, ImageOrigin.files),
     ];
     if (AppTextScale.of(context) >= AppTextScale.singleColumn) {
       return Column(spacing: AppSizes.choiceGap, children: buttons);
@@ -523,6 +524,41 @@ class _AddButtons extends StatelessWidget {
     return Row(
       spacing: AppSizes.choiceGap,
       children: [for (final button in buttons) Expanded(child: button)],
+    );
+  }
+}
+
+/// O botão de contorno desligado, que o componente comum não tem.
+class _DisabledButton extends StatelessWidget {
+  const _DisabledButton(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        enabled: false,
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: AppSizes.buttonHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: colors.disabled,
+            borderRadius: BorderRadius.circular(AppRadii.control),
+          ),
+          child: Center(
+            heightFactor: 1,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppText.button.copyWith(color: colors.secondary),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

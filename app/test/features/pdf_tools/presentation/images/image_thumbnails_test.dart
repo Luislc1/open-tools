@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -111,6 +112,42 @@ void main() {
     expect(await readFileSize('${folder.path}/c'), isNull);
   });
 
+  test('não abre o que é grande demais para decodificar', () async {
+    final folder = await Directory.systemTemp.createTemp('miniaturas');
+    addTearDown(() => folder.delete(recursive: true));
+    final original = testImage(8, 8);
+    final png = await original.toByteData(format: ui.ImageByteFormat.png);
+    original.dispose();
+    File write(String name, List<int> bytes) =>
+        File('${folder.path}/$name')..writeAsBytesSync(bytes);
+    Future<bool> loads(File file, int width, int height) async {
+      final thumbnail = await loadImageThumbnail(
+        PdfImage(
+          file: PickedFile(path: file.path, name: 'foto.jpg'),
+          pixelWidth: width,
+          pixelHeight: height,
+        ),
+        100,
+      );
+      thumbnail?.dispose();
+      return thumbnail != null;
+    }
+
+    final small = write('a', png!.buffer.asUint8List());
+    expect(await loads(small, 4000, 4000), isTrue);
+    expect(await loads(small, 4000, 4001), isFalse);
+    // O JPEG é decodificado já reduzido, e o nome não conta.
+    final jpeg = write('b', base64Decode(_jpeg));
+    expect(await loads(jpeg, 8000, 6000), isTrue);
+
+    final heavy = write('c', png.buffer.asUint8List());
+    heavy.openSync(mode: FileMode.append)
+      ..setPositionSync(maxThumbnailBytes)
+      ..writeByteSync(0)
+      ..closeSync();
+    expect(await loads(heavy, 8, 8), isFalse);
+  });
+
   test('gira só o que o decodificador não girou', () {
     final raw = testImage(4, 3);
     final turned = testImage(3, 4);
@@ -120,3 +157,7 @@ void main() {
     expect(thumbnailQuarterTurns(image('a', orientation: 3), turned), 0);
   });
 }
+
+/// Um JPEG verde de 8 por 8.
+const _jpeg =
+    '/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAACKADAAQAAAABAAAACAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgACAAIAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMAAgICAgICAwICAwUDAwMFBgUFBQUGCAYGBgYGCAoICAgICAgKCgoKCgoKCgwMDAwMDA4ODg4ODw8PDw8PDw8PD//bAEMBAgICBAQEBwQEBxALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/dAAQAAf/aAAwDAQACEQMRAD8Aw6KKK/Jz8vP/2Q==';

@@ -2984,8 +2984,8 @@ abstract class AppLocalizations {
   /// No description provided for @pdfImagesOutOfSpace.
   ///
   /// In pt, this message translates to:
-  /// **'Não deu para criar o PDF porque falta espaço no aparelho. Libere uns {size} MB e tente de novo.'**
-  String pdfImagesOutOfSpace(int size);
+  /// **'Não deu para criar o PDF porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfImagesOutOfSpace;
 
   /// No description provided for @pdfImagesCopyOutOfSpace.
   ///

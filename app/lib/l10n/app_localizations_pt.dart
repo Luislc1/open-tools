@@ -2017,9 +2017,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pdfImagesCancelled => 'Cancelado. Nada foi salvo.';
 
   @override
-  String pdfImagesOutOfSpace(int size) {
-    return 'Não deu para criar o PDF porque falta espaço no aparelho. Libere uns $size MB e tente de novo.';
-  }
+  String get pdfImagesOutOfSpace =>
+      'Não deu para criar o PDF porque falta espaço no aparelho. Libere espaço e tente de novo.';
 
   @override
   String get pdfImagesCopyOutOfSpace =>

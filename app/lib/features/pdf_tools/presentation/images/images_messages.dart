@@ -49,19 +49,14 @@ String refusalMessage(AppLocalizations l10n, ImageRefusal refusal) {
   };
 }
 
-/// Folga que a gravação exige além do tamanho das origens.
-const _spaceMargin = 20 * 1000 * 1000;
-
+/// O motor não diz quanto espaço faltou, e a conta depende do formato de cada
+/// foto: a mensagem não dá número.
 String failureMessage(
   AppLocalizations l10n,
   PdfFailure failure, {
   required bool whileGenerating,
-  required int sourceBytes,
 }) => switch (failure) {
-  PdfOutOfSpace() when whileGenerating => l10n.pdfImagesOutOfSpace(
-    // Arredondado para cima, de 10 em 10.
-    ((sourceBytes + _spaceMargin) / 10000000).ceil() * 10,
-  ),
+  PdfOutOfSpace() when whileGenerating => l10n.pdfImagesOutOfSpace,
   PdfOutOfSpace() => l10n.pdfImagesCopyOutOfSpace,
   PdfOutOfMemory() => l10n.pdfImagesOutOfMemory,
   PdfPermissionDenied() => l10n.pdfImagesPermissionDenied,

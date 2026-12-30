@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:app/core/result.dart';
 import 'package:app/core/sharing/file_sharer.dart';
+import 'package:app/features/pdf_tools/domain/image_pdf_builder.dart';
 import 'package:app/features/pdf_tools/domain/pdf_file_picker.dart';
 import 'package:app/features/pdf_tools/presentation/images/images_messages.dart';
 import 'package:app/shared/theme/tokens.dart';
@@ -321,6 +322,7 @@ void main() {
     await tester.tap(find.text('Cancelar'));
     await tester.pump();
     expect(find.text('Cancelando.'), findsOneWidget);
+    expect(heard, contains('Cancelando.'));
     fakes.builder.gate!.complete();
     await tester.pumpAndSettle();
     expect(find.text('Criar PDF com 2 imagens'), findsOneWidget);
@@ -364,8 +366,8 @@ void main() {
   for (final (failure, message) in <(PdfFailure, String)>[
     (
       const PdfOutOfSpace(),
-      'Não deu para criar o PDF porque falta espaço no aparelho. Libere uns '
-          '30 MB e tente de novo.',
+      'Não deu para criar o PDF porque falta espaço no aparelho. Libere '
+          'espaço e tente de novo.',
     ),
     (
       const PdfOutOfMemory(),
@@ -446,6 +448,147 @@ void main() {
     );
     fakes.builder.gate!.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('desistir de somar mantém a recusa e não diz nada', (
+    tester,
+  ) async {
+    useScreen(tester);
+    final heard = listenAnnouncements(tester);
+    fakes.builder.unsupported['vista.png'] = UnsupportedImageReason.unreadable;
+    await choose(tester);
+    heard.clear();
+
+    fakes.picker.picked = [];
+    await tap(tester, 'Da galeria');
+    fakes.picker.failure = const PdfCancelled();
+    await tap(tester, 'Dos arquivos');
+
+    expect(find.textContaining('não entrou'), findsOneWidget);
+    expect(heard, isEmpty);
+  });
+
+  testWidgets('lendo, somar fica desligado; esvaziar traz a escolha', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(390, 1100));
+    final semantics = tester.ensureSemantics();
+    await pumpImages(tester, fakes);
+    fakes.builder.gate = Completer<void>();
+    await tester.tap(find.text('Escolher na galeria'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    for (final label in ['Da galeria', 'Dos arquivos']) {
+      expect(
+        tester
+            .getSemantics(find.text(label))
+            .getSemanticsData()
+            .flagsCollection
+            .isEnabled,
+        ui.Tristate.isFalse,
+      );
+    }
+    for (final name in ['quadro-aula.jpg', 'vista.png']) {
+      await tester.tap(
+        find.bySemanticsLabel('Tirar ${isolated(name)} da lista'),
+      );
+      await tester.pump();
+    }
+
+    expect(find.text('Escolher na galeria'), findsOneWidget);
+    expect(find.text('Escolher nos arquivos'), findsOneWidget);
+    expect(find.text('Lendo as imagens'), findsNothing);
+    fakes.builder.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Escolha as imagens'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('sem altura para fixar, rola até o Cancelar', (tester) async {
+    useScreen(tester, size: const Size(320, 400), textScale: 2);
+    fakes.picker.picked = [for (var i = 0; i < 30; i++) fakeFile('f$i.jpg')];
+    await choose(tester);
+    fakes.builder.gate = Completer<void>();
+    const label = 'Criar PDF com 30 imagens';
+    await tester.scrollUntilVisible(
+      find.text(label),
+      400,
+      maxScrolls: 200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    // De volta ao começo, antes de o andamento aparecer.
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cancelar').hitTestable(), findsOneWidget);
+    fakes.builder.gate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('com Reduzir Movimento, o erro leva direto ao topo', (
+    tester,
+  ) async {
+    useScreen(tester);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    fakes.picker.picked = [for (var i = 0; i < 30; i++) fakeFile('f$i.jpg')];
+    await choose(tester);
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    position.jumpTo(800);
+    await tester.pump();
+
+    fakes.builder.failure = const PdfOperationFailed();
+    await tester.tap(find.text('Criar PDF com 30 imagens'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(position.pixels, 0);
+  });
+
+  testWidgets('o andamento é dito a cada quarto', (tester) async {
+    useScreen(tester);
+    final heard = listenAnnouncements(tester);
+    final builder = _SteppedBuilder();
+    fakes = ImagesFakes(builder: builder);
+    await choose(tester);
+    heard.clear();
+    await tester.tap(find.text('Criar PDF com 2 imagens'));
+    await tester.pump(const Duration(milliseconds: 350));
+    for (var done = 1; done <= 8; done++) {
+      builder.report!(PdfProcessing(completed: done, total: 8));
+      await tester.pump();
+    }
+
+    expect(heard, [
+      'Criando o PDF',
+      for (final done in [2, 4, 6, 8]) 'Criando o PDF: $done de 8',
+    ]);
+    builder.done.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('com fonte grande, a miniatura some', (tester) async {
+    useScreen(tester, size: const Size(390, 1100), textScale: 1.5);
+    await choose(tester);
+
+    expect(find.text('quadro-aula.jpg'), findsOneWidget);
+    expect(find.byType(RawImage), findsNothing);
+    expect(fakes.thumbnails.asked, isEmpty);
+  });
+
+  test('o tamanho nunca aparece como zero', () {
+    expect(megabytes(1), 0.1);
+    expect(megabytes(2500000), 2.5);
   });
 
   testWidgets('o cabeçalho usa a cor do PDF', (tester) async {
@@ -546,5 +689,23 @@ class _CopyingPicker extends FakePdfFilePicker {
   }) {
     onProgress?.call(const PdfProcessing(completed: 1, total: 4));
     return super.pickImages(origin, cancellation: cancellation);
+  }
+}
+
+/// Uma geração que avisa o andamento quando o teste manda.
+class _SteppedBuilder extends FakeImagePdfBuilder {
+  PdfProgressListener? report;
+  final done = Completer<void>();
+
+  @override
+  Future<Result<PdfOutput>> build(
+    List<ImagePageLayout> pages, {
+    required String name,
+    PdfProgressListener? onProgress,
+    PdfCancellation? cancellation,
+  }) async {
+    report = onProgress;
+    await done.future;
+    return const Err(PdfCancelled());
   }
 }

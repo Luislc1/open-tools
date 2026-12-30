@@ -48,6 +48,9 @@ class ImagesViewModel extends ChangeNotifier {
   /// O nome digitado vale para a nova tentativa de gerar o mesmo PDF.
   bool _keepName = false;
   int _nextId = 0;
+
+  /// A leitura em andamento. Sem valor, nada está sendo lido.
+  Object? _reading;
   bool _disposed = false;
 
   PdfCancellation? _pickCancellation;
@@ -73,15 +76,9 @@ class ImagesViewModel extends ChangeNotifier {
   bool get canGenerate =>
       _items.isNotEmpty && _items.every((item) => item.image != null);
 
-  /// Tamanho das origens, para dizer quanto espaço liberar.
-  int get totalBytes =>
-      _items.fold(0, (total, item) => total + (item.sizeInBytes ?? 0));
-
   Future<void> addImages(ImageOrigin origin) async {
     if (_disposed || _state is! ImagesEditing) return;
     final cancellation = _pickCancellation = PdfCancellation();
-    _refusals.clear();
-    _keepName = false;
     _set(const ImagesAdding());
 
     PdfProcessing? copying;
@@ -111,7 +108,7 @@ class ImagesViewModel extends ChangeNotifier {
       case Err(:final failure):
         _set(
           failure is PdfCancelled
-              ? const ImagesEditing()
+              ? const ImagesEditing(gaveUp: true)
               : ImagesEditing(failure: failure as PdfFailure),
         );
     }
@@ -123,7 +120,11 @@ class ImagesViewModel extends ChangeNotifier {
 
   /// Uma imagem por vez: a recusa de uma não afeta as outras.
   Future<void> _read(List<PickedFile> files) async {
-    if (files.isEmpty) return _set(const ImagesEditing());
+    // Desistir não apaga as recusas nem o nome.
+    if (files.isEmpty) return _set(const ImagesEditing(gaveUp: true));
+    _refusals.clear();
+    _keepName = false;
+    final reading = _reading = Object();
     final added = [
       for (final file in files) ImageItem(id: _nextId++, file: file),
     ];
@@ -155,6 +156,9 @@ class ImagesViewModel extends ChangeNotifier {
       }
       notifyListeners();
     }
+    // A lista foi esvaziada no meio, e a tela já seguiu.
+    if (_reading != reading) return;
+    _reading = null;
     _stopSlow();
     _set(const ImagesEditing());
   }
@@ -186,6 +190,12 @@ class ImagesViewModel extends ChangeNotifier {
     _items.remove(item);
     thumbnails.forget(id);
     unawaited(_picker.discard([item.file]));
+    // Sem imagem na lista, a leitura acabou: os botões de escolher voltam.
+    if (_items.isEmpty && _reading != null) {
+      _reading = null;
+      _stopSlow();
+      _state = const ImagesEditing(gaveUp: true);
+    }
     _listChanged();
     return true;
   }
