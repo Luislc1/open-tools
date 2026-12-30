@@ -3106,6 +3106,312 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
   String get pdfImagesShareOutOfSpace;
+
+  /// No description provided for @scannerCropTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar cantos'**
+  String get scannerCropTitle;
+
+  /// No description provided for @scannerCropPhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto da página'**
+  String get scannerCropPhoto;
+
+  /// No description provided for @scannerCropLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrindo a foto'**
+  String get scannerCropLoading;
+
+  /// No description provided for @scannerCropHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arraste cada canto até a ponta da folha. A página sai recortada e endireitada.'**
+  String get scannerCropHint;
+
+  /// No description provided for @scannerCropReset.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar ao recorte automático'**
+  String get scannerCropReset;
+
+  /// No description provided for @scannerCropResetDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltou ao recorte automático'**
+  String get scannerCropResetDone;
+
+  /// No description provided for @scannerCropUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar este recorte'**
+  String get scannerCropUse;
+
+  /// No description provided for @scannerCropCornerTopLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canto de cima, à esquerda'**
+  String get scannerCropCornerTopLeft;
+
+  /// No description provided for @scannerCropCornerTopRight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canto de cima, à direita'**
+  String get scannerCropCornerTopRight;
+
+  /// No description provided for @scannerCropCornerBottomRight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canto de baixo, à direita'**
+  String get scannerCropCornerBottomRight;
+
+  /// No description provided for @scannerCropCornerBottomLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Canto de baixo, à esquerda'**
+  String get scannerCropCornerBottomLeft;
+
+  /// No description provided for @scannerCropPosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'a {x}% da esquerda e {y}% do alto'**
+  String scannerCropPosition(int x, int y);
+
+  /// No description provided for @scannerCropMoveLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para a esquerda'**
+  String get scannerCropMoveLeft;
+
+  /// No description provided for @scannerCropMoveRight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para a direita'**
+  String get scannerCropMoveRight;
+
+  /// No description provided for @scannerCropMoveUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para cima'**
+  String get scannerCropMoveUp;
+
+  /// No description provided for @scannerCropMoveDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para baixo'**
+  String get scannerCropMoveDown;
+
+  /// No description provided for @scannerCropNotConvex.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os cantos não formam uma folha. Arraste até as linhas não se cruzarem.'**
+  String get scannerCropNotConvex;
+
+  /// No description provided for @scannerCropTooSmall.
+  ///
+  /// In pt, this message translates to:
+  /// **'A área ficou pequena demais. Afaste os cantos.'**
+  String get scannerCropTooSmall;
+
+  /// No description provided for @scannerCropOutside.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um canto ficou fora da foto. Traga o canto de volta para dentro.'**
+  String get scannerCropOutside;
+
+  /// No description provided for @scannerCropOutOfMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir a foto porque o aparelho ficou sem memória. Feche outros apps e tente de novo.'**
+  String get scannerCropOutOfMemory;
+
+  /// No description provided for @scannerCropUnreadable.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto não abriu. Exclua essa página e escolha ou fotografe de novo.'**
+  String get scannerCropUnreadable;
+
+  /// No description provided for @scannerCropFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir a foto. A página continua como estava. Tente de novo.'**
+  String get scannerCropFailed;
+
+  /// No description provided for @scannerCropRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get scannerCropRetry;
+
+  /// No description provided for @scannerImportTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitalizar'**
+  String get scannerImportTitle;
+
+  /// No description provided for @scannerImportSourceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'De onde vêm as fotos?'**
+  String get scannerImportSourceTitle;
+
+  /// No description provided for @scannerImportSourceMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada foto vira uma página. Pode ser JPEG, PNG ou HEIC.'**
+  String get scannerImportSourceMessage;
+
+  /// No description provided for @scannerImportGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Da galeria'**
+  String get scannerImportGallery;
+
+  /// No description provided for @scannerImportFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dos arquivos'**
+  String get scannerImportFiles;
+
+  /// No description provided for @scannerImportCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get scannerImportCancel;
+
+  /// No description provided for @scannerImportCopying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiando as fotos'**
+  String get scannerImportCopying;
+
+  /// No description provided for @scannerImportReading.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Lendo 1 foto} other{Lendo {count} fotos}}'**
+  String scannerImportReading(int count);
+
+  /// No description provided for @scannerImportReadingNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurando a folha em cada foto. A localização e a data das fotos não são usadas.'**
+  String get scannerImportReadingNote;
+
+  /// No description provided for @scannerImportPhotoLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto {number}, procurando a folha'**
+  String scannerImportPhotoLabel(int number);
+
+  /// No description provided for @scannerImportExport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar'**
+  String get scannerImportExport;
+
+  /// No description provided for @scannerImportRefusedNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{A foto não entrou.} other{Nenhuma das {count} fotos entrou.}}'**
+  String scannerImportRefusedNone(int count);
+
+  /// No description provided for @scannerImportRefusedKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 foto não entrou. As outras continuam aqui.} other{{count} fotos não entraram. As outras continuam aqui.}}'**
+  String scannerImportRefusedKept(int count);
+
+  /// No description provided for @scannerImportRefusedTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto {number} é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.'**
+  String scannerImportRefusedTooLarge(int number);
+
+  /// No description provided for @scannerImportRefusedFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto {number} não é JPEG, PNG nem HEIC.'**
+  String scannerImportRefusedFormat(int number);
+
+  /// No description provided for @scannerImportRefusedUnreadable.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto {number} não abriu. Escolha outra imagem.'**
+  String scannerImportRefusedUnreadable(int number);
+
+  /// No description provided for @scannerImportRefusedMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto {number} não abriu porque o aparelho ficou sem memória.'**
+  String scannerImportRefusedMemory(int number);
+
+  /// No description provided for @scannerImportRefusedOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir a foto {number}.'**
+  String scannerImportRefusedOther(int number);
+
+  /// No description provided for @scannerImportDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get scannerImportDismiss;
+
+  /// No description provided for @scannerImportOverLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada digitalização tem até {max} páginas, e {remaining, plural, =0{esta já está completa} =1{só cabe mais 1} other{só cabem mais {remaining}}}. Nenhuma foto entrou.'**
+  String scannerImportOverLimit(int max, int remaining);
+
+  /// No description provided for @scannerImportNoneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma foto entrou'**
+  String get scannerImportNoneTitle;
+
+  /// No description provided for @scannerImportNoneMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'As fotos escolhidas não dão para usar. Escolha outras ou fotografe uma folha.'**
+  String get scannerImportNoneMessage;
+
+  /// No description provided for @scannerImportOtherGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outras da galeria'**
+  String get scannerImportOtherGallery;
+
+  /// No description provided for @scannerImportOtherFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outras dos arquivos'**
+  String get scannerImportOtherFiles;
+
+  /// No description provided for @scannerImportTakePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotografar'**
+  String get scannerImportTakePhoto;
+
+  /// No description provided for @scannerImportOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para copiar as fotos porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get scannerImportOutOfSpace;
+
+  /// No description provided for @scannerImportFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir as fotos. Tente de novo.'**
+  String get scannerImportFailed;
+
+  /// No description provided for @scannerImportRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get scannerImportRetry;
 }
 
 class _AppLocalizationsDelegate
