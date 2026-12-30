@@ -6,8 +6,10 @@ import 'dart:ui' as ui;
 import 'package:app/core/result.dart';
 import 'package:app/features/pdf_tools/data/files/pdf_temporary_files.dart';
 import 'package:app/features/pdf_tools/data/reader/apple_pdf_reader.dart';
+import 'package:app/features/pdf_tools/data/reader/pdf.g.dart';
 import 'package:app/features/pdf_tools/data/writer/apple_pdf_writer.dart';
 import 'package:app/features/pdf_tools/domain/pdf_writer.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -279,6 +281,141 @@ void main() {
     expect(generated().toSet(), before);
   }, timeout: timeout);
 
+  /// Os bytes RGBA da miniatura de uma página.
+  Future<Uint8List> pixels(PdfSource pdf, int pageNumber) async {
+    final png = ok(
+      await reader.thumbnail(pdf, pageNumber: pageNumber, maxSide: 300),
+    );
+    final codec = await ui.instantiateImageCodec(png);
+    final image = (await codec.getNextFrame()).image;
+    final data = (await image.toByteData())!;
+    image.dispose();
+    codec.dispose();
+    return data.buffer.asUint8List();
+  }
+
+  int difference(Uint8List a, Uint8List b) {
+    expect(a.length, b.length);
+    var total = 0;
+    for (var i = 0; i < a.length; i++) {
+      if ((a[i] - b[i]).abs() > 64) total++;
+    }
+    return total;
+  }
+
+  testWidgets('une formulários iguais sem misturar os valores', (_) async {
+    final first = await source(
+      _form(text: 'MARIA', checked: true, radio: 'A', child: 'ANA'),
+    );
+    final second = await source(
+      _form(text: 'JOANA', checked: false, radio: 'B', child: 'BIA'),
+    );
+
+    final output = ok(
+      await writer.merge([first, second, first], name: 'fichas'),
+    );
+    final pdf = await open(output);
+
+    const maria = {
+      'campo': 'MARIA',
+      'caixa': 'Yes Yes',
+      'radio': 'A A Off',
+      'pai.filho': 'ANA',
+    };
+    expect(pdf.fields(0), maria);
+    expect(pdf.fields(1), {
+      'f2_campo': 'JOANA',
+      'f2_caixa': 'Off Off',
+      'f2_radio': 'B Off B',
+      'f2_pai.filho': 'BIA',
+    });
+    expect(pdf.fields(2), {
+      for (final MapEntry(:key, :value) in maria.entries) 'f3_$key': value,
+    });
+
+    // O que se vê em cada página é o do próprio arquivo.
+    final merged = ok(
+      await reader.read(PickedFile(path: output.path, name: output.name)),
+    );
+    final shown = await pixels(merged, 2);
+    expect(
+      difference(shown, await pixels(second, 1)),
+      lessThan(difference(shown, await pixels(first, 1))),
+    );
+  }, timeout: timeout);
+
+  testWidgets('excluir páginas apaga o XMP e mantém título e autor', (_) async {
+    final input = await source(_withXmp());
+
+    final parts = ok(
+      await writer.split(input, SplitPlan.everyPage(2), name: 'x'),
+    );
+    final organized = ok(
+      await writer.organize(input, ok(PagePlan(2).remove({1})), name: 'y'),
+    );
+
+    for (final output in [...parts, organized]) {
+      final pdf = await open(output);
+      expect(pdf.all, isNot(contains('MINIATURASECRETA')));
+      expect(pdf.all, isNot(contains('xmpmeta')));
+      expect(pdf.all, contains('Titulo ficticio'));
+      expect(pdf.all, contains('Autora ficticia'));
+      expect(pdf.pages, hasLength(1));
+      ok(await reader.read(PickedFile(path: output.path, name: output.name)));
+    }
+  }, timeout: timeout);
+
+  testWidgets('recusa anotações sem fim e arquivo que passou a ter restrição', (
+    _,
+  ) async {
+    final crowded = await source(
+      buildPdf(
+        pages: 200,
+        sharedAnnotations: '3 0 R',
+        objects: ['[${'4 0 R ' * 1000}]', '<</Subtype/Text/Rect[0 0 1 1]>>'],
+      ),
+    );
+    final many = await writer.organize(
+      crowded,
+      ok(PagePlan(200).remove({0})),
+      name: 'x',
+    );
+    expect((many as Err<PdfOutput>).failure, isA<PdfOperationFailed>());
+
+    final input = await source(buildPdf(pages: 2));
+    await File(input.file.path).writeAsBytes(
+      buildPdf(pages: 2, ownerPassword: 'dono ficticio', permissions: -12),
+    );
+    final restricted = await writer.organize(input, PagePlan(2), name: 'x');
+    expect((restricted as Err<PdfOutput>).failure, isA<PdfOperationFailed>());
+  }, timeout: timeout);
+
+  testWidgets('só grava arquivo novo na pasta do PDF', (_) async {
+    final input = await source(buildPdf());
+    final api = PdfWriterApi();
+    final files = PdfTemporaryFiles(temporary: temporary);
+    final existing = await files.newFilePath('pdf');
+    await File(existing).writeAsString('antes');
+
+    await api.load(9000, input.file.path, const []);
+    for (final path in [
+      existing,
+      '${temporary.path}/fora.pdf',
+      '${temporary.path}/pdf_tools/../fora.pdf',
+    ]) {
+      await expectLater(
+        api.save(9000, path, 0),
+        throwsA(isA<PlatformException>()),
+        reason: path,
+      );
+    }
+    await api.discard(9000);
+
+    expect(await File(existing).readAsString(), 'antes');
+    expect(File('${temporary.path}/fora.pdf').existsSync(), isFalse);
+    await File(existing).delete();
+  }, timeout: timeout);
+
   testWidgets('arquivo que deixou de ser PDF é recusado', (_) async {
     final input = await source(_first());
     await File(input.file.path).writeAsString('nada');
@@ -415,6 +552,85 @@ List<int> _jpegScan() {
   throw StateError('JPEG sem dados');
 }
 
+/// Uma página com um campo de texto, uma caixa de marcar, dois botões de opção
+/// e um campo dentro de outro, sempre com os mesmos nomes.
+Uint8List _form({
+  required String text,
+  required bool checked,
+  required String radio,
+  required String child,
+}) {
+  List<int> box(String color) => _stream(
+    latin1.encode('$color rg 2 2 26 26 re f'),
+    '/Type/XObject/Subtype/Form/BBox[0 0 30 30]',
+  );
+  String widget(String rect, String entries) =>
+      '<</Type/Annot/Subtype/Widget/Rect[$rect]/P 3 0 R$entries>>';
+  String option(String rect, String name) => widget(
+    rect,
+    '/Parent 9 0 R/AS/${radio == name ? name : 'Off'}'
+    '/AP<</N<</$name 13 0 R/Off 14 0 R>>>>',
+  );
+  String field(String rect, String name, String value) =>
+      widget(rect, '/FT/Tx/T($name)/V($value)/DA(/Helv 30 Tf 0 g)');
+  final state = checked ? 'Yes' : 'Off';
+  return _build([
+    _object(
+      '<</Type/Catalog/Pages 2 0 R/AcroForm<</Fields[7 0 R 8 0 R 9 0 R 12 0 R]'
+      '/DR<</Font<</Helv 5 0 R>>>>>>>>',
+    ),
+    _object('<</Type/Pages/Count 1/Kids[3 0 R]/MediaBox[0 0 300 400]>>'),
+    _object(
+      '<</Type/Page/Parent 2 0 R/Contents 4 0 R'
+      '/Annots[7 0 R 8 0 R 10 0 R 11 0 R 6 0 R]>>',
+    ),
+    _stream(const []),
+    _object('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'),
+    _object(
+      widget(
+        '10 100 280 150',
+        '/FT/Tx/Parent 12 0 R/T(filho)/V($child)/DA(/Helv 30 Tf 0 g)',
+      ),
+    ),
+    _object(field('10 300 280 350', 'campo', text)),
+    _object(
+      widget(
+        '10 250 40 280',
+        '/FT/Btn/T(caixa)/V/$state/AS/$state'
+            '/AP<</N<</Yes 13 0 R/Off 14 0 R>>>>',
+      ),
+    ),
+    _object('<</FT/Btn/Ff 49152/T(radio)/V/$radio/Kids[10 0 R 11 0 R]>>'),
+    _object(option('10 200 40 230', 'A')),
+    _object(option('60 200 90 230', 'B')),
+    _object('<</T(pai)/Kids[6 0 R]>>'),
+    box('0 0 0'),
+    box('1 0 0'),
+  ]);
+}
+
+/// Duas páginas, título, autor e um XMP com a miniatura de uma delas.
+Uint8List _withXmp() => _build([
+  _object('<</Type/Catalog/Pages 2 0 R/Metadata 5 0 R>>'),
+  _object('<</Type/Pages/Count 2/Kids[3 0 R 4 0 R]/MediaBox[0 0 300 400]>>'),
+  _object('<</Type/Page/Parent 2 0 R>>'),
+  _object('<</Type/Page/Parent 2 0 R>>'),
+  _stream(
+    latin1.encode(
+      '<x:xmpmeta xmlns:x="adobe:ns:meta/">'
+      '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+      '<rdf:Description xmlns:xmp="http://ns.adobe.com/xap/1.0/" '
+      'xmlns:xmpGImg="http://ns.adobe.com/xap/1.0/g/img/">'
+      '<xmp:Thumbnails><rdf:Alt><rdf:li rdf:parseType="Resource">'
+      '<xmpGImg:image>MINIATURASECRETA</xmpGImg:image>'
+      '</rdf:li></rdf:Alt></xmp:Thumbnails>'
+      '</rdf:Description></rdf:RDF></x:xmpmeta>',
+    ),
+    '/Type/Metadata/Subtype/XML',
+  ),
+  _object('<</Title(Titulo ficticio)/Author(Autora ficticia)>>'),
+], info: 6);
+
 /// O mínimo para ler um PDF gravado pelo iOS: objetos soltos, árvore de
 /// páginas, links, marcadores e o texto dos conteúdos.
 class _Pdf {
@@ -538,6 +754,36 @@ class _Pdf {
       final title = RegExp(r'/Title\s*\((Capitulo[^)]*)\)').firstMatch(object);
       if (title == null) continue;
       found[title[1]!] = int.parse(_target(object)!.split(' ').last);
+    }
+    return found;
+  }
+
+  /// Cada campo de uma página: o valor e, nos botões, o estado de cada um.
+  Map<String, String> fields(int pageIndex) {
+    final page = _objects[pages[pageIndex]]!;
+    final inline = RegExp(r'/Annots\s*\[([^\]]*)\]').firstMatch(page)?[1];
+    final number = _reference(page, 'Annots');
+    final list = inline ?? (number == null ? '' : _objects[number]!);
+    String? entry(String object, String key) {
+      final match = RegExp(
+        '/$key(?![a-zA-Z])\\s*(?:\\(([^)]*)\\)|/([A-Za-z]+))',
+      ).firstMatch(object);
+      return match?[1] ?? match?[2];
+    }
+
+    final found = <String, String>{};
+    final states = <String, List<String>>{};
+    for (final reference in _references(list)) {
+      final widget = _objects[reference]!;
+      final parent = _reference(widget, 'Parent');
+      final field = parent == null ? '' : _objects[parent]!;
+      final name = entry(widget, 'T') ?? entry(field, 'T')!;
+      found[name] = entry(widget, 'V') ?? entry(field, 'V') ?? '';
+      final state = entry(widget, 'AS');
+      if (state != null) (states[name] ??= []).add(state);
+    }
+    for (final MapEntry(:key, :value) in states.entries) {
+      found[key] = [found[key], ...value].join(' ');
     }
     return found;
   }

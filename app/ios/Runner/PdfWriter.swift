@@ -31,6 +31,10 @@ final class PdfWriter: PdfWriterApi {
     try await run {
       let assembly = try self.assembly(job)
       let folder = URL(fileURLWithPath: path).deletingLastPathComponent()
+      // Só um arquivo novo na pasta do PDF: nunca por cima de outro.
+      guard Self.isPdfFolder(folder), !FileManager.default.fileExists(atPath: path) else {
+        throw Self.failure("failed")
+      }
       guard Self.hasSpace(requiredBytes, in: folder) else { throw Self.failure("out-of-space") }
       do {
         try assembly.write(to: path)
@@ -69,6 +73,13 @@ final class PdfWriter: PdfWriterApi {
         }
       }
     }
+  }
+
+  /// A pasta `pdf_tools` dentro da temporária do app, com os atalhos resolvidos.
+  private static func isPdfFolder(_ folder: URL) -> Bool {
+    let temporary = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
+    let resolved = folder.resolvingSymlinksInPath().pathComponents
+    return resolved.last == "pdf_tools" && resolved.starts(with: temporary.pathComponents)
   }
 
   /// Sem resposta do iOS, deixa a gravação tentar.

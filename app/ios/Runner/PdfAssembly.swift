@@ -23,17 +23,30 @@ final class PdfAssembly {
     let quarterTurns: Int
   }
 
+  private static let maxAnnotations = 100_000
+  private static let maxOutlineDepth = 64
+
   private let document: PDFDocument
 
   /// As páginas acrescentadas dependem do documento de onde vieram.
   private var appended: [PDFDocument] = []
 
+  /// Total dos documentos abertos neste trabalho: um arquivo hostil repete a
+  /// mesma lista enorme em todas as páginas.
+  private var annotationsLeft = PdfAssembly.maxAnnotations
+
+  /// Os campos de formulário de cada página, para conferir depois de gravar.
+  /// Nulo sem páginas acrescentadas.
+  private var fields: [[String]]?
+
+  private var removedPages = false
+
   /// Abre [path] e deixa só [pages], nessa ordem. Vazio é o documento como
   /// está.
   init(path: String, pages: [Page]) throws {
     document = try Self.open(path)
+    let originals = try load(document)
     guard !pages.isEmpty else { return }
-    let originals = try Self.pages(of: document)
     var kept = Set<Int>()
     for page in pages {
       guard originals.indices.contains(page.index), kept.insert(page.index).inserted else {
@@ -41,6 +54,7 @@ final class PdfAssembly {
       }
     }
     if kept.count < originals.count {
+      removedPages = true
       strip(originals, keeping: kept)
       for index in originals.indices.reversed() where !kept.contains(index) {
         document.removePage(at: index)
@@ -60,12 +74,40 @@ final class PdfAssembly {
 
   /// Todas as páginas de [path] no fim do documento.
   ///
+  /// Os campos de formulário ganham um nome próprio: com o mesmo nome, o PDF os
+  /// trata como um campo só, e a página mostraria o valor do outro arquivo.
+  ///
   /// Ao mudar de documento, o PDFKit grava o destino de um link pela posição que
   /// a página tinha na origem, o que o levaria a uma página de outro arquivo.
   /// Os destinos são anotados antes e refeitos depois.
   func append(path: String) throws {
     let other = try Self.open(path)
-    let pages = try Self.pages(of: other)
+    let pages = try load(other)
+
+    var current: [[String]] = []
+    var names = Set<String>()
+    for index in 0..<document.pageCount {
+      let widgets = document.page(at: index).map(Self.widgets) ?? []
+      current.append(widgets.map { Self.summary($0, name: $0.fieldName) })
+      names.formUnion(widgets.compactMap(\.fieldName))
+    }
+    // Nenhum nome já usado começa assim, então nenhum dos novos colide.
+    var number = 2
+    while names.contains(where: { $0.hasPrefix("f\(number)_") }) { number += 1 }
+    let prefix = "f\(number)_"
+
+    let widgets = pages.map(Self.widgets)
+    let added = widgets.map { page in
+      page.map { Self.summary($0, name: $0.fieldName.map { prefix + $0 }) }
+    }
+    // Renomear um botão de opção o desmarca; a marca é reposta no fim.
+    let checked = widgets.joined().filter {
+      $0.widgetFieldType == .button && $0.buttonWidgetState == .onState
+    }
+    // Os nomes são lidos antes: renomear um botão de um grupo muda os outros.
+    let renamed = widgets.joined().compactMap { widget in
+      widget.fieldName.map { (widget, prefix + $0) }
+    }
 
     var links: [(page: PDFPage, annotation: PDFAnnotation, target: Int?, point: CGPoint)] = []
     for page in pages {
@@ -78,10 +120,14 @@ final class PdfAssembly {
       }
     }
 
+    for (widget, name) in renamed {
+      widget.fieldName = name
+    }
     for page in pages {
       document.insert(page, at: document.pageCount)
     }
     appended.append(other)
+    fields = (fields ?? current) + added
 
     for link in links {
       guard let target = link.target else {
@@ -91,11 +137,118 @@ final class PdfAssembly {
       link.annotation.action = PDFActionGoTo(
         destination: PDFDestination(page: pages[target], at: link.point))
     }
+    for button in checked {
+      button.buttonWidgetState = .onState
+    }
   }
 
   /// Grava em [path]. Se falhar, pode sobrar um arquivo pela metade.
+  ///
+  /// Com páginas excluídas, apaga o XMP do documento, que o PDFKit copia e que
+  /// pode guardar miniaturas delas. Título, autor e os demais dados ficam.
+  ///
+  /// Com páginas acrescentadas, reabre o arquivo e falha se algum campo de
+  /// formulário não saiu com o nome e o valor que tinha.
   func write(to path: String) throws {
-    guard document.write(to: URL(fileURLWithPath: path)) else { throw Failure.failed }
+    let url = URL(fileURLWithPath: path)
+    guard document.write(to: url) else { throw Failure.failed }
+    if removedPages { try Self.eraseMetadata(at: url) }
+    guard let fields, fields.contains(where: { !$0.isEmpty }) else { return }
+    guard let written = PDFDocument(url: url), written.pageCount == fields.count else {
+      throw Failure.failed
+    }
+    for (index, expected) in fields.enumerated() {
+      let found = written.page(at: index).map(Self.widgets) ?? []
+      guard found.map({ Self.summary($0, name: $0.fieldName) }).sorted() == expected.sorted()
+      else { throw Failure.failed }
+    }
+  }
+
+  /// Apaga o XMP do arquivo recém-gravado sem mudar o tamanho de nada: a
+  /// referência no catálogo vira espaços e o objeto, `null`. Os objetos são
+  /// achados pela tabela do fim do arquivo, que o iOS grava sem compressão. Se
+  /// algo não estiver como esperado, falha.
+  private static func eraseMetadata(at url: URL) throws {
+    guard try hasMetadata(url) else { return }
+    var data = try Data(contentsOf: url)
+
+    func find(
+      _ pattern: String, in range: Range<Int>, options: Data.SearchOptions = []
+    ) throws -> Range<Int> {
+      guard let found = data.range(of: Data(pattern.utf8), options: options, in: range) else {
+        throw Failure.failed
+      }
+      return found
+    }
+    /// O número que começa em [start], depois de espaços.
+    func number(at start: Int) throws -> (value: Int, end: Int) {
+      var index = start
+      while index < data.count, data[index] == 32 || data[index] == 10 || data[index] == 13 {
+        index += 1
+      }
+      let first = index
+      while index < data.count, (48...57).contains(data[index]) { index += 1 }
+      guard let value = Int(String(decoding: data[first..<index], as: UTF8.self)) else {
+        throw Failure.failed
+      }
+      return (value, index)
+    }
+
+    let startxref = try find("startxref", in: 0..<data.count, options: .backwards)
+    let table = try number(at: startxref.upperBound).value
+    guard table > 0, table < startxref.lowerBound else { throw Failure.failed }
+    let header = try find("xref", in: table..<startxref.lowerBound)
+    let first = try number(at: header.upperBound)
+    let count = try number(at: first.end)
+    guard first.value == 0, count.value > 0, count.value < data.count / 20 else {
+      throw Failure.failed
+    }
+    var offsets: [Int] = []
+    var position = count.end
+    for _ in 0..<count.value {
+      let offset = try number(at: position)
+      let generation = try number(at: offset.end)
+      offsets.append(offset.value)
+      // Depois da geração vem " n" ou " f".
+      position = generation.end + 2
+    }
+
+    /// Do começo do objeto até o seu último `endobj`.
+    func object(_ id: Int) throws -> Range<Int> {
+      guard offsets.indices.contains(id), offsets[id] > 0, offsets[id] < table else {
+        throw Failure.failed
+      }
+      let start = offsets[id]
+      let next = offsets.filter { $0 > start && $0 < table }.min() ?? table
+      return start..<(try find("endobj", in: start..<next, options: .backwards)).lowerBound
+    }
+    func blank(_ range: Range<Int>) {
+      data.replaceSubrange(range, with: repeatElement(UInt8(32), count: range.count))
+    }
+
+    let root = try find("/Root", in: table..<data.count, options: .backwards)
+    let catalog = try object(try number(at: root.upperBound).value)
+    let key = try find("/Metadata", in: catalog)
+    let id = try number(at: key.upperBound)
+    let reference = try find("R", in: id.end..<catalog.upperBound)
+    let metadata = try object(id.value)
+    let body = try find("obj", in: metadata).upperBound
+    blank(key.lowerBound..<reference.upperBound)
+    blank(body..<metadata.upperBound)
+    data.replaceSubrange((body + 1)..<(body + 5), with: Data("null".utf8))
+    data[metadata.upperBound - 1] = 10
+    try data.write(to: url)
+    guard try !hasMetadata(url) else { throw Failure.failed }
+  }
+
+  private static func hasMetadata(_ url: URL) throws -> Bool {
+    guard let document = CGPDFDocument(url as CFURL) else { throw Failure.failed }
+    // O catálogo só vale enquanto o documento existe.
+    return try withExtendedLifetime(document) {
+      guard let catalog = document.catalog else { throw Failure.failed }
+      var value: CGPDFObjectRef?
+      return CGPDFDictionaryGetObject(catalog, "Metadata", &value)
+    }
   }
 
   /// Tira o que aponta para uma página que vai sair: o PDFKit o levaria para a
@@ -143,14 +296,19 @@ final class PdfAssembly {
   private static func prune(
     _ parent: PDFOutline, depth: Int, leaves: (PDFDestination) -> Bool
   ) {
+    // O limite protege de um arquivo com marcadores sem fim. O que está abaixo
+    // dele não é avaliado, então sai.
+    guard depth < maxOutlineDepth else {
+      while parent.numberOfChildren > 0, let child = parent.child(at: 0) {
+        child.removeFromParent()
+      }
+      return
+    }
     var index = 0
     while index < parent.numberOfChildren {
       guard let child = parent.child(at: index) else { break }
       let hadChildren = child.numberOfChildren > 0
-      // O limite protege de um arquivo com marcadores sem fim.
-      if depth < 64 {
-        prune(child, depth: depth + 1, leaves: leaves)
-      }
+      prune(child, depth: depth + 1, leaves: leaves)
       let action = child.action
       let destination = (action as? PDFActionGoTo)?.destination ?? child.destination
       let leads = destination.map { !leaves($0) } ?? (action != nil)
@@ -173,23 +331,42 @@ final class PdfAssembly {
     }
   }
 
+  private static func widgets(of page: PDFPage) -> [PDFAnnotation] {
+    page.annotations.filter { $0.type == "Widget" }
+  }
+
+  private static func summary(_ widget: PDFAnnotation, name: String?) -> String {
+    let state = widget.widgetFieldType == .button ? widget.buttonWidgetState.rawValue : 0
+    return [name ?? "", widget.widgetStringValue ?? "", "\(state)"].joined(separator: "\u{0}")
+  }
+
   private static func open(_ path: String) throws -> PDFDocument {
     // Arquivo que sumiu não é arquivo corrompido.
     guard FileManager.default.fileExists(atPath: path) else { throw Failure.failed }
     guard let document = PDFDocument(url: URL(fileURLWithPath: path)) else {
       throw Failure.corrupted
     }
-    // A leitura já recusou senha; aqui o arquivo mudou depois dela.
-    guard !document.isLocked else { throw Failure.failed }
+    // A leitura já recusou senha e restrição; aqui o arquivo mudou depois dela.
+    guard !document.isLocked, PdfEncryption.isUnrestricted(document, path: path) else {
+      throw Failure.failed
+    }
     return document
   }
 
   /// Carrega todas as páginas antes de qualquer mudança: o destino de um link
-  /// para uma página ainda não carregada pode vir vazio.
-  private static func pages(of document: PDFDocument) throws -> [PDFPage] {
+  /// para uma página ainda não carregada pode vir vazio. As anotações são
+  /// contadas no dicionário, sem criá-las.
+  private func load(_ document: PDFDocument) throws -> [PDFPage] {
     guard document.pageCount > 0 else { throw Failure.corrupted }
     return try (0..<document.pageCount).map {
       guard let page = document.page(at: $0) else { throw Failure.corrupted }
+      var annotations: CGPDFArrayRef?
+      if let dictionary = page.pageRef?.dictionary,
+        CGPDFDictionaryGetArray(dictionary, "Annots", &annotations), let annotations
+      {
+        annotationsLeft -= CGPDFArrayGetCount(annotations)
+        guard annotationsLeft >= 0 else { throw Failure.failed }
+      }
       return page
     }
   }

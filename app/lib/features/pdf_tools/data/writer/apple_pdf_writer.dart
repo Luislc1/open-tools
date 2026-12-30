@@ -16,6 +16,9 @@ typedef _Plan = ({String name, List<_Step> steps});
 /// O lado nativo faz um passo por pedido, e é entre um passo e outro que o
 /// cancelamento vale e o andamento é avisado. Sem prazo: um arquivo grande
 /// demora.
+///
+/// Nunca devolve [PdfOutOfMemory]: o PDFKit só diz que não conseguiu, sem o
+/// motivo, e a falha sai como [PdfOperationFailed].
 final class ApplePdfWriter implements PdfWriter {
   ApplePdfWriter({required this._files, PdfWriterApi? api})
     : _api = api ?? PdfWriterApi();

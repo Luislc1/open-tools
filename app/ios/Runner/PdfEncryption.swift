@@ -1,4 +1,4 @@
-import Foundation
+import PDFKit
 
 /// Permissões de um PDF cifrado, lidas do dicionário de cifra nos bytes do
 /// arquivo. Com cifra de revisão 3 ou 4, o PDFKit e o CoreGraphics dão como
@@ -12,6 +12,20 @@ import Foundation
 /// alterar e imprimir em alta qualidade, pois os `allows*` seguram o resto).
 /// Seguir o `/Encrypt` do trailer fica para depois.
 enum PdfEncryption {
+  /// Os `allows*` não bastam para um arquivo cifrado (ver acima), mas
+  /// continuam valendo como segunda barreira.
+  static func isUnrestricted(_ document: PDFDocument, path: String) -> Bool {
+    if document.isEncrypted {
+      guard
+        let data = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
+        PdfEncryption.grantsEverything(data)
+      else { return false }
+    }
+    return document.allowsPrinting && document.allowsCopying && document.allowsDocumentChanges
+      && document.allowsDocumentAssembly && document.allowsContentAccessibility
+      && document.allowsCommenting && document.allowsFormFieldEntry
+  }
+
   /// Falso também quando não dá para ler o `/P`.
   static func grantsEverything(_ data: Data) -> Bool {
     let marker = Data("/Standard".utf8)

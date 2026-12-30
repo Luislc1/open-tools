@@ -40,7 +40,7 @@ final class PdfReader: PdfReaderApi {
     else { throw failure("failed") }
 
     let document = try open(path)
-    guard isUnrestricted(document, path: path) else { throw failure("restricted") }
+    guard PdfEncryption.isUnrestricted(document, path: path) else { throw failure("restricted") }
     let pageCount = document.pageCount
     guard pageCount > 0 else { throw failure("corrupted") }
     guard pageCount <= maxPages else { throw failure("too-many-pages") }
@@ -118,20 +118,6 @@ final class PdfReader: PdfReaderApi {
     // Só fica trancado o que pede senha para abrir.
     guard !document.isLocked else { throw failure("password") }
     return document
-  }
-
-  /// Os `allows*` não bastam para um arquivo cifrado (ver `PdfEncryption`), mas
-  /// continuam valendo como segunda barreira.
-  private static func isUnrestricted(_ document: PDFDocument, path: String) -> Bool {
-    if document.isEncrypted {
-      guard
-        let data = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
-        PdfEncryption.grantsEverything(data)
-      else { return false }
-    }
-    return document.allowsPrinting && document.allowsCopying && document.allowsDocumentChanges
-      && document.allowsDocumentAssembly && document.allowsContentAccessibility
-      && document.allowsCommenting && document.allowsFormFieldEntry
   }
 
   /// Só as anotações do dicionário, sem criar um `PDFPage` por página.
