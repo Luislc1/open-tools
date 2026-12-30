@@ -2642,13 +2642,13 @@ abstract class AppLocalizations {
   /// No description provided for @pdfOrganizeFileName.
   ///
   /// In pt, this message translates to:
-  /// **'Começo do nome'**
+  /// **'Nome do arquivo'**
   String get pdfOrganizeFileName;
 
   /// No description provided for @pdfOrganizeFileNameEmpty.
   ///
   /// In pt, this message translates to:
-  /// **'Escreva o começo do nome.'**
+  /// **'Escreva um nome para o arquivo.'**
   String get pdfOrganizeFileNameEmpty;
 
   /// No description provided for @pdfOrganizeNotKept.

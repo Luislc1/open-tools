@@ -51,6 +51,7 @@ final class OrganizeReady extends OrganizeState {
     required this.output,
     required this.pageCount,
     required this.extracted,
+    this.sizeInBytes,
     this.share = OrganizeShare.idle,
     this.shareFailure,
   });
@@ -60,16 +61,21 @@ final class OrganizeReady extends OrganizeState {
 
   /// Só com as páginas escolhidas.
   final bool extracted;
+
+  /// Sem valor, ainda não foi medido, ou não deu para medir.
+  final int? sizeInBytes;
   final OrganizeShare share;
   final FileShareFailure? shareFailure;
 
   OrganizeReady copyWith({
+    int? sizeInBytes,
     OrganizeShare? share,
     FileShareFailure? shareFailure,
   }) => OrganizeReady(
     output: output,
     pageCount: pageCount,
     extracted: extracted,
+    sizeInBytes: sizeInBytes ?? this.sizeInBytes,
     share: share ?? this.share,
     shareFailure: shareFailure,
   );

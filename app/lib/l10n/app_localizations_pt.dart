@@ -1742,10 +1742,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pdfOrganizeRetry => 'Tentar de novo';
 
   @override
-  String get pdfOrganizeFileName => 'Começo do nome';
+  String get pdfOrganizeFileName => 'Nome do arquivo';
 
   @override
-  String get pdfOrganizeFileNameEmpty => 'Escreva o começo do nome.';
+  String get pdfOrganizeFileNameEmpty => 'Escreva um nome para o arquivo.';
 
   @override
   String get pdfOrganizeNotKept =>

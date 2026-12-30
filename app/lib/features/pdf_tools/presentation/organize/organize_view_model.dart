@@ -413,6 +413,7 @@ class OrganizeViewModel extends ChangeNotifier {
             extracted: job.extracted,
           ),
         );
+        unawaited(_readSize(value));
         if (thenShare) unawaited(share());
       case Err(:final failure):
         _set(
@@ -423,6 +424,23 @@ class OrganizeViewModel extends ChangeNotifier {
                   whileGenerating: true,
                 ),
         );
+    }
+  }
+
+  /// Sem o tamanho, a tela mostra só as páginas.
+  Future<void> _readSize(PdfOutput output) async {
+    final result = await _reader.read(
+      PickedFile(path: output.path, name: output.name),
+    );
+    final state = _state;
+    if (state is! OrganizeReady || state.output != output) return;
+    if (result case Ok(:final value)) {
+      _set(
+        state.copyWith(
+          sizeInBytes: value.sizeInBytes,
+          shareFailure: state.shareFailure,
+        ),
+      );
     }
   }
 

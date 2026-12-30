@@ -13,6 +13,7 @@ class OrganizeReadyContent extends StatefulWidget {
     super.key,
     required this.pageCount,
     required this.extractedFrom,
+    this.sizeInBytes,
     required this.name,
     required this.onRename,
     this.shareFailure,
@@ -23,6 +24,7 @@ class OrganizeReadyContent extends StatefulWidget {
   /// O arquivo de onde as páginas foram extraídas. Sem valor, é o arquivo
   /// organizado.
   final String? extractedFrom;
+  final int? sizeInBytes;
   final String name;
   final ValueChanged<String> onRename;
 
@@ -65,7 +67,13 @@ class _OrganizeReadyContentState extends State<OrganizeReadyContent> {
             widget.pageCount,
             isolated(source),
           ),
-          null => l10n.pdfOrganizePages(widget.pageCount),
+          null => switch (widget.sizeInBytes) {
+            final bytes? => l10n.pdfOrganizeDetails(
+              widget.pageCount,
+              megabytes(bytes),
+            ),
+            null => l10n.pdfOrganizePages(widget.pageCount),
+          },
         }, style: AppText.support.copyWith(color: colors.secondary)),
       ],
     );

@@ -47,11 +47,11 @@ class OrganizeGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
+    // Sempre duas linhas: com muitos algarismos, "girada" desce.
     final label =
         MediaQuery.textScalerOf(context).scale(AppText.support.fontSize!) *
         AppText.support.height! *
-        // Com fonte grande, "girada" desce.
-        (large ? 2 : 1);
+        2;
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(
         AppSizes.screenMargin,
@@ -79,7 +79,14 @@ class OrganizeGrid extends StatelessWidget {
               mainAxisExtent: preview + 4 + label.ceilToDouble() + 2,
             ),
             itemCount: pages.length,
+            // A célula acompanha a página, e com ela o foco do VoiceOver.
+            findChildIndexCallback: (key) {
+              final number = (key as ValueKey<int>).value;
+              final index = pages.indexWhere((page) => page.number == number);
+              return index < 0 ? null : index;
+            },
             itemBuilder: (context, index) => _PageCell(
+              key: ValueKey(pages[index].number),
               page: pages[index],
               index: index,
               count: pages.length,
@@ -98,6 +105,7 @@ class OrganizeGrid extends StatelessWidget {
 
 class _PageCell extends StatefulWidget {
   const _PageCell({
+    super.key,
     required this.page,
     required this.index,
     required this.count,
@@ -139,8 +147,8 @@ class _PageCellState extends State<_PageCell>
   @override
   void didUpdateWidget(_PageCell old) {
     super.didUpdateWidget(old);
-    if (old.page.number != widget.page.number ||
-        !identical(old.thumbnails, widget.thumbnails)) {
+    // A chave fixa a página, mas o arquivo pode ser outro.
+    if (!identical(old.thumbnails, widget.thumbnails)) {
       old.thumbnails.hide(old.page.number);
       _image = widget.thumbnails.show(widget.page.number);
     }

@@ -343,6 +343,73 @@ void main() {
     expect(second.cached, 0);
   });
 
+  test('cada mudança na escolha muda a revisão', () async {
+    final viewModel = await chosen();
+    var last = viewModel.selectionRevision;
+    void changed() {
+      expect(viewModel.selectionRevision, greaterThan(last));
+      last = viewModel.selectionRevision;
+    }
+
+    viewModel.toggle(1);
+    changed();
+    viewModel.toggle(2);
+    changed();
+    viewModel.toggle(2);
+    changed();
+    viewModel.removeSelection();
+    changed();
+    viewModel.toggle(3);
+    changed();
+    viewModel.clearSelection();
+    changed();
+  });
+
+  test('levar a página para onde está não muda nada', () async {
+    final viewModel = await chosen();
+    var notified = 0;
+    viewModel.addListener(() => notified++);
+    expect(viewModel.movePage(2, 1), isFalse);
+    expect(notified, 0);
+    expect(viewModel.canUndo, isFalse);
+  });
+
+  test('as cópias extras e a recusada são apagadas na hora', () async {
+    fakes.picker.picked = [fakeFile('a.pdf'), fakeFile('b.pdf')];
+    fakes.reader.failures['a.pdf'] = const PdfCorrupted();
+    final viewModel = await chosen();
+    await settle();
+    expect(fakes.picker.discarded, ['/temporario/b.pdf', '/temporario/a.pdf']);
+    expect(viewModel.source, isNull);
+  });
+
+  testWidgets('compartilhar de novo renova o prazo antes da folha', (
+    tester,
+  ) async {
+    final viewModel = await chosen();
+    await viewModel.generate();
+    await viewModel.share();
+    await tester.pump(const Duration(seconds: 2));
+    expect(fakes.files.later, hasLength(1));
+
+    // Mesmo desistindo da folha, o prazo conta a partir de agora.
+    fakes.sharer.result = const Ok(ShareOutcome.cancelled);
+    fakes.clock = fakes.clock.add(const Duration(minutes: 9));
+    await viewModel.share();
+    expect(fakes.files.later, hasLength(2));
+    fakes.clock = fakes.clock.add(const Duration(minutes: 9));
+    await viewModel.share();
+    expect(fakes.writer.organized, hasLength(1));
+    viewModel.dispose();
+  });
+
+  test('o "Pronto" ganha o tamanho do arquivo gerado', () async {
+    final viewModel = await chosen();
+    await viewModel.generate();
+    await settle();
+    expect((viewModel.state as OrganizeReady).sizeInBytes, 1024);
+  });
+
   group('miniaturas', () {
     PageThumbnails thumbnails({int capacity = 3}) => PageThumbnails(
       fakes.reader,

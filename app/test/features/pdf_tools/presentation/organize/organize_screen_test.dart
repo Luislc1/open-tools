@@ -5,6 +5,7 @@ import 'package:app/core/sharing/file_sharer.dart';
 import 'package:app/features/pdf_tools/domain/pdf_writer.dart';
 import 'package:app/features/pdf_tools/presentation/organize/organize_messages.dart';
 import 'package:app/shared/theme/tokens.dart';
+import 'package:app/shared/widgets/line_icon.dart';
 import 'package:app/shared/widgets/primary_button.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -175,8 +176,12 @@ void main() {
 
     await tap(tester, find.text('Gerar PDF'));
     expect(find.text('PDF pronto'), findsOneWidget);
-    expect(find.text('7 páginas'), findsOneWidget);
+    expect(find.text('7 páginas · 0,1\u00a0MB'), findsOneWidget);
+    expect(find.text('Nome do arquivo'), findsOneWidget);
     expect(heard.last, 'PDF pronto');
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
+    expect(find.text('Escreva um nome para o arquivo.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'ata');
     await tester.pump();
     await tester.tap(find.text('Salvar ou compartilhar'));
@@ -541,6 +546,218 @@ void main() {
     expect(find.text('Antes de gerar').hitTestable(), findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
   });
+
+  /// A célula da página [number], inteira.
+  Finder cell(int number) => find.byKey(ValueKey(number));
+
+  testWidgets('o foco do VoiceOver segue a página movida', (tester) async {
+    useScreen(tester);
+    final handle = tester.ensureSemantics();
+    await choose(tester);
+    final id = pageNode(tester, 3).id;
+    await custom(tester, 3, 'Mover para antes');
+    expect(pageNode(tester, 3).id, id);
+    await custom(tester, 3, 'Mover para depois');
+    await custom(tester, 3, 'Mover para depois');
+    expect(order(tester).take(4), [1, 2, 4, 3]);
+    expect(pageNode(tester, 3).id, id);
+    handle.dispose();
+  });
+
+  testWidgets('a página 2 oferece "Mover para antes", e a 1 não', (
+    tester,
+  ) async {
+    useScreen(tester);
+    final handle = tester.ensureSemantics();
+    await choose(tester);
+    List<String?> actions(int number) => [
+      for (final id in pageNode(
+        tester,
+        number,
+      ).getSemanticsData().customSemanticsActionIds!)
+        CustomSemanticsAction.getAction(id)!.label,
+    ];
+    expect(actions(2), contains('Mover para antes'));
+    expect(actions(1), isNot(contains('Mover para antes')));
+    expect(actions(8), isNot(contains('Mover para depois')));
+    handle.dispose();
+  });
+
+  testWidgets('a miniatura é desenhada girada, e a escolhida tem o visto', (
+    tester,
+  ) async {
+    useScreen(tester);
+    await choose(tester);
+    int turns(int number) => tester
+        .widget<RotatedBox>(
+          find.descendant(of: cell(number), matching: find.byType(RotatedBox)),
+        )
+        .quarterTurns;
+    Finder check(int number) => find.descendant(
+      of: cell(number),
+      matching: find.byWidgetPredicate(
+        (w) => w is LineIcon && w.icon == LineIcons.check,
+      ),
+    );
+    expect(check(2), findsNothing);
+    await select(tester, 2);
+    expect(check(2), findsOneWidget);
+    expect(check(1), findsNothing);
+    await tap(tester, find.bySemanticsLabel('Girar à esquerda'));
+    expect((turns(1), turns(2)), (0, 3));
+  });
+
+  Future<void> expectLocked(WidgetTester tester) async {
+    final node = pageNode(tester, 2);
+    expect(node, isSemantics(hasEnabledState: true, isEnabled: false));
+    expect(node, isSemantics(hasTapAction: false));
+    expect(node.getSemanticsData().customSemanticsActionIds ?? [], isEmpty);
+    final draggable = tester.widget<LongPressDraggable<int>>(
+      find.descendant(
+        of: cell(2),
+        matching: find.byType(LongPressDraggable<int>),
+      ),
+    );
+    expect(draggable.maxSimultaneousDrags, 0);
+    final ink = tester.widget<InkWell>(
+      find.descendant(of: cell(2), matching: find.byType(InkWell)),
+    );
+    expect(ink.onTap, isNull);
+  }
+
+  testWidgets('gerando, a grade fica travada', (tester) async {
+    useScreen(tester);
+    final handle = tester.ensureSemantics();
+    await choose(tester);
+    fakes.writer.gate = Completer<void>();
+    await tap(tester, find.text('Gerar PDF'), settle: false);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    await expectLocked(tester);
+    fakes.writer.gate!.complete();
+    await tester.pumpAndSettle();
+    handle.dispose();
+  });
+
+  testWidgets('lendo outro arquivo, a grade fica travada', (tester) async {
+    useScreen(tester);
+    final handle = tester.ensureSemantics();
+    await choose(tester);
+    fakes.reader.gate = Completer<void>();
+    fakes.picker.picked = [fakeFile('b.pdf')];
+    await tap(tester, find.text('Trocar'), settle: false);
+    await tester.pump(const Duration(milliseconds: 350));
+    await expectLocked(tester);
+    fakes.reader.gate!.complete();
+    await tester.pumpAndSettle();
+    handle.dispose();
+  });
+
+  testWidgets('soltar a página sobre ela mesma não muda nada', (tester) async {
+    useScreen(tester);
+    final heard = listenAnnouncements(tester);
+    await choose(tester);
+    heard.clear();
+    final from = tester.getCenter(cell(2));
+    final drag = await tester.startGesture(from);
+    await tester.pump(const Duration(milliseconds: 450));
+    await drag.moveTo(from + const Offset(10, 10));
+    await tester.pump();
+    await drag.up();
+    await tester.pumpAndSettle();
+
+    expect(order(tester), [1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(heard, isEmpty);
+    expect(
+      tester
+          .widget<TextButton>(
+            find.ancestor(
+              of: find.text('Desfazer'),
+              matching: find.bySubtype<TextButton>(),
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+  });
+
+  for (final onPage in [true, false]) {
+    testWidgets('soltar ${onPage ? 'numa página' : 'fora'} para a rolagem', (
+      tester,
+    ) async {
+      useScreen(tester);
+      fakes.reader.pageCount = 600;
+      await choose(tester);
+      final drag = await tester.startGesture(tester.getCenter(cell(2)));
+      await tester.pump(const Duration(milliseconds: 450));
+      final area = tester.getRect(find.byType(CustomScrollView));
+      // Abaixo da área que rola está o botão, que não recebe a página.
+      await drag.moveTo(
+        Offset(tester.getCenter(cell(2)).dx, area.bottom + (onPage ? -5 : 30)),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(offset(tester), greaterThan(0));
+      await drag.up();
+      await tester.pump(const Duration(milliseconds: 200));
+      final stopped = offset(tester);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(offset(tester), stopped);
+    });
+  }
+
+  testWidgets('os nomes vão isolados com FSI e PDI', (tester) async {
+    useScreen(tester);
+    final heard = listenAnnouncements(tester);
+    fakes.picker.picked = [fakeFile('a\u2069b\u2066.pdf')];
+    fakes.reader.features = {PdfFeature.signature};
+    await choose(tester);
+    // As marcas do próprio nome saem.
+    const name = '\u2068ab.pdf\u2069';
+    expect(heard.single, '$name, 8 páginas');
+    expect(
+      find.text('Assinatura: a de $name deixa de valer no arquivo novo.'),
+      findsOneWidget,
+    );
+    await select(tester, 1);
+    await tap(tester, find.text('Extrair'));
+    // Com a faixa fora da vista, o primeiro toque só a mostra.
+    if (fakes.writer.organized.isEmpty) {
+      await tap(tester, find.text('Extrair'));
+    }
+    expect(find.text('1 página, extraída de $name'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    heard.clear();
+    fakes.picker.picked = [fakeFile('c.pdf')];
+    fakes.reader.failures['c.pdf'] = const PdfCorrupted();
+    scrollTo(tester, 0);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Trocar'));
+    expect(heard.single, contains('\u2068c.pdf\u2069 está danificado'));
+  });
+
+  for (final (pages, scale) in [(1000, 1.353), (4999, 1.353), (4999, 2.0)]) {
+    testWidgets('a página $pages girada cabe em 375 a ${scale}x', (
+      tester,
+    ) async {
+      useScreen(tester, size: const Size(375, 667), textScale: scale);
+      final handle = tester.ensureSemantics();
+      fakes.reader.pageCount = pages;
+      await choose(tester);
+      scrollToEnd(tester);
+      await tester.pumpAndSettle();
+      await custom(tester, pages, 'Girar à direita');
+
+      expect(find.text('$pages, girada'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    });
+  }
 
   testWidgets('o cabeçalho usa a cor do PDF', (tester) async {
     useScreen(tester);

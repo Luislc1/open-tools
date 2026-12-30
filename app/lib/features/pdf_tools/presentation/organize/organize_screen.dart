@@ -458,6 +458,7 @@ class _OrganizeScreenState extends State<_Organize>
           child: OrganizeReadyContent(
             pageCount: state.pageCount,
             extractedFrom: state.extracted ? source!.name : null,
+            sizeInBytes: state.sizeInBytes,
             name: viewModel.name,
             onRename: viewModel.rename,
             shareFailure: switch (state.shareFailure) {
