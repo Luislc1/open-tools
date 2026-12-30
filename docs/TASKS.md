@@ -1,8 +1,8 @@
 # Tasks - Open Tool, etapa digitalizador
 
-Status: aguardando a aprovação do Luis
+Status: aprovado pelo Luis em 2026-12-30
 Requisitos: RF-25 a RF-30 do `docs/PRD.md`. Tecnologia: câmera de documentos da Apple (`VNDocumentCameraViewController`), Vision e Core Image pela ponte do Pigeon, sem dependência nova (`docs/ARQUITETURA.md`, seção "Digitalizador"; opção A escolhida pelo Luis em 30/12/2026).
-Cada task terá uma issue no GitHub, e as issues são a fonte de verdade do andamento.
+Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andamento.
 
 ## Visão geral
 
