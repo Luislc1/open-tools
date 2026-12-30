@@ -1,0 +1,406 @@
+// Folha encontrada, recorte, filtros e exportação no iOS, com fotos fictícias
+// desenhadas pelo próprio teste.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:app/core/result.dart';
+import 'package:app/features/doc_scanner/data/camera/apple_document_camera.dart';
+import 'package:app/features/doc_scanner/data/export/apple_scan_exporter.dart';
+import 'package:app/features/doc_scanner/data/processing/apple_page_processor.dart';
+import 'package:app/features/doc_scanner/data/scanner.g.dart';
+import 'package:app/features/doc_scanner/domain/scan_export.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+import 'pdf_image_fixtures.dart';
+
+const _width = 1200;
+const _height = 1600;
+
+/// A folha na foto em pé, sem simetria, a partir do canto superior esquerdo.
+const _sheet = [(0.25, 0.10), (0.72, 0.16), (0.80, 0.92), (0.18, 0.86)];
+
+/// Uma folha em perspectiva sobre uma mesa escura, com sombra do lado esquerdo,
+/// linhas de texto e uma marca vermelha no alto à esquerda. Com [sideways], a
+/// foto é gravada deitada, para a marca de orientação 6 a pôr em pé.
+Future<Uint8List> _drawing({bool sheet = true, bool sideways = false}) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder);
+  if (sideways) {
+    canvas.translate(0, _width.toDouble());
+    canvas.rotate(-pi / 2);
+  }
+  ui.Offset at(double x, double y) => ui.Offset(x * _width, y * _height);
+  ui.Paint color(int value) => ui.Paint()..color = ui.Color(value);
+  final whole = ui.Rect.fromLTWH(0, 0, _width * 1.0, _height * 1.0);
+  canvas.drawRect(whole, color(0xFF211C19));
+  if (sheet) {
+    canvas.clipPath(
+      ui.Path()..addPolygon([for (final (x, y) in _sheet) at(x, y)], true),
+    );
+    canvas.drawRect(whole, color(0xFFE0DEDA));
+    for (var i = 0; i < 14; i++) {
+      canvas.drawRect(
+        ui.Rect.fromLTWH(390, 480 + i * 60, 260 + (i * 97) % 200, 18),
+        color(0xFF1A1A1A),
+      );
+    }
+    canvas.drawRect(
+      const ui.Rect.fromLTWH(360, 260, 130, 100),
+      color(0xFFE60000),
+    );
+    canvas.drawRect(
+      whole,
+      ui.Paint()
+        ..shader = ui.Gradient.linear(at(0.2, 0), at(0.9, 0), const [
+          ui.Color(0x66000000),
+          ui.Color(0x00000000),
+        ]),
+    );
+  }
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(
+    sideways ? _height : _width,
+    sideways ? _width : _height,
+  );
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  picture.dispose();
+  return png!.buffer.asUint8List();
+}
+
+/// O bloco EXIF, com câmera, data e localização fictícias, de [jpegPhoto].
+List<int> _exif(int orientation) {
+  final bytes = jpegPhoto(orientation: orientation).dirty;
+  final at = latin1.decode(bytes).indexOf('Exif\x00\x00') - 4;
+  final length = bytes[at + 2] << 8 | bytes[at + 3];
+  return bytes.sublist(at, at + 2 + length);
+}
+
+Future<String> _newPath(String extension) =>
+    scanTemporaryFiles().newFilePath(extension);
+
+/// A folha como foto JPEG, com os dados de uma câmera.
+Future<String> _photo({bool sheet = true, int orientation = 1}) async {
+  final png = File(
+    await _newPath('png'),
+  )..writeAsBytesSync(await _drawing(sheet: sheet, sideways: orientation == 6));
+  final clean = File(
+    await ScannerPageTestApi().writePage(png.path, png.parent.path, 'scan_'),
+  ).readAsBytesSync();
+  final path = await _newPath('jpg');
+  File(path).writeAsBytesSync([
+    ...clean.take(2),
+    ..._exif(orientation),
+    ...clean.skip(2),
+  ]);
+  return path;
+}
+
+typedef _Pixels = ({
+  int width,
+  int height,
+  List<int> Function(double, double) at,
+});
+
+Future<_Pixels> _decode(Uint8List bytes) async {
+  final codec = await ui.instantiateImageCodec(bytes);
+  final image = (await codec.getNextFrame()).image;
+  final width = image.width;
+  final height = image.height;
+  final data = (await image.toByteData())!;
+  image.dispose();
+  codec.dispose();
+  return (
+    width: width,
+    height: height,
+    at: (x, y) {
+      final at =
+          (((height - 1) * y).round() * width + ((width - 1) * x).round()) * 4;
+      return [for (var i = 0; i < 3; i++) data.getUint8(at + i)];
+    },
+  );
+}
+
+bool _isRed(List<int> p) => p[0] > 120 && p[1] < 80 && p[2] < 80;
+
+T _ok<T>(Result<T> result) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => throw StateError('Err inesperado: $failure'),
+};
+
+Object _err<T>(Result<T> result) => switch (result) {
+  Ok() => throw StateError('Ok inesperado'),
+  Err(:final failure) => failure,
+};
+
+final _corners = _ok(
+  ScanCorners.validate(
+    topLeft: ScanPoint(_sheet[0].$1, _sheet[0].$2),
+    topRight: ScanPoint(_sheet[1].$1, _sheet[1].$2),
+    bottomRight: ScanPoint(_sheet[2].$1, _sheet[2].$2),
+    bottomLeft: ScanPoint(_sheet[3].$1, _sheet[3].$2),
+  ),
+);
+
+void _expectNoPersonalData(Uint8List bytes) {
+  final text = latin1.decode(bytes);
+  // Os textos curtos podem aparecer por acaso nos dados comprimidos.
+  for (final data in personalData.where((data) => data.length > 3)) {
+    expect(text, isNot(contains(data)));
+  }
+  expect(text, isNot(contains(latin1.decode(gpsBytes))));
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  final files = scanTemporaryFiles();
+  final processor = ApplePageProcessor(files: files);
+  final exporter = AppleScanExporter(files: files);
+
+  setUp(files.deleteAll);
+  tearDownAll(files.deleteAll);
+
+  testWidgets('acha os quatro cantos, na ordem, na foto deitada', (
+    tester,
+  ) async {
+    final path = await _photo(orientation: 6);
+
+    final size = _ok(await processor.inspect(path));
+    expect((size.width, size.height), (_width, _height));
+
+    final corners = _ok(await processor.detectCorners(path));
+    for (final (i, (x, y)) in _sheet.indexed) {
+      expect(corners.points[i].x, closeTo(x, 0.02), reason: 'canto $i');
+      expect(corners.points[i].y, closeTo(y, 0.02), reason: 'canto $i');
+    }
+  });
+
+  testWidgets('sem folha, o recorte é a imagem inteira', (tester) async {
+    final path = await _photo(sheet: false);
+
+    expect(_ok(await processor.detectCorners(path)), ScanCorners.full);
+  });
+
+  testWidgets('a prévia recorta, gira, respeita o teto e não amplia', (
+    tester,
+  ) async {
+    final path = await _photo();
+    // Onde a marca vermelha fica a cada giro.
+    for (final (turns, x, y) in [
+      (0, 0.15, 0.1),
+      (1, 0.9, 0.15),
+      (2, 0.85, 0.9),
+      (3, 0.1, 0.85),
+    ]) {
+      final image = await _decode(
+        _ok(
+          await processor.preview(
+            ScanPage(id: 1, path: path, corners: _corners, quarterTurns: turns),
+            maxSide: 400,
+          ),
+        ),
+      );
+      expect(max(image.width, image.height), closeTo(400, 2));
+      expect(image.width < image.height, turns.isEven);
+      expect(_isRed(image.at(x, y)), isTrue, reason: 'giro $turns');
+    }
+
+    final whole = await _decode(
+      _ok(await processor.preview(ScanPage(id: 1, path: path), maxSide: 2048)),
+    );
+    expect((whole.width, whole.height), (_width, _height));
+  });
+
+  testWidgets('os filtros mudam a cor como prometido', (tester) async {
+    final path = await _photo();
+    Future<_Pixels> filtered(ScanFilter filter) async => _decode(
+      _ok(
+        await processor.preview(
+          ScanPage(id: 1, path: path, corners: _corners, filter: filter),
+          maxSide: 800,
+        ),
+      ),
+    );
+    // Papel do lado da sombra.
+    const shade = (0.05, 0.5);
+
+    final original = await filtered(ScanFilter.original);
+    final enhanced = await filtered(ScanFilter.enhance);
+    expect(
+      enhanced.at(shade.$1, shade.$2)[0],
+      greaterThan(original.at(shade.$1, shade.$2)[0] + 50),
+    );
+
+    final gray = await filtered(ScanFilter.grayscale);
+    for (final point in [(0.15, 0.1), shade, (0.9, 0.9)]) {
+      final p = gray.at(point.$1, point.$2);
+      expect(p[0], closeTo(p[1], 3));
+      expect(p[1], closeTo(p[2], 3));
+    }
+
+    final binary = await filtered(ScanFilter.blackAndWhite);
+    expect(binary.at(shade.$1, shade.$2)[0], greaterThan(240));
+    expect(binary.at(0.15, 0.1)[0], lessThan(20));
+  });
+
+  testWidgets('JPEG na resolução original e sem os dados da foto', (
+    tester,
+  ) async {
+    final path = await _photo(orientation: 6);
+    final session = _ok(
+      const ScanSession().add([
+        ScanInput(path, corners: _corners),
+        ScanInput(path),
+      ]),
+    );
+
+    final outputs = _ok(
+      await exporter.export(
+        ScanExportRequest(
+          session,
+          format: ScanFormat.jpeg,
+          date: DateTime(2026, 12, 30),
+        ),
+      ),
+    );
+
+    expect(outputs, hasLength(2));
+    final cropped = File(outputs[0].path).readAsBytesSync();
+    final whole = File(outputs[1].path).readAsBytesSync();
+    _expectNoPersonalData(cropped);
+    _expectNoPersonalData(whole);
+    final page = await _decode(cropped);
+    // Os lados da folha: cerca de 0,49 da largura e 0,77 da altura.
+    expect(page.width, closeTo(700, 100));
+    expect(page.height, closeTo(1230, 100));
+    final full = await _decode(whole);
+    expect((full.width, full.height), (_width, _height));
+  });
+
+  for (final size in ScanPageSize.values) {
+    testWidgets('PDF ${size.name}: páginas, tamanho e nenhum dado', (
+      tester,
+    ) async {
+      final path = await _photo();
+      final session = _ok(
+        const ScanSession().add([ScanInput(path), ScanInput(path)]),
+      ).rotate(2);
+
+      final outputs = _ok(
+        await exporter.export(
+          ScanExportRequest(
+            session,
+            format: ScanFormat.pdf,
+            pageSize: size,
+            date: DateTime(2026, 12, 30),
+          ),
+        ),
+      );
+
+      final bytes = File(outputs.single.path).readAsBytesSync();
+      _expectNoPersonalData(bytes);
+      final text = latin1.decode(bytes);
+      expect(text, isNot(contains('/Author')));
+      expect(text, isNot(contains('/Creator ')));
+      expect(text, isNot(contains('xpacket')));
+      // Só o dia: hora e fuso zerados.
+      final dates = RegExp(r'/(?:CreationDate|ModDate)\s*\(D:\d{8}([^)]*)\)')
+          .allMatches(text);
+      expect(dates, isNotEmpty);
+      for (final date in dates) {
+        expect(date[1], isNot(matches(r'[1-9+-]')));
+      }
+      final boxes = [
+        for (final match in RegExp(
+          r'/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)',
+        ).allMatches(text))
+          (double.parse(match[1]!), double.parse(match[2]!)),
+      ];
+      final expected = switch (size) {
+        ScanPageSize.a4 => [(595.28, 841.89), (841.89, 595.28)],
+        ScanPageSize.image => [(1200.0, 1600.0), (1600.0, 1200.0)],
+      };
+      expect(boxes, hasLength(2));
+      for (final (i, (width, height)) in expected.indexed) {
+        expect(boxes[i].$1, closeTo(width, 0.1));
+        expect(boxes[i].$2, closeTo(height, 0.1));
+      }
+      // Sobram a foto de trabalho, os arquivos usados para criá-la e o PDF.
+      expect(
+        File(path).parent.listSync().where((e) => e.path.endsWith('.jpg')),
+        hasLength(2),
+      );
+    });
+  }
+
+  testWidgets('acima de 100 MP é recusada em tudo', (tester) async {
+    final path = await _newPath('png');
+    File(path).writeAsBytesSync(hugePng());
+    Matcher tooLarge = isA<ScanImageRejected>().having(
+      (f) => f.problem,
+      'problem',
+      ScanImageProblem.tooLarge,
+    );
+
+    expect(_err(await processor.inspect(path)), tooLarge);
+    expect(_err(await processor.detectCorners(path)), tooLarge);
+    expect(
+      _err(await processor.preview(ScanPage(id: 1, path: path), maxSide: 100)),
+      tooLarge,
+    );
+    final session = _ok(const ScanSession().add([ScanInput(path)]));
+    expect(
+      _err(
+        await exporter.export(
+          ScanExportRequest(
+            session,
+            format: ScanFormat.pdf,
+            date: DateTime(2026, 12, 30),
+          ),
+        ),
+      ),
+      tooLarge,
+    );
+    expect(File(path).parent.listSync(), hasLength(1));
+  });
+
+  testWidgets('cancelar não deixa arquivo nem entrega a prévia', (
+    tester,
+  ) async {
+    final path = await _photo();
+    final folder = File(path).parent;
+    final before = folder.listSync().length;
+    final preview = ScanCancellation();
+    final pending = processor.preview(
+      ScanPage(id: 1, path: path),
+      maxSide: 2048,
+      cancellation: preview,
+    );
+    preview.cancel();
+    expect(_err(await pending), isA<ScanCancelled>());
+
+    final export = ScanCancellation();
+    final session = _ok(
+      const ScanSession().add([ScanInput(path), ScanInput(path)]),
+    );
+    final result = await exporter.export(
+      ScanExportRequest(
+        session,
+        format: ScanFormat.pdf,
+        date: DateTime(2026, 12, 30),
+      ),
+      onProgress: (progress) {
+        if (progress case ScanProcessing(completed: 1)) export.cancel();
+      },
+      cancellation: export,
+    );
+
+    expect(_err(result), isA<ScanCancelled>());
+    expect(folder.listSync(), hasLength(before));
+  });
+}

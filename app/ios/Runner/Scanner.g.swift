@@ -49,6 +49,115 @@ enum ScannerPigeonInternal {
 
     return innerValue is NSNull
   }
+  static func doubleEquals(_ lhs: Double, _ rhs: Double) -> Bool {
+    return (lhs.isNaN && rhs.isNaN) || lhs == rhs
+  }
+
+  static func doubleHash(_ value: Double, _ hasher: inout Hasher) {
+    if value.isNaN {
+      hasher.combine(0x7FF8000000000000)
+    } else {
+      // Normalize -0.0 to 0.0
+      hasher.combine(value == 0 ? 0 : value)
+    }
+  }
+
+  static func deepEquals(_ lhs: Any?, _ rhs: Any?) -> Bool {
+    let cleanLhs = nilOrValue(lhs) as Any?
+    let cleanRhs = nilOrValue(rhs) as Any?
+    switch (cleanLhs, cleanRhs) {
+    case (nil, nil):
+      return true
+
+    case (nil, _), (_, nil):
+      return false
+
+    case (let lhs as AnyObject, let rhs as AnyObject) where lhs === rhs:
+      return true
+
+    case is (Void, Void):
+      return true
+
+    case (let lhsArray, let rhsArray) as ([Double], [Double]):
+      guard lhsArray.count == rhsArray.count else { return false }
+      for (index, element) in lhsArray.enumerated() {
+        if !doubleEquals(element, rhsArray[index]) {
+          return false
+        }
+      }
+      return true
+
+    case (let lhsArray, let rhsArray) as ([Any?], [Any?]):
+      guard lhsArray.count == rhsArray.count else { return false }
+      for (index, element) in lhsArray.enumerated() {
+        if !deepEquals(element, rhsArray[index]) {
+          return false
+        }
+      }
+      return true
+
+    case (let lhsDictionary, let rhsDictionary) as ([AnyHashable: Any?], [AnyHashable: Any?]):
+      guard lhsDictionary.count == rhsDictionary.count else { return false }
+      for (lhsKey, lhsValue) in lhsDictionary {
+        var found = false
+        for (rhsKey, rhsValue) in rhsDictionary {
+          if deepEquals(lhsKey, rhsKey) {
+            if deepEquals(lhsValue, rhsValue) {
+              found = true
+              break
+            } else {
+              return false
+            }
+          }
+        }
+        if !found { return false }
+      }
+      return true
+
+    case (let lhs as Double, let rhs as Double):
+      return doubleEquals(lhs, rhs)
+
+    case (let lhsHashable, let rhsHashable) as (AnyHashable, AnyHashable):
+      return lhsHashable == rhsHashable
+
+    default:
+      return false
+    }
+  }
+
+  static func deepHash(value: Any?, hasher: inout Hasher) {
+    let cleanValue = nilOrValue(value) as Any?
+    if let cleanValue = cleanValue {
+      if let doubleValue = cleanValue as? Double {
+        doubleHash(doubleValue, &hasher)
+      } else if let valueList = cleanValue as? [Any?] {
+        for item in valueList {
+          deepHash(value: item, hasher: &hasher)
+        }
+      } else if let valueList = cleanValue as? [Double] {
+        for item in valueList {
+          doubleHash(item, &hasher)
+        }
+      } else if let valueDict = cleanValue as? [AnyHashable: Any?] {
+        var result = 0
+        for (key, value) in valueDict {
+          var entryKeyHasher = Hasher()
+          deepHash(value: key, hasher: &entryKeyHasher)
+          var entryValueHasher = Hasher()
+          deepHash(value: value, hasher: &entryValueHasher)
+          result = result &+ ((entryKeyHasher.finalize() &* 31) ^ entryValueHasher.finalize())
+        }
+        hasher.combine(result)
+      } else if let hashableValue = cleanValue as? AnyHashable {
+        hasher.combine(hashableValue)
+      } else {
+        hasher.combine(String(describing: cleanValue))
+      }
+    } else {
+      hasher.combine(0)
+    }
+  }
+
 }
 
 private func nilOrValue<T>(_ value: Any?) -> T? {
@@ -57,10 +166,261 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 }
 
 
+/// Os filtros de `ScanFilter`.
+enum PageFilter: Int, CaseIterable {
+  case original = 0
+  case enhance = 1
+  case grayscale = 2
+  case blackAndWhite = 3
+}
+
+/// O tamanho de uma foto como ela é vista, com a orientação aplicada.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PageHeader: Hashable, CustomStringConvertible {
+  var width: Int64
+  var height: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PageHeader? {
+    let width = pigeonVar_list[0] as! Int64
+    let height = pigeonVar_list[1] as! Int64
+
+    return PageHeader(
+      width: width,
+      height: height
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      width,
+      height,
+    ]
+  }
+  static func == (lhs: PageHeader, rhs: PageHeader) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return ScannerPigeonInternal.deepEquals(lhs.width, rhs.width) && ScannerPigeonInternal.deepEquals(lhs.height, rhs.height)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PageHeader")
+    ScannerPigeonInternal.deepHash(value: width, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: height, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PageHeader(width: \(String(describing: width)), height: \(String(describing: height)))"
+  }
+}
+
+/// Como gerar uma página: o recorte, depois o giro e o filtro.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PageRecipe: Hashable, CustomStringConvertible {
+  var path: String
+  /// `x` e `y` de cada canto, em frações da foto como é vista, com a origem em
+  /// cima à esquerda: superior esquerdo, superior direito, inferior direito e
+  /// inferior esquerdo. São 8 valores.
+  var corners: [Double]
+  /// Giros de 90 graus no sentido horário.
+  var quarterTurns: Int64
+  var filter: PageFilter
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PageRecipe? {
+    let path = pigeonVar_list[0] as! String
+    let corners = pigeonVar_list[1] as! [Double]
+    let quarterTurns = pigeonVar_list[2] as! Int64
+    let filter = pigeonVar_list[3] as! PageFilter
+
+    return PageRecipe(
+      path: path,
+      corners: corners,
+      quarterTurns: quarterTurns,
+      filter: filter
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      path,
+      corners,
+      quarterTurns,
+      filter,
+    ]
+  }
+  static func == (lhs: PageRecipe, rhs: PageRecipe) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return ScannerPigeonInternal.deepEquals(lhs.path, rhs.path) && ScannerPigeonInternal.deepEquals(lhs.corners, rhs.corners) && ScannerPigeonInternal.deepEquals(lhs.quarterTurns, rhs.quarterTurns) && ScannerPigeonInternal.deepEquals(lhs.filter, rhs.filter)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PageRecipe")
+    ScannerPigeonInternal.deepHash(value: path, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: corners, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: quarterTurns, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: filter, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PageRecipe(path: \(String(describing: path)), corners: \(String(describing: corners)), quarterTurns: \(String(describing: quarterTurns)), filter: \(String(describing: filter)))"
+  }
+}
+
+/// O tamanho, em pixels, de uma página já gerada na resolução original.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct RenderedPage: Hashable, CustomStringConvertible {
+  var width: Int64
+  var height: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> RenderedPage? {
+    let width = pigeonVar_list[0] as! Int64
+    let height = pigeonVar_list[1] as! Int64
+
+    return RenderedPage(
+      width: width,
+      height: height
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      width,
+      height,
+    ]
+  }
+  static func == (lhs: RenderedPage, rhs: RenderedPage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return ScannerPigeonInternal.deepEquals(lhs.width, rhs.width) && ScannerPigeonInternal.deepEquals(lhs.height, rhs.height)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("RenderedPage")
+    ScannerPigeonInternal.deepHash(value: width, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: height, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "RenderedPage(width: \(String(describing: width)), height: \(String(describing: height)))"
+  }
+}
+
+/// A página de uma imagem no PDF, em pontos. [left] e [top] são do canto
+/// superior esquerdo da imagem.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PagePlacement: Hashable, CustomStringConvertible {
+  var pageWidth: Double
+  var pageHeight: Double
+  var left: Double
+  var top: Double
+  var width: Double
+  var height: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PagePlacement? {
+    let pageWidth = pigeonVar_list[0] as! Double
+    let pageHeight = pigeonVar_list[1] as! Double
+    let left = pigeonVar_list[2] as! Double
+    let top = pigeonVar_list[3] as! Double
+    let width = pigeonVar_list[4] as! Double
+    let height = pigeonVar_list[5] as! Double
+
+    return PagePlacement(
+      pageWidth: pageWidth,
+      pageHeight: pageHeight,
+      left: left,
+      top: top,
+      width: width,
+      height: height
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      pageWidth,
+      pageHeight,
+      left,
+      top,
+      width,
+      height,
+    ]
+  }
+  static func == (lhs: PagePlacement, rhs: PagePlacement) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return ScannerPigeonInternal.deepEquals(lhs.pageWidth, rhs.pageWidth) && ScannerPigeonInternal.deepEquals(lhs.pageHeight, rhs.pageHeight) && ScannerPigeonInternal.deepEquals(lhs.left, rhs.left) && ScannerPigeonInternal.deepEquals(lhs.top, rhs.top) && ScannerPigeonInternal.deepEquals(lhs.width, rhs.width) && ScannerPigeonInternal.deepEquals(lhs.height, rhs.height)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PagePlacement")
+    ScannerPigeonInternal.deepHash(value: pageWidth, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: pageHeight, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: left, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: top, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: width, hasher: &hasher)
+    ScannerPigeonInternal.deepHash(value: height, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PagePlacement(pageWidth: \(String(describing: pageWidth)), pageHeight: \(String(describing: pageHeight)), left: \(String(describing: left)), top: \(String(describing: top)), width: \(String(describing: width)), height: \(String(describing: height)))"
+  }
+}
+
 private class ScannerPigeonCodecReader: FlutterStandardReader {
+  override func readValue(ofType type: UInt8) -> Any? {
+    switch type {
+    case 129:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return PageFilter(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 130:
+      return PageHeader.fromList(self.readValue() as! [Any?])
+    case 131:
+      return PageRecipe.fromList(self.readValue() as! [Any?])
+    case 132:
+      return RenderedPage.fromList(self.readValue() as! [Any?])
+    case 133:
+      return PagePlacement.fromList(self.readValue() as! [Any?])
+    default:
+      return super.readValue(ofType: type)
+    }
+  }
 }
 
 private class ScannerPigeonCodecWriter: FlutterStandardWriter {
+  override func writeValue(_ value: Any) {
+    if let value = value as? PageFilter {
+      super.writeByte(129)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? PageHeader {
+      super.writeByte(130)
+      super.writeValue(value.toList())
+    } else if let value = value as? PageRecipe {
+      super.writeByte(131)
+      super.writeValue(value.toList())
+    } else if let value = value as? RenderedPage {
+      super.writeByte(132)
+      super.writeValue(value.toList())
+    } else if let value = value as? PagePlacement {
+      super.writeByte(133)
+      super.writeValue(value.toList())
+    } else {
+      super.writeValue(value)
+    }
+  }
 }
 
 private class ScannerPigeonCodecReaderWriter: FlutterStandardReaderWriter {
@@ -133,6 +493,245 @@ class DocumentCameraApiSetup {
       }
     } else {
       scanChannel.setMessageHandler(nil)
+    }
+  }
+}
+/// Lê, acha a folha e gera as prévias. Só abre arquivos da pasta temporária do
+/// app, um de cada vez, e recusa fotos acima de 100 MP.
+///
+/// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
+/// `too-large`, `out-of-memory`, `cancelled` ou `failed`.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol ScanPageApi {
+  /// Lê o cabeçalho e confere se o arquivo está inteiro, sem decodificar.
+  func inspect(path: String) async throws -> PageHeader
+  /// Os quatro cantos da folha como o Vision os dá, em frações e com a origem
+  /// **embaixo** à esquerda: `x` e `y` de cada um, 8 valores, ou a lista vazia
+  /// sem folha encontrada. [request] identifica o pedido em [cancel].
+  func detectCorners(request: Int64, path: String) async throws -> [Double]
+  /// JPEG da página pronta, sem metadados, com o maior lado de até [maxSide]
+  /// pixels e nunca maior que o da foto.
+  func preview(request: Int64, page: PageRecipe, maxSide: Int64) async throws -> FlutterStandardTypedData
+  /// O pedido falha com `cancelled`. Se já respondeu, não faz nada.
+  func cancel(request: Int64) async throws
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class ScanPageApiSetup {
+  static var codec: FlutterStandardMessageCodec { ScannerPigeonCodec.shared }
+  /// Sets up an instance of `ScanPageApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: ScanPageApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Lê o cabeçalho e confere se o arquivo está inteiro, sem decodificar.
+    let inspectChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanPageApi.inspect\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      inspectChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let pathArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.inspect(path: pathArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      inspectChannel.setMessageHandler(nil)
+    }
+    /// Os quatro cantos da folha como o Vision os dá, em frações e com a origem
+    /// **embaixo** à esquerda: `x` e `y` de cada um, 8 valores, ou a lista vazia
+    /// sem folha encontrada. [request] identifica o pedido em [cancel].
+    let detectCornersChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanPageApi.detectCorners\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      detectCornersChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! Int64
+        let pathArg = args[1] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.detectCorners(request: requestArg, path: pathArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      detectCornersChannel.setMessageHandler(nil)
+    }
+    /// JPEG da página pronta, sem metadados, com o maior lado de até [maxSide]
+    /// pixels e nunca maior que o da foto.
+    let previewChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanPageApi.preview\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      previewChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! Int64
+        let pageArg = args[1] as! PageRecipe
+        let maxSideArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.preview(request: requestArg, page: pageArg, maxSide: maxSideArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      previewChannel.setMessageHandler(nil)
+    }
+    /// O pedido falha com `cancelled`. Se já respondeu, não faz nada.
+    let cancelChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanPageApi.cancel\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      cancelChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.cancel(request: requestArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      cancelChannel.setMessageHandler(nil)
+    }
+  }
+}
+/// Grava os arquivos finais. Cada exportação é um trabalho, identificado por
+/// `job`: começa em [begin], recebe uma página por vez e termina em [finish] ou
+/// em [discard]. Só um trabalho por vez, e os pedidos são atendidos em ordem.
+///
+/// Os erros levam só um código fixo: os de [ScanPageApi], `out-of-space` ou
+/// `busy`.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol ScanExportApi {
+  /// [folder] e [prefix] seguem as regras de `DocumentCameraApi.scan`. Com
+  /// [pdf], o trabalho gera um PDF; sem, um JPEG por página.
+  func begin(job: Int64, folder: String, prefix: String, pdf: Bool) async throws
+  /// Gera a próxima página em um JPEG na pasta, sem metadados. Sem o espaço
+  /// dele mais [spareBytes] livres, nada é gravado.
+  func renderPage(job: Int64, page: PageRecipe, spareBytes: Int64) async throws -> RenderedPage
+  /// Só no PDF: desenha a página recém-gerada e apaga o JPEG dela.
+  func addToPdf(job: Int64, placement: PagePlacement, spareBytes: Int64) async throws
+  /// Fecha o trabalho e devolve os caminhos: um do PDF, ou um por página, na
+  /// ordem delas. Se falhar, nada fica na pasta.
+  func finish(job: Int64) async throws -> [String]
+  /// Apaga tudo o que o trabalho gravou. Sem trabalho, não faz nada.
+  func discard(job: Int64) async throws
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class ScanExportApiSetup {
+  static var codec: FlutterStandardMessageCodec { ScannerPigeonCodec.shared }
+  /// Sets up an instance of `ScanExportApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: ScanExportApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// [folder] e [prefix] seguem as regras de `DocumentCameraApi.scan`. Com
+    /// [pdf], o trabalho gera um PDF; sem, um JPEG por página.
+    let beginChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanExportApi.begin\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      beginChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        let folderArg = args[1] as! String
+        let prefixArg = args[2] as! String
+        let pdfArg = args[3] as! Bool
+        Task { @MainActor in
+          do {
+            try await api.begin(job: jobArg, folder: folderArg, prefix: prefixArg, pdf: pdfArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      beginChannel.setMessageHandler(nil)
+    }
+    /// Gera a próxima página em um JPEG na pasta, sem metadados. Sem o espaço
+    /// dele mais [spareBytes] livres, nada é gravado.
+    let renderPageChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanExportApi.renderPage\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      renderPageChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        let pageArg = args[1] as! PageRecipe
+        let spareBytesArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.renderPage(job: jobArg, page: pageArg, spareBytes: spareBytesArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      renderPageChannel.setMessageHandler(nil)
+    }
+    /// Só no PDF: desenha a página recém-gerada e apaga o JPEG dela.
+    let addToPdfChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanExportApi.addToPdf\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      addToPdfChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        let placementArg = args[1] as! PagePlacement
+        let spareBytesArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.addToPdf(job: jobArg, placement: placementArg, spareBytes: spareBytesArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      addToPdfChannel.setMessageHandler(nil)
+    }
+    /// Fecha o trabalho e devolve os caminhos: um do PDF, ou um por página, na
+    /// ordem delas. Se falhar, nada fica na pasta.
+    let finishChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanExportApi.finish\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      finishChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.finish(job: jobArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      finishChannel.setMessageHandler(nil)
+    }
+    /// Apaga tudo o que o trabalho gravou. Sem trabalho, não faz nada.
+    let discardChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.ScanExportApi.discard\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      discardChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.discard(job: jobArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      discardChannel.setMessageHandler(nil)
     }
   }
 }
