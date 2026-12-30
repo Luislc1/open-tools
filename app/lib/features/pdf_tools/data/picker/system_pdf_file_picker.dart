@@ -132,7 +132,28 @@ final class SystemPdfFilePicker implements PdfFilePicker {
     final folder = File(await _files.newFilePath('')).parent.path;
     // Cancelado enquanto a pasta era criada, o seletor nem abre.
     if (_isCancelled(cancellation)) return const [];
-    return _gallery.pickPhotos(folder);
+
+    var answered = false;
+    final photos = _gallery.pickPhotos(folder);
+    // Sem isso, a fila ficaria presa até o iOS terminar de baixar as fotos.
+    unawaited(
+      cancellation?.whenCancelled.then((_) async {
+        if (!answered) await _stopPhotos();
+      }),
+    );
+    try {
+      return await photos;
+    } finally {
+      answered = true;
+    }
+  }
+
+  Future<void> _stopPhotos() async {
+    try {
+      await _gallery.cancelPickPhotos();
+    } on PlatformException {
+      // O pedido de fotos responde sozinho, e o resultado já foi descartado.
+    }
   }
 
   /// Um trabalho por vez, na ordem em que foi pedido.
@@ -157,11 +178,11 @@ final class SystemPdfFilePicker implements PdfFilePicker {
       } on PlatformException catch (error) {
         // O plugin pode ter gravado parte das cópias antes de falhar.
         await _deleteLeftovers();
-        return Err<List<PickedFile>>(
-          error.code == 'out-of-space'
-              ? const PdfOutOfSpace()
-              : const PdfOperationFailed(),
-        );
+        return Err<List<PickedFile>>(switch (error.code) {
+          'cancelled' => const PdfCancelled(),
+          'out-of-space' => const PdfOutOfSpace(),
+          _ => const PdfOperationFailed(),
+        });
       } on FileSystemException catch (error) {
         return Err<List<PickedFile>>(_fileFailure(error));
       } on Exception {

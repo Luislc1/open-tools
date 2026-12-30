@@ -268,7 +268,8 @@ class PdfReaderApi {
 
 /// O seletor de fotos do iOS. Não pede permissão.
 ///
-/// Os erros levam só um código fixo: `busy`, `out-of-space` ou `failed`.
+/// Os erros levam só um código fixo: `busy`, `cancelled`, `out-of-space` ou
+/// `failed`.
 class PdfPhotoPickerApi {
   /// Constructor for [PdfPhotoPickerApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -311,5 +312,25 @@ class PdfPhotoPickerApi {
       isNullValid: false,
     );
     return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+
+  /// Interrompe a cópia do pedido em andamento, que apaga o que gravou e falha
+  /// com `cancelled`. O seletor aberto não é fechado: nada é copiado quando a
+  /// pessoa o fechar. Sem pedido, não faz nada.
+  Future<void> cancelPickPhotos() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfPhotoPickerApi.cancelPickPhotos$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }

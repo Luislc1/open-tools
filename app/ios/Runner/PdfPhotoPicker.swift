@@ -14,18 +14,24 @@ import UniformTypeIdentifiers
 final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerDelegate,
   UIAdaptivePresentationControllerDelegate
 {
-  private var busy = false
+  /// O pedido em andamento. Só um por vez.
+  private var current: PhotoCopy?
 
   /// Quem espera o seletor aberto.
   private var waiting: CheckedContinuation<[PHPickerResult], Error>?
 
   func pickPhotos(folder: String) async throws -> [String] {
-    guard !busy else { throw Self.failure("busy") }
-    busy = true
-    defer { busy = false }
+    guard current == nil else { throw Self.failure("busy") }
+    let copy = PhotoCopy()
+    current = copy
+    defer { current = nil }
     let results = try await choose()
-    return try await Self.copy(
+    return try await copy.run(
       results.map(\.itemProvider), into: URL(fileURLWithPath: folder, isDirectory: true))
+  }
+
+  func cancelPickPhotos() async throws {
+    current?.cancel()
   }
 
   private func choose() async throws -> [PHPickerResult] {
@@ -95,53 +101,114 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
     return top
   }
 
+  fileprivate nonisolated static func failure(_ code: String) -> PigeonError {
+    PigeonError(code: code, message: nil, details: nil)
+  }
+}
+
+/// A cópia das fotos de um pedido, que pode ser interrompida.
+///
+/// O `lock` cobre também a gravação: quando `cancel` volta, nenhum arquivo
+/// está sendo escrito, e o que o iOS entregar depois é ignorado. A cópia de um
+/// arquivo no mesmo volume é imediata; o que demora é o download, fora dele.
+private final class PhotoCopy: @unchecked Sendable {
+  private let lock = NSLock()
+  private var cancelled = false
+
+  /// O download da foto atual.
+  private var progress: Progress?
+
+  /// Quem espera a foto atual.
+  private var waiting: CheckedContinuation<String, Error>?
+
+  private var isCancelled: Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    return cancelled
+  }
+
   /// Uma foto por vez, para não somar a memória. É tudo ou nada.
-  private nonisolated static func copy(
-    _ providers: [NSItemProvider], into folder: URL
-  ) async throws -> [String] {
+  func run(_ providers: [NSItemProvider], into folder: URL) async throws -> [String] {
     var copies: [String] = []
     do {
       for provider in providers {
         copies.append(try await copy(provider, into: folder))
       }
+      guard !isCancelled else { throw PdfPhotoPicker.failure("cancelled") }
     } catch {
       for path in copies {
         try? FileManager.default.removeItem(atPath: path)
       }
-      throw failure(isOutOfSpace(error) ? "out-of-space" : "failed")
+      if isCancelled { throw PdfPhotoPicker.failure("cancelled") }
+      throw PdfPhotoPicker.failure(Self.isOutOfSpace(error) ? "out-of-space" : "failed")
     }
     return copies
   }
 
-  private nonisolated static func copy(
-    _ provider: NSItemProvider, into folder: URL
-  ) async throws -> String {
-    let (identifier, fileExtension) = representation(of: provider.registeredTypeIdentifiers)
+  func cancel() {
+    lock.lock()
+    cancelled = true
+    let download = progress
+    let pending = waiting
+    progress = nil
+    waiting = nil
+    lock.unlock()
+    // Fora do `lock`: cancelar pode chamar o bloco da carga na mesma thread.
+    download?.cancel()
+    pending?.resume(throwing: PdfPhotoPicker.failure("cancelled"))
+  }
+
+  private func copy(_ provider: NSItemProvider, into folder: URL) async throws -> String {
+    let (identifier, fileExtension) = Self.representation(of: provider.registeredTypeIdentifiers)
+    let target = folder.appendingPathComponent("pdf_\(UUID().uuidString).\(fileExtension)")
     return try await withCheckedThrowingContinuation { continuation in
+      lock.lock()
+      guard !cancelled else {
+        lock.unlock()
+        continuation.resume(throwing: PdfPhotoPicker.failure("cancelled"))
+        return
+      }
+      waiting = continuation
+      lock.unlock()
+
       // O arquivo entregue só existe até este bloco terminar. Uma foto que só
       // está no iCloud, sem rede, chega aqui como erro.
-      provider.loadFileRepresentation(forTypeIdentifier: identifier) { source, error in
-        continuation.resume(
-          with: Result {
-            guard let source else { throw error ?? failure("failed") }
-            let target = folder.appendingPathComponent(
-              "pdf_\(UUID().uuidString).\(fileExtension)")
-            do {
-              try FileManager.default.copyItem(at: source, to: target)
-            } catch {
-              try? FileManager.default.removeItem(at: target)
-              throw error
-            }
-            return target.path
-          })
+      let download = provider.loadFileRepresentation(forTypeIdentifier: identifier) {
+        source, error in
+        self.deliver(source, error, to: target)
       }
+
+      lock.lock()
+      let abandoned = cancelled
+      if !abandoned { progress = download }
+      lock.unlock()
+      if abandoned { download.cancel() }
     }
+  }
+
+  private func deliver(_ source: URL?, _ error: Error?, to target: URL) {
+    lock.lock()
+    defer { lock.unlock() }
+    // Cancelado, ninguém espera e nada é gravado.
+    guard let continuation = waiting else { return }
+    waiting = nil
+    continuation.resume(
+      with: Result {
+        guard let source else { throw error ?? PdfPhotoPicker.failure("failed") }
+        do {
+          try FileManager.default.copyItem(at: source, to: target)
+        } catch {
+          try? FileManager.default.removeItem(at: target)
+          throw error
+        }
+        return target.path
+      })
   }
 
   /// O tipo a pedir e a extensão da cópia. Os tipos vêm do mais fiel para o
   /// menos; sem nenhum de JPEG, PNG ou HEIC, vale a primeira imagem, copiada
   /// como está. Quem usa a cópia decide se o formato serve.
-  private nonisolated static func representation(
+  private static func representation(
     of identifiers: [String]
   ) -> (String, String) {
     let accepted: [(UTType, String)] = [
@@ -163,7 +230,7 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
     return (UTType.image.identifier, "img")
   }
 
-  private nonisolated static func isOutOfSpace(_ error: Error) -> Bool {
+  private static func isOutOfSpace(_ error: Error) -> Bool {
     let error = error as NSError
     if error.domain == NSCocoaErrorDomain && error.code == NSFileWriteOutOfSpaceError {
       return true
@@ -173,9 +240,5 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
     }
     guard let cause = error.userInfo[NSUnderlyingErrorKey] as? Error else { return false }
     return isOutOfSpace(cause)
-  }
-
-  private nonisolated static func failure(_ code: String) -> PigeonError {
-    PigeonError(code: code, message: nil, details: nil)
   }
 }

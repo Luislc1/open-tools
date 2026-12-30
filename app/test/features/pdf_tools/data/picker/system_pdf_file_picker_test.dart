@@ -263,7 +263,59 @@ void main() {
 
       expect(result, fails<PdfCancelled>());
       expect(gallery.written, hasLength(2));
+      expect(gallery.cancels, 0);
       expect(workFiles(), isEmpty);
+    });
+
+    test('cancelar durante a cópia interrompe e libera a fila', () async {
+      // A cópia só termina se for interrompida.
+      gallery
+        ..gate = Completer()
+        ..copying = true;
+      final cancellation = PdfCancellation();
+      final subject = picker();
+
+      final result = pick(subject, cancellation: cancellation);
+      while (gallery.folders.isEmpty) {
+        await pumpEventQueue();
+      }
+      cancellation.cancel();
+      expect(await result, fails<PdfCancelled>());
+
+      documents = [await inbox('a.pdf')];
+      expect(picked(await subject.pickPdfs()).single.name, 'a.pdf');
+      expect(gallery.cancels, 1);
+    });
+
+    test('cancelar enquanto a pasta é criada não abre o seletor', () async {
+      final cancellation = PdfCancellation();
+      final subject = picker();
+
+      await IOOverrides.runZoned(() async {
+        expect(
+          await pick(subject, cancellation: cancellation),
+          fails<PdfCancelled>(),
+        );
+        // Só roda depois de o pedido cancelado terminar.
+        await subject.pickPdfs();
+      }, createDirectory: _workFolder(onCreate: cancellation.cancel));
+
+      expect(gallery.folders, isEmpty);
+    });
+
+    test('falta de espaço ao criar a pasta tem falha própria', () async {
+      final subject = picker();
+
+      final result = await IOOverrides.runZoned(
+        () => pick(subject),
+        createDirectory: _workFolder(
+          onCreate: () =>
+              throw const FileSystemException('cheio', '', OSError('', 28)),
+        ),
+      );
+
+      expect(result, fails<PdfOutOfSpace>());
+      expect(gallery.folders, isEmpty);
     });
 
     for (final (code, matcher) in [
@@ -491,8 +543,19 @@ class _FakeGallery extends Fake implements PdfPhotoPickerApi {
   /// Devolve também um caminho sem arquivo.
   bool missing = false;
 
+  /// O pedido está copiando, e o cancelamento o interrompe. Com o seletor
+  /// aberto, o Swift não responde.
+  bool copying = false;
+  int cancels = 0;
+
   final folders = <String>[];
   final written = <String>[];
+
+  @override
+  Future<void> cancelPickPhotos() async {
+    cancels++;
+    if (copying) gate!.completeError(PlatformException(code: 'cancelled'));
+  }
 
   @override
   Future<List<String>> pickPhotos(String folder) async {
@@ -508,6 +571,29 @@ class _FakeGallery extends Fake implements PdfPhotoPickerApi {
       paths.add(path);
     }
     return [...paths, if (missing) '$folder/pdf_sumiu.jpg'];
+  }
+}
+
+/// Faz [onCreate] quando a pasta do PDF é criada.
+Directory Function(String) _workFolder({required void Function() onCreate}) =>
+    (path) {
+      final real = Zone.root.run(() => Directory(path));
+      return path.endsWith('/pdf_tools') ? _Folder(real, onCreate) : real;
+    };
+
+class _Folder extends Fake implements Directory {
+  _Folder(this._directory, this._onCreate);
+
+  final Directory _directory;
+  final void Function() _onCreate;
+
+  @override
+  String get path => _directory.path;
+
+  @override
+  Future<Directory> create({bool recursive = false}) async {
+    _onCreate();
+    return Zone.root.run(() => _directory.create(recursive: recursive));
   }
 }
 
