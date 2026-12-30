@@ -231,7 +231,7 @@ Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela ro
 | Digitalizar: sem páginas | Folha tracejada, "Nenhuma página", "Desfazer", "Fotos da galeria", "Fotos dos arquivos" e "Fotografar" | `scanner-vazio` |
 | Digitalizar: todas as fotos recusadas | Caixa de recusados e "Nenhuma foto entrou", com as mesmas saídas | `scanner-vazio-recusadas` |
 | Digitalizar: sair sem exportar | Pede confirmação: "Descartar e sair" ou "Continuar revisando" | `scanner-sair` |
-| Digitalizar: cantos inválidos | Borda tracejada, erro abaixo da foto e "Usar este recorte" desligado; o recorte anterior continua valendo. Se o erro estiver fora da vista, a tela rola até ele | `scanner-cantos-invalido` |
+| Digitalizar: cantos inválidos | Borda tracejada, erro abaixo da foto e "Usar este recorte" desligado; o recorte anterior continua valendo. Se o erro estiver fora da vista, a tela rola até ele ao soltar a alça, nunca durante o arrasto; pelo teclado ou pelo VoiceOver, na hora | `scanner-cantos-invalido` |
 | Digitalizar: exportando | Igual ao PDF: após 300 ms, "Preparando as páginas: 2 de 3", trilho e "Cancelar"; na gravação final, trilho tracejado | `scanner-exportar-andamento` |
 | Digitalizar: falta de espaço e página que não abre | Erro no topo, com o que fazer; as escolhas ficam | `scanner-sem-espaco`, `scanner-exportar-foto` |
 | Digitalizar: pronto | Como no PDF. Em JPEG, "Começo do nome" e a lista dos arquivos | `scanner-pronto`, `scanner-pronto-jpeg` |
@@ -339,6 +339,7 @@ Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/s
 2. Primeira captura, pelo atalho Câmera: a tela da Apple (`VNDocumentCameraViewController`), que não é desenhada aqui. Ela acha a folha, fotografa sozinha ou pelo botão e devolve as páginas. Desistir volta ao menu sem aviso. `scanner-camera` só simula os resultados.
 3. Fotos: uma folha pergunta "De onde vêm as fotos?", com "Da galeria" (o seletor de fotos do iOS) e "Dos arquivos" (o seletor de arquivos). As fotos passam por "Lendo 3 fotos" enquanto a folha é procurada em cada uma (`scanner-origem`, `scanner-importando`).
 4. Revisar: a grade das páginas, com "Fotografar mais", "Adicionar fotos" e "Exportar". "Fotografar mais" abre a mesma câmera da Apple, mas com páginas na sessão: desistir, câmera indisponível, permissão negada ou voltar de qualquer uma dessas telas volta à revisão, sem perder nada. As fotos novas, da câmera ou das fotos, entram no fim (`scanner-revisar-acrescentadas`). "Adicionar fotos" abre a mesma folha de origem.
+   Sem páginas ("Nenhuma página" ou "Nenhuma foto entrou"), "Fotografar" também abre a câmera: desistir, câmera indisponível, permissão negada ou voltar dessas telas volta ao estado sem páginas, com o "Desfazer" quando ele existe, e não ao menu.
 5. Página: prévia grande, filtro, girar, ajustar os cantos e excluir.
 6. Exportar: PDF ou JPEG, andamento e a tela "Pronto" com o nome.
 
@@ -367,7 +368,7 @@ Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/s
 - Alça: círculo branco de 26 com anel em `#121416` e outro branco, para aparecer em qualquer foto; toque de 48. Arrastando, ela vira um anel vazio, para o ponto exato ficar à vista. A alça não sai da foto.
 - Lupa: círculo de 112 com aumento de 3 vezes e uma mira no centro, no meio da borda oposta ao canto arrastado, longe do dedo e das outras alças. Só aparece enquanto o dedo está na tela. Com Reduzir Movimento, aparece e some sem transição.
 - "Voltar ao recorte automático" devolve as alças ao que o app encontrou; desligado quando elas já estão lá. Numa página da câmera da Apple, o recorte automático é a página como a câmera a devolveu.
-- Cantos inválidos: a borda fica tracejada, o erro aparece abaixo da foto e "Usar este recorte" desliga. O recorte anterior continua valendo até a pessoa corrigir ou voltar.
+- Cantos inválidos: a borda fica tracejada, o erro aparece abaixo da foto e "Usar este recorte" desliga. Se o erro ficar fora da vista, a tela rola até ele só ao soltar a alça: rolar durante o arrasto tira a alça de baixo do dedo. O recorte anterior continua valendo até a pessoa corrigir ou voltar.
 - VoiceOver: cada alça é um elemento ajustável, "Canto de cima, à esquerda", com o valor "a 17% da esquerda e 16% do alto". Deslizar para cima ou para baixo move 1% na vertical; as ações "Mover para a esquerda", "Mover para a direita", "Mover para cima" e "Mover para baixo" movem 1% de cada vez. Ao parar, se houver erro, ele é lido. No protótipo, as setas do teclado fazem o papel dessas ações.
 
 ### Exportar

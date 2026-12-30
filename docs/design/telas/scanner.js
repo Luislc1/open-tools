@@ -116,6 +116,16 @@
     const comPaginas = 'sessao' in document.body.dataset;
     if (comPaginas && url.get('sessao') !== '1') { url.set('sessao', '1'); history.replaceState(null, '', '?' + url); }
     if ('semSessao' in document.body.dataset && url.has('sessao')) { url.delete('sessao'); history.replaceState(null, '', url.size ? '?' + url : location.pathname); }
+    const voltaCamera = document.body.dataset.voltaCamera;
+    if (voltaCamera && url.get('volta') !== voltaCamera) { url.set('volta', voltaCamera); history.replaceState(null, '', '?' + url); }
+    if ((comPaginas || 'semSessao' in document.body.dataset) && url.has('volta')) { url.delete('volta'); history.replaceState(null, '', url.size ? '?' + url : location.pathname); }
+    const volta = !voltaCamera && url.get('volta');
+    if (volta) {
+      todos('a.voltar[href="scanner-menu.html"]').forEach((a) => a.setAttribute('href', volta));
+      todos('[data-simular="scanner-menu.html"]').forEach((b) => { b.dataset.simular = volta; });
+      todos('[data-sem-sessao]').forEach((e) => { e.hidden = true; });
+      todos('[data-com-vazio]').forEach((e) => { e.hidden = false; });
+    }
     const sessao = url.get('sessao') === '1';
     if (sessao) {
       todos('a.voltar[href="scanner-menu.html"]').forEach((a) => a.setAttribute('href', 'scanner-revisar.html'));
@@ -270,6 +280,15 @@
     const alcas = todos('.alca-canto');
     const lupa = um('.lupa'), vista = lupa.querySelector('svg');
     const usar = um('#usar'), voltar = um('#automatico'), erro = um('#erro-cantos');
+    let ativa = null;
+    // Rola só a área de conteúdo: scrollIntoView também moveria a tela inteira, com o cabeçalho
+    const rolarAteErro = () => setTimeout(() => {
+      const area = erro.closest('.rolagem');
+      if (!area || erro.hidden) return;
+      const a = area.getBoundingClientRect(), b = erro.getBoundingClientRect();
+      const d = b.bottom > a.bottom ? b.bottom - a.bottom + 8 : b.top < a.top ? b.top - a.top - 8 : 0;
+      if (d) area.scrollBy({ top: d, behavior: reduzir() ? 'auto' : 'smooth' });
+    });
     const caminho = () => 'M' + pontos.map((p) => p.join(' ')).join(' L') + 'Z';
     // Convexo e sem cruzar: os quatro produtos vetoriais com o mesmo sinal
     const problema = () => {
@@ -295,8 +314,8 @@
       const novo = Boolean(msg) && erro.hidden;
       area.classList.toggle('invalido', Boolean(msg));
       erro.hidden = !msg;
-      // Erro fora da vista: a tela rola até ele
-      if (novo) requestAnimationFrame(() => erro.scrollIntoView({ block: 'nearest', behavior: reduzir() ? 'auto' : 'smooth' }));
+      // Erro fora da vista: a tela rola até ele, mas nunca com o dedo numa alça (ao soltar, em fim)
+      if (novo && ativa === null) rolarAteErro();
       erro.querySelector('span').textContent = msg;
       usar.disabled = Boolean(msg);
       voltar.disabled = pontos.join() === auto.join();
@@ -309,7 +328,6 @@
       lupa.classList.toggle('embaixo', y < 200);
       lupa.hidden = false;
     };
-    let ativa = null;
     alcas.forEach((a, i) => {
       a.setAttribute('aria-label', nomes[i]);
       a.addEventListener('pointerdown', (e) => {
@@ -323,7 +341,7 @@
         pontos[i] = [Math.max(0, Math.min(300, ((e.clientX - r.left) / r.width) * 300)), Math.max(0, Math.min(400, ((e.clientY - r.top) / r.height) * 400))].map((n) => Math.round(n));
         atualizar(); mostrarLupa(i);
       });
-      const fim = () => { if (ativa !== i) return; ativa = null; a.classList.remove('arrastando'); lupa.hidden = true; const m = problema(); if (m) anunciar(m); };
+      const fim = () => { if (ativa !== i) return; ativa = null; a.classList.remove('arrastando'); lupa.hidden = true; const m = problema(); if (m) { anunciar(m); rolarAteErro(); } };
       a.addEventListener('pointerup', fim);
       a.addEventListener('pointercancel', fim);
       // Setas: 1% da imagem a cada toque, como as ações do VoiceOver

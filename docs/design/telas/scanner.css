@@ -13,7 +13,7 @@
 .caminho b { font-weight: 600; }
 
 /* Tela da Apple, só simulada no protótipo */
-.apple { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: calc(var(--topo) + 20px) 20px calc(var(--base) + 16px); background: #000000; color: #FFFFFF; }
+.apple { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 14px; padding: calc(var(--topo) + 20px) 20px calc(var(--base) + 16px); background: #000000; color: #FFFFFF; }
 .apple .quadro { padding: 18px; border: 2px dashed #7F868E; border-radius: 14px; }
 .apple .quadro p + p { margin-top: 8px; }
 .apple .apoio { color: #A3A9B0; }
