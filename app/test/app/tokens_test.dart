@@ -99,6 +99,7 @@ void main() {
           'erro': c.error,
           'placa': c.plate,
           'placaPdf': c.pdfPlate,
+          'placaScanner': c.scannerPlate,
           'sobrePlaca': c.onPlate,
           'atalho': c.shortcut,
           'sobreAtalho': c.onShortcut,

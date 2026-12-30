@@ -586,6 +586,7 @@ class _PdfHeader extends StatelessWidget {
       error: colors.error,
       plate: colors.pdfPlate,
       pdfPlate: colors.pdfPlate,
+      scannerPlate: colors.scannerPlate,
       onPlate: colors.onPlate,
       shortcut: colors.shortcut,
       onShortcut: colors.onShortcut,

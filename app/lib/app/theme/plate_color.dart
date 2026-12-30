@@ -28,6 +28,7 @@ class PlateColor extends StatelessWidget {
             error: colors.error,
             plate: color,
             pdfPlate: colors.pdfPlate,
+            scannerPlate: colors.scannerPlate,
             onPlate: colors.onPlate,
             shortcut: colors.shortcut,
             onShortcut: colors.onShortcut,
