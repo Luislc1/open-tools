@@ -316,6 +316,27 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
     _autoScroller = null;
   }
 
+  /// O iOS costuma encerrar o app quando a permissão da câmera muda, e as
+  /// páginas não são guardadas: com elas na revisão, a pessoa é avisada antes.
+  Future<void> _openSettings() async {
+    final count = _viewModel.pages.length;
+    if (count > 0) {
+      if (_opening) return;
+      _opening = true;
+      final l10n = AppLocalizations.of(context);
+      final open = await confirmDeletion(
+        context,
+        question: l10n.scannerSettingsQuestion,
+        detail: l10n.scannerSettingsDetail(count),
+        confirmLabel: l10n.scannerOpenSettings,
+        keepLabel: l10n.scannerLeaveKeep,
+      );
+      _opening = false;
+      if (!open || !mounted) return;
+    }
+    widget.screen.onOpenSettings!();
+  }
+
   Future<void> _onBack() async {
     if (_viewModel.adding) return;
     if (_viewModel.cameraProblem != null && !_viewModel.problemOnEntry) {
@@ -358,12 +379,14 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
               ? _pages(context, viewModel)
               : CameraProblemScreen(
                   failure: problem,
-                  adding: viewModel.adding,
+                  adding: viewModel.saving,
                   pageCount: viewModel.pages.length,
                   onAddPhotos: widget.screen.onAddPhotos == null
                       ? null
                       : (origin) => unawaited(_photos(origin)),
-                  onOpenSettings: widget.screen.onOpenSettings,
+                  onOpenSettings: widget.screen.onOpenSettings == null
+                      ? null
+                      : () => unawaited(_openSettings()),
                 ),
         ),
       ),
@@ -424,7 +447,7 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
                           : l10n.scannerEmptyMessage,
                       child: viewModel.canUndo ? undo : null,
                     ),
-                    if (canAddPhotos && !viewModel.adding)
+                    if (canAddPhotos && !viewModel.saving)
                       Padding(
                         padding: scannerSide.copyWith(top: 8),
                         child: ScannerPair(
@@ -497,7 +520,7 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
 
   Widget _addButtons(AppLocalizations l10n, ScannerViewModel viewModel) {
     final full = viewModel.session.remainingPages == 0;
-    final enabled = !viewModel.adding && !full;
+    final enabled = !viewModel.saving && !full;
     final camera = IconOutlineButton(
       icon: cameraIcon,
       label: l10n.scannerCameraMore,
@@ -531,7 +554,7 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
   }
 
   Widget _action(AppLocalizations l10n, ScannerViewModel viewModel) {
-    if (viewModel.adding) {
+    if (viewModel.saving) {
       return PrimaryButton(
         label: l10n.scannerSavingPages,
         onPressed: null,

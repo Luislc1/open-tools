@@ -3131,23 +3131,11 @@ abstract class AppLocalizations {
   /// **'Câmera'**
   String get scannerShortcutCamera;
 
-  /// No description provided for @scannerShortcutCameraTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Digitalizar: câmera'**
-  String get scannerShortcutCameraTitle;
-
   /// No description provided for @scannerShortcutPhotos.
   ///
   /// In pt, this message translates to:
   /// **'Fotos'**
   String get scannerShortcutPhotos;
-
-  /// No description provided for @scannerShortcutPhotosTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Digitalizar: fotos'**
-  String get scannerShortcutPhotosTitle;
 
   /// No description provided for @scannerPageCount.
   ///
@@ -3484,6 +3472,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count, plural, =1{A página continua na revisão. Voltar leva até ela.} other{As {count} páginas continuam na revisão. Voltar leva até elas.}}'**
   String scannerPagesKept(int count);
+
+  /// No description provided for @scannerPagesAtRisk.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Se mudar a permissão, o iOS pode reiniciar o Open Tool, e a página não exportada se perde. Voltar leva até ela.} other{Se mudar a permissão, o iOS pode reiniciar o Open Tool, e as {count} páginas não exportadas se perdem. Voltar leva até elas.}}'**
+  String scannerPagesAtRisk(int count);
+
+  /// No description provided for @scannerSettingsQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir os Ajustes?'**
+  String get scannerSettingsQuestion;
+
+  /// No description provided for @scannerSettingsDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Se você mudar a permissão da câmera, o iOS pode reiniciar o Open Tool, e a página não exportada se perde.} other{Se você mudar a permissão da câmera, o iOS pode reiniciar o Open Tool, e as {count} páginas não exportadas se perdem.}}'**
+  String scannerSettingsDetail(int count);
 
   /// No description provided for @scannerCameraFailed.
   ///

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -83,8 +85,8 @@ class DocScannerModule extends ToolModule {
     ToolShortcut(
       path: _cameraPath,
       label: (context) => AppLocalizations.of(context).scannerShortcutCamera,
-      title: (context) =>
-          AppLocalizations.of(context).scannerShortcutCameraTitle,
+      // O título da tela, como nos protótipos (`data-titulo`).
+      title: (context) => AppLocalizations.of(context).scannerTitle,
       icon: cameraIcon,
       // `data-atalho-minimo="60"` nos protótipos.
       minWidth: 60,
@@ -92,8 +94,7 @@ class DocScannerModule extends ToolModule {
     ToolShortcut(
       path: _photosPath,
       label: (context) => AppLocalizations.of(context).scannerShortcutPhotos,
-      title: (context) =>
-          AppLocalizations.of(context).scannerShortcutPhotosTitle,
+      title: (context) => AppLocalizations.of(context).scannerTitle,
       icon: photosIcon,
       minWidth: 60,
     ),
@@ -183,16 +184,17 @@ class _ScannerFlowState extends State<_ScannerFlow> {
     // `ImportedPhoto.filter`.
     final inputs = [for (final photo in result.photos) photo.input];
     // Com "fotografar", as recusas já foram vistas na própria importação.
-    if (context.mounted &&
-        !result.takePhoto &&
-        (result.refusals.isNotEmpty || result.remainingAtLimit != null)) {
-      await _showLeftOut(context, result, pageCount + inputs.length);
-    }
     if (!context.mounted) {
       await _module._processor.discard([for (final i in inputs) i.path]);
       return const [];
     }
-    return result.takePhoto ? null : inputs;
+    if (result.takePhoto) return null;
+    if (result.refusals.isNotEmpty || result.remainingAtLimit != null) {
+      // Sem esperar: as páginas aceitas entram já e aparecem atrás do painel,
+      // que fala delas.
+      unawaited(_showLeftOut(context, result, pageCount + inputs.length));
+    }
+    return inputs;
   }
 
   /// As fotos que não entraram, num painel até o "Entendi".

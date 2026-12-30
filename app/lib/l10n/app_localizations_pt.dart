@@ -2103,13 +2103,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get scannerShortcutCamera => 'Câmera';
 
   @override
-  String get scannerShortcutCameraTitle => 'Digitalizar: câmera';
-
-  @override
   String get scannerShortcutPhotos => 'Fotos';
-
-  @override
-  String get scannerShortcutPhotosTitle => 'Digitalizar: fotos';
 
   @override
   String scannerPageCount(int count) {
@@ -2378,6 +2372,33 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'As $count páginas continuam na revisão. Voltar leva até elas.',
       one: 'A página continua na revisão. Voltar leva até ela.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scannerPagesAtRisk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se mudar a permissão, o iOS pode reiniciar o Open Tool, e as $count páginas não exportadas se perdem. Voltar leva até elas.',
+      one: 'Se mudar a permissão, o iOS pode reiniciar o Open Tool, e a página não exportada se perde. Voltar leva até ela.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerSettingsQuestion => 'Abrir os Ajustes?';
+
+  @override
+  String scannerSettingsDetail(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se você mudar a permissão da câmera, o iOS pode reiniciar o Open Tool, e as $count páginas não exportadas se perdem.',
+      one: 'Se você mudar a permissão da câmera, o iOS pode reiniciar o Open Tool, e a página não exportada se perde.',
     );
     return '$_temp0';
   }

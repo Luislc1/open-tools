@@ -129,7 +129,7 @@ final class ScannerCamera: NSObject, DocumentCameraApi,
         throw failure("out-of-space")
       }
       // Sem gravação atômica, que criaria um arquivo sem o prefixo.
-      try data.write(to: page)
+      try data.write(to: page, options: .completeFileProtection)
     }
   }
 

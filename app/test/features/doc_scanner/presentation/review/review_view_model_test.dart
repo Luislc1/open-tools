@@ -143,6 +143,28 @@ void main() {
       },
     );
 
+    test(
+      'escolher não é gravar: `saving` só depois que as fotos chegam',
+      () async {
+        final fakes = ReviewFakes();
+        final viewModel = fakes.viewModel();
+        addTearDown(viewModel.dispose);
+        final chosen = Completer<List<ScanInput>>();
+        fakes.processor.gate = Completer<void>();
+
+        final request = viewModel.addPhotos(() => chosen.future);
+        expect((viewModel.adding, viewModel.saving), (true, false));
+
+        chosen.complete(const [ScanInput('/temporario/f.jpg')]);
+        await Future<void>.delayed(Duration.zero);
+        expect((viewModel.adding, viewModel.saving), (true, true));
+
+        fakes.processor.gate!.complete();
+        await request;
+        expect((viewModel.adding, viewModel.saving), (false, false));
+      },
+    );
+
     test('desistir da câmera não conta como desistir das fotos', () async {
       final fakes = ReviewFakes(pages: 0);
       final viewModel = fakes.viewModel();

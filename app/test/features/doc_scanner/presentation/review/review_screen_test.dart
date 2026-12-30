@@ -359,11 +359,18 @@ void main() {
     await tester.tap(find.text('Escolher na galeria'));
     await tester.pump();
 
-    expect(find.text('Gravando as páginas'), findsOneWidget);
+    // Escolhendo, nada está sendo gravado, e um segundo pedido é ignorado.
+    expect(find.text('Gravando as páginas'), findsNothing);
     await tester.tap(find.text('Escolher nos arquivos'));
     await tester.pump();
     expect(calls, 1);
-    gate.complete(const []);
+
+    fakes.processor.gate = Completer<void>();
+    gate.complete(const [ScanInput('/temporario/f.jpg')]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Gravando as páginas'), findsOneWidget);
+    fakes.processor.gate!.complete();
     await tester.pumpAndSettle();
     expect(find.text('Gravando as páginas'), findsNothing);
   });

@@ -103,7 +103,15 @@ void main() {
       find.byType(ScannerReviewScreen, skipOffstage: false),
     );
     expect(screen.files, same(files));
-    expect(screen.onOpenSettings, isNotNull);
+    final opened = _native(
+      tester,
+      'AppSettingsApi.open',
+      AppSettingsApi.pigeonChannelCodec,
+      () => null,
+    );
+    screen.onOpenSettings!();
+    await tester.pump();
+    expect(opened, hasLength(1));
 
     final folder = '${root.path}/doc_scanner';
     final outside = File('${root.path}/scan_fora.jpg')..writeAsStringSync('x');

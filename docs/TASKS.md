@@ -19,7 +19,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 
 **Em todo PR:** CI verde, validação do `qa`, revisão do `cybersec` e ok do Luis antes do merge.
 
-**Compilação:** os agentes não compilam o app a cada rodada. Só as tasks com código Swift (S-03, S-04 e S-05) compilam e rodam o teste de integração no simulador "Open Tool testes", uma vez por entrega. Eu compilo uma vez antes de cada merge.
+**Compilação:** ninguém compila o app nem roda o simulador, por decisão do Luis. O teste de integração é escrito e não é executado, o Swift passa só pela checagem de tipos, e o Luis testa no aparelho dele.
 
 **Câmera:** o simulador não tem câmera. Lá, o app mostra o aviso de câmera indisponível, e o resto do fluxo é testado com fotos fictícias geradas pelos testes ou pela galeria. A câmera de verdade é conferida pelo Luis no iPhone dele, pelo TestFlight, antes do merge da S-08.
 

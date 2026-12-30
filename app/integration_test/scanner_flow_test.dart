@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -14,6 +15,7 @@ import 'package:app/features/doc_scanner/domain/scan_corners.dart';
 import 'package:app/features/doc_scanner/presentation/crop/crop_editor.dart';
 import 'package:app/features/doc_scanner/presentation/crop/crop_screen.dart';
 import 'package:app/features/doc_scanner/presentation/review/review_screen.dart';
+import 'package:app/features/doc_scanner/presentation/review/review_view_model.dart';
 import 'package:app/features/pdf_tools/data/reader/apple_pdf_reader.dart';
 import 'package:app/features/pdf_tools/domain/pdf_reader.dart';
 import 'package:app/main.dart';
@@ -23,12 +25,62 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
+
+import 'pdf_image_fixtures.dart';
 
 /// Precisa do simulador ou de um aparelho iOS. Usa as implementações de
 /// verdade, menos o seletor de arquivos, a folha de compartilhamento e a câmera
 /// da Apple, que um teste não tem como operar. As fotos são desenhadas aqui e
 /// fictícias.
+
+/// Se a imagem não tem cor, com folga para a compressão.
+Future<bool> _isGray(List<int> jpeg) async {
+  final codec = await ui.instantiateImageCodec(Uint8List.fromList(jpeg));
+  final image = (await codec.getNextFrame()).image;
+  final pixels = (await image.toByteData())!;
+  image.dispose();
+  codec.dispose();
+  for (var at = 0; at < pixels.lengthInBytes; at += 4 * 97) {
+    final r = pixels.getUint8(at);
+    final g = pixels.getUint8(at + 1);
+    final b = pixels.getUint8(at + 2);
+    if ((r - g).abs() > 12 || (g - b).abs() > 12) return false;
+  }
+  return true;
+}
+
+/// Um JPEG de [png] com o bloco EXIF fictício, com câmera, data e localização.
+Future<Uint8List> _withMetadata(Uint8List png) async {
+  final files = scanTemporaryFiles();
+  final source = await files.newFilePath('png');
+  await File(source).writeAsBytes(png);
+  final page = await ScannerPageTestApi().writePage(
+    source,
+    File(source).parent.path,
+    files.prefix,
+  );
+  final clean = await File(page).readAsBytes();
+  await File(source).delete();
+  await File(page).delete();
+  final dirty = jpegPhoto().dirty;
+  final at = latin1.decode(dirty).indexOf('Exif\x00\x00') - 4;
+  final length = dirty[at + 2] << 8 | dirty[at + 3];
+  return Uint8List.fromList([
+    ...clean.take(2),
+    ...dirty.sublist(at, at + 2 + length),
+    ...clean.skip(2),
+  ]);
+}
+
+void _expectNoMetadata(List<int> bytes) {
+  final text = latin1.decode(bytes);
+  for (final data in ['CameraFicticia', '2001:02:03', 'GPS-FICTICIO']) {
+    expect(text, isNot(contains(data)));
+  }
+  expect(text.contains(latin1.decode(gpsBytes)), isFalse, reason: 'GPS');
+}
 
 /// Entrega o que o teste mandar, e guarda o que foi recebido.
 class _Sharer implements FileSharer {
@@ -80,6 +132,11 @@ Future<Uint8List> _photo(int lines) async {
         Offset(216, 1376),
       ], true),
       Paint()..color = const Color(0xFFE0DEDA),
+    )
+    // Uma marca colorida, para o filtro cinza ter o que tirar.
+    ..drawRect(
+      const Rect.fromLTWH(390, 300, 200, 120),
+      Paint()..color = const Color(0xFFE60000),
     );
   for (var i = 0; i < lines; i++) {
     canvas.drawRect(
@@ -167,8 +224,11 @@ void main() {
       }
     });
 
+    final withMetadata = await _withMetadata(await _photo(8));
+    // A foto de entrada tem mesmo os dados que a saída não pode ter.
+    expect(latin1.decode(withMetadata), contains('CameraFicticia'));
     final contents = {
-      'recibo-padaria.png': await _photo(8),
+      'recibo-padaria.jpg': withMetadata,
       'pedido-ficticio.png': await _photo(14),
     };
     for (final MapEntry(:key, :value) in contents.entries) {
@@ -211,10 +271,15 @@ void main() {
     await tap(tester, find.text('Cantos'));
     final handle = find.byKey(CropEditor.handleKey(ScanCorner.topLeft));
     await pumpUntil(tester, handle);
-    await tester.drag(handle, const Offset(12, 12));
+    final viewModel = tester
+        .element(find.text('Cantos', skipOffstage: false))
+        .read<ScannerViewModel>();
+    final before = viewModel.pages.first.corners;
+    await tester.drag(handle, const Offset(60, 60));
     await settle(tester);
     await tap(tester, find.text('Usar este recorte'));
     expect(find.byType(CropScreen), findsNothing);
+    expect(viewModel.pages.first.corners.topLeft, isNot(before.topLeft));
 
     // Filtrar todas.
     await tap(tester, find.text('Todas as 2 páginas'));
@@ -226,7 +291,7 @@ void main() {
     // Câmera: desistir não muda nada; depois entra mais uma página.
     await tap(tester, find.text('Fotografar mais'));
     expect(find.text('2 páginas'), findsOneWidget);
-    camera.photo = original('recibo-padaria.png');
+    camera.photo = original('pedido-ficticio.png');
     await tap(tester, find.text('Fotografar mais'));
     await pumpUntil(tester, find.text('3 páginas'));
 
@@ -251,6 +316,7 @@ void main() {
       PickedFile(path: check.path, name: 'conferencia.pdf'),
     );
     expect((pdf as Ok<PdfSource>).value.pageCount, 3);
+    _expectNoMetadata(sharer.shared.single);
 
     // JPEG: um arquivo por página. Voltar do "Pronto" leva à escolha do formato.
     await back(tester);
@@ -261,7 +327,11 @@ void main() {
     expect(sharer.shared, hasLength(3));
     for (final image in sharer.shared) {
       expect(image.take(2), [0xFF, 0xD8]);
+      _expectNoMetadata(image);
     }
+    // O filtro escolhido chegou aos arquivos das duas primeiras páginas.
+    expect(await _isGray(sharer.shared[0]), isTrue);
+    expect(await _isGray(sharer.shared[1]), isTrue);
 
     // Sair depois de compartilhar não pergunta mais.
     await back(tester); // à escolha do formato

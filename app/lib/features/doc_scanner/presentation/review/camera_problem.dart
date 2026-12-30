@@ -143,7 +143,14 @@ class CameraProblemScreen extends StatelessWidget {
                 ),
               ],
               if (pageCount > 0)
-                Notice.neutral(l10n.scannerPagesKept(pageCount), info: true),
+                // Sem permissão, o caminho passa pelos Ajustes, e o iOS pode
+                // reiniciar o app: as páginas não estão garantidas.
+                Notice.neutral(
+                  denied
+                      ? l10n.scannerPagesAtRisk(pageCount)
+                      : l10n.scannerPagesKept(pageCount),
+                  info: true,
+                ),
               const SizedBox(height: 8),
             ],
           ),

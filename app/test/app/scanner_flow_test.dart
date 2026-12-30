@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:app/core/photos/photo_picker.dart';
+import 'package:app/core/result.dart';
 import 'package:app/features/doc_scanner/doc_scanner_module.dart';
 import 'package:app/features/doc_scanner/domain/scan_export.dart';
 import 'package:app/features/doc_scanner/domain/scan_session.dart';
@@ -9,18 +10,30 @@ import 'package:app/features/doc_scanner/presentation/crop/crop_screen.dart';
 import 'package:app/features/doc_scanner/presentation/import/import_refusals.dart';
 import 'package:app/features/doc_scanner/presentation/import/import_screen.dart';
 import 'package:app/features/doc_scanner/presentation/review/review_screen.dart';
+import 'package:app/features/doc_scanner/presentation/review/review_view_model.dart';
 import 'package:app/shared/widgets/plate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../features/doc_scanner/presentation/review/review_support.dart';
 import '../features/doc_scanner/presentation/support.dart';
 import '../features/doc_scanner/support/fakes.dart';
 import '../support/pump_app.dart';
 
+class _Camera extends FakeDocumentCamera {
+  int calls = 0;
+
+  @override
+  Future<Result<List<String>>> scan() {
+    calls++;
+    return super.scan();
+  }
+}
+
 class _Fakes {
-  final camera = FakeDocumentCamera();
+  final camera = _Camera();
   final processor = PathPageProcessor()..corners = inset(0.1);
   final picker = FakePhotoPicker();
   final sharer = FakeSharer();
@@ -261,6 +274,109 @@ void main() {
 
     final crop = tester.widget<CropScreen>(find.byType(CropScreen));
     expect(crop.processor, same(fakes.processor));
+
+    // O recorte que o ajuste devolve vale para a página.
+    Navigator.of(tester.element(find.byType(CropScreen)))
+        .pop(crop.page.copyWith(corners: inset(0.2)));
+    await _settle(tester);
+    final viewModel = tester
+        .element(find.text('Cantos'))
+        .read<ScannerViewModel>();
+    expect(viewModel.pages.single.corners, inset(0.2));
+  });
+
+  testWidgets('abrir /scanner não chama a câmera', (tester) async {
+    final fakes = await _pump(tester);
+
+    unawaited(
+      GoRouter.of(tester.element(find.byType(Plate))).push<void>('/scanner'),
+    );
+    await _settle(tester);
+
+    expect(find.text('Nenhuma página'), findsOneWidget);
+    expect(fakes.camera.calls, 0);
+  });
+
+  testWidgets('sem câmera, "Escolher nos arquivos" abre os arquivos', (
+    tester,
+  ) async {
+    final fakes = await _pump(tester);
+    fakes.camera.failure = const ScanCameraUnavailable();
+
+    await _shortcut(tester, 'Câmera');
+    await _tapText(tester, 'Escolher nos arquivos');
+
+    expect(fakes.picker.sources, [PhotoSource.files]);
+    expect(find.text('2 páginas'), findsOneWidget);
+  });
+
+  testWidgets('com a folha de origem aberta, nada diz que está gravando', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await _shortcut(tester, 'Fotos');
+
+    expect(find.text('De onde vêm as fotos?'), findsOneWidget);
+    expect(find.text('Gravando as páginas'), findsNothing);
+    await _tapText(tester, 'Cancelar');
+
+    await _shortcut(tester, 'Câmera');
+    await _tapText(tester, 'Adicionar fotos');
+    expect(find.text('Gravando as páginas'), findsNothing);
+  });
+
+  testWidgets('as páginas aceitas já estão atrás do painel de recusas, e o '
+      'toque duplo não fecha a revisão', (tester) async {
+    final fakes = await _pump(tester);
+    fakes.processor.failures[photoPath(2)] = const ScanImageRejected(
+      ScanImageProblem.unreadable,
+    );
+
+    await _shortcut(tester, 'Fotos');
+    await _tapText(tester, 'Da galeria');
+
+    final panel = tester.widget<ImportRefusals>(find.byType(ImportRefusals));
+    expect(panel.othersStayed, isTrue);
+    expect(find.text('1 página'), findsOneWidget);
+    expect(find.text('Nenhuma página'), findsNothing);
+
+    await tester.tap(find.text('Entendi'));
+    await tester.tap(find.text('Entendi'), warnIfMissed: false);
+    await _settle(tester);
+
+    expect(find.byType(ImportRefusals), findsNothing);
+    expect(find.byType(ScannerReviewScreen), findsOneWidget);
+  });
+
+  testWidgets('com páginas, os Ajustes só abrem depois do aviso', (
+    tester,
+  ) async {
+    final fakes = await _pump(tester);
+    await _shortcut(tester, 'Câmera');
+    fakes.camera.failure = const ScanPermissionDenied();
+    await _tapText(tester, 'Fotografar mais');
+
+    expect(find.textContaining('não exportada se perde'), findsOneWidget);
+    await _tapText(tester, 'Abrir os Ajustes');
+    expect(find.text('Abrir os Ajustes?'), findsOneWidget);
+    await _tapText(tester, 'Continuar revisando');
+    expect(fakes.settingsOpened, 0);
+
+    await _tapText(tester, 'Abrir os Ajustes');
+    await _tapText(tester, 'Abrir os Ajustes');
+    expect(fakes.settingsOpened, 1);
+  });
+
+  testWidgets('sem páginas, os Ajustes abrem direto', (tester) async {
+    final fakes = await _pump(tester);
+    fakes.camera.failure = const ScanPermissionDenied();
+
+    await _shortcut(tester, 'Câmera');
+    await _tapText(tester, 'Abrir os Ajustes');
+
+    expect(find.text('Abrir os Ajustes?'), findsNothing);
+    expect(fakes.settingsOpened, 1);
   });
 
   testWidgets('o módulo repassa a limpeza e a volta do app', (tester) async {
