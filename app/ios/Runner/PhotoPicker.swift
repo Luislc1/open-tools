@@ -24,8 +24,7 @@ final class PhotoPicker: NSObject, PhotoPickerApi, PHPickerViewControllerDelegat
     // Antes de abrir o seletor: fora das regras, nada é escolhido nem gravado.
     // A pasta e o prefixo são conferidos antes da fila, então `busy` diz que o
     // pedido passou por eles.
-    let target = try Self.allowedFolder(folder)
-    guard prefix.range(of: #"\A[A-Za-z0-9]{1,16}_\z"#, options: .regularExpression) != nil else {
+    guard let target = TemporaryFolder.allowed(folder), TemporaryFolder.isValidPrefix(prefix) else {
       throw Self.failure("failed")
     }
     guard current == nil else { throw Self.failure("busy") }
@@ -40,23 +39,6 @@ final class PhotoPicker: NSObject, PhotoPickerApi, PHPickerViewControllerDelegat
 
   func cancelPickPhotos() async throws {
     current?.cancel()
-  }
-
-  /// A pasta pedida, com os atalhos resolvidos, se existir e estiver
-  /// estritamente dentro da temporária do app.
-  private static func allowedFolder(_ path: String) throws -> URL {
-    let manager = FileManager.default
-    let temporary = manager.temporaryDirectory.resolvingSymlinksInPath().pathComponents
-    let folder = URL(fileURLWithPath: path, isDirectory: true).resolvingSymlinksInPath()
-    var isDirectory: ObjCBool = false
-    guard
-      path.hasPrefix("/"),
-      !(path as NSString).pathComponents.contains(".."),
-      folder.pathComponents.count > temporary.count,
-      folder.pathComponents.starts(with: temporary),
-      manager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue
-    else { throw failure("failed") }
-    return folder
   }
 
   private func choose() async throws -> [PHPickerResult] {

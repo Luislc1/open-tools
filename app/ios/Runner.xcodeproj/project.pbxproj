@@ -22,6 +22,10 @@
 		A7C15009000000000000B001 /* PdfImageBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15009000000000000F001 /* PdfImageBuilder.swift */; };
 		A7C15008000000000000B001 /* PdfImagePages.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15008000000000000F001 /* PdfImagePages.swift */; };
 		A7C15007000000000000B001 /* PdfJpeg.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15007000000000000F001 /* PdfJpeg.swift */; };
+		A7C16001000000000000B001 /* TemporaryFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C16001000000000000F001 /* TemporaryFolder.swift */; };
+		A7C16001000000000000B002 /* Scanner.g.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C16001000000000000F002 /* Scanner.g.swift */; };
+		A7C16001000000000000B003 /* ScannerCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C16001000000000000F003 /* ScannerCamera.swift */; };
+		A7C16001000000000000B004 /* ScannerPageWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C16001000000000000F004 /* ScannerPageWriter.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
@@ -72,6 +76,10 @@
 		A7C15009000000000000F001 /* PdfImageBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfImageBuilder.swift; sourceTree = "<group>"; };
 		A7C15008000000000000F001 /* PdfImagePages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfImagePages.swift; sourceTree = "<group>"; };
 		A7C15007000000000000F001 /* PdfJpeg.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfJpeg.swift; sourceTree = "<group>"; };
+		A7C16001000000000000F001 /* TemporaryFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryFolder.swift; sourceTree = "<group>"; };
+		A7C16001000000000000F002 /* Scanner.g.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.g.swift; sourceTree = "<group>"; };
+		A7C16001000000000000F003 /* ScannerCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerCamera.swift; sourceTree = "<group>"; };
+		A7C16001000000000000F004 /* ScannerPageWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerPageWriter.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
@@ -168,6 +176,10 @@
 				A7C15009000000000000F001 /* PdfImageBuilder.swift */,
 				A7C15008000000000000F001 /* PdfImagePages.swift */,
 				A7C15007000000000000F001 /* PdfJpeg.swift */,
+				A7C16001000000000000F001 /* TemporaryFolder.swift */,
+				A7C16001000000000000F002 /* Scanner.g.swift */,
+				A7C16001000000000000F003 /* ScannerCamera.swift */,
+				A7C16001000000000000F004 /* ScannerPageWriter.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -344,6 +356,10 @@
 				A7C15009000000000000B001 /* PdfImageBuilder.swift in Sources */,
 				A7C15008000000000000B001 /* PdfImagePages.swift in Sources */,
 				A7C15007000000000000B001 /* PdfJpeg.swift in Sources */,
+				A7C16001000000000000B001 /* TemporaryFolder.swift in Sources */,
+				A7C16001000000000000B002 /* Scanner.g.swift in Sources */,
+				A7C16001000000000000B003 /* ScannerCamera.swift in Sources */,
+				A7C16001000000000000B004 /* ScannerPageWriter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

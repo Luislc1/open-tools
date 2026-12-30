@@ -30,6 +30,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>A câmera fotografa os documentos que você digitalizar. O Open Tool não envia as fotos para lugar nenhum.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>O Open Tool usa este acesso só para salvar o QR Code na sua galeria.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
