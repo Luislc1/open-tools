@@ -1778,4 +1778,297 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfImagesTitle => 'Imagens para PDF';
+
+  @override
+  String get pdfImagesEmptyTitle => 'Escolha as imagens';
+
+  @override
+  String get pdfImagesEmptyMessage =>
+      'Cada imagem vira uma página. Pode ser JPEG, PNG ou HEIC.';
+
+  @override
+  String get pdfImagesChooseGallery => 'Escolher na galeria';
+
+  @override
+  String get pdfImagesChooseFiles => 'Escolher nos arquivos';
+
+  @override
+  String get pdfImagesAddGallery => 'Da galeria';
+
+  @override
+  String get pdfImagesAddFiles => 'Dos arquivos';
+
+  @override
+  String pdfImagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imagens',
+      one: '1 imagem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfImagesPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfImagesDetails(int count, double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0 · $sizeString MB';
+  }
+
+  @override
+  String pdfImagesSize(double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString MB';
+  }
+
+  @override
+  String get pdfImagesReadingFile => 'Lendo a imagem';
+
+  @override
+  String get pdfImagesReading => 'Lendo as imagens';
+
+  @override
+  String get pdfImagesCopying => 'Copiando as imagens';
+
+  @override
+  String pdfImagesPosition(int position, int total) {
+    return 'posição $position de $total';
+  }
+
+  @override
+  String pdfImagesHandle(String name) {
+    return 'Mover $name. Arraste para mudar a ordem';
+  }
+
+  @override
+  String get pdfImagesMoveUp => 'Mover para cima';
+
+  @override
+  String get pdfImagesMoveDown => 'Mover para baixo';
+
+  @override
+  String pdfImagesMoved(String name, int position, int total) {
+    return '$name, posição $position de $total';
+  }
+
+  @override
+  String pdfImagesRemove(String name) {
+    return 'Tirar $name da lista';
+  }
+
+  @override
+  String get pdfImagesRemoveAction => 'Tirar da lista';
+
+  @override
+  String pdfImagesRemoved(String name) {
+    return '$name saiu da lista';
+  }
+
+  @override
+  String get pdfImagesOrderNote =>
+      'Cada imagem vira uma página, na ordem da lista.';
+
+  @override
+  String get pdfImagesPageSize => 'Tamanho da página';
+
+  @override
+  String get pdfImagesSizeA4 => 'A4';
+
+  @override
+  String get pdfImagesSizeA4Note => 'De pé ou deitada, como a imagem';
+
+  @override
+  String get pdfImagesSizeImage => 'Da imagem';
+
+  @override
+  String get pdfImagesSizeImageNote => 'A página fica do tamanho da foto';
+
+  @override
+  String get pdfImagesMetadata =>
+      'A localização, a data e outros dados das fotos não vão para o PDF.';
+
+  @override
+  String get pdfImagesAction => 'Criar PDF';
+
+  @override
+  String pdfImagesActionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Criar PDF com $count imagens',
+      one: 'Criar PDF com 1 imagem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfImagesRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imagens não entraram.',
+      one: '1 imagem não entrou.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfImagesRefusedTitleKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imagens não entraram. As outras continuam na lista.',
+      one: '1 imagem não entrou. As outras continuam na lista.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfImagesRefusedTooLarge(String name) {
+    return '$name é grande demais para abrir neste aparelho. Use uma cópia menor da imagem.';
+  }
+
+  @override
+  String pdfImagesRefusedFormat(String name) {
+    return '$name não é JPEG, PNG nem HEIC.';
+  }
+
+  @override
+  String pdfImagesRefusedUnreadable(String name) {
+    return '$name não abriu. Escolha outra imagem.';
+  }
+
+  @override
+  String pdfImagesRefusedMemory(String name) {
+    return '$name não abriu porque o aparelho ficou sem memória.';
+  }
+
+  @override
+  String pdfImagesRefusedOther(String name) {
+    return 'Não deu para abrir $name.';
+  }
+
+  @override
+  String get pdfImagesDismiss => 'Entendi';
+
+  @override
+  String get pdfImagesGenerating => 'Criando o PDF';
+
+  @override
+  String pdfImagesGeneratingCount(int done, int total) {
+    return 'Criando o PDF: $done de $total';
+  }
+
+  @override
+  String pdfImagesPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get pdfImagesSaving => 'Gravando o arquivo';
+
+  @override
+  String get pdfImagesCancel => 'Cancelar';
+
+  @override
+  String get pdfImagesCancelNote =>
+      'Se cancelar, nada é salvo. Os originais não mudam.';
+
+  @override
+  String get pdfImagesCancelling => 'Cancelando.';
+
+  @override
+  String get pdfImagesCancellingSave =>
+      'Cancelando. O arquivo é descartado assim que a gravação terminar.';
+
+  @override
+  String get pdfImagesCancelled => 'Cancelado. Nada foi salvo.';
+
+  @override
+  String pdfImagesOutOfSpace(int size) {
+    return 'Não deu para criar o PDF porque falta espaço no aparelho. Libere uns $size MB e tente de novo.';
+  }
+
+  @override
+  String get pdfImagesCopyOutOfSpace =>
+      'Não deu para copiar as imagens porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get pdfImagesOutOfMemory =>
+      'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos imagens e tente de novo.';
+
+  @override
+  String get pdfImagesPermissionDenied =>
+      'O aparelho não deixou o app abrir a galeria. Escolha nos arquivos ou confira as restrições do aparelho.';
+
+  @override
+  String pdfImagesBrokenWhileGenerating(String name) {
+    return '$name não abriu. Tire essa imagem da lista e crie o PDF de novo.';
+  }
+
+  @override
+  String get pdfImagesFailed =>
+      'Não deu para concluir. Os originais não mudaram. Tente de novo.';
+
+  @override
+  String get pdfImagesRetry => 'Tentar de novo';
+
+  @override
+  String get pdfImagesReady => 'PDF pronto';
+
+  @override
+  String get pdfImagesFileName => 'Nome do arquivo';
+
+  @override
+  String get pdfImagesFileNameEmpty => 'Escreva um nome para o arquivo.';
+
+  @override
+  String get pdfImagesNotKept =>
+      'O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.';
+
+  @override
+  String get pdfImagesShare => 'Salvar ou compartilhar';
+
+  @override
+  String get pdfImagesDone => 'Pronto';
+
+  @override
+  String get pdfImagesShareFailed =>
+      'Não deu para abrir o compartilhamento. Tente de novo.';
+
+  @override
+  String get pdfImagesShareOutOfSpace =>
+      'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
 }
