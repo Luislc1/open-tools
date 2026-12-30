@@ -328,3 +328,74 @@ class PdfReaderApiSetup {
     }
   }
 }
+/// O seletor de fotos do iOS. Não pede permissão.
+///
+/// Os erros levam só um código fixo: `busy`, `cancelled`, `out-of-space` ou
+/// `failed`.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol PdfPhotoPickerApi {
+  /// Copia as fotos escolhidas para [folder], que já existe, e devolve os
+  /// caminhos na ordem da escolha, ou a lista vazia se a pessoa desistiu.
+  ///
+  /// As cópias têm os bytes originais, sem conversão: podem vir em um formato
+  /// que o PDF não aceita. JPEG, PNG e HEIC têm preferência quando a foto
+  /// existe em mais de um. Com falha, nenhuma cópia fica na pasta. Só um pedido
+  /// por vez.
+  func pickPhotos(folder: String) async throws -> [String]
+  /// Interrompe a cópia do pedido em andamento, que apaga o que gravou e falha
+  /// com `cancelled`. O seletor aberto não é fechado: nada é copiado quando a
+  /// pessoa o fechar. Sem pedido, não faz nada.
+  func cancelPickPhotos() async throws
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class PdfPhotoPickerApiSetup {
+  static var codec: FlutterStandardMessageCodec { PdfPigeonCodec.shared }
+  /// Sets up an instance of `PdfPhotoPickerApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: PdfPhotoPickerApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Copia as fotos escolhidas para [folder], que já existe, e devolve os
+    /// caminhos na ordem da escolha, ou a lista vazia se a pessoa desistiu.
+    ///
+    /// As cópias têm os bytes originais, sem conversão: podem vir em um formato
+    /// que o PDF não aceita. JPEG, PNG e HEIC têm preferência quando a foto
+    /// existe em mais de um. Com falha, nenhuma cópia fica na pasta. Só um pedido
+    /// por vez.
+    let pickPhotosChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfPhotoPickerApi.pickPhotos\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      pickPhotosChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let folderArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.pickPhotos(folder: folderArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      pickPhotosChannel.setMessageHandler(nil)
+    }
+    /// Interrompe a cópia do pedido em andamento, que apaga o que gravou e falha
+    /// com `cancelled`. O seletor aberto não é fechado: nada é copiado quando a
+    /// pessoa o fechar. Sem pedido, não faz nada.
+    let cancelPickPhotosChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfPhotoPickerApi.cancelPickPhotos\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      cancelPickPhotosChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            try await api.cancelPickPhotos()
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      cancelPickPhotosChannel.setMessageHandler(nil)
+    }
+  }
+}

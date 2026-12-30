@@ -18,5 +18,7 @@ import UIKit
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PrivateFolder())
     PdfReaderApiSetup.setUp(
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PdfReader())
+    PdfPhotoPickerApiSetup.setUp(
+      binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PdfPhotoPicker())
   }
 }

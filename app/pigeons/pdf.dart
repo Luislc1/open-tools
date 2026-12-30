@@ -54,3 +54,26 @@ abstract class PdfReaderApi {
   @async
   Uint8List thumbnail(String path, int pageNumber, int maxSide);
 }
+
+/// O seletor de fotos do iOS. Não pede permissão.
+///
+/// Os erros levam só um código fixo: `busy`, `cancelled`, `out-of-space` ou
+/// `failed`.
+@HostApi()
+abstract class PdfPhotoPickerApi {
+  /// Copia as fotos escolhidas para [folder], que já existe, e devolve os
+  /// caminhos na ordem da escolha, ou a lista vazia se a pessoa desistiu.
+  ///
+  /// As cópias têm os bytes originais, sem conversão: podem vir em um formato
+  /// que o PDF não aceita. JPEG, PNG e HEIC têm preferência quando a foto
+  /// existe em mais de um. Com falha, nenhuma cópia fica na pasta. Só um pedido
+  /// por vez.
+  @async
+  List<String> pickPhotos(String folder);
+
+  /// Interrompe a cópia do pedido em andamento, que apaga o que gravou e falha
+  /// com `cancelled`. O seletor aberto não é fechado: nada é copiado quando a
+  /// pessoa o fechar. Sem pedido, não faz nada.
+  @async
+  void cancelPickPhotos();
+}

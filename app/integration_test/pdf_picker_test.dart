@@ -1,5 +1,5 @@
-// O que só o aparelho mostra: os plugins registrados, a pasta temporária real
-// e os atalhos de `/var`. A escolha em si depende de toque e não é automatizada.
+// O que só o aparelho mostra: o plugin e a ponte registrados, a pasta
+// temporária real e os atalhos de `/var`. A escolha em si depende de toque e não é automatizada.
 import 'dart:io';
 
 import 'package:app/core/result.dart';
@@ -54,8 +54,8 @@ void main() {
 
   // O seletor do iOS fica aberto na tela até o fim dos testes, e o segundo
   // pedido pode nem chegar a ser apresentado por cima dele. O que se confere é
-  // que o pedido chega ao plugin: sem ele, viria uma falha antes do
-  // cancelamento.
+  // que o pedido chega ao iOS: sem o plugin ou a ponte, viria uma falha antes
+  // do cancelamento.
   for (final (label, pick) in [
     (
       'documentos',
@@ -68,7 +68,7 @@ void main() {
           picker.pickImages(ImageOrigin.gallery, cancellation: cancellation),
     ),
   ]) {
-    testWidgets('o pedido de $label chega ao plugin e pode ser cancelado', (
+    testWidgets('o pedido de $label chega ao iOS e pode ser cancelado', (
       tester,
     ) async {
       final picker = SystemPdfFilePicker(files: PdfTemporaryFiles());
@@ -78,7 +78,7 @@ void main() {
       final result = pick(picker, cancellation)
         ..whenComplete(() => answered = true);
       await Future<void>.delayed(const Duration(seconds: 3));
-      expect(answered, isFalse, reason: 'o plugin deveria estar esperando');
+      expect(answered, isFalse, reason: 'o seletor deveria estar esperando');
 
       cancellation.cancel();
       expect(

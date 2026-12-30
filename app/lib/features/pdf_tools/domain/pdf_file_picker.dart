@@ -19,16 +19,16 @@ enum ImageOrigin { gallery, files }
 /// `Err(PdfCancelled())`. Se o seletor ainda não respondeu, a resposta sai na
 /// hora e o que ele entregar depois é apagado.
 ///
-/// Falhas: [PdfPermissionDenied], [PdfOutOfSpace], [PdfCancelled] e
-/// [PdfOperationFailed].
+/// Falhas: [PdfOutOfSpace], [PdfCancelled] e [PdfOperationFailed].
 abstract interface class PdfFilePicker {
   Future<Result<List<PickedFile>>> pickPdfs({
     PdfProgressListener? onProgress,
     PdfCancellation? cancellation,
   });
 
-  /// Da galeria, o nome original não é conhecido e vem um nome genérico. Só
-  /// ela falha com [PdfPermissionDenied].
+  /// Da galeria, o nome original não é conhecido e vem um nome genérico. A
+  /// escolha não pede permissão, e a cópia vem no formato da foto, que pode não
+  /// ser um dos aceitos no PDF: quem a usa confere.
   Future<Result<List<PickedFile>>> pickImages(
     ImageOrigin origin, {
     PdfProgressListener? onProgress,

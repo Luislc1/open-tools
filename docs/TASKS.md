@@ -14,6 +14,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 | 1, uma por vez | P-04 Ler PDFs e gerar miniaturas no Swift | `flutter-dev` | P-02 | RF-17, RF-20, RF-23 |
 | 2, uma por vez | P-05 Gravar: unir, dividir e organizar | `flutter-dev` | P-04 | RF-18 a RF-20, RF-24 |
 | 2, uma por vez | P-06 Criar PDF com imagens | `flutter-dev` | P-04 | RF-21, RF-24 |
+| 2, uma por vez | P-14 Escolher fotos da galeria sem recompressão | `flutter-dev` | P-04, P-07 | RF-21 |
 | 2, em paralelo | P-07 Escolher arquivos e cuidar dos temporários | `flutter-dev` | P-02, P-03 | RF-17, RF-22 |
 | 3, em paralelo | P-08 Tela de unir | `flutter-dev` | P-01, P-05, P-07 | RF-18, RF-22 a RF-24 |
 | 3, em paralelo | P-09 Tela de dividir | `flutter-dev` | P-01, P-05, P-07 | RF-19, RF-22 a RF-24 |
@@ -24,7 +25,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 
 **Em todo PR:** CI verde, validação do `qa`, revisão do `cybersec` e ok do Luis antes do merge.
 
-**Compilação:** os agentes não compilam o app a cada rodada. Só as tasks com código Swift (P-04, P-05 e P-06) compilam e rodam o teste de integração no simulador, uma vez por entrega. Eu compilo uma vez antes de cada merge.
+**Compilação:** os agentes não compilam o app a cada rodada. Só as tasks com código Swift (P-04, P-05, P-06 e P-14) compilam e rodam o teste de integração no simulador, uma vez por entrega. Eu compilo uma vez antes de cada merge.
 
 **PDFs de teste:** só arquivos gerados pelos próprios testes, com conteúdo fictício. Nenhum PDF real de terceiros no repositório.
 
@@ -102,6 +103,16 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
   - [ ] `file_selector` para PDFs e imagens; cancelar não gera erro.
   - [ ] Cópias de trabalho em pasta temporária própria, apagadas ao terminar, cancelar, falhar e na próxima abertura.
   - [ ] Nada de nome de arquivo ou conteúdo em log.
+
+### P-14 Escolher fotos da galeria sem recompressão
+Incluída em 30/12/2026, com o ok do Luis: o `image_picker` regrava o JPEG da galeria, e o RF-21 pede o JPEG sem perda.
+- **Objetivo:** fotos da galeria chegarem com os bytes originais, por um seletor próprio em Swift (PHPicker), sem dependência nova.
+- **Arquivos:** `app/pigeons/pdf.dart`, `app/ios/Runner/Pdf*.swift`, `app/ios/Runner/AppDelegate.swift`, `app/ios/Runner.xcodeproj/project.pbxproj`, `app/lib/features/pdf_tools/data/reader/pdf.g.dart`, `app/lib/features/pdf_tools/data/picker/**`, `app/integration_test/pdf_*`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] JPEG, PNG e HEIC chegam como estão na fototeca, sem decodificar nem regravar; outros formatos chegam como estão, e a P-06 recusa os que não usa.
+  - [ ] Sem pedir permissão da fototeca; desistir devolve lista vazia.
+  - [ ] Cópias na pasta própria do PDF, apagadas ao cancelar e ao falhar; foto só no iCloud sem rede dá falha, sem travar.
+  - [ ] A etapa do PDF deixa de usar o `image_picker`, que segue só no logo do QR Code.
 
 ## Onda 3
 
