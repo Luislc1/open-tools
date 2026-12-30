@@ -1,9 +1,11 @@
 # PRD - Open Tool
 
 Status: aprovado em 2026-12-28
-Versão 1.6 · 29/12/2026 · baseada no PRD 1.0 escrito pelo Luis
+Versão 1.7 · 30/12/2026 · baseada no PRD 1.0 escrito pelo Luis
 
-Mudança da 1.6, aguardando aprovação do Luis: critérios da primeira versão do PDF, com as funções que ele escolheu.
+Mudança da 1.7, aguardando aprovação do Luis: critérios do digitalizador de documentos, a próxima etapa que ele escolheu.
+
+Mudança da 1.6, aprovada pelo Luis: critérios da primeira versão do PDF, com as funções que ele escolheu.
 
 Mudança da 1.5, aprovada pelo Luis: a placa do QR Code no início traz atalhos para Wi-Fi, Link, Texto e Contato.
 
@@ -92,8 +94,27 @@ RF-14 (favoritos) entra nesta etapa, porque passa a haver duas ferramentas.
 
 **Depois da primeira versão:** comprimir, proteger com senha, converter PDF em imagens, marca d'água e numeração.
 
-### 4.3 Sem ordem definida
-Digitalizador de documentos, ferramentas de imagem e ferramentas adicionais (texto, calculadoras, unidades, geradores e utilitários para desenvolvedores). O Luis escolhe a próxima funcionalidade.
+### 4.3 Próxima etapa: digitalizador de documentos
+
+Status: escolhido pelo Luis em 30/12/2026, critérios aguardando aprovação. A referência dele é o fluxo dos apps de digitalização: fotografar o documento, ajustar à folha, deixar o texto mais visível e exportar.
+
+| ID | Requisito | Prioridade | Critério de aceite |
+|---|---|---|---|
+| RF-25 | Fotografar documentos | Obrigatório | Dada a câmera, quando o usuário aponta para uma folha, então o app encontra as bordas sozinho e fotografa uma ou mais páginas seguidas. Dá para tirar a foto manualmente. Sem câmera ou com a permissão negada, o app explica o motivo e continua utilizável. |
+| RF-26 | Ajustar à folha | Obrigatório | Dada uma foto, quando as bordas aparecem marcadas, então o usuário pode arrastar os quatro cantos, e a página sai recortada e endireitada, sem a mesa em volta e sem a perspectiva torta. |
+| RF-27 | Deixar o texto mais visível | Obrigatório | Dada uma página, quando o usuário escolhe um filtro, então vê o resultado antes de exportar. Filtros: Original, Realçar (fundo branco, sem sombra e com mais contraste), Tons de cinza e Preto e branco. O filtro vale para uma página ou para todas. A foto original não é alterada até exportar. |
+| RF-28 | Revisar as páginas | Obrigatório | Dadas as páginas fotografadas, quando o usuário reordena, gira, exclui ou fotografa mais, então o arquivo exportado corresponde ao que está na tela. Sair sem exportar pede confirmação. |
+| RF-29 | Exportar | Obrigatório | Dadas as páginas prontas, quando o usuário exporta, então escolhe PDF, com todas as páginas, ou JPEG, uma imagem por página. A folha do iOS abre com um nome sugerido, como `documento-30-12-2026`. A localização, a data e os outros dados da foto não vão no arquivo, e os temporários são removidos. |
+| RF-30 | Usar fotos já tiradas | Desejável | Dada uma foto da galeria ou dos arquivos, quando o usuário a escolhe, então ela passa pelos mesmos passos de ajuste, filtro e exportação. |
+
+**Fora do histórico [suposição]:** como no PDF, as digitalizações não são guardadas no app. O arquivo vai para onde o usuário escolher.
+
+**Depois da primeira versão:** texto pesquisável e copiável no PDF (reconhecimento de texto do iOS, que funciona sem internet), assinatura e melhorar fotos tortas da galeria em lote.
+
+**Teste [suposição]:** o simulador não tem câmera. A câmera só é testada no iPhone do Luis; o ajuste, os filtros e a exportação são testados no simulador com fotos fictícias.
+
+### 4.4 Sem ordem definida
+Ferramentas de imagem e ferramentas adicionais (texto, calculadoras, unidades, geradores e utilitários para desenvolvedores). O Luis escolhe a próxima funcionalidade.
 
 ## 5. Fora do escopo
 - **Cancelado:** doações via PIX.
@@ -106,6 +127,13 @@ Digitalizador de documentos, ferramentas de imagem e ferramentas adicionais (tex
 - Android e outras plataformas na primeira versão.
 
 ## 6. Fluxos principais
+
+**Digitalizar um documento**
+1. Tocar em Digitalizar no menu.
+2. Fotografar uma ou mais páginas.
+3. Ajustar os cantos, se o recorte automático errar.
+4. Escolher o filtro e revisar a ordem das páginas.
+5. Exportar em PDF ou JPEG e salvar ou compartilhar.
 
 **Criar um QR Code**
 1. Abrir o app e tocar em QR Code no menu.
