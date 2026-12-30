@@ -15,6 +15,8 @@
 		A7C15001000000000000B001 /* PdfReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15001000000000000F001 /* PdfReader.swift */; };
 		A7C15001000000000000B003 /* PdfPhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15001000000000000F003 /* PdfPhotoPicker.swift */; };
 		A7C15002000000000000B001 /* PdfEncryption.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15002000000000000F001 /* PdfEncryption.swift */; };
+		A7C15005000000000000B001 /* PdfAssembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15005000000000000F001 /* PdfAssembly.swift */; };
+		A7C15006000000000000B001 /* PdfWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15006000000000000F001 /* PdfWriter.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
@@ -58,6 +60,8 @@
 		A7C15001000000000000F001 /* PdfReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfReader.swift; sourceTree = "<group>"; };
 		A7C15001000000000000F003 /* PdfPhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfPhotoPicker.swift; sourceTree = "<group>"; };
 		A7C15002000000000000F001 /* PdfEncryption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfEncryption.swift; sourceTree = "<group>"; };
+		A7C15005000000000000F001 /* PdfAssembly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfAssembly.swift; sourceTree = "<group>"; };
+		A7C15006000000000000F001 /* PdfWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfWriter.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
@@ -147,6 +151,8 @@
 				A7C15001000000000000F001 /* PdfReader.swift */,
 				A7C15001000000000000F003 /* PdfPhotoPicker.swift */,
 				A7C15002000000000000F001 /* PdfEncryption.swift */,
+				A7C15005000000000000F001 /* PdfAssembly.swift */,
+				A7C15006000000000000F001 /* PdfWriter.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -316,6 +322,8 @@
 				A7C15001000000000000B001 /* PdfReader.swift in Sources */,
 				A7C15001000000000000B003 /* PdfPhotoPicker.swift in Sources */,
 				A7C15002000000000000B001 /* PdfEncryption.swift in Sources */,
+				A7C15005000000000000B001 /* PdfAssembly.swift in Sources */,
+				A7C15006000000000000B001 /* PdfWriter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

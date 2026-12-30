@@ -176,6 +176,55 @@ class PdfDocumentInfo {
   }
 }
 
+/// Uma página do resultado.
+class PdfPageChoice {
+  PdfPageChoice({required this.index, required this.quarterTurns});
+
+  /// Posição no documento de origem, a partir de 0.
+  int index;
+
+  /// Giros de 90 graus no sentido horário, somados à rotação do arquivo.
+  int quarterTurns;
+
+  List<Object?> _toList() {
+    return <Object?>[index, quarterTurns];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PdfPageChoice decode(Object result) {
+    result as List<Object?>;
+    return PdfPageChoice(
+      index: result[0]! as int,
+      quarterTurns: result[1]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PdfPageChoice || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(index, other.index) &&
+        _deepEquals(quarterTurns, other.quarterTurns);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PdfPageChoice(index: $index, quarterTurns: $quarterTurns)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -185,6 +234,9 @@ class _PigeonCodec extends StandardMessageCodec {
       buffer.putInt64(value);
     } else if (value is PdfDocumentInfo) {
       buffer.putUint8(129);
+      writeValue(buffer, value.encode());
+    } else if (value is PdfPageChoice) {
+      buffer.putUint8(130);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -196,6 +248,8 @@ class _PigeonCodec extends StandardMessageCodec {
     switch (type) {
       case 129:
         return PdfDocumentInfo.decode(readValue(buffer)!);
+      case 130:
+        return PdfPageChoice.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -326,6 +380,112 @@ class PdfPhotoPickerApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+}
+
+/// Cada arquivo gerado é um trabalho, identificado por `job`: começa em [load],
+/// recebe os demais arquivos em [append] e termina em [save] ou [discard]. Os
+/// pedidos são atendidos um de cada vez, na ordem.
+///
+/// Os erros levam só um código fixo: `corrupted`, `out-of-space` ou `failed`.
+/// Depois de um erro, o trabalho continua guardado até [discard].
+class PdfWriterApi {
+  /// Constructor for [PdfWriterApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  PdfWriterApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Abre o PDF em [path], sem alterá-lo, e deixa só [pages], nessa ordem.
+  /// Vazio é o documento como está.
+  Future<void> load(int job, String path, List<PdfPageChoice> pages) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfWriterApi.load$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job, path, pages],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Todas as páginas do PDF em [path], no fim do trabalho.
+  Future<void> append(int job, String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfWriterApi.append$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job, path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Grava em [path] e encerra o trabalho. Sem [requiredBytes] livres, nada é
+  /// gravado.
+  Future<void> save(int job, String path, int requiredBytes) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfWriterApi.save$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job, path, requiredBytes],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Solta o que o trabalho guardava. Sem trabalho, não faz nada.
+  Future<void> discard(int job) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfWriterApi.discard$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
       pigeonVar_replyList,
