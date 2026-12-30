@@ -227,13 +227,16 @@ void main() {
       expect((result as Err<Uint8List>).failure, isA<PdfCancelled>());
     }
 
-    // O lado nativo aceita o cancelamento antes do pedido e durante a espera.
+    // No lado nativo, o pedido que espera a vez é cancelado, e cancelar o que
+    // não está em andamento não marca o número.
     final api = PdfImageApi();
     final cancelled = throwsA(
       isA<PlatformException>().having((e) => e.code, 'code', 'cancelled'),
     );
     await api.cancelThumbnail(-1);
-    await expectLater(api.thumbnail(-1, path, 100), cancelled);
+    await api.thumbnail(-1, path, 100);
+    await api.cancelThumbnail(-1);
+    await api.thumbnail(-1, path, 100);
     final running = [
       api.thumbnail(-2, path, 100),
       api.thumbnail(-3, path, 100),

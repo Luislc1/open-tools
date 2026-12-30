@@ -34,7 +34,7 @@ void main() {
     await pump();
 
     expect(fake.asked, ['3.jpg', '2.jpg', '0.jpg']);
-    expect(fake.sides, everyElement(ImageThumbnails.maxSide));
+    expect(fake.sides, everyElement(176));
     thumbnails.dispose();
   });
 
@@ -110,6 +110,39 @@ void main() {
     );
     thumbnails.dispose();
     expect(fake.made.every((made) => made.debugDisposed), isTrue);
+  });
+
+  test('a guardada volta sem novo pedido e passa a ser a mais usada', () async {
+    final fake = FakeThumbnails();
+    final thumbnails = thumbnailsOf(fake, capacity: 2);
+    Future<void> visit(int id) async {
+      thumbnails.show(id, image('$id.jpg'));
+      await pump();
+      thumbnails.hide(id);
+    }
+
+    await visit(1);
+    await visit(2);
+    final back = thumbnails.show(1, image('1.jpg'));
+    expect(back.value, same(fake.made.first));
+    thumbnails.hide(1);
+    await visit(3);
+    expect(fake.asked, ['1.jpg', '2.jpg', '3.jpg']);
+    expect(
+      [for (final made in fake.made) made.debugDisposed],
+      [false, true, false],
+    );
+    thumbnails.dispose();
+  });
+
+  test('as à vista não são soltas, mesmo acima do limite', () async {
+    final fake = FakeThumbnails();
+    final thumbnails = thumbnailsOf(fake, capacity: 1);
+    thumbnails.show(1, image('1.jpg'));
+    thumbnails.show(2, image('2.jpg'));
+    await pump();
+    expect(fake.made.where((made) => made.debugDisposed), isEmpty);
+    thumbnails.dispose();
   });
 
   test('a que sai da lista é solta ou cancelada', () async {

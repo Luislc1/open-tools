@@ -16,11 +16,18 @@ enum PdfJpeg {
 
   /// `nil` se for baseline, sequencial estendido ou progressivo sem ser de 8
   /// bits: o PDF não o aceita como está, mas os pixels podem ser redesenhados.
-  static func stripped(_ source: Data) throws -> Data? {
-    try source.withUnsafeBytes { try strip($0.bindMemory(to: UInt8.self)) }
+  ///
+  /// Sem [copying], só confere a estrutura, com as mesmas recusas, e o resultado
+  /// não tem o conteúdo.
+  static func stripped(_ source: Data, copying: Bool = true) throws -> Data? {
+    try source.withUnsafeBytes {
+      try strip($0.bindMemory(to: UInt8.self), copying: copying)
+    }
   }
 
-  private static func strip(_ bytes: UnsafeBufferPointer<UInt8>) throws -> Data? {
+  private static func strip(
+    _ bytes: UnsafeBufferPointer<UInt8>, copying: Bool
+  ) throws -> Data? {
     let count = bytes.count
     guard count > 3, bytes[0] == 0xFF, bytes[1] == 0xD8 else { throw Broken() }
     var result = Data([0xFF, 0xD8])
@@ -50,6 +57,7 @@ enum PdfJpeg {
       // O bloco inteiro, como está.
       let segment = UnsafeBufferPointer(rebasing: bytes[at..<(at + length)])
       func keep() {
+        guard copying else { return }
         result.append(contentsOf: [0xFF, marker])
         result.append(contentsOf: segment)
       }
@@ -64,7 +72,7 @@ enum PdfJpeg {
       // Os demais tipos de quadro. `C4` é tabela e `CC`, condicionamento.
       case 0xC3, 0xC5...0xCB, 0xCD...0xCF:
         throw Unsupported()
-      case 0xE0 where payload.starts(with: Array("JFIF\0".utf8)) && payload.count >= 14:
+      case 0xE0 where copying && payload.starts(with: Array("JFIF\0".utf8)) && payload.count >= 14:
         // Versão e densidade. A miniatura, que pode mostrar o que a pessoa
         // cortou, fica de fora.
         result.append(contentsOf: [0xFF, 0xE0, 0x00, 0x10])
@@ -72,7 +80,7 @@ enum PdfJpeg {
         result.append(contentsOf: [0, 0])
       case 0xE2 where payload.starts(with: Array("ICC_PROFILE\0".utf8)):
         keep()
-      case 0xEE where payload.starts(with: Array("Adobe".utf8)) && payload.count >= 12:
+      case 0xEE where copying && payload.starts(with: Array("Adobe".utf8)) && payload.count >= 12:
         result.append(contentsOf: [0xFF, 0xEE, 0x00, 0x0E])
         result.append(contentsOf: payload[0..<12])
       case 0xDA:
@@ -88,7 +96,7 @@ enum PdfJpeg {
           end += 1
         }
         guard end + 1 < count else { throw Broken() }
-        result.append(contentsOf: UnsafeBufferPointer(rebasing: bytes[at..<end]))
+        if copying { result.append(contentsOf: UnsafeBufferPointer(rebasing: bytes[at..<end])) }
         at = end
         hasScan = true
       default:
