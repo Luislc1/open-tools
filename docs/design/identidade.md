@@ -9,7 +9,7 @@ Direção **Placa de balcão**, aprovada pelo Luis em 29/12/2026. Substitui a in
 ## Conceito
 O QR Code vai parar na parede do balcão, na porta e na mesa. O app parece a placa esmaltada que já está lá: azul chapado, filete branco, dois parafusos e letra condensada. O resto é papel branco ou fundo preto, com campos e botões simples.
 
-**A cor é da ferramenta.** Azul quer dizer QR Code e verde quer dizer PDF. No início cada uma é uma placa; dentro da ferramenta, o cabeçalho. Fora dela, a tela é neutra.
+**A cor é da ferramenta.** Azul quer dizer QR Code, verde quer dizer PDF e roxo-ameixa quer dizer Digitalizar. No início cada uma é uma placa; dentro da ferramenta, o cabeçalho. Fora dela, a tela é neutra.
 
 Não usar: gradiente, sombra fora da barra, vidro fora da barra, emoji como ícone, ilustração genérica, textura de metal ou parafuso com relevo.
 
@@ -23,6 +23,8 @@ Não usar: gradiente, sombra fora da barra, vidro fora da barra, emoji como íco
 | Histórico vazio ou desligado | Contorno tracejado de uma placa que ainda não existe |
 | PDF | Placa verde com o nome e quatro atalhos: Unir, Dividir, Organizar e Imagens |
 | Unir, Dividir, Organizar e Imagens para PDF | Cabeçalho verde, igual ao do QR Code |
+| Digitalizar | Placa roxo-ameixa com o nome e dois atalhos: Câmera e Fotos |
+| Revisar, Página, Ajustar cantos e Exportar do digitalizador | Cabeçalho roxo-ameixa, igual ao do QR Code. A câmera é a tela da Apple, sem placa |
 | Ferramenta ainda não feita | Placa só de contorno. A cor dela se decide quando for feita |
 | Histórico, Meu contato e Privacidade | Sem placa |
 
@@ -44,6 +46,8 @@ Não usar: gradiente, sombra fora da barra, vidro fora da barra, emoji como íco
 | Branco sobre a placa | `#FFFFFF` | 8,4 | `#FFFFFF` | 5,6 |
 | Placa do PDF, contra o fundo | `#00663A` | 7,0 | `#1B7A43` | 3,9 |
 | Branco sobre a placa do PDF | `#FFFFFF` | 7,0 | `#FFFFFF` | 5,3 |
+| Placa do digitalizador, contra o fundo | `#7E2A72` | 8,5 | `#A0338E` | 3,3 |
+| Branco sobre a placa do digitalizador | `#FFFFFF` | 8,5 | `#FFFFFF` | 6,2 |
 | Atalho da placa, texto `#121416` | `#FFFFFF` | 18,4 | `#FFFFFF` | 18,4 |
 | Botão desligado, texto em secundária | `#E4E6E8` | 5,0 | `#26292D` | 6,1 |
 | Leve: faixa de aviso, texto em tinta | `#F1F2F4` | 16,4 | `#1B1D20` | 16,8 |
@@ -52,6 +56,10 @@ Não usar: gradiente, sombra fora da barra, vidro fora da barra, emoji como íco
 O verde do PDF fica longe do vermelho de erro e não lembra marca de editor de PDF. Como o azul, clareia no tema preto.
 
 Em `tokens.json`: `cores.placaPdf` e, em `contraste`, `placaPdfSobreFundo`, `sobrePlacaSobrePlacaPdf` e `barraSobrePlacaPdf`. Nos protótipos, `--placa-pdf`.
+
+O roxo-ameixa do digitalizador lembra a tinta do mimeógrafo e do carimbo, as cópias de documento que todo mundo já viu. Foi escolhido por ficar longe das três cores que já existem também para quem tem daltonismo: na simulação de protanopia, deuteranopia e tritanopia, ele fica pelo menos tão afastado do azul, do verde e do vermelho de erro quanto o verde do PDF fica do vermelho na protanopia. Amarelo, laranja e marrom saíram porque se confundem com o verde ou com o erro nessas simulações; roxo-azulado, porque vira azul. Como as outras, clareia no tema preto, e o nome e o ícone sempre acompanham a cor.
+
+Em `tokens.json`: `cores.placaScanner` e, em `contraste`, `placaScannerSobreFundo`, `sobrePlacaSobrePlacaScanner` e `barraSobrePlacaScanner`. Nos protótipos, `--placa-scanner`, em `telas/scanner.css`.
 
 Texto exige 4,5 e controle exige 3. Os valores foram calculados pela fórmula da WCAG e cortados para baixo. O azul é mais claro no tema preto para a placa não sumir no fundo.
 
@@ -85,6 +93,17 @@ Novos na etapa do PDF:
 
 `imagens-em-pdf` é a folha com uma foto dentro, para não repetir o ícone da futura ferramenta Imagens, que continua em "Em breve".
 
+Novos na etapa do digitalizador:
+
+| Ícone | Uso |
+|---|---|
+| `camera` | Atalho Câmera da placa, "Fotografar mais" na revisão |
+| `fotos` | Atalho Fotos da placa e "Adicionar fotos". São duas fotos empilhadas, para não repetir o ícone da futura ferramenta Imagens |
+| `cantos` | Ajustar os cantos da página |
+| `camera-indisponivel` | Folha vazia de câmera indisponível e de permissão negada |
+
+`digitalizar` continua no estado vazio do digitalizador. Girar, Excluir e Desfazer usam os ícones do PDF.
+
 ## Símbolo
 A mesma ideia do anterior, o canto do QR Code com o lado direito aberto, agora com cantos redondos. Aprovado pelo Luis em 29/12/2026. Fica em [`app/assets/brand/`](../../app/assets/brand/).
 
@@ -109,6 +128,7 @@ No início, o nome aparece só em texto, sem símbolo. O logo com o nome desenha
 | Sobre o pior fundo possível | 6,8 | 7,5 |
 | Sobre a placa azul | 9,7 | 13,2 |
 | Sobre a placa verde | 10,3 | 12,8 |
+| Sobre a placa roxo-ameixa | 9,4 | 13,3 |
 | Item atual, sobre a marca | 18,4 | 21,0 |
 
 O pior caso foi buscado em 5.832 cores de fundo. Não reduza a opacidade da tinta.
@@ -134,7 +154,7 @@ Quatro animações, cada uma com uma função. Veja em [`telas/movimento.html`](
 - Nenhuma animação bloqueia o toque.
 
 ## Telas
-- **Início:** só com o QR Code, cabe em 375 x 812 sem rolar. Com a placa do PDF, "Em breve" passa a precisar de rolagem; as duas placas continuam visíveis sem rolar. "Em breve" é uma lista em cinza, sem cartão, para não parecer botão.
+- **Início:** só com o QR Code, cabe em 375 x 812 sem rolar. Com a placa do PDF, "Em breve" passa a precisar de rolagem; as duas placas continuam visíveis sem rolar. Com a do digitalizador, a terceira placa começa a aparecer acima da barra e pede rolagem, como uma lista. "Em breve" é uma lista em cinza, sem cartão, para não parecer botão.
 - **Criar:** em 375 x 812, a prévia, os campos e "Exportar" cabem sem rolagem nos quatro tipos. A prévia ocupa o que sobra, de 160 a 250. Se não couber, a tela rola e "Exportar" continua fixo.
 - **Segurança** mostra as três opções. Código, Fundo e Logo ficam perto do polegar e abrem a Aparência na aba certa.
 - **Aparência:** cada canal tem trilho com a cor que resulta dele e campo com o número.
@@ -162,6 +182,11 @@ Conferido em 100%, 130% e 200%, em telas de 390, 375 e 320. O app para em 200%; 
 | Girar, Excluir e Extrair | 150% | Ficam numa linha só, com o rótulo parando em 150%, como na barra, e menos folga dos lados |
 | Duas opções de tamanho da página lado a lado | Quando o texto não cabe | O texto da opção quebra linha dentro dela, sem sair da tela |
 | Página da tela "Pronto" | 150% | O texto desce para baixo do desenho das folhas |
+| Dois atalhos do digitalizador na mesma linha | 200% em 320 | Uma coluna, como no PDF (`data-atalho-minimo="60"`) |
+| Quatro filtros na mesma linha | Quando "Original" não cabe: `(largura - 64) / 4 - 12 < 56 * escala`. Em 100% cabe até em 320 | Duas linhas de dois. A prévia continua em cima do nome |
+| Filtro atual ao lado de Anterior e Próxima | 150% | O nome do filtro sobe para uma linha só dele |
+| "Fotografar mais" e "Adicionar fotos" lado a lado | Quando o texto não cabe | Um embaixo do outro; com fonte grande, o texto quebra dentro do botão |
+| Foto em Ajustar cantos | Sempre | Ocupa a largura toda, até a altura que sobra; com fonte grande ou tela baixa, a tela rola e a foto fica com pelo menos 260 de altura |
 
 Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela rola até ele e o VoiceOver o anuncia. Valor longo em campo rola dentro dele. No histórico, o nome longo quebra linha; no endereço, de preferência antes de ponto ou barra.
 
@@ -195,6 +220,17 @@ Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela ro
 | Falta de espaço | Erro no topo da área que rola, com quanto liberar, e "Tentar de novo" fixo; a lista fica. O rodapé fixo leva só a ação, para não engolir a tela com fonte grande | `pdf-unir-sem-espaco` |
 | Erro sem motivo conhecido | Mesmo formato, com "Não deu para concluir". O iOS nem sempre diz o motivo | `pdf-unir-falha` |
 | Pronto | Folhas desenhadas, páginas e tamanho, nome sugerido que pode ser trocado e "Salvar ou compartilhar". O app avisa que não guarda o PDF | `pdf-pronto`, `pdf-dividir-pronto`, `pdf-organizar-pronto`, `pdf-extrair-pronto`, `pdf-imagens-pronto` |
+| Digitalizar: câmera indisponível | Folha tracejada com a câmera riscada, o motivo e "Escolher fotos" ou "Escolher nos arquivos". É o que o simulador mostra | `scanner-camera-indisponivel` |
+| Digitalizar: permissão negada | O motivo, os três passos até a chave da câmera, "Abrir os Ajustes" e "Escolher fotos" | `scanner-camera-negada` |
+| Digitalizar: lendo as fotos | Uma folha tracejada com blocos de progresso por foto; "Exportar" espera | `scanner-importando` |
+| Digitalizar: foto que não dá para usar | Mesma caixa de recusados do PDF; as outras fotos entram | `scanner-revisar-fotos` |
+| Digitalizar: folha não encontrada | A foto entra inteira, com a etiqueta "Ajustar" e um aviso que diz qual página conferir | `scanner-revisar-fotos` |
+| Digitalizar: sem páginas | Folha tracejada, "Nenhuma página", "Desfazer", "Fotografar" e "Escolher fotos" | `scanner-vazio` |
+| Digitalizar: sair sem exportar | Pede confirmação: "Descartar e sair" ou "Continuar revisando" | `scanner-sair` |
+| Digitalizar: cantos inválidos | Borda tracejada, erro abaixo da foto e "Usar este recorte" desligado; o recorte anterior continua valendo | `scanner-cantos-invalido` |
+| Digitalizar: exportando | Igual ao PDF: após 300 ms, "Preparando as páginas: 2 de 3", trilho e "Cancelar"; na gravação final, trilho tracejado | `scanner-exportar-andamento` |
+| Digitalizar: falta de espaço e página que não abre | Erro no topo, com o que fazer; as escolhas ficam | `scanner-sem-espaco`, `scanner-exportar-foto` |
+| Digitalizar: pronto | Como no PDF. Em JPEG, "Começo do nome" e a lista dos arquivos | `scanner-pronto`, `scanner-pronto-jpeg` |
 
 Nos dois avisos de cor, a conferência antes de exportar avisa de novo, sem impedir.
 
@@ -290,6 +326,77 @@ Mensagens sem tela própria, no mesmo formato de aviso:
 - Falta de memória: "Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo."
 - Pronto: "O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela."
 
+## Digitalizador
+
+Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/scanner.css` e o comportamento em `telas/scanner.js`. As folhas de exemplo são desenhadas no próprio protótipo, com conteúdo fictício ("Padaria Sol Nascente", "Pedido 0042").
+
+### Fluxo
+1. Menu: placa Digitalizar, com Câmera e Fotos.
+2. Câmera: a tela da Apple (`VNDocumentCameraViewController`), que não é desenhada aqui. Ela acha a folha, fotografa sozinha ou pelo botão e devolve as páginas. Desistir volta ao menu sem aviso. `scanner-camera` só simula os resultados.
+3. Fotos: o seletor do iOS. As fotos passam por "Lendo 3 fotos" enquanto a folha é procurada em cada uma.
+4. Revisar: a grade das páginas, com "Fotografar mais", "Adicionar fotos" e "Exportar".
+5. Página: prévia grande, filtro, girar, ajustar os cantos e excluir.
+6. Exportar: PDF ou JPEG, andamento e a tela "Pronto" com o nome.
+
+### Câmera
+- A permissão só é pedida quando a pessoa toca em Câmera, nunca ao abrir o app.
+- Câmera indisponível (simulador, aparelho sem câmera ou câmera ocupada) e permissão negada levam às telas próprias, com cabeçalho roxo-ameixa. As duas oferecem as fotos já tiradas: a ferramenta continua útil.
+- "Abrir os Ajustes" abre a página do Open Tool nos Ajustes do iPhone, onde fica a chave da câmera. Ao voltar ao app, a câmera é tentada de novo só quando a pessoa tocar em Câmera.
+
+### Revisar
+- Miniaturas de pelo menos 96 de largura, como em Organizar. A página continua clara no tema preto, porque é o documento. Embaixo, a posição e o filtro: "2 · Realçar". A informação não depende da cor da miniatura.
+- Tocar abre a página. Segurar por 400 ms e arrastar muda a ordem: a miniatura ganha borda de 2,5 em tinta e as outras abrem espaço; os números se refazem ao soltar.
+- "Desfazer" volta um passo: ordem, giro, filtro e exclusão. Desligado quando não há o que desfazer.
+- No VoiceOver, cada miniatura diz "Página 2 de 3, Realçar. Toque para editar" e tem as ações "Mover para antes", "Mover para depois", "Girar", "Ajustar os cantos" e "Excluir".
+- Novas páginas, da câmera ou das fotos, entram no fim, com o filtro Realçar.
+- Excluir, na página, volta à grade sem perguntar: o VoiceOver diz "Página 2 excluída. Dá para desfazer." e "Desfazer" fica ligado.
+- Voltar com páginas pede confirmação. Depois de salvar ou compartilhar, voltar não pergunta mais. Excluir a última página leva a "Nenhuma página", com "Desfazer".
+
+### Filtros
+- Original, Realçar, Tons de cinza e Preto e branco, cada um com a prévia da própria página. O atual tem borda de 2,5, letra 600 e o visto.
+- "Usar o filtro em": "Esta página" ou "Todas as 3 páginas". Tocar em "Todas" aplica o filtro atual a todas na hora; enquanto "Todas" estiver marcado, trocar o filtro troca em todas. Voltar a "Esta página" não desfaz nada: só as próximas trocas ficam nesta página. O VoiceOver diz "Preto e branco em todas as 3 páginas".
+- A prévia é reduzida e pedida sob demanda. A foto original não muda: o filtro só é aplicado ao exportar, e a tela diz isso.
+- Girar vira 90 graus para a direita a cada toque, com a mesma animação do Organizar. "Anterior" e "Próxima" trocam de página sem voltar à grade; arrastar a prévia para o lado faz o mesmo.
+
+### Ajustar cantos
+- Mostra a foto inteira, como veio, com o lado de fora da folha escurecido. As quatro alças começam no recorte automático.
+- Alça: círculo branco de 26 com anel em `#121416` e outro branco, para aparecer em qualquer foto; toque de 48. Arrastando, ela vira um anel vazio, para o ponto exato ficar à vista. A alça não sai da foto.
+- Lupa: círculo de 112 com aumento de 3 vezes e uma mira no centro, no meio da borda oposta ao canto arrastado, longe do dedo e das outras alças. Só aparece enquanto o dedo está na tela. Com Reduzir Movimento, aparece e some sem transição.
+- "Voltar ao recorte automático" devolve as alças ao que o app encontrou; desligado quando elas já estão lá. Numa página da câmera da Apple, o recorte automático é a página como a câmera a devolveu.
+- Cantos inválidos: a borda fica tracejada, o erro aparece abaixo da foto e "Usar este recorte" desliga. O recorte anterior continua valendo até a pessoa corrigir ou voltar.
+- VoiceOver: cada alça é um elemento ajustável, "Canto de cima, à esquerda", com o valor "a 17% da esquerda e 16% do alto". Deslizar para cima ou para baixo move 1% na vertical; as ações "Mover para a esquerda", "Mover para a direita", "Mover para cima" e "Mover para baixo" movem 1% de cada vez. Ao parar, se houver erro, ele é lido. No protótipo, as setas do teclado fazem o papel dessas ações.
+
+### Exportar
+- PDF, com todas as páginas num arquivo, ou JPEG, uma imagem por página. A ação diz o que vai sair: "Criar PDF" ou "Criar 3 imagens JPEG".
+- A tela avisa que a localização, a data e os outros dados das fotos não vão para o arquivo.
+- Andamento, falta de espaço e "Pronto" seguem o PDF. Voltar do "Pronto" descarta o arquivo criado e mantém as páginas e o formato.
+
+| Formato | Nome sugerido |
+|---|---|
+| PDF | `documento-30-12-2026.pdf` |
+| JPEG | `documento-30-12-2026-01.jpg` a `-03.jpg`; a partir de 100 páginas, três algarismos |
+
+A data é a do aparelho, no formato dia, mês e ano. O nome segue as regras do PDF: sem extensão no campo, vazio é erro, e barra, barra invertida e dois-pontos viram `_` ao salvar.
+
+### Mensagens do digitalizador
+- Câmera indisponível: "A câmera não está disponível. Este aparelho não tem câmera, ou outro app está usando a câmera agora. Dá para digitalizar fotos que você já tirou."
+- Permissão negada: "O Open Tool não tem acesso à câmera. Para fotografar documentos, permita a câmera nos Ajustes do iPhone. A foto não sai do aparelho."
+- Texto do pedido de permissão do iOS (`NSCameraUsageDescription`): "A câmera fotografa os documentos que você digitalizar. As fotos não saem do aparelho."
+- Lendo: "Lendo 3 fotos" e "Procurando a folha em cada foto. A localização e a data das fotos não são usadas."
+- Folha não encontrada: "Na página 3 a folha não foi encontrada, e a foto entrou inteira. Toque nela e ajuste os cantos."
+- Fotos recusadas: as mesmas do PDF ("panorama-praia.jpg é grande demais...", "convite-animado.gif não é JPEG, PNG nem HEIC.", "foto.heic não abriu. Escolha outra imagem."), com o título "2 fotos não entraram. As outras continuam aqui."
+- Cantos que se cruzam: "Os cantos não formam uma folha. Arraste até as linhas não se cruzarem."
+- Área pequena: "A área ficou pequena demais. Afaste os cantos."
+- Sair: "Sair sem exportar?" e "As 3 páginas são descartadas. O Open Tool não guarda digitalizações."
+- Sem páginas: "Nenhuma página" e "Você excluiu todas as páginas. Fotografe uma folha ou escolha fotos já tiradas."
+- Cancelar a exportação: "Se cancelar, nada é salvo. As páginas continuam aqui."
+- Falta de espaço: "Não deu para criar o PDF porque falta espaço no aparelho. Libere uns 40 MB e tente de novo." Em JPEG, "as imagens" no lugar de "o PDF".
+- Página que não abre na exportação: "A página 2 não abriu, e o arquivo não foi criado. Exclua essa página ou fotografe de novo e tente outra vez."
+- Falta de memória: "Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo."
+- Erro sem motivo conhecido: "Não deu para concluir. As páginas continuam aqui. Tente de novo."
+- Pronto: "O Open Tool não guarda digitalizações. Salve ou compartilhe antes de sair desta tela."
+- Sem internet: nada muda, nenhum aviso.
+
 ## Tom de voz
 Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. Verbo na ação: "Exportar", "Tentar de novo". Sem exclamação, sem jargão, sem culpar o usuário e sem promessa vaga.
 
@@ -320,6 +427,16 @@ Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. V
 - Cor da placa do PDF e a regra de colunas por placa (`data-atalho-minimo` nos protótipos).
 - Estrela de favorito na placa e a reordenação do menu.
 - Linha de arquivo (alça, dados, etiqueta, tirar), faixa "Antes de...", caixa de arquivos recusados, trilho de andamento, grade de miniaturas com escolha, barra de ações de página e a tela "Pronto" com o nome.
+
+**Novos na etapa do digitalizador**
+- Cor da placa do digitalizador (`placaScanner`) e a placa com dois atalhos, que cai para uma coluna com `data-atalho-minimo="60"`.
+- Grade de páginas da revisão: miniatura da página com filtro e giro, legenda "posição · filtro", segurar e arrastar, desfazer e as ações do VoiceOver. Aproveita a grade de Organizar, sem a escolha por toque.
+- Seletor de filtro com prévia: quatro botões com a miniatura da página em cada filtro, em quatro ou duas colunas, e a escolha "Esta página" ou "Todas as N páginas".
+- Prévia grande da página, com Anterior e Próxima e a barra Girar, Cantos e Excluir (a barra de ações de página do PDF).
+- Alças de canto com lupa: foto inteira com véu fora da folha, quatro alças de 48, lupa de 112 com aumento de 3, borda tracejada quando inválido, "Voltar ao recorte automático" e as ações do VoiceOver.
+- Escolha PDF ou JPEG (opção larga com explicação e visto) e a tela "Pronto" com a lista dos JPEGs.
+- Avisos de câmera indisponível e de permissão negada, com os passos numerados até os Ajustes e a abertura dos Ajustes pela ponte nativa.
+- Etiqueta "Ajustar" na miniatura sem folha encontrada.
 
 **Ordem sugerida**
 1. Fontes, tokens e teste.
