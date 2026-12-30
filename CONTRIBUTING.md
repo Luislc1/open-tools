@@ -49,6 +49,7 @@ app/lib/
 ├── core/         # Result, Failure, banco de dados, contrato ToolModule e pasta protegida
 ├── shared/       # widgets e utilitários com pelo menos dois usos reais
 └── features/
+    ├── pdf_tools/                     # mesmas pastas, sem banco
     └── qr_generator/
         ├── qr_generator_module.dart   # o ToolModule do módulo
         ├── domain/                    # Dart puro: entidades, regras e interfaces
@@ -197,13 +198,13 @@ class ExportViewModel extends ChangeNotifier {
 | `data/` | Unidade, com banco em memória (`sqflite_common_ffi`) ou pasta temporária | `test/features/qr_generator/data/` |
 | ViewModel | Unidade, com fakes das interfaces | `test/features/qr_generator/presentation/` |
 | Telas | Widget, com fonte grande, dois temas e larguras pequenas | `test/features/qr_generator/presentation/` |
-| Fluxo completo | Integração, no simulador | `integration_test/qr_flow_test.dart` |
+| Fluxo completo | Integração, no simulador | `integration_test/qr_flow_test.dart` e `pdf_flow_test.dart` |
 
 Teste o comportamento, não a implementação: um teste deve falhar quando o código quebra. Os fakes ficam em `test/.../support/`.
 
 ## Como criar uma ferramenta
 
-Uma ferramenta é um módulo que implementa o contrato `ToolModule`, de `app/lib/core/module/tool_module.dart`. O app monta o menu, as rotas, o banco e as abas a partir dos módulos registrados, então uma ferramenta nova não altera as que já existem. O módulo de QR Code serve de exemplo em cada passo.
+Uma ferramenta é um módulo que implementa o contrato `ToolModule`, de `app/lib/core/module/tool_module.dart`. O app monta o menu, as rotas, o banco e as abas a partir dos módulos registrados, então uma ferramenta nova não altera as que já existem. O módulo de QR Code serve de exemplo em cada passo. O de PDF (`features/pdf_tools/`) é o exemplo de um módulo sem banco, com uma tela por atalho e cor própria.
 
 ### 1. Crie a pasta
 
@@ -304,14 +305,15 @@ Opcionais:
 
 | Membro | Para quê | No QR Code |
 |---|---|---|
-| `shortcuts` | Botões na placa do menu | Wi-Fi, Link, Texto e Contato |
+| `shortcuts` | Botões na placa do menu. Cada um pode ter `title`, o título da tela que abre (sem ele, "Criar: nome"), e `minWidth`, se o nome for longo | Wi-Fi, Link, Texto e Contato |
+| `plateColor` | Cor da placa e do cabeçalho na virada; sem ela, o azul | Não usa; o PDF devolve o verde |
 | `contactPath` | Rota que recebe um `ContactData` do Perfil | `/qr/contact` |
 | `historyBuilder` | Tela da aba Histórico | Lista de códigos exportados |
 | `historySectionBuilder` | Seção do histórico no Perfil | Opção de guardar e "Apagar histórico" |
 | `cleanUpAtStartup` | Limpeza ao abrir o app, sem atrasar a primeira tela | Apaga exportados e cópias de logo esquecidos |
 | `onResume` | Ação quando o app volta à frente | Apaga exportados com prazo vencido |
 
-Hoje os `shortcuts` só aparecem na placa do primeiro módulo da lista, e a aba Histórico e o botão do Perfil usam só o primeiro módulo que tiver `historyBuilder` ou `contactPath`. A seção do Perfil (`historySectionBuilder`) vale para todos. Quem precisar disso para um segundo módulo pode propor a mudança em `app/` numa issue.
+Cada módulo tem a sua placa, com os seus `shortcuts`. A aba Histórico e o botão do Perfil usam só o primeiro módulo que tiver `historyBuilder` ou `contactPath`. A seção do Perfil (`historySectionBuilder`) vale para todos. Quem precisar disso para um segundo módulo pode propor a mudança em `app/` numa issue.
 
 Na rota vai só o necessário para abrir a tela, nunca conteúdo do usuário. Dados vão no `extra`, conferidos pelo tipo.
 
@@ -323,21 +325,22 @@ Em `app/lib/app/module_registry.dart`, monte as implementações e acrescente o 
 List<ToolModule> registeredModules(
   AppDatabase database,
   PrivateFolder folder, {
-  FileSharer? sharer,       // usados pelos testes do QR Code
-  QrFileExporter? exporter,
-}) => [
-  _qrGenerator(...),                // como já está
-  _suaFerramenta(database, folder), // a nova
-];
+  FileSharer? sharer,       // os opcionais são trocas feitas nos testes
+  ...
+}) {
+  return [
+    _qrGenerator(...),                // como já está
+    _pdfTools(...),                   // como já está
+    _suaFerramenta(database, folder), // a nova
+  ];
+}
 ```
 
 Se a ferramenta já aparece em "Em breve", use o mesmo `id` de `app/lib/app/menu/planned_tools.dart`: o módulo registrado ocupa o lugar do item planejado.
 
 ### 8. Teste
 
-Cubra domínio, `data/`, ViewModels e telas, como na tabela de testes. Rode `flutter test` e confira que `dependency_rules_test.dart` continua passando.
-
-Dois testes ainda esperam só o QR Code e usam `.single`: `test/app/tool_catalog_test.dart` e `test/app/module_registry_test.dart`. Com o segundo módulo, troque por `.firstWhere((m) => m.id == 'qr')`.
+Cubra domínio, `data/`, ViewModels e telas, como na tabela de testes. Rode `flutter test` e confira que `dependency_rules_test.dart` continua passando. Nos testes de `app/`, procure o módulo pelo `id`, nunca pela posição na lista.
 
 ## Dúvidas
 

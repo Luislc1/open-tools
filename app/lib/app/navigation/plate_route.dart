@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/theme/tokens.dart';
 import '../../shared/widgets/tool_header.dart';
+import '../theme/plate_color.dart';
 
 /// O que a placa do início entrega à rota que um atalho abre, para ela virar o
 /// cabeçalho. Vai no `extra` da navegação.
@@ -14,6 +15,7 @@ final class PlateEntry {
     required this.face,
     required this.title,
     required this.reduced,
+    this.color,
   });
 
   /// Onde a placa está, na tela.
@@ -27,6 +29,9 @@ final class PlateEntry {
 
   /// Com "Reduzir Movimento", só transparência.
   final bool reduced;
+
+  /// A cor do verso, se não for a padrão do tema.
+  final Color? color;
 }
 
 /// Dá às rotas de um módulo a entrada da placa virando, sem o módulo saber.
@@ -211,7 +216,10 @@ class _Flip extends StatelessWidget {
     );
     final back = SizedBox.fromSize(
       size: header,
-      child: ToolHeader(title: entry.title),
+      child: PlateColor(
+        color: entry.color,
+        child: ToolHeader(title: entry.title),
+      ),
     );
     return IgnorePointer(
       child: ExcludeSemantics(

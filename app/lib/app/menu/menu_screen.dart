@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +16,7 @@ import '../../shared/widgets/section_title.dart';
 import '../../shared/widgets/notice.dart';
 import '../navigation/plate_route.dart';
 import '../settings/favorites_preference.dart';
+import '../theme/plate_color.dart';
 import '../tool_catalog.dart';
 import 'favorites_view_model.dart';
 import 'planned_tools.dart';
@@ -274,9 +277,11 @@ class _ToolPlate extends StatelessWidget {
           favorite: favorite,
           onFavorite: onFavorite,
         ),
-        title: AppLocalizations.of(context)
-            .createTitle(shortcut.label(context)),
+        title:
+            shortcut.title?.call(context) ??
+            AppLocalizations.of(context).createTitle(shortcut.label(context)),
         reduced: reduceMotionOf(context),
+        color: module.plateColor(context),
       ),
     );
   }
@@ -295,19 +300,33 @@ class _ToolPlate extends StatelessWidget {
   static const _starBleed = 14.0;
   static const _starGap = 8.0;
 
+  /// A largura por ponto de escala de um atalho que não pede a sua.
+  static const _shortcutWidth = 60.0;
+
   @override
   Widget build(BuildContext context) {
     final shortcuts = module.shortcuts;
     final count = shortcuts.length;
-    final free =
-        width -
-        2 * AppSizes.screenMargin -
-        AppPlate.padding.horizontal -
-        AppPlate.shortcutGap * (count - 1);
-    // Todos na mesma linha se cada um tiver 60 por ponto de escala; senão, de
-    // dois em dois.
-    final columns = count <= 1 || free / count >= 60 * AppTextScale.of(context)
+    final inside =
+        width - 2 * AppSizes.screenMargin - AppPlate.padding.horizontal;
+    double each(int columns) =>
+        (inside - AppPlate.shortcutGap * (columns - 1)) / columns;
+    // O maior pedido vale para a placa toda.
+    var asked = false;
+    var widest = _shortcutWidth;
+    for (final shortcut in shortcuts) {
+      final minWidth = shortcut.minWidth;
+      if (minWidth == null) continue;
+      asked = true;
+      widest = math.max(widest, minWidth);
+    }
+    final needed = widest * AppTextScale.of(context);
+    // Todos na mesma linha se couberem; senão, de dois em dois, e em uma
+    // coluna quando a placa pede largura e nem dois cabem.
+    final columns = count <= 1 || each(count) >= needed
         ? count
+        : asked && each(2) < needed
+        ? 1
         : 2;
 
     final l10n = AppLocalizations.of(context);
@@ -374,6 +393,7 @@ class _ToolPlate extends StatelessWidget {
                 for (final shortcut in shortcuts)
                   _Shortcut(
                     shortcut,
+                    wide: columns == 1 && count > 1,
                     // O contexto é o da placa, que dá o lugar de onde ela sai.
                     onTap: () => _open(context, shortcut),
                   ),
@@ -383,15 +403,16 @@ class _ToolPlate extends StatelessWidget {
         ],
       ),
     );
+    final colored = PlateColor(color: module.plateColor(context), child: plate);
     final face = shortcuts.isNotEmpty
-        ? plate
+        ? colored
         : MergeSemantics(
             child: Semantics(
               button: true,
               customSemanticsActions: actions,
               child: Pressable(
                 onTap: () => context.push(module.path),
-                child: plate,
+                child: colored,
               ),
             ),
           );
@@ -474,18 +495,38 @@ class _FavoriteStar extends StatelessWidget {
 }
 
 class _Shortcut extends StatelessWidget {
-  const _Shortcut(this.shortcut, {required this.onTap});
+  const _Shortcut(this.shortcut, {required this.onTap, required this.wide});
 
   final ToolShortcut shortcut;
   final VoidCallback onTap;
+
+  /// Sozinho na linha: o ícone vai ao lado do nome.
+  final bool wide;
+
+  static const _wideHeight = 56.0;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
+    final title = shortcut.title?.call(context);
+    final icon = LineIcon(
+      shortcut.icon,
+      color: colors.onShortcut,
+      size: large ? AppSizes.largeIcon : AppSizes.icon,
+    );
+    final label = Text(
+      shortcut.label(context),
+      textAlign: wide ? TextAlign.start : TextAlign.center,
+      style: AppText.shortcut.copyWith(color: colors.onShortcut),
+    );
     return MergeSemantics(
       child: Semantics(
         button: true,
+        // Com título, o leitor de tela diz o título no lugar do nome curto.
+        label: title,
+        excludeSemantics: title != null,
+        onTap: title == null ? null : onTap,
         child: Pressable(
           color: colors.shortcut,
           shape: RoundedRectangleBorder(
@@ -493,27 +534,26 @@ class _Shortcut extends StatelessWidget {
           ),
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(
-              minHeight: AppPlate.shortcutHeight,
+            constraints: BoxConstraints(
+              minHeight: wide ? _wideHeight : AppPlate.shortcutHeight,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-            alignment: Alignment.center,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 7,
-              children: [
-                LineIcon(
-                  shortcut.icon,
-                  color: colors.onShortcut,
-                  size: large ? AppSizes.largeIcon : AppSizes.icon,
-                ),
-                Text(
-                  shortcut.label(context),
-                  textAlign: TextAlign.center,
-                  style: AppText.shortcut.copyWith(color: colors.onShortcut),
-                ),
-              ],
-            ),
+            padding: wide
+                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                : const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+            alignment: wide ? Alignment.centerLeft : Alignment.center,
+            child: wide
+                ? Row(
+                    spacing: 14,
+                    children: [
+                      icon,
+                      Expanded(child: label),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 7,
+                    children: [icon, label],
+                  ),
           ),
         ),
       ),

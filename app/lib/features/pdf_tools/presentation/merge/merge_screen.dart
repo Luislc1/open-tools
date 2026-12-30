@@ -77,6 +77,10 @@ class _MergeState extends State<_Merge> {
   late final MergeViewModel _viewModel;
   final _scroll = ScrollController();
 
+  /// Uma chave global por arquivo: a lista troca a linha de lugar sem a
+  /// recriar, e o foco do VoiceOver acompanha.
+  final _rows = <int, GlobalKey>{};
+
   late MergeState _previous;
   var _quarter = 0;
 
@@ -354,7 +358,7 @@ class _MergeState extends State<_Merge> {
             child: child,
           ),
           itemBuilder: (context, index) => MergeRow(
-            key: ValueKey(items[index].id),
+            key: _rows.putIfAbsent(items[index].id, GlobalKey.new),
             item: items[index],
             index: index,
             count: items.length,

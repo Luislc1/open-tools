@@ -1,7 +1,7 @@
 # Arquitetura - Open Tool
 
 Status: aprovado em 2026-12-28, com os componentes escolhidos pelo Luis
-Versão 1.5 · 29/12/2026 · atende ao `docs/PRD.md` 1.6
+Versão 1.6 · 30/12/2026 · atende ao `docs/PRD.md` 1.6
 
 ## 1. Fatores que decidem
 - Tudo funciona sem internet, sem conta e sem servidor.
@@ -79,6 +79,7 @@ app/
 │   ├── core/                 # Result, Failure, banco de dados e contratos usados por vários módulos
 │   ├── shared/               # widgets e utilitários com pelo menos dois usos reais
 │   └── features/
+│       ├── pdf_tools/                     # mesmas pastas, sem banco
 │       └── qr_generator/
 │           ├── qr_generator_module.dart   # o ToolModule do módulo
 │           ├── domain/
@@ -96,7 +97,7 @@ Regras de dependência:
 - Um módulo não importa outro.
 - Um teste automatizado lê os imports e falha se uma dessas regras for quebrada.
 
-**Módulo novo sem alterar os existentes:** cada um expõe um `ToolModule` (nome, categoria, ícone, rotas e migrações do banco). O menu lista o que estiver registrado em `app/`. O módulo também pode declarar `shortcuts` (caminho, nome e ícone), que aparecem na placa do início e abrem a rota com a placa virando.
+**Módulo novo sem alterar os existentes:** cada um expõe um `ToolModule` (nome, categoria, ícone, rotas e migrações do banco). O menu lista o que estiver registrado em `app/`. O módulo também pode declarar `shortcuts` (caminho, nome e ícone), que aparecem na placa do início e abrem a rota com a placa virando. Cada atalho pode informar o título da tela que abre e a largura que o seu nome pede, e o módulo pode dar a cor da própria placa (`plateColor`); sem isso, valem "Criar: nome" e o azul.
 
 **Menu:** as ferramentas planejadas ficam em uma lista simples em `app/`, só com nome e ícone, sem rota. Quando o módulo é registrado, ele ocupa o lugar do item planejado.
 
@@ -142,6 +143,11 @@ Ficam em `domain/` de cada módulo, ou em `core/` quando vários módulos usam, 
 | `ExportedFiles` (`core/sharing`) | `discard(caminho)` (apaga já) e `discardLater(caminho)` (apaga depois do compartilhamento) | Nenhuma: o que sobrar sai na próxima abertura |
 | `HistoryRepository` | `list` (página a partir do último item, sem logos), `loadLogo`, `save`, `delete`, `clear` | Leitura ou gravação |
 | `HistoryPreference` | `isEnabled`, `setEnabled` | Leitura ou gravação |
+| `PdfReader` | `read(arquivo)` → páginas, tamanho e o que pode se perder; `thumbnail` | Senha, corrompido, restrição, páginas demais, memória |
+| `PdfWriter` | `merge`, `split` e `organize`, com andamento e cancelamento | Falta de espaço ou memória, cancelado |
+| `ImagePdfBuilder` | `build(imagens, tamanho da página)` → PDF | Imagem não aceita, espaço, memória, cancelado |
+| `ImageThumbnailer` | `thumbnail(imagem, maior lado)` → imagem pequena | Imagem não aceita, memória, cancelado |
+| `PdfFilePicker` | `pickPdfs`, `pickImages(origem)` e `discard` das cópias | Falta de espaço, cancelado, leitura |
 
 Se a verificação estiver indisponível, o app avisa que não conseguiu conferir e permite exportar.
 
@@ -151,7 +157,9 @@ Se a verificação estiver indisponível, o app avisa que não conseguiu conferi
 - Injeção pelo construtor, montada com Provider em `app/`.
 - Textos da interface em arquivos de tradução, em português do Brasil.
 - Arquivos temporários ficam em pasta própria. O que não chegou a ser compartilhado é apagado na hora. O compartilhado é apagado 10 minutos depois (ou quando o app voltar à frente, se o prazo venceu com ele suspenso), ou na próxima abertura: o iOS não garante que o destino já copiou o arquivo quando a folha fecha.
-- Nenhum log com conteúdo do QR Code ou do Perfil.
+- O PDF tem uma pasta temporária própria, `pdf_tools`, e uma só instância de `PdfTemporaryFiles` para o gravador, o seletor e as telas. A abertura apaga essa pasta e as sobras do seletor de documentos; a volta à frente apaga o compartilhado que venceu.
+- Nenhum log com conteúdo do QR Code ou do Perfil, nem nomes de arquivos.
+- `ios/Runner/PrivacyInfo.xcprivacy` declara as APIs de motivo obrigatório: espaço em disco (`E174.1`), `UserDefaults` (`CA92.1`) e dados de arquivos do app (`C617.1`). Sem rastreamento e sem coleta. O identificador do app é `com.luis.opentool`.
 - A barra de vidro usa fundo opaco quando o iOS pede mais contraste.
 - **Testes:** unidade para domínio, ViewModel e dados; widget para os fluxos principais; leitura de todos os tipos de QR Code no simulador.
 - **CI:** formatação, análise, testes e varredura de segredos em todo PR. A compilação para o simulador do iOS está desligada por decisão do Luis, para não gastar à toa: ela é feita uma vez no Mac antes do merge. Para religar no CI, crie a variável `BUILD_IOS_NO_PR` com o valor `true`; ela continua pulando PRs para a `main` que só mudam `docs/`, `README.md`, `CLAUDE.md`, `LICENSE`, `CONTRIBUTING.md` ou `CODE_OF_CONDUCT.md`. Sem assinatura nem envio a lojas.
@@ -165,7 +173,7 @@ Verificados no pub.dev em 28/12/2026. Todos declaram suporte a iOS.
 | `provider` | Estado e injeção | 6.1.6, 10/12/2026 | MIT |
 | `qr` | Matriz do QR Code | 4.0.1, 29/10/2026 | BSD-3 |
 | `share_plus` | Folha de compartilhamento | 13.3.1, 01/10/2026 | BSD-3 |
-| `image_picker` | Logo da galeria | 1.2.4, 06/10/2026 | Apache 2.0 e BSD-3 |
+| `image_picker` | Logo da galeria (o PDF usa um seletor próprio) | 1.2.4, 06/10/2026 | Apache 2.0 e BSD-3 |
 | `go_router` | Navegação | 18.2.1, 14/12/2026 | BSD-3 |
 | `sqflite` | Banco SQLite | 2.4.8, 18/12/2026 | BSD-2 |
 | `shared_preferences` | Preferências | 2.5.6, 05/10/2026 | BSD-3 |
