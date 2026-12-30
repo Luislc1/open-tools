@@ -115,3 +115,77 @@ abstract class PdfWriterApi {
   @async
   void discard(int job);
 }
+
+/// O que o cabeçalho da imagem diz, sem decodificá-la.
+class PdfImageHeader {
+  PdfImageHeader({
+    required this.pixelWidth,
+    required this.pixelHeight,
+    required this.exifOrientation,
+  });
+
+  /// Como estão gravadas, antes da orientação.
+  int pixelWidth;
+  int pixelHeight;
+
+  /// De 1 a 8.
+  int exifOrientation;
+}
+
+/// A página de uma imagem, em pontos. [left] e [top] são do canto superior
+/// esquerdo da imagem como é vista.
+class PdfImagePlacement {
+  PdfImagePlacement({
+    required this.pageWidth,
+    required this.pageHeight,
+    required this.left,
+    required this.top,
+    required this.width,
+    required this.height,
+    required this.exifOrientation,
+  });
+
+  double pageWidth;
+  double pageHeight;
+  double left;
+  double top;
+  double width;
+  double height;
+  int exifOrientation;
+}
+
+/// PDF de imagens. Cada arquivo é um trabalho, identificado por `job`: começa em
+/// [begin], recebe uma página por [addImage] e termina em [finish] ou [discard].
+/// Os pedidos são atendidos um de cada vez, na ordem.
+///
+/// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
+/// `out-of-space`, `out-of-memory` ou `failed`.
+@HostApi()
+abstract class PdfImageApi {
+  /// Reconhece JPEG, PNG e HEIC pelos primeiros bytes.
+  @async
+  PdfImageHeader inspect(String path);
+
+  /// Cria o arquivo em [path], que ainda não existe, na pasta do PDF.
+  @async
+  void begin(int job, String path);
+
+  /// Desenha a imagem de [imagePath] numa página nova, sem os metadados dela.
+  /// Sem o espaço que ela deve ocupar mais [spareBytes] livres, nada é
+  /// desenhado.
+  @async
+  void addImage(
+    int job,
+    String imagePath,
+    PdfImagePlacement placement,
+    int spareBytes,
+  );
+
+  /// Fecha e confere o arquivo. Se não ficar inteiro, ele é apagado.
+  @async
+  void finish(int job);
+
+  /// Fecha e apaga o arquivo do trabalho. Sem trabalho, não faz nada.
+  @async
+  void discard(int job);
+}

@@ -225,6 +225,147 @@ class PdfPageChoice {
   }
 }
 
+/// O que o cabeçalho da imagem diz, sem decodificá-la.
+class PdfImageHeader {
+  PdfImageHeader({
+    required this.pixelWidth,
+    required this.pixelHeight,
+    required this.exifOrientation,
+  });
+
+  /// Como estão gravadas, antes da orientação.
+  int pixelWidth;
+
+  int pixelHeight;
+
+  /// De 1 a 8.
+  int exifOrientation;
+
+  List<Object?> _toList() {
+    return <Object?>[pixelWidth, pixelHeight, exifOrientation];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PdfImageHeader decode(Object result) {
+    result as List<Object?>;
+    return PdfImageHeader(
+      pixelWidth: result[0]! as int,
+      pixelHeight: result[1]! as int,
+      exifOrientation: result[2]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PdfImageHeader || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(pixelWidth, other.pixelWidth) &&
+        _deepEquals(pixelHeight, other.pixelHeight) &&
+        _deepEquals(exifOrientation, other.exifOrientation);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PdfImageHeader(pixelWidth: $pixelWidth, pixelHeight: $pixelHeight, exifOrientation: $exifOrientation)';
+  }
+}
+
+/// A página de uma imagem, em pontos. [left] e [top] são do canto superior
+/// esquerdo da imagem como é vista.
+class PdfImagePlacement {
+  PdfImagePlacement({
+    required this.pageWidth,
+    required this.pageHeight,
+    required this.left,
+    required this.top,
+    required this.width,
+    required this.height,
+    required this.exifOrientation,
+  });
+
+  double pageWidth;
+
+  double pageHeight;
+
+  double left;
+
+  double top;
+
+  double width;
+
+  double height;
+
+  int exifOrientation;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      pageWidth,
+      pageHeight,
+      left,
+      top,
+      width,
+      height,
+      exifOrientation,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PdfImagePlacement decode(Object result) {
+    result as List<Object?>;
+    return PdfImagePlacement(
+      pageWidth: result[0]! as double,
+      pageHeight: result[1]! as double,
+      left: result[2]! as double,
+      top: result[3]! as double,
+      width: result[4]! as double,
+      height: result[5]! as double,
+      exifOrientation: result[6]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PdfImagePlacement || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(pageWidth, other.pageWidth) &&
+        _deepEquals(pageHeight, other.pageHeight) &&
+        _deepEquals(left, other.left) &&
+        _deepEquals(top, other.top) &&
+        _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height) &&
+        _deepEquals(exifOrientation, other.exifOrientation);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PdfImagePlacement(pageWidth: $pageWidth, pageHeight: $pageHeight, left: $left, top: $top, width: $width, height: $height, exifOrientation: $exifOrientation)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -238,6 +379,12 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PdfPageChoice) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
+    } else if (value is PdfImageHeader) {
+      buffer.putUint8(131);
+      writeValue(buffer, value.encode());
+    } else if (value is PdfImagePlacement) {
+      buffer.putUint8(132);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -250,6 +397,10 @@ class _PigeonCodec extends StandardMessageCodec {
         return PdfDocumentInfo.decode(readValue(buffer)!);
       case 130:
         return PdfPageChoice.decode(readValue(buffer)!);
+      case 131:
+        return PdfImageHeader.decode(readValue(buffer)!);
+      case 132:
+        return PdfImagePlacement.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -478,6 +629,138 @@ class PdfWriterApi {
   Future<void> discard(int job) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.app.PdfWriterApi.discard$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+}
+
+/// PDF de imagens. Cada arquivo é um trabalho, identificado por `job`: começa em
+/// [begin], recebe uma página por [addImage] e termina em [finish] ou [discard].
+/// Os pedidos são atendidos um de cada vez, na ordem.
+///
+/// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
+/// `out-of-space`, `out-of-memory` ou `failed`.
+class PdfImageApi {
+  /// Constructor for [PdfImageApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  PdfImageApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Reconhece JPEG, PNG e HEIC pelos primeiros bytes.
+  Future<PdfImageHeader> inspect(String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfImageApi.inspect$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as PdfImageHeader;
+  }
+
+  /// Cria o arquivo em [path], que ainda não existe, na pasta do PDF.
+  Future<void> begin(int job, String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfImageApi.begin$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job, path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Desenha a imagem de [imagePath] numa página nova, sem os metadados dela.
+  /// Sem o espaço que ela deve ocupar mais [spareBytes] livres, nada é
+  /// desenhado.
+  Future<void> addImage(
+    int job,
+    String imagePath,
+    PdfImagePlacement placement,
+    int spareBytes,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfImageApi.addImage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job, imagePath, placement, spareBytes],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Fecha e confere o arquivo. Se não ficar inteiro, ele é apagado.
+  Future<void> finish(int job) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfImageApi.finish$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Fecha e apaga o arquivo do trabalho. Sem trabalho, não faz nada.
+  Future<void> discard(int job) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfImageApi.discard$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
