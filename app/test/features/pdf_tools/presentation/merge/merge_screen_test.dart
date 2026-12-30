@@ -379,6 +379,7 @@ void main() {
     final row = find.bySemanticsLabel(
       RegExp('^${isolated('contrato-padaria.pdf')}, 5'),
     );
+    final id = tester.getSemantics(row).id;
     final data = tester.getSemantics(row).getSemanticsData();
     expect(data.label, endsWith('posição 1 de 2'));
     final actions = [
@@ -396,6 +397,8 @@ void main() {
       top(tester, 'cardapio-verao.pdf'),
       lessThan(top(tester, 'contrato-padaria.pdf')),
     );
+    // O mesmo nó: o foco do VoiceOver acompanha a linha.
+    expect(tester.getSemantics(row).id, id);
     semantics.dispose();
   });
 

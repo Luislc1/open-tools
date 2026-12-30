@@ -797,6 +797,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir.';
 
   @override
+  String get pdfCategory => 'Documentos';
+
+  @override
+  String get pdfDescription => 'Para unir, dividir e organizar páginas';
+
+  @override
+  String get pdfShortcutMerge => 'Unir';
+
+  @override
+  String get pdfShortcutSplit => 'Dividir';
+
+  @override
+  String get pdfShortcutOrganize => 'Organizar';
+
+  @override
+  String get pdfShortcutImages => 'Imagens';
+
+  @override
   String get pdfMergeTitle => 'Unir PDFs';
 
   @override

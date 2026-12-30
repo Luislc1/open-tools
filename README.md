@@ -2,7 +2,7 @@
 
 Uma caixa de ferramentas digital, gratuita e de código aberto, que processa seus arquivos no próprio aparelho. Sem cadastro, sem anúncios e sem telemetria.
 
-> **Status:** o módulo de QR Code está pronto e roda no simulador do iOS. O próximo é o de PDF.
+> **Status:** os módulos de QR Code e de PDF estão prontos e rodam no simulador do iOS.
 
 <p align="center">
   <img src="docs/capturas/menu.png" width="200" alt="Menu com a placa do QR Code e as ferramentas em breve">
@@ -14,6 +14,11 @@ Uma caixa de ferramentas digital, gratuita e de código aberto, que processa seu
   <img src="docs/capturas/historico.png" width="200" alt="Histórico com um Wi-Fi sem a senha guardada e um link">
   <img src="docs/capturas/menu-escuro.png" width="200" alt="Menu no tema escuro">
 </p>
+<p align="center">
+  <img src="docs/capturas/pdf-menu.png" width="200" alt="Menu com a placa azul do QR Code e a placa verde do PDF">
+  <img src="docs/capturas/pdf-unir.png" width="200" alt="Dois PDFs fictícios escolhidos para unir, com páginas e tamanho">
+  <img src="docs/capturas/pdf-organizar.png" width="200" alt="Miniaturas das páginas de um PDF, com uma escolhida para girar, excluir ou extrair">
+</p>
 
 ## Por que este projeto existe
 
@@ -24,7 +29,7 @@ Gerar um QR Code ou unir PDFs é simples, mas muitas opções pedem cadastro, mo
 | Etapa | Módulo | Situação |
 |---|---|---|
 | 1 | **QR Code:** link, texto, Wi-Fi e contato, com cores, logo e exportação em PNG e SVG | Pronto |
-| 2 | **PDF:** unir, dividir, organizar páginas e criar PDF com imagens | Planejado |
+| 2 | **PDF:** unir, dividir, organizar páginas e criar PDF com imagens | Pronto |
 | Depois | Digitalizador, imagens e utilitários | Sem ordem definida |
 
 A primeira versão é para iOS e roda localmente no simulador. Ainda não há publicação em lojas.
@@ -38,6 +43,14 @@ A primeira versão é para iOS e roda localmente no simulador. Ainda não há pu
 - Guarda um histórico no aparelho, que pode ser desligado. A senha de Wi-Fi nunca é gravada.
 - O Perfil gera o seu cartão de contato em QR Code.
 - Tema branco ou preto, fixo ou seguindo o sistema, com suporte a fonte grande, VoiceOver e Reduzir Movimento.
+
+## O que o PDF faz
+
+- Une vários PDFs na ordem que você escolher, mantendo o texto selecionável.
+- Divide por intervalos, como "1-3, 5", ou em uma página por arquivo.
+- Organiza as páginas: reordena, gira, exclui e extrai, com desfazer.
+- Cria um PDF com imagens JPEG, PNG ou HEIC, em A4 ou no tamanho da imagem, sem a localização, a data e os outros dados da foto.
+- Trabalha em cópias: o arquivo original não muda. PDF com senha, corrompido ou com restrição é recusado com o motivo.
 
 ## Privacidade
 
@@ -55,6 +68,7 @@ O Open Tool precisa crescer: a comunidade pode propor ferramentas e telas que ai
 | Código | Arquitetura Limpa por módulo | |
 | Servidor | Nenhum | |
 | Leitura do QR Code | Detector da Apple, em Swift, via Pigeon | `zxing2` |
+| PDF | PDFKit e CoreGraphics, do iOS, via Pigeon | `pdfrx_engine` (PDFium) |
 
 ### Provider para o estado
 **Por que escolhi:** ele atende bem ao que o app precisa e se apoia no `ChangeNotifier`, que já faz parte do Flutter. Quem quiser contribuir tem menos conceitos novos para aprender.
@@ -102,6 +116,7 @@ app/lib/
 ├── core/        # Result, banco de dados, contrato ToolModule e pasta protegida
 ├── shared/      # componentes reutilizados
 └── features/
+    ├── pdf_tools/       # mesmas pastas do QR Code
     └── qr_generator/
         ├── domain/
         ├── data/

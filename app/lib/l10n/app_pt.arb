@@ -404,6 +404,12 @@
     }
   },
   "favoritesNotSaved": "Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir.",
+  "pdfCategory": "Documentos",
+  "pdfDescription": "Para unir, dividir e organizar páginas",
+  "pdfShortcutMerge": "Unir",
+  "pdfShortcutSplit": "Dividir",
+  "pdfShortcutOrganize": "Organizar",
+  "pdfShortcutImages": "Imagens",
   "pdfMergeTitle": "Unir PDFs",
   "pdfMergeEmptyTitle": "Escolha dois ou mais PDFs",
   "pdfMergeEmptyMessage": "Eles viram um arquivo só, na ordem que você definir. Os originais não mudam.",

@@ -1427,6 +1427,42 @@ abstract class AppLocalizations {
   /// **'Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir.'**
   String get favoritesNotSaved;
 
+  /// No description provided for @pdfCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Documentos'**
+  String get pdfCategory;
+
+  /// No description provided for @pdfDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para unir, dividir e organizar páginas'**
+  String get pdfDescription;
+
+  /// No description provided for @pdfShortcutMerge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unir'**
+  String get pdfShortcutMerge;
+
+  /// No description provided for @pdfShortcutSplit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir'**
+  String get pdfShortcutSplit;
+
+  /// No description provided for @pdfShortcutOrganize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organizar'**
+  String get pdfShortcutOrganize;
+
+  /// No description provided for @pdfShortcutImages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagens'**
+  String get pdfShortcutImages;
+
   /// No description provided for @pdfMergeTitle.
   ///
   /// In pt, this message translates to:

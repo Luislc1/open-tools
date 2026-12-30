@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/database/app_database.dart';
@@ -7,6 +8,13 @@ import '../core/module/tool_module.dart';
 import '../core/sharing/file_sharer.dart';
 import '../core/sharing/system_file_sharer.dart';
 import '../core/storage/private_folder.dart';
+import '../features/pdf_tools/data/files/pdf_temporary_files.dart';
+import '../features/pdf_tools/data/images/apple_image_pdf_builder.dart';
+import '../features/pdf_tools/data/images/apple_image_thumbnailer.dart';
+import '../features/pdf_tools/data/picker/system_pdf_file_picker.dart';
+import '../features/pdf_tools/data/reader/apple_pdf_reader.dart';
+import '../features/pdf_tools/data/writer/apple_pdf_writer.dart';
+import '../features/pdf_tools/pdf_tools_module.dart';
 import '../features/qr_generator/data/encoding/qr_package_encoder.dart';
 import '../features/qr_generator/data/export/qr_file_exporter.dart';
 import '../features/qr_generator/data/history/history_migrations.dart';
@@ -28,26 +36,61 @@ typedef ModuleRegistry = List<ToolModule> Function(
 
 /// Único ponto a alterar para incluir um módulo. A ordem é a do menu.
 ///
-/// [sharer] troca a folha do iPhone no teste de integração, e [exporter], a
-/// pasta temporária nos testes.
+/// [sharer] troca a folha do iPhone e [openDocuments], o seletor de arquivos,
+/// no teste de integração. [exporter] e [pdfFiles] trocam as pastas
+/// temporárias nos testes.
 List<ToolModule> registeredModules(
   AppDatabase database,
   PrivateFolder folder, {
   FileSharer? sharer,
   QrFileExporter? exporter,
-}) => [
-  _qrGenerator(
-    database,
-    folder,
-    sharer ?? SystemFileSharer(),
-    // Os arquivos exportados ficam em uma subpasta temporária só deles.
-    exporter ??
-        QrFileExporter(
-          directory: () async =>
-              Directory('${(await getTemporaryDirectory()).path}/qr_export'),
-        ),
-  ),
-];
+  OpenDocuments? openDocuments,
+  PdfTemporaryFiles? pdfFiles,
+}) {
+  final fileSharer = sharer ?? SystemFileSharer();
+  return [
+    _qrGenerator(
+      database,
+      folder,
+      fileSharer,
+      // Os arquivos exportados ficam em uma subpasta temporária só deles.
+      exporter ??
+          QrFileExporter(
+            directory: () async =>
+                Directory('${(await getTemporaryDirectory()).path}/qr_export'),
+          ),
+    ),
+    _pdfTools(
+      fileSharer,
+      pdfFiles ?? PdfTemporaryFiles(),
+      openDocuments ?? openFiles,
+    ),
+  ];
+}
+
+ToolModule _pdfTools(
+  FileSharer sharer,
+  PdfTemporaryFiles files,
+  OpenDocuments openDocuments,
+) {
+  // A mesma pasta para quem grava, quem escolhe e as telas que descartam. O
+  // seletor é um só: ele enfileira os pedidos.
+  final picker = SystemPdfFilePicker(
+    files: files,
+    openDocuments: openDocuments,
+  );
+  return PdfToolsModule(
+    picker: picker,
+    reader: ApplePdfReader(),
+    writer: ApplePdfWriter(files: files),
+    builder: AppleImagePdfBuilder(files: files),
+    thumbnailer: AppleImageThumbnailer(),
+    sharer: sharer,
+    files: files,
+    cleanUp: picker.cleanUp,
+    resume: files.deleteExpiredFiles,
+  );
+}
 
 ToolModule _qrGenerator(
   AppDatabase database,

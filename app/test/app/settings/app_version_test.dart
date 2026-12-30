@@ -11,7 +11,7 @@ void main() {
 
     PackageInfo.setMockInitialValues(
       appName: 'Open Tool',
-      packageName: 'com.example.app',
+      packageName: 'com.luis.opentool',
       version: '1.0.0',
       buildNumber: '1',
       buildSignature: '',

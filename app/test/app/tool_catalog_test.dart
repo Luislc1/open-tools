@@ -48,8 +48,7 @@ void main() {
   test('o app real registra o QR Code, que ocupa o lugar planejado', () {
     final catalog = composeApp(databaseFactory: databaseFactoryFfi).catalog;
 
-    final qr = catalog.modules.single;
-    expect(qr.id, 'qr');
+    final qr = catalog.modules.firstWhere((m) => m.id == 'qr');
     expect(qr.contactPath, '/qr/contact');
     expect(qr.migrations, qrHistoryMigrations);
     expect(qr.shortcuts.map((s) => s.path), [
@@ -61,6 +60,23 @@ void main() {
     expect(catalog.historyBuilder, isNotNull);
     expect(qr.historySectionBuilder, isNotNull);
     expect(catalog.planned.map((t) => t.id), isNot(contains('qr')));
+  });
+
+  test('o app real registra o PDF, que ocupa o lugar planejado', () {
+    final catalog = composeApp(databaseFactory: databaseFactoryFfi).catalog;
+
+    final pdf = catalog.modules.firstWhere((m) => m.id == 'pdf');
+    expect(catalog.modules.map((m) => m.id), ['qr', 'pdf']);
+    expect(pdf.shortcuts.map((s) => s.path), [
+      '/pdf/merge',
+      '/pdf/split',
+      '/pdf/organize',
+      '/pdf/images',
+    ]);
+    expect(pdf.migrations, isEmpty);
+    expect(pdf.historyBuilder, isNull);
+    expect(pdf.contactPath, isNull);
+    expect(catalog.planned.map((t) => t.id), isNot(contains('pdf')));
   });
 
   test('as planejadas são as do menu aprovado, na ordem', () {

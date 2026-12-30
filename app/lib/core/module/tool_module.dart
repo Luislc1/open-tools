@@ -58,6 +58,8 @@ final class ToolShortcut {
     required this.path,
     required this.label,
     required this.icon,
+    this.title,
+    this.minWidth,
   });
 
   /// Rota aberta pelo atalho: o [ToolModule.path] do módulo ou uma abaixo
@@ -65,6 +67,15 @@ final class ToolShortcut {
   final String path;
   final String Function(BuildContext context) label;
   final ToolIcon icon;
+
+  /// O título da tela que o atalho abre, quando não é "Criar: [label]". Também
+  /// é o nome que o leitor de tela diz.
+  final String Function(BuildContext context)? title;
+
+  /// Largura que o atalho pede, em pontos com a fonte em 100%, para o nome
+  /// não partir. Quem a informa passa a uma coluna quando nem dois cabem lado
+  /// a lado.
+  final double? minWidth;
 }
 
 /// Um contato entregue a uma ferramenta, em memória: vai no `extra` da rota,
@@ -100,6 +111,9 @@ abstract class ToolModule {
   String description(BuildContext context);
 
   ToolIcon get icon;
+
+  /// A cor da placa e do cabeçalho da ferramenta. Sem valor, a padrão do tema.
+  Color? plateColor(BuildContext context) => null;
 
   /// Rota de entrada, aberta pelo menu.
   String get path => '/$id';
