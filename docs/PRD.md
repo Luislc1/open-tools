@@ -153,4 +153,4 @@ Não há custo previsto nesta etapa: não existe servidor, e o simulador é grat
 
 Nenhuma dúvida bloqueia a arquitetura.
 
-Decidido em 28/12/2026: sem envio às lojas por enquanto, sem canais de doação e identificador `com.example.app` mantido por enquanto. O identificador precisa ser trocado antes de qualquer publicação.
+Decidido em 28/12/2026: sem envio às lojas por enquanto, sem canais de doação e identificador `com.example.app` mantido por enquanto. O identificador precisa ser trocado antes de qualquer publicação. Em 30/12/2026, o Luis escolheu `com.luis.opentool`, para testar pelo TestFlight.
