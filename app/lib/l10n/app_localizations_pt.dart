@@ -795,4 +795,279 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get favoritesNotSaved =>
       'Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir.';
+
+  @override
+  String get pdfMergeTitle => 'Unir PDFs';
+
+  @override
+  String get pdfMergeEmptyTitle => 'Escolha dois ou mais PDFs';
+
+  @override
+  String get pdfMergeEmptyMessage =>
+      'Eles viram um arquivo só, na ordem que você definir. Os originais não mudam.';
+
+  @override
+  String get pdfMergeChoose => 'Escolher PDFs';
+
+  @override
+  String get pdfMergeAdd => 'Adicionar PDF';
+
+  @override
+  String pdfMergeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos',
+      one: '1 arquivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfMergePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfMergeDetails(int count, double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0 · $sizeString MB';
+  }
+
+  @override
+  String get pdfMergeReadingFile => 'Lendo o arquivo';
+
+  @override
+  String get pdfMergeReading => 'Lendo os arquivos';
+
+  @override
+  String get pdfMergeCopying => 'Copiando os arquivos';
+
+  @override
+  String get pdfMergeSigned => 'Assinado';
+
+  @override
+  String get pdfMergeForm => 'Formulário';
+
+  @override
+  String pdfMergePosition(int position, int total) {
+    return 'posição $position de $total';
+  }
+
+  @override
+  String pdfMergeHandle(String name) {
+    return 'Mover $name. Arraste para mudar a ordem';
+  }
+
+  @override
+  String get pdfMergeMoveUp => 'Mover para cima';
+
+  @override
+  String get pdfMergeMoveDown => 'Mover para baixo';
+
+  @override
+  String pdfMergeMoved(String name, int position, int total) {
+    return '$name, posição $position de $total';
+  }
+
+  @override
+  String pdfMergeRemove(String name) {
+    return 'Tirar $name da lista';
+  }
+
+  @override
+  String pdfMergeRemoved(String name) {
+    return '$name saiu da lista';
+  }
+
+  @override
+  String get pdfMergeOrderNote =>
+      'O PDF sai na ordem da lista. Os originais não mudam.';
+
+  @override
+  String get pdfMergeNeedTwo => 'Escolha pelo menos dois PDFs.';
+
+  @override
+  String get pdfMergeAction => 'Unir';
+
+  @override
+  String pdfMergeActionCount(int count) {
+    return 'Unir $count PDFs';
+  }
+
+  @override
+  String get pdfMergeBefore => 'Antes de unir';
+
+  @override
+  String pdfMergeLossSignature(String name) {
+    return 'Assinatura: a de $name deixa de valer no arquivo novo.';
+  }
+
+  @override
+  String pdfMergeLossForm(String name) {
+    return 'Formulário: o que foi preenchido em $name continua visível, mas os campos podem deixar de ser editáveis.';
+  }
+
+  @override
+  String pdfMergeLossBookmarks(String name) {
+    return 'Marcadores: ficam só os do primeiro arquivo da lista. Os de $name saem.';
+  }
+
+  @override
+  String pdfMergeRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos não entraram.',
+      one: '1 arquivo não entrou.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfMergeRefusedTitleKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos não entraram. Os outros continuam na lista.',
+      one: '1 arquivo não entrou. Os outros continuam na lista.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfMergeRefusedPassword(String name) {
+    return '$name tem senha. O Open Tool não abre arquivos com senha.';
+  }
+
+  @override
+  String pdfMergeRefusedCorrupted(String name) {
+    return '$name está danificado e não abre.';
+  }
+
+  @override
+  String pdfMergeRefusedRestricted(String name) {
+    return '$name não permite alterações. Quem criou o arquivo bloqueou mudanças.';
+  }
+
+  @override
+  String pdfMergeRefusedPages(String name, int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$name tem mais de $maxString páginas. O Open Tool abre até $maxString.';
+  }
+
+  @override
+  String pdfMergeRefusedMemory(String name) {
+    return '$name não abriu porque o aparelho ficou sem memória.';
+  }
+
+  @override
+  String pdfMergeRefusedOther(String name) {
+    return 'Não deu para abrir $name.';
+  }
+
+  @override
+  String get pdfMergeDismiss => 'Entendi';
+
+  @override
+  String get pdfMergeMerging => 'Unindo os arquivos';
+
+  @override
+  String pdfMergeMergingCount(int done, int total) {
+    return 'Unindo os arquivos: $done de $total';
+  }
+
+  @override
+  String pdfMergePercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get pdfMergeSaving => 'Gravando o arquivo';
+
+  @override
+  String get pdfMergeCancel => 'Cancelar';
+
+  @override
+  String get pdfMergeCancelNote =>
+      'Se cancelar, nada é salvo. Os originais não mudam.';
+
+  @override
+  String get pdfMergeCancelling => 'Cancelando.';
+
+  @override
+  String get pdfMergeCancellingSave =>
+      'Cancelando. O arquivo é descartado assim que a gravação terminar.';
+
+  @override
+  String get pdfMergeCancelled => 'Cancelado. Nada foi salvo.';
+
+  @override
+  String pdfMergeOutOfSpace(int size) {
+    return 'Não deu para criar o PDF porque falta espaço no aparelho. Libere uns $size MB e tente de novo.';
+  }
+
+  @override
+  String get pdfMergeCopyOutOfSpace =>
+      'Não deu para copiar os arquivos porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get pdfMergeOutOfMemory =>
+      'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.';
+
+  @override
+  String get pdfMergeFailed =>
+      'Não deu para concluir. Os originais não mudaram. Tente de novo.';
+
+  @override
+  String get pdfMergeRetry => 'Tentar de novo';
+
+  @override
+  String get pdfMergeReady => 'PDF pronto';
+
+  @override
+  String get pdfMergeFileName => 'Nome do arquivo';
+
+  @override
+  String get pdfMergeFileNameEmpty => 'Escreva um nome para o arquivo.';
+
+  @override
+  String get pdfMergeNotKept =>
+      'O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.';
+
+  @override
+  String get pdfMergeShare => 'Salvar ou compartilhar';
+
+  @override
+  String get pdfMergeDone => 'Pronto';
+
+  @override
+  String get pdfMergeShareFailed =>
+      'Não deu para abrir o compartilhamento. Tente de novo.';
+
+  @override
+  String get pdfMergeShareOutOfSpace =>
+      'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
 }

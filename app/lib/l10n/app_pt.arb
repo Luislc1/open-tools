@@ -403,5 +403,248 @@
       }
     }
   },
-  "favoritesNotSaved": "Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir."
+  "favoritesNotSaved": "Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir.",
+  "pdfMergeTitle": "Unir PDFs",
+  "pdfMergeEmptyTitle": "Escolha dois ou mais PDFs",
+  "pdfMergeEmptyMessage": "Eles viram um arquivo só, na ordem que você definir. Os originais não mudam.",
+  "pdfMergeChoose": "Escolher PDFs",
+  "pdfMergeAdd": "Adicionar PDF",
+  "pdfMergeCount": "{count, plural, =1{1 arquivo} other{{count} arquivos}}",
+  "@pdfMergeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergePages": "{count, plural, =1{1 página} other{{count} páginas}}",
+  "@pdfMergePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergeDetails": "{count, plural, =1{1 página} other{{count} páginas}} · {size}\u00a0MB",
+  "@pdfMergeDetails": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "pdfMergeReadingFile": "Lendo o arquivo",
+  "pdfMergeReading": "Lendo os arquivos",
+  "pdfMergeCopying": "Copiando os arquivos",
+  "pdfMergeSigned": "Assinado",
+  "pdfMergeForm": "Formulário",
+  "pdfMergePosition": "posição {position} de {total}",
+  "@pdfMergePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergeHandle": "Mover {name}. Arraste para mudar a ordem",
+  "@pdfMergeHandle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeMoveUp": "Mover para cima",
+  "pdfMergeMoveDown": "Mover para baixo",
+  "pdfMergeMoved": "{name}, posição {position} de {total}",
+  "@pdfMergeMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergeRemove": "Tirar {name} da lista",
+  "@pdfMergeRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeRemoved": "{name} saiu da lista",
+  "@pdfMergeRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeOrderNote": "O PDF sai na ordem da lista. Os originais não mudam.",
+  "pdfMergeNeedTwo": "Escolha pelo menos dois PDFs.",
+  "pdfMergeAction": "Unir",
+  "pdfMergeActionCount": "Unir {count} PDFs",
+  "@pdfMergeActionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergeBefore": "Antes de unir",
+  "pdfMergeLossSignature": "Assinatura: a de {name} deixa de valer no arquivo novo.",
+  "@pdfMergeLossSignature": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeLossForm": "Formulário: o que foi preenchido em {name} continua visível, mas os campos podem deixar de ser editáveis.",
+  "@pdfMergeLossForm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeLossBookmarks": "Marcadores: ficam só os do primeiro arquivo da lista. Os de {name} saem.",
+  "@pdfMergeLossBookmarks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeRefusedTitle": "{count, plural, =1{1 arquivo não entrou.} other{{count} arquivos não entraram.}}",
+  "@pdfMergeRefusedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergeRefusedTitleKept": "{count, plural, =1{1 arquivo não entrou. Os outros continuam na lista.} other{{count} arquivos não entraram. Os outros continuam na lista.}}",
+  "@pdfMergeRefusedTitleKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergeRefusedPassword": "{name} tem senha. O Open Tool não abre arquivos com senha.",
+  "@pdfMergeRefusedPassword": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeRefusedCorrupted": "{name} está danificado e não abre.",
+  "@pdfMergeRefusedCorrupted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeRefusedRestricted": "{name} não permite alterações. Quem criou o arquivo bloqueou mudanças.",
+  "@pdfMergeRefusedRestricted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeRefusedPages": "{name} tem mais de {max} páginas. O Open Tool abre até {max}.",
+  "@pdfMergeRefusedPages": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pdfMergeRefusedMemory": "{name} não abriu porque o aparelho ficou sem memória.",
+  "@pdfMergeRefusedMemory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeRefusedOther": "Não deu para abrir {name}.",
+  "@pdfMergeRefusedOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMergeDismiss": "Entendi",
+  "pdfMergeMerging": "Unindo os arquivos",
+  "pdfMergeMergingCount": "Unindo os arquivos: {done} de {total}",
+  "@pdfMergeMergingCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergePercent": "{percent}%",
+  "@pdfMergePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergeSaving": "Gravando o arquivo",
+  "pdfMergeCancel": "Cancelar",
+  "pdfMergeCancelNote": "Se cancelar, nada é salvo. Os originais não mudam.",
+  "pdfMergeCancelling": "Cancelando.",
+  "pdfMergeCancellingSave": "Cancelando. O arquivo é descartado assim que a gravação terminar.",
+  "pdfMergeCancelled": "Cancelado. Nada foi salvo.",
+  "pdfMergeOutOfSpace": "Não deu para criar o PDF porque falta espaço no aparelho. Libere uns {size} MB e tente de novo.",
+  "@pdfMergeOutOfSpace": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfMergeCopyOutOfSpace": "Não deu para copiar os arquivos porque falta espaço no aparelho. Libere espaço e tente de novo.",
+  "pdfMergeOutOfMemory": "Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.",
+  "pdfMergeFailed": "Não deu para concluir. Os originais não mudaram. Tente de novo.",
+  "pdfMergeRetry": "Tentar de novo",
+  "pdfMergeReady": "PDF pronto",
+  "pdfMergeFileName": "Nome do arquivo",
+  "pdfMergeFileNameEmpty": "Escreva um nome para o arquivo.",
+  "pdfMergeNotKept": "O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.",
+  "pdfMergeShare": "Salvar ou compartilhar",
+  "pdfMergeDone": "Pronto",
+  "pdfMergeShareFailed": "Não deu para abrir o compartilhamento. Tente de novo.",
+  "pdfMergeShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo."
 }

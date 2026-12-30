@@ -1426,6 +1426,360 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para guardar os favoritos. Eles voltam ao anterior quando o app reabrir.'**
   String get favoritesNotSaved;
+
+  /// No description provided for @pdfMergeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unir PDFs'**
+  String get pdfMergeTitle;
+
+  /// No description provided for @pdfMergeEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha dois ou mais PDFs'**
+  String get pdfMergeEmptyTitle;
+
+  /// No description provided for @pdfMergeEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Eles viram um arquivo só, na ordem que você definir. Os originais não mudam.'**
+  String get pdfMergeEmptyMessage;
+
+  /// No description provided for @pdfMergeChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher PDFs'**
+  String get pdfMergeChoose;
+
+  /// No description provided for @pdfMergeAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar PDF'**
+  String get pdfMergeAdd;
+
+  /// No description provided for @pdfMergeCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 arquivo} other{{count} arquivos}}'**
+  String pdfMergeCount(int count);
+
+  /// No description provided for @pdfMergePages.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}}'**
+  String pdfMergePages(int count);
+
+  /// No description provided for @pdfMergeDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}} · {size} MB'**
+  String pdfMergeDetails(int count, double size);
+
+  /// No description provided for @pdfMergeReadingFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo o arquivo'**
+  String get pdfMergeReadingFile;
+
+  /// No description provided for @pdfMergeReading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo os arquivos'**
+  String get pdfMergeReading;
+
+  /// No description provided for @pdfMergeCopying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiando os arquivos'**
+  String get pdfMergeCopying;
+
+  /// No description provided for @pdfMergeSigned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinado'**
+  String get pdfMergeSigned;
+
+  /// No description provided for @pdfMergeForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formulário'**
+  String get pdfMergeForm;
+
+  /// No description provided for @pdfMergePosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'posição {position} de {total}'**
+  String pdfMergePosition(int position, int total);
+
+  /// No description provided for @pdfMergeHandle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover {name}. Arraste para mudar a ordem'**
+  String pdfMergeHandle(String name);
+
+  /// No description provided for @pdfMergeMoveUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para cima'**
+  String get pdfMergeMoveUp;
+
+  /// No description provided for @pdfMergeMoveDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para baixo'**
+  String get pdfMergeMoveDown;
+
+  /// No description provided for @pdfMergeMoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, posição {position} de {total}'**
+  String pdfMergeMoved(String name, int position, int total);
+
+  /// No description provided for @pdfMergeRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name} da lista'**
+  String pdfMergeRemove(String name);
+
+  /// No description provided for @pdfMergeRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} saiu da lista'**
+  String pdfMergeRemoved(String name);
+
+  /// No description provided for @pdfMergeOrderNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'O PDF sai na ordem da lista. Os originais não mudam.'**
+  String get pdfMergeOrderNote;
+
+  /// No description provided for @pdfMergeNeedTwo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha pelo menos dois PDFs.'**
+  String get pdfMergeNeedTwo;
+
+  /// No description provided for @pdfMergeAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unir'**
+  String get pdfMergeAction;
+
+  /// No description provided for @pdfMergeActionCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unir {count} PDFs'**
+  String pdfMergeActionCount(int count);
+
+  /// No description provided for @pdfMergeBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de unir'**
+  String get pdfMergeBefore;
+
+  /// No description provided for @pdfMergeLossSignature.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura: a de {name} deixa de valer no arquivo novo.'**
+  String pdfMergeLossSignature(String name);
+
+  /// No description provided for @pdfMergeLossForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formulário: o que foi preenchido em {name} continua visível, mas os campos podem deixar de ser editáveis.'**
+  String pdfMergeLossForm(String name);
+
+  /// No description provided for @pdfMergeLossBookmarks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcadores: ficam só os do primeiro arquivo da lista. Os de {name} saem.'**
+  String pdfMergeLossBookmarks(String name);
+
+  /// No description provided for @pdfMergeRefusedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 arquivo não entrou.} other{{count} arquivos não entraram.}}'**
+  String pdfMergeRefusedTitle(int count);
+
+  /// No description provided for @pdfMergeRefusedTitleKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 arquivo não entrou. Os outros continuam na lista.} other{{count} arquivos não entraram. Os outros continuam na lista.}}'**
+  String pdfMergeRefusedTitleKept(int count);
+
+  /// No description provided for @pdfMergeRefusedPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} tem senha. O Open Tool não abre arquivos com senha.'**
+  String pdfMergeRefusedPassword(String name);
+
+  /// No description provided for @pdfMergeRefusedCorrupted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está danificado e não abre.'**
+  String pdfMergeRefusedCorrupted(String name);
+
+  /// No description provided for @pdfMergeRefusedRestricted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não permite alterações. Quem criou o arquivo bloqueou mudanças.'**
+  String pdfMergeRefusedRestricted(String name);
+
+  /// No description provided for @pdfMergeRefusedPages.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} tem mais de {max} páginas. O Open Tool abre até {max}.'**
+  String pdfMergeRefusedPages(String name, int max);
+
+  /// No description provided for @pdfMergeRefusedMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não abriu porque o aparelho ficou sem memória.'**
+  String pdfMergeRefusedMemory(String name);
+
+  /// No description provided for @pdfMergeRefusedOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir {name}.'**
+  String pdfMergeRefusedOther(String name);
+
+  /// No description provided for @pdfMergeDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get pdfMergeDismiss;
+
+  /// No description provided for @pdfMergeMerging.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unindo os arquivos'**
+  String get pdfMergeMerging;
+
+  /// No description provided for @pdfMergeMergingCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unindo os arquivos: {done} de {total}'**
+  String pdfMergeMergingCount(int done, int total);
+
+  /// No description provided for @pdfMergePercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'{percent}%'**
+  String pdfMergePercent(int percent);
+
+  /// No description provided for @pdfMergeSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gravando o arquivo'**
+  String get pdfMergeSaving;
+
+  /// No description provided for @pdfMergeCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get pdfMergeCancel;
+
+  /// No description provided for @pdfMergeCancelNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se cancelar, nada é salvo. Os originais não mudam.'**
+  String get pdfMergeCancelNote;
+
+  /// No description provided for @pdfMergeCancelling.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando.'**
+  String get pdfMergeCancelling;
+
+  /// No description provided for @pdfMergeCancellingSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando. O arquivo é descartado assim que a gravação terminar.'**
+  String get pdfMergeCancellingSave;
+
+  /// No description provided for @pdfMergeCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado. Nada foi salvo.'**
+  String get pdfMergeCancelled;
+
+  /// No description provided for @pdfMergeOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar o PDF porque falta espaço no aparelho. Libere uns {size} MB e tente de novo.'**
+  String pdfMergeOutOfSpace(int size);
+
+  /// No description provided for @pdfMergeCopyOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para copiar os arquivos porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfMergeCopyOutOfSpace;
+
+  /// No description provided for @pdfMergeOutOfMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.'**
+  String get pdfMergeOutOfMemory;
+
+  /// No description provided for @pdfMergeFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para concluir. Os originais não mudaram. Tente de novo.'**
+  String get pdfMergeFailed;
+
+  /// No description provided for @pdfMergeRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get pdfMergeRetry;
+
+  /// No description provided for @pdfMergeReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'PDF pronto'**
+  String get pdfMergeReady;
+
+  /// No description provided for @pdfMergeFileName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do arquivo'**
+  String get pdfMergeFileName;
+
+  /// No description provided for @pdfMergeFileNameEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva um nome para o arquivo.'**
+  String get pdfMergeFileNameEmpty;
+
+  /// No description provided for @pdfMergeNotKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.'**
+  String get pdfMergeNotKept;
+
+  /// No description provided for @pdfMergeShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar ou compartilhar'**
+  String get pdfMergeShare;
+
+  /// No description provided for @pdfMergeDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get pdfMergeDone;
+
+  /// No description provided for @pdfMergeShareFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o compartilhamento. Tente de novo.'**
+  String get pdfMergeShareFailed;
+
+  /// No description provided for @pdfMergeShareOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfMergeShareOutOfSpace;
 }
 
 class _AppLocalizationsDelegate
