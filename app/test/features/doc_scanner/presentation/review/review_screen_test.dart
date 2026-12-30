@@ -411,6 +411,32 @@ void main() {
     expect(find.text('Entendi'), findsNothing);
   });
 
+  testWidgets('excluir a única aceita não diz que nenhuma entrou', (
+    tester,
+  ) async {
+    final fakes = ReviewFakes();
+    for (final path in paths(3).skip(1)) {
+      fakes.processor.failures[path] = const ScanImageRejected(
+        ScanImageProblem.unreadable,
+      );
+    }
+    await pumpReview(
+      tester,
+      fakes.screen(onAddPhotos: (_, _) async => const []),
+    );
+
+    await tapText(tester, '1 · Realçar');
+    await tapText(tester, 'Excluir');
+
+    expect(find.text('Página 1 excluída. Dá para desfazer.'), findsOneWidget);
+    expect(find.text('Nenhuma página'), findsOneWidget);
+    expect(find.text('Nenhuma foto entrou'), findsNothing);
+    expect(find.textContaining('Nenhuma das'), findsNothing);
+    expect(find.textContaining('Foto 2'), findsNothing);
+    expect(find.text('Outras da galeria'), findsNothing);
+    expect(find.text('Fotos da galeria'), findsOneWidget);
+  });
+
   testWidgets('a folha não encontrada tem a etiqueta Ajustar', (tester) async {
     final fakes = ReviewFakes();
     await pumpReview(

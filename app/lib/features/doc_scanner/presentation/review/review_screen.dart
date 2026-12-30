@@ -184,7 +184,7 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
     final refusals = _viewModel.refusals;
     if (refusals.isEmpty) return const [];
     return [
-      _viewModel.pages.isEmpty
+      _viewModel.noneEntered
           ? l10n.scannerAllRefused(refusals.length)
           : l10n.scannerRefused(refusals.length),
       for (final refusal in refusals) refusalMessage(l10n, refusal),
@@ -373,7 +373,7 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
         if (viewModel.needsAdjust(page)) i + 1,
     ];
     final refused = _refusalMessages(l10n);
-    final allRefused = pages.isEmpty && refused.isNotEmpty;
+    final allRefused = viewModel.noneEntered;
     final undo = _UndoButton(onPressed: viewModel.canUndo ? _undo : null);
     final notices = [
       if (refused.isNotEmpty)

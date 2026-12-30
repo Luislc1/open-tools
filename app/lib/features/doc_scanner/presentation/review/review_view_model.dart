@@ -68,6 +68,7 @@ class ScannerViewModel extends ChangeNotifier {
   /// As fotos recebidas ao abrir, até entrarem.
   List<ScanInput>? _pending;
   List<ScanRefusal> _refusals = const [];
+  bool _noneEntered = false;
 
   /// Uma sessão por passo que o Desfazer volta.
   final _history = <ScanSession>[];
@@ -114,6 +115,9 @@ class ScannerViewModel extends ChangeNotifier {
 
   /// As fotos que não entraram no último pedido, até o "Entendi".
   List<ScanRefusal> get refusals => _refusals;
+
+  /// O último pedido de fotos não deixou nenhuma página, e não havia outras.
+  bool get noneEntered => _noneEntered;
   bool get canUndo => _history.isNotEmpty;
   bool get needsExitConfirmation =>
       !_session.isEmpty && !identical(_session, _sharedSession);
@@ -201,8 +205,13 @@ class ScannerViewModel extends ChangeNotifier {
   void _startAdding() {
     _adding = true;
     _notice = const ReviewNotice();
-    _refusals = const [];
+    _clearRefusals();
     _notify();
+  }
+
+  void _clearRefusals() {
+    _refusals = const [];
+    _noneEntered = false;
   }
 
   Future<AddOutcome> _accept(List<ScanInput> inputs, bool fromPhotos) async {
@@ -266,6 +275,7 @@ class ScannerViewModel extends ChangeNotifier {
       leftOut: leftOut,
     );
     _refusals = List.unmodifiable(refusals);
+    _noneEntered = refusals.isNotEmpty && pages.isEmpty;
     _notify();
     if (accepted.isNotEmpty) return AddOutcome.added;
     return inputs.isEmpty ? AddOutcome.gaveUp : AddOutcome.failed;
@@ -308,6 +318,8 @@ class ScannerViewModel extends ChangeNotifier {
   int? delete(int id) {
     final index = pages.indexWhere((page) => page.id == id);
     if (_disposed || index < 0) return null;
+    // O aviso da exclusão toma o lugar das recusas, que ficaram para trás.
+    _clearRefusals();
     _change(_session.remove(id), notice: ReviewNotice(deleted: index + 1));
     return index + 1;
   }
