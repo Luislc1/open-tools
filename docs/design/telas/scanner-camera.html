@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câmera de documentos da Apple, simulada · Open Tool</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="scanner.css">
+<script src="base.js"></script>
+<script src="scanner.js"></script>
+</head>
+<body>
+<div class="tela dentro">
+  <div class="hora" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 25 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="21" height="11" rx="3"/><path d="M23.5 4v4" stroke-width="2"/><rect x="2" y="2" width="18" height="8" rx="1.8" fill="currentColor" stroke="none"/></svg></div>
+  <main class="apple">
+    <div class="quadro"><p class="nome">Câmera de documentos do iOS</p><p class="apoio">Esta tela é da Apple e não é desenhada pelo Open Tool. Ela acha a folha, fotografa sozinha ou pelo botão e devolve as páginas já recortadas.</p></div>
+    <div><button class="botao" type="button" data-simular="scanner-revisar.html">Simular: salvar 3 páginas</button><button class="botao contorno" type="button" data-simular="scanner-menu.html">Simular: cancelar</button><button class="botao contorno" type="button" data-simular="scanner-camera-indisponivel.html">Simular: sem câmera, como no simulador</button><button class="botao contorno" type="button" data-simular="scanner-camera-negada.html">Simular: permissão negada</button></div>
+  </main>
+  <p class="so-leitor" id="anuncio" aria-live="polite"></p>
+</div>
+</body>
+</html>

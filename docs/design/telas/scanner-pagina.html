@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página: filtro · Open Tool</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="scanner.css">
+<script src="base.js"></script>
+<script src="scanner.js"></script>
+</head>
+<body>
+<div class="tela dentro scanner">
+  <div class="hora" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 25 12" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="21" height="11" rx="3"/><path d="M23.5 4v4" stroke-width="2"/><rect x="2" y="2" width="18" height="8" rx="1.8" fill="currentColor" stroke="none"/></svg></div>
+  <header class="topo-placa"><span class="furo e"></span><span class="furo d"></span><a class="voltar" href="scanner-revisar.html" aria-label="Voltar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7"/></svg></a><h1>Página 2 de 3</h1></header>
+  <main class="rolagem corpo">
+    <div class="previa-pagina" data-giro="0"><svg role="img" aria-label="Prévia da página 2" data-doc="cardapio" data-filtro="realcar"></svg></div>
+    <div class="navegar"><a class="texto-acao com-icone" href="scanner-pagina.html" aria-label="Página anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7"/></svg><span>Anterior</span></a><span id="legenda-previa" aria-live="polite">Realçar</span><a class="texto-acao com-icone" href="scanner-pagina.html" aria-label="Próxima página"><span>Próxima</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></a></div>
+    <span class="rotulo" id="rotulo-filtro">Filtro</span>
+    <div class="filtros" role="group" aria-labelledby="rotulo-filtro" data-total="3"><button class="filtro" type="button" value="original" aria-pressed="false"><svg data-doc="cardapio" data-filtro="original" aria-hidden="true"></svg><span>Original</span><svg class="i marcado" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8 5.3-5.7"/></svg></button><button class="filtro" type="button" value="realcar" aria-pressed="true"><svg data-doc="cardapio" data-filtro="realcar" aria-hidden="true"></svg><span>Realçar</span><svg class="i marcado" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8 5.3-5.7"/></svg></button><button class="filtro" type="button" value="cinza" aria-pressed="false"><svg data-doc="cardapio" data-filtro="cinza" aria-hidden="true"></svg><span>Tons de cinza</span><svg class="i marcado" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8 5.3-5.7"/></svg></button><button class="filtro" type="button" value="pb" aria-pressed="false"><svg data-doc="cardapio" data-filtro="pb" aria-hidden="true"></svg><span>Preto e branco</span><svg class="i marcado" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8 5.3-5.7"/></svg></button></div>
+    <div class="alcance"><span class="rotulo" id="rotulo-alcance">Usar o filtro em</span><div class="opcoes" id="escopo" data-grupo role="group" aria-labelledby="rotulo-alcance"><button class="opcao" type="button" id="esta" aria-pressed="true">Esta página</button><button class="opcao" type="button" id="todas" aria-pressed="false">Todas as 3 páginas</button></div></div>
+
+    <p class="aviso neutro" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.3v5M12 7.7h.01"/></svg><span>A foto original não muda. O filtro só é aplicado ao exportar.</span></p>
+  </main>
+  <footer class="acao"><div class="ferramentas" role="group" aria-label="Página 2"><button type="button" id="girar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 9.6a7.8 7.8 0 1 0 .5 4.4M20 4.6v5h-5"/></svg>Girar</button><button type="button" data-ir="scanner-cantos.html" aria-label="Ajustar os cantos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l11.5 1.5L20 19 5 17.5z"/><circle class="c" cx="7" cy="5" r="2.1"/><circle class="c" cx="18.5" cy="6.5" r="2.1"/><circle class="c" cx="20" cy="19" r="2.1"/><circle class="c" cx="5" cy="17.5" r="2.1"/></svg>Cantos</button><button type="button" data-ir="scanner-revisar.html" aria-label="Excluir a página 2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.6h5V7M6.8 7l.8 12.1a2 2 0 0 0 2 1.9h4.8a2 2 0 0 0 2-1.9l.8-12.1M10.3 11v6M13.7 11v6"/></svg>Excluir</button></div></footer>
+  <p class="so-leitor" id="anuncio" aria-live="polite"></p>
+</div>
+</body>
+</html>
