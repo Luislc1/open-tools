@@ -1,0 +1,97 @@
+/* Digitalizador: a terceira placa, em roxo-ameixa. Os valores vêm de ../tokens.json (placaScanner) */
+:root { --placa-scanner: #7E2A72; }
+:root[data-tema="preto"] { --placa-scanner: #A0338E; }
+.scanner { --placa: var(--placa-scanner); }
+
+/* Placa com dois atalhos: duas colunas; com fonte grande em tela estreita, uma (regra de base.css) */
+.scanner .atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Câmera: os avisos usam a folha tracejada do PDF, com um caminho de saída */
+.caminho { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: passo; }
+.caminho li { position: relative; min-height: 32px; padding: 4px 0 4px 36px; counter-increment: passo; }
+.caminho li::before { content: counter(passo); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--tinta); font-size: calc(14px * var(--ft)); font-weight: 600; }
+.caminho b { font-weight: 600; }
+
+/* Tela da Apple, só simulada no protótipo */
+.apple { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 14px; padding: calc(var(--topo) + 20px) 20px calc(var(--base) + 16px); background: #000000; color: #FFFFFF; }
+.apple .quadro { padding: 18px; border: 2px dashed #7F868E; border-radius: 14px; }
+.apple .quadro p + p { margin-top: 8px; }
+.apple .apoio { color: #A3A9B0; }
+.apple .botao { background: #FFFFFF; color: #121416; }
+.apple .botao.contorno { background: transparent; color: #FFFFFF; box-shadow: inset 0 0 0 1.5px #7F868E; }
+.apple .botao + .botao { margin-top: 10px; }
+
+/* Revisão: a grade do Organizar; a legenda diz a posição e o filtro */
+.paginas[data-revisar] { gap: 16px 12px; }
+.pagina .legenda { text-align: center; font-size: calc(15px * var(--f)); line-height: 1.25; color: var(--secundaria); }
+.pagina > button { box-shadow: none; }
+.pagina > .etiqueta { align-self: center; margin-top: 0; text-align: center; }
+.pagina.arrastando > button { background: var(--fundo); box-shadow: inset 0 0 0 2.5px var(--tinta); }
+.adicionar .botao .i { width: 22px; height: 22px; }
+
+/* Página: prévia grande, quatro filtros com prévia e o alcance do filtro */
+.previa-pagina { position: relative; flex: 1 0 200px; max-height: 340px; margin: 6px 0 4px; display: flex; align-items: center; justify-content: center; }
+.previa-pagina svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.2s var(--suave); }
+.previa-pagina[data-giro="90"] svg { transform: rotate(90deg) scale(0.75); }
+.previa-pagina[data-giro="180"] svg { transform: rotate(180deg); }
+.previa-pagina[data-giro="270"] svg { transform: rotate(270deg) scale(0.75); }
+:root[data-reduzido] .previa-pagina svg { transition: none; }
+.navegar { display: flex; justify-content: space-between; align-items: center; margin: 0 -12px; }
+.navegar > span { color: var(--secundaria); font-size: calc(15px * var(--f)); text-align: center; }
+.navegar .texto-acao { padding: 0 12px; }
+.navegar .texto-acao .i { width: 20px; height: 20px; margin: 0; }
+.navegar .texto-acao:last-child .i { order: 2; }
+.filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+:root[data-filtros="2"] .filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.filtro { position: relative; min-height: 48px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--controle); font-size: calc(15px * var(--f)); line-height: 1.15; text-align: center; }
+.filtro svg:first-child { width: 48px; height: 64px; }
+.filtro[aria-pressed="true"] { font-weight: 600; box-shadow: inset 0 0 0 2.5px var(--tinta); }
+.filtro .marcado { position: absolute; top: 4px; right: 4px; visibility: hidden; }
+.filtro[aria-pressed="true"] .marcado { visibility: visible; }
+.filtro:active { opacity: 0.8; }
+.alcance { margin-top: 14px; }
+.alcance .rotulo { margin-bottom: 6px; }
+
+/* Cantos: a foto inteira, o véu fora da folha, quatro alças e a lupa */
+.corpo.cantos { flex: 1; min-height: 0; }
+.area-cantos { flex: 1 1 auto !important; min-height: calc(260px * min(var(--f), 1.3)); padding: 18px; container-type: size; display: flex; align-items: center; justify-content: center; }
+.foto-cantos { position: relative; aspect-ratio: 3 / 4; height: min(100cqh, 100cqw * 4 / 3); touch-action: none; }
+.foto-cantos > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.foto-cantos .veu { fill: rgba(0, 0, 0, 0.5); fill-rule: evenodd; }
+.foto-cantos .borda-fundo { fill: none; stroke: #121416; stroke-width: 4.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.foto-cantos .borda { fill: none; stroke: #FFFFFF; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.foto-cantos.invalido .borda { stroke-dasharray: 6 5; }
+.alca-canto { position: absolute; z-index: 1; width: 48px; height: 48px; margin: -24px 0 0 -24px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
+.alca-canto i { width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 2.5px #121416, 0 0 0 4.5px #FFFFFF; }
+.alca-canto.arrastando { cursor: grabbing; }
+.alca-canto.arrastando i { width: 14px; height: 14px; background: transparent; box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 4.5px #121416; }
+.alca-canto:focus-visible { outline: none; }
+.alca-canto:focus-visible i { box-shadow: 0 0 0 2.5px #121416, 0 0 0 4.5px #FFFFFF, 0 0 0 7px #121416; }
+.lupa { position: absolute; z-index: 2; top: -14px; left: 50%; margin-left: -56px; width: 112px; height: 112px; border-radius: 50%; overflow: hidden; background: #FFFFFF; box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 4.5px #121416, 0 6px 18px rgba(0, 0, 0, 0.3); pointer-events: none; }
+.lupa.embaixo { top: auto; bottom: -14px; }
+.lupa svg { width: 100%; height: 100%; }
+.lupa .mira { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+.lupa .mira::before, .lupa .mira::after { content: ""; position: absolute; background: #FFFFFF; box-shadow: 0 0 0 1px #121416; }
+.lupa .mira::before { left: 10px; top: 0; width: 2px; height: 22px; }
+.lupa .mira::after { left: 0; top: 10px; width: 22px; height: 2px; }
+.cantos-rodape { flex: none; padding-top: 4px; }
+.cantos-rodape .aviso { margin-bottom: 4px; }
+.cantos-rodape .texto-acao { margin-left: -12px; padding: 0 12px; }
+
+.apoio + .aviso { margin-top: 10px; }
+
+/* Exportar e Pronto */
+.formato .opcao.meia { min-height: 64px; }
+.vai-sair { margin-top: 14px; }
+.vai-sair + .aviso, .formato + .aviso { margin-top: 14px; }
+.aviso + .aviso { margin-top: 10px; }
+
+/* Fonte grande */
+:root[data-fonte="grande"] .previa-pagina { flex-basis: 180px; max-height: 240px; }
+:root[data-fonte="grande"] .navegar { flex-wrap: wrap; }
+:root[data-fonte="grande"] .navegar > span { order: -1; flex-basis: 100%; padding: 4px 12px; text-align: left; }
+.filtro span { min-width: 0; overflow-wrap: anywhere; }
+:root[data-fonte="grande"] .adicionar .botao { flex-basis: 100%; min-width: 0; }
+/* PDF e JPEG um embaixo do outro quando lado a lado não cabem (fonte grande ou texto longo) */
+:root[data-fonte="grande"] .formato .opcao.meia, .formato.empilhado .opcao.meia { flex-basis: 100%; }
+.formato .opcao.meia > span { min-width: 0; overflow-wrap: anywhere; }

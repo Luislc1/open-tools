@@ -88,7 +88,7 @@
       const folha = document.createElement('div');
       const frente = placa.cloneNode(true), verso = document.createElement('header');
       frente.classList.add('face');
-      verso.className = 'topo-placa face verso' + (placa.classList.contains('pdf') ? ' pdf' : '');
+      verso.className = 'topo-placa face verso' + ['pdf', 'scanner'].filter((c) => placa.classList.contains(c)).map((c) => ' ' + c).join('');
       verso.innerHTML = '<span class="furo e"></span><span class="furo d"></span><span class="voltar"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg></span><h1>' + (atalho.dataset.titulo || 'Criar: ' + atalho.textContent.trim()) + '</h1>';
       folha.append(frente, verso);
       caixa.append(folha);
