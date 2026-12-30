@@ -943,5 +943,297 @@
   },
   "pdfSplitDone": "Pronto",
   "pdfSplitShareFailed": "Não deu para abrir o compartilhamento. Tente de novo.",
-  "pdfSplitShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo."
+  "pdfSplitShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.",
+  "pdfOrganizeTitle": "Organizar páginas",
+  "pdfOrganizeEmptyTitle": "Escolha um PDF",
+  "pdfOrganizeEmptyMessage": "Você vai poder mudar a ordem, girar, excluir e extrair páginas. O original não muda.",
+  "pdfOrganizeChoose": "Escolher PDF",
+  "pdfOrganizeChange": "Trocar",
+  "pdfOrganizeChangeLabel": "Trocar o PDF",
+  "pdfOrganizeOnlyFirst": "Só dá para organizar um PDF por vez. Os outros que você escolheu ficaram de fora.",
+  "pdfOrganizeReadingFile": "Lendo o arquivo",
+  "pdfOrganizeCopying": "Copiando o arquivo",
+  "pdfOrganizeSigned": "Assinado",
+  "pdfOrganizeForm": "Formulário",
+  "pdfOrganizeDetails": "{count, plural, =1{1 página} other{{count} páginas}} · {size}\u00a0MB",
+  "@pdfOrganizeDetails": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "pdfOrganizeChosen": "{name}, {count, plural, =1{1 página} other{{count} páginas}}",
+  "@pdfOrganizeChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeHint": "Toque para escolher páginas. Segure e arraste para mudar a ordem.",
+  "pdfOrganizePages": "{count, plural, =1{1 página} other{{count} páginas}}",
+  "@pdfOrganizePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeSelected": "{count, plural, =1{1 escolhida} other{{count} escolhidas}}",
+  "@pdfOrganizeSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeClear": "Limpar",
+  "pdfOrganizeUndo": "Desfazer",
+  "pdfOrganizeUndone": "Desfeito",
+  "pdfOrganizePage": "Página {number}",
+  "@pdfOrganizePage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizePageRotated": "{number}, girada",
+  "@pdfOrganizePageRotated": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeRotatedDegrees": "girada {degrees} graus",
+  "@pdfOrganizeRotatedDegrees": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizePosition": "posição {position} de {count}",
+  "@pdfOrganizePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeTools": "Páginas escolhidas",
+  "pdfOrganizeEarlier": "Antes",
+  "pdfOrganizeLater": "Depois",
+  "pdfOrganizeRotate": "Girar",
+  "pdfOrganizeDelete": "Excluir",
+  "pdfOrganizeExtract": "Extrair",
+  "pdfOrganizeMoveEarlier": "Mover para antes",
+  "pdfOrganizeMoveLater": "Mover para depois",
+  "pdfOrganizeRotateLeft": "Girar à esquerda",
+  "pdfOrganizeRotateRight": "Girar à direita",
+  "pdfOrganizeMoveNeedsBlock": "Para mover, escolha uma página ou páginas vizinhas.",
+  "pdfOrganizeMoved": "Página {number} na posição {position} de {count}",
+  "@pdfOrganizeMoved": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeMovedMany": "{pages} páginas movidas para a posição {position}",
+  "@pdfOrganizeMovedMany": {
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      },
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeTurnedRight": "{count, plural, =1{Página girada à direita} other{{count} páginas giradas à direita}}",
+  "@pdfOrganizeTurnedRight": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeTurnedLeft": "{count, plural, =1{Página girada à esquerda} other{{count} páginas giradas à esquerda}}",
+  "@pdfOrganizeTurnedLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeDeleted": "{count, plural, =1{1 página excluída. Dá para desfazer.} other{{count} páginas excluídas. Dá para desfazer.}}",
+  "@pdfOrganizeDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeAllSelected": "Não dá para excluir todas. Deixe pelo menos uma página.",
+  "pdfOrganizeBefore": "Antes de gerar",
+  "pdfOrganizeBeforeExtract": "Antes de extrair. {losses} Toque em Extrair de novo para continuar.",
+  "@pdfOrganizeBeforeExtract": {
+    "placeholders": {
+      "losses": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfOrganizeLossSignature": "Assinatura: a de {name} deixa de valer no arquivo novo.",
+  "@pdfOrganizeLossSignature": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfOrganizeLossForm": "Formulário: o que foi preenchido em {name} continua visível, mas os campos podem deixar de ser editáveis.",
+  "@pdfOrganizeLossForm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfOrganizeLossLinks": "Links: os que levam a páginas que ficarem de fora são retirados.",
+  "pdfOrganizeLossBookmarks": "Marcadores: os que levam a páginas que ficarem de fora são retirados.",
+  "pdfOrganizeRefusedTitle": "O arquivo não entrou.",
+  "pdfOrganizeRefusedTitleKept": "O arquivo não entrou. O anterior continua aqui.",
+  "pdfOrganizeRefusedPassword": "{name} tem senha. O Open Tool não abre arquivos com senha.",
+  "@pdfOrganizeRefusedPassword": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfOrganizeRefusedCorrupted": "{name} está danificado e não abre.",
+  "@pdfOrganizeRefusedCorrupted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfOrganizeRefusedRestricted": "{name} não permite alterações. Quem criou o arquivo bloqueou mudanças.",
+  "@pdfOrganizeRefusedRestricted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfOrganizeRefusedMemory": "{name} não abriu porque o aparelho ficou sem memória.",
+  "@pdfOrganizeRefusedMemory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfOrganizeRefusedOther": "Não deu para abrir {name}.",
+  "@pdfOrganizeRefusedOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfOrganizeRefusedPages": "{name} tem mais de {max} páginas. O Open Tool abre até {max}.",
+  "@pdfOrganizeRefusedPages": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeDismiss": "Entendi",
+  "pdfOrganizeAction": "Gerar PDF",
+  "pdfOrganizeGenerating": "Gerando o PDF",
+  "pdfOrganizeGeneratingCount": "Gerando o PDF: {done} de {total}",
+  "@pdfOrganizeGeneratingCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizePercent": "{percent}%",
+  "@pdfOrganizePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeSaving": "Gravando o arquivo",
+  "pdfOrganizeCancel": "Cancelar",
+  "pdfOrganizeCancelNote": "Se cancelar, nada é salvo. O original não muda.",
+  "pdfOrganizeCancelling": "Cancelando.",
+  "pdfOrganizeCancellingSave": "Cancelando. O arquivo é descartado assim que a gravação terminar.",
+  "pdfOrganizeCancelled": "Cancelado. Nada foi salvo.",
+  "pdfOrganizeOutOfSpace": "Não deu para criar o PDF porque falta espaço no aparelho. Libere uns {size} MB e tente de novo.",
+  "@pdfOrganizeOutOfSpace": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOrganizeCopyOutOfSpace": "Não deu para copiar o arquivo porque falta espaço no aparelho. Libere espaço e tente de novo.",
+  "pdfOrganizeOutOfMemory": "Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.",
+  "pdfOrganizeFailed": "Não deu para concluir. O original não mudou. Tente de novo.",
+  "pdfOrganizeRetry": "Tentar de novo",
+  "pdfOrganizeFileName": "Começo do nome",
+  "pdfOrganizeFileNameEmpty": "Escreva o começo do nome.",
+  "pdfOrganizeNotKept": "O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.",
+  "pdfOrganizeShare": "Salvar ou compartilhar",
+  "pdfOrganizeDone": "Pronto",
+  "pdfOrganizeShareFailed": "Não deu para abrir o compartilhamento. Tente de novo.",
+  "pdfOrganizeShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.",
+  "pdfOrganizeReady": "PDF pronto",
+  "pdfOrganizeExtracted": "{count, plural, =1{1 página, extraída de {name}} other{{count} páginas, extraídas de {name}}}",
+  "@pdfOrganizeExtracted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

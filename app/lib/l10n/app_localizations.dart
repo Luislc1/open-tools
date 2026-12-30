@@ -2218,6 +2218,480 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
   String get pdfSplitShareOutOfSpace;
+
+  /// No description provided for @pdfOrganizeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Organizar páginas'**
+  String get pdfOrganizeTitle;
+
+  /// No description provided for @pdfOrganizeEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um PDF'**
+  String get pdfOrganizeEmptyTitle;
+
+  /// No description provided for @pdfOrganizeEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você vai poder mudar a ordem, girar, excluir e extrair páginas. O original não muda.'**
+  String get pdfOrganizeEmptyMessage;
+
+  /// No description provided for @pdfOrganizeChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher PDF'**
+  String get pdfOrganizeChoose;
+
+  /// No description provided for @pdfOrganizeChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get pdfOrganizeChange;
+
+  /// No description provided for @pdfOrganizeChangeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar o PDF'**
+  String get pdfOrganizeChangeLabel;
+
+  /// No description provided for @pdfOrganizeOnlyFirst.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só dá para organizar um PDF por vez. Os outros que você escolheu ficaram de fora.'**
+  String get pdfOrganizeOnlyFirst;
+
+  /// No description provided for @pdfOrganizeReadingFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo o arquivo'**
+  String get pdfOrganizeReadingFile;
+
+  /// No description provided for @pdfOrganizeCopying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiando o arquivo'**
+  String get pdfOrganizeCopying;
+
+  /// No description provided for @pdfOrganizeSigned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinado'**
+  String get pdfOrganizeSigned;
+
+  /// No description provided for @pdfOrganizeForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formulário'**
+  String get pdfOrganizeForm;
+
+  /// No description provided for @pdfOrganizeDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}} · {size} MB'**
+  String pdfOrganizeDetails(int count, double size);
+
+  /// No description provided for @pdfOrganizeChosen.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, {count, plural, =1{1 página} other{{count} páginas}}'**
+  String pdfOrganizeChosen(String name, int count);
+
+  /// No description provided for @pdfOrganizeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para escolher páginas. Segure e arraste para mudar a ordem.'**
+  String get pdfOrganizeHint;
+
+  /// No description provided for @pdfOrganizePages.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}}'**
+  String pdfOrganizePages(int count);
+
+  /// No description provided for @pdfOrganizeSelected.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 escolhida} other{{count} escolhidas}}'**
+  String pdfOrganizeSelected(int count);
+
+  /// No description provided for @pdfOrganizeClear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get pdfOrganizeClear;
+
+  /// No description provided for @pdfOrganizeUndo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfazer'**
+  String get pdfOrganizeUndo;
+
+  /// No description provided for @pdfOrganizeUndone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desfeito'**
+  String get pdfOrganizeUndone;
+
+  /// No description provided for @pdfOrganizePage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página {number}'**
+  String pdfOrganizePage(int number);
+
+  /// No description provided for @pdfOrganizePageRotated.
+  ///
+  /// In pt, this message translates to:
+  /// **'{number}, girada'**
+  String pdfOrganizePageRotated(int number);
+
+  /// No description provided for @pdfOrganizeRotatedDegrees.
+  ///
+  /// In pt, this message translates to:
+  /// **'girada {degrees} graus'**
+  String pdfOrganizeRotatedDegrees(int degrees);
+
+  /// No description provided for @pdfOrganizePosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'posição {position} de {count}'**
+  String pdfOrganizePosition(int position, int count);
+
+  /// No description provided for @pdfOrganizeTools.
+  ///
+  /// In pt, this message translates to:
+  /// **'Páginas escolhidas'**
+  String get pdfOrganizeTools;
+
+  /// No description provided for @pdfOrganizeEarlier.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes'**
+  String get pdfOrganizeEarlier;
+
+  /// No description provided for @pdfOrganizeLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois'**
+  String get pdfOrganizeLater;
+
+  /// No description provided for @pdfOrganizeRotate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Girar'**
+  String get pdfOrganizeRotate;
+
+  /// No description provided for @pdfOrganizeDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir'**
+  String get pdfOrganizeDelete;
+
+  /// No description provided for @pdfOrganizeExtract.
+  ///
+  /// In pt, this message translates to:
+  /// **'Extrair'**
+  String get pdfOrganizeExtract;
+
+  /// No description provided for @pdfOrganizeMoveEarlier.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para antes'**
+  String get pdfOrganizeMoveEarlier;
+
+  /// No description provided for @pdfOrganizeMoveLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para depois'**
+  String get pdfOrganizeMoveLater;
+
+  /// No description provided for @pdfOrganizeRotateLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Girar à esquerda'**
+  String get pdfOrganizeRotateLeft;
+
+  /// No description provided for @pdfOrganizeRotateRight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Girar à direita'**
+  String get pdfOrganizeRotateRight;
+
+  /// No description provided for @pdfOrganizeMoveNeedsBlock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para mover, escolha uma página ou páginas vizinhas.'**
+  String get pdfOrganizeMoveNeedsBlock;
+
+  /// No description provided for @pdfOrganizeMoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página {number} na posição {position} de {count}'**
+  String pdfOrganizeMoved(int number, int position, int count);
+
+  /// No description provided for @pdfOrganizeMovedMany.
+  ///
+  /// In pt, this message translates to:
+  /// **'{pages} páginas movidas para a posição {position}'**
+  String pdfOrganizeMovedMany(int pages, int position);
+
+  /// No description provided for @pdfOrganizeTurnedRight.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Página girada à direita} other{{count} páginas giradas à direita}}'**
+  String pdfOrganizeTurnedRight(int count);
+
+  /// No description provided for @pdfOrganizeTurnedLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Página girada à esquerda} other{{count} páginas giradas à esquerda}}'**
+  String pdfOrganizeTurnedLeft(int count);
+
+  /// No description provided for @pdfOrganizeDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página excluída. Dá para desfazer.} other{{count} páginas excluídas. Dá para desfazer.}}'**
+  String pdfOrganizeDeleted(int count);
+
+  /// No description provided for @pdfOrganizeAllSelected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não dá para excluir todas. Deixe pelo menos uma página.'**
+  String get pdfOrganizeAllSelected;
+
+  /// No description provided for @pdfOrganizeBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de gerar'**
+  String get pdfOrganizeBefore;
+
+  /// No description provided for @pdfOrganizeBeforeExtract.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de extrair. {losses} Toque em Extrair de novo para continuar.'**
+  String pdfOrganizeBeforeExtract(String losses);
+
+  /// No description provided for @pdfOrganizeLossSignature.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura: a de {name} deixa de valer no arquivo novo.'**
+  String pdfOrganizeLossSignature(String name);
+
+  /// No description provided for @pdfOrganizeLossForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formulário: o que foi preenchido em {name} continua visível, mas os campos podem deixar de ser editáveis.'**
+  String pdfOrganizeLossForm(String name);
+
+  /// No description provided for @pdfOrganizeLossLinks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Links: os que levam a páginas que ficarem de fora são retirados.'**
+  String get pdfOrganizeLossLinks;
+
+  /// No description provided for @pdfOrganizeLossBookmarks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcadores: os que levam a páginas que ficarem de fora são retirados.'**
+  String get pdfOrganizeLossBookmarks;
+
+  /// No description provided for @pdfOrganizeRefusedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo não entrou.'**
+  String get pdfOrganizeRefusedTitle;
+
+  /// No description provided for @pdfOrganizeRefusedTitleKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo não entrou. O anterior continua aqui.'**
+  String get pdfOrganizeRefusedTitleKept;
+
+  /// No description provided for @pdfOrganizeRefusedPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} tem senha. O Open Tool não abre arquivos com senha.'**
+  String pdfOrganizeRefusedPassword(String name);
+
+  /// No description provided for @pdfOrganizeRefusedCorrupted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está danificado e não abre.'**
+  String pdfOrganizeRefusedCorrupted(String name);
+
+  /// No description provided for @pdfOrganizeRefusedRestricted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não permite alterações. Quem criou o arquivo bloqueou mudanças.'**
+  String pdfOrganizeRefusedRestricted(String name);
+
+  /// No description provided for @pdfOrganizeRefusedMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não abriu porque o aparelho ficou sem memória.'**
+  String pdfOrganizeRefusedMemory(String name);
+
+  /// No description provided for @pdfOrganizeRefusedOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir {name}.'**
+  String pdfOrganizeRefusedOther(String name);
+
+  /// No description provided for @pdfOrganizeRefusedPages.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} tem mais de {max} páginas. O Open Tool abre até {max}.'**
+  String pdfOrganizeRefusedPages(String name, int max);
+
+  /// No description provided for @pdfOrganizeDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get pdfOrganizeDismiss;
+
+  /// No description provided for @pdfOrganizeAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar PDF'**
+  String get pdfOrganizeAction;
+
+  /// No description provided for @pdfOrganizeGenerating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerando o PDF'**
+  String get pdfOrganizeGenerating;
+
+  /// No description provided for @pdfOrganizeGeneratingCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerando o PDF: {done} de {total}'**
+  String pdfOrganizeGeneratingCount(int done, int total);
+
+  /// No description provided for @pdfOrganizePercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'{percent}%'**
+  String pdfOrganizePercent(int percent);
+
+  /// No description provided for @pdfOrganizeSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gravando o arquivo'**
+  String get pdfOrganizeSaving;
+
+  /// No description provided for @pdfOrganizeCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get pdfOrganizeCancel;
+
+  /// No description provided for @pdfOrganizeCancelNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se cancelar, nada é salvo. O original não muda.'**
+  String get pdfOrganizeCancelNote;
+
+  /// No description provided for @pdfOrganizeCancelling.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando.'**
+  String get pdfOrganizeCancelling;
+
+  /// No description provided for @pdfOrganizeCancellingSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando. O arquivo é descartado assim que a gravação terminar.'**
+  String get pdfOrganizeCancellingSave;
+
+  /// No description provided for @pdfOrganizeCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado. Nada foi salvo.'**
+  String get pdfOrganizeCancelled;
+
+  /// No description provided for @pdfOrganizeOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar o PDF porque falta espaço no aparelho. Libere uns {size} MB e tente de novo.'**
+  String pdfOrganizeOutOfSpace(int size);
+
+  /// No description provided for @pdfOrganizeCopyOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para copiar o arquivo porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfOrganizeCopyOutOfSpace;
+
+  /// No description provided for @pdfOrganizeOutOfMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.'**
+  String get pdfOrganizeOutOfMemory;
+
+  /// No description provided for @pdfOrganizeFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para concluir. O original não mudou. Tente de novo.'**
+  String get pdfOrganizeFailed;
+
+  /// No description provided for @pdfOrganizeRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get pdfOrganizeRetry;
+
+  /// No description provided for @pdfOrganizeFileName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começo do nome'**
+  String get pdfOrganizeFileName;
+
+  /// No description provided for @pdfOrganizeFileNameEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o começo do nome.'**
+  String get pdfOrganizeFileNameEmpty;
+
+  /// No description provided for @pdfOrganizeNotKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.'**
+  String get pdfOrganizeNotKept;
+
+  /// No description provided for @pdfOrganizeShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar ou compartilhar'**
+  String get pdfOrganizeShare;
+
+  /// No description provided for @pdfOrganizeDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get pdfOrganizeDone;
+
+  /// No description provided for @pdfOrganizeShareFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o compartilhamento. Tente de novo.'**
+  String get pdfOrganizeShareFailed;
+
+  /// No description provided for @pdfOrganizeShareOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfOrganizeShareOutOfSpace;
+
+  /// No description provided for @pdfOrganizeReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'PDF pronto'**
+  String get pdfOrganizeReady;
+
+  /// No description provided for @pdfOrganizeExtracted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página, extraída de {name}} other{{count} páginas, extraídas de {name}}}'**
+  String pdfOrganizeExtracted(int count, String name);
 }
 
 class _AppLocalizationsDelegate
