@@ -1,3 +1,126 @@
+# Tasks - Open Tool, etapa digitalizador
+
+Status: aguardando a aprovação do Luis
+Requisitos: RF-25 a RF-30 do `docs/PRD.md`. Tecnologia: câmera de documentos da Apple (`VNDocumentCameraViewController`), Vision e Core Image pela ponte do Pigeon, sem dependência nova (`docs/ARQUITETURA.md`, seção "Digitalizador"; opção A escolhida pelo Luis em 30/12/2026).
+Cada task terá uma issue no GitHub, e as issues são a fonte de verdade do andamento.
+
+## Visão geral
+
+| Onda | Task | Agente | Depende de | Requisitos |
+|---|---|---|---|---|
+| 0, em paralelo | S-01 Desenhar as telas do digitalizador | `ux-ui` | | RF-25 a RF-30 |
+| 0, em paralelo | S-02 Criar o domínio do digitalizador | `flutter-dev` | | RF-25 a RF-30 |
+| 1, uma por vez | S-03 Levar para `core/` e `shared/` o que o PDF e o digitalizador dividem | `flutter-dev` | S-02 | RF-29, RF-30 |
+| 1, uma por vez | S-04 Abrir a câmera de documentos no Swift | `flutter-dev` | S-02, S-03 | RF-25 |
+| 1, uma por vez | S-05 Recortar, filtrar e exportar no Swift | `flutter-dev` | S-04 | RF-26, RF-27, RF-29 |
+| 2, em paralelo | S-06 Tela de revisão, filtros e exportação | `flutter-dev` | S-01, S-05 | RF-25, RF-27 a RF-29 |
+| 2, em paralelo | S-07 Tela de ajustar os cantos e fotos já tiradas | `flutter-dev` | S-01, S-05 | RF-26, RF-30 |
+| 3, uma por vez | S-08 Integrar o módulo e documentar | `flutter-dev` | Ondas 1 e 2 | RF-25 a RF-30 |
+
+**Em todo PR:** CI verde, validação do `qa`, revisão do `cybersec` e ok do Luis antes do merge.
+
+**Compilação:** os agentes não compilam o app a cada rodada. Só as tasks com código Swift (S-03, S-04 e S-05) compilam e rodam o teste de integração no simulador "Open Tool testes", uma vez por entrega. Eu compilo uma vez antes de cada merge.
+
+**Câmera:** o simulador não tem câmera. Lá, o app mostra o aviso de câmera indisponível, e o resto do fluxo é testado com fotos fictícias geradas pelos testes ou pela galeria. A câmera de verdade é conferida pelo Luis no iPhone dele, pelo TestFlight, antes do merge da S-08.
+
+**Fotos de teste:** só imagens geradas pelos próprios testes, com conteúdo fictício. Nenhuma foto real de documento no repositório.
+
+## Onda 0
+
+### S-01 Desenhar as telas do digitalizador
+- **Objetivo:** as telas seguirem a direção Placa de balcão antes do código.
+- **Arquivos:** `docs/design/telas/**`, `docs/design/icones/**`, `docs/design/identidade.md`.
+- **Critérios de aceite:**
+  - [ ] Placa Digitalizar no menu, com os atalhos Câmera e Fotos.
+  - [ ] Câmera indisponível e permissão negada, com o caminho para os Ajustes do iPhone.
+  - [ ] Revisão: páginas em grade, reordenar por arrastar, girar, excluir, fotografar mais e confirmar a saída sem exportar.
+  - [ ] Filtros Original, Realçar, Tons de cinza e Preto e branco, com prévia de cada um e a escolha entre "esta página" e "todas".
+  - [ ] Ajustar os cantos: quatro alças, lupa ao arrastar, voltar ao recorte automático e uso pelo VoiceOver.
+  - [ ] Exportar em PDF ou JPEG, com nome sugerido, andamento com cancelar, falta de espaço e foto que não dá para usar.
+  - [ ] Telas claras e escuras, com fonte em 200% e 320 pontos de largura.
+
+### S-02 Criar o domínio do digitalizador
+- **Objetivo:** regras do digitalizador em Dart puro, testáveis sem o iOS.
+- **Arquivos:** `app/lib/features/doc_scanner/domain/**`, testes e fakes correspondentes.
+- **Critérios de aceite:**
+  - [ ] `ScanPage` (arquivo de trabalho, quatro cantos, rotação e filtro) e `ScanSession` com reordenar, girar, excluir, acrescentar e aplicar o filtro a uma página ou a todas.
+  - [ ] Cantos validados: dentro da imagem, formando um quadrilátero convexo e com tamanho mínimo; canto inválido mostra o motivo e não troca o recorte atual.
+  - [ ] Nomes sugeridos: `documento-dd-mm-aaaa.pdf` e, em JPEG, `documento-dd-mm-aaaa-01.jpg` em diante.
+  - [ ] Interfaces `DocumentCamera`, `PageProcessor` e `ScanExporter`, com falhas tipadas: câmera indisponível, permissão negada, cancelado, foto que não abre, falta de espaço e falta de memória.
+  - [ ] Andamento e cancelamento descritos no contrato, inclusive "a gravação final já começou", como no PDF.
+- **Testes:** unidade, com cantos inválidos, limites e a sessão vazia.
+
+## Onda 1
+
+### S-03 Levar para `core/` e `shared/` o que o PDF e o digitalizador dividem
+- **Objetivo:** o digitalizador usar a mesma pasta temporária, o mesmo seletor de fotos e a mesma capa de privacidade do PDF e do QR Code, sem um módulo importar o outro. É o segundo uso real, como pede a regra de `shared/` e `core/`.
+- **Arquivos:** `app/lib/core/files/**`, `app/lib/core/photos/**`, `app/pigeons/photos.dart` (novo), `app/pigeons/pdf.dart`, `app/ios/Runner/Photo*.swift`, `app/ios/Runner/PdfPhotoPicker.swift`, `app/ios/Runner/AppDelegate.swift`, `app/ios/Runner.xcodeproj/project.pbxproj`, `app/lib/shared/widgets/privacy_cover.dart`, `app/lib/features/qr_generator/presentation/**` (só os imports), `app/lib/features/pdf_tools/**` (só imports, classes movidas e a capa nas telas), `app/lib/app/module_registry.dart`, `app/integration_test/pdf_*`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] A pasta temporária vira uma classe de `core/` com o nome da pasta como parâmetro; o PDF continua em `pdf_tools`, com o mesmo comportamento.
+  - [ ] O seletor de fotos (PHPicker) ganha ponte própria em `core/`, sem pedir permissão da fototeca e com os bytes originais.
+  - [ ] `PrivacyCover` vai para `shared/` e passa a cobrir também as telas do PDF no seletor de apps (pendência da etapa anterior).
+  - [ ] As suítes do QR Code e do PDF continuam passando sem mudar os testes de comportamento.
+
+### S-04 Abrir a câmera de documentos no Swift
+- **Objetivo:** fotografar uma ou mais páginas com a câmera de documentos da Apple.
+- **Arquivos:** `app/pigeons/scanner.dart` (novo), `app/ios/Runner/Scanner*.swift`, `app/ios/Runner/AppDelegate.swift`, `app/ios/Runner.xcodeproj/project.pbxproj`, `app/ios/Runner/Info.plist` (só `NSCameraUsageDescription`), `app/lib/features/doc_scanner/data/camera/**`, `app/integration_test/scanner_*`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Cada página vira um JPEG na pasta temporária `doc_scanner` assim que volta da câmera, sem guardar todas na memória e sem os dados da foto.
+  - [ ] Desistir devolve lista vazia; câmera indisponível (simulador) e permissão negada voltam como falhas tipadas.
+  - [ ] Texto da permissão em português, explicando que a foto não sai do aparelho.
+  - [ ] Registro na issue: se a câmera da Apple devolve a página já recortada e com o filtro dela, conferido no iPhone do Luis.
+- **Testes:** unidade com câmera falsa no CI; integração no simulador para o caso de câmera indisponível.
+
+### S-05 Recortar, filtrar e exportar no Swift
+- **Objetivo:** encontrar a folha, endireitar, aplicar o filtro e gerar o PDF ou os JPEGs.
+- **Arquivos:** `app/pigeons/scanner.dart`, `app/ios/Runner/Scanner*.swift`, `app/ios/Runner/PdfImagePages.swift` e `app/ios/Runner/PdfJpeg.swift` (só para reaproveitar, sem mudar o comportamento do PDF), `app/ios/Runner.xcodeproj/project.pbxproj`, `app/lib/features/doc_scanner/data/processing/**`, `app/lib/features/doc_scanner/data/export/**`, `app/integration_test/scanner_*`, testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Encontra os quatro cantos com `VNDetectDocumentSegmentationRequest`; sem folha encontrada, devolve a imagem inteira como recorte.
+  - [ ] Recorta e endireita com `CIPerspectiveCorrection`; aplica a rotação e o filtro (Realçar com `CIDocumentEnhancer`).
+  - [ ] Prévia reduzida, pedida sob demanda e cancelável; o arquivo final na resolução original.
+  - [ ] PDF com uma página por imagem, usando o gerador de imagens da etapa do PDF; JPEG de alta qualidade, um por página; nenhum dado da foto nos arquivos, com teste automatizado.
+  - [ ] Confere o espaço livre antes de gravar; andamento e cancelamento; foto acima de 100 MP recusada com motivo.
+- **Testes:** integração no simulador com fotos geradas no teste (folha em perspectiva sobre fundo escuro, sombra, EXIF com localização fictícia), conferindo os cantos com tolerância, o tamanho das páginas e a ausência de metadados.
+
+## Onda 2
+
+### S-06 Tela de revisão, filtros e exportação
+- **Objetivo:** o fluxo principal do digitalizador, seguindo a S-01.
+- **Arquivos:** `app/lib/features/doc_scanner/presentation/review/**`, `app/lib/l10n/**` (só as chaves novas com prefixo `scanner`), testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Abre a câmera ao entrar pelo atalho Câmera; mostra o aviso de câmera indisponível ou de permissão negada sem travar.
+  - [ ] Reordenar, girar, excluir e fotografar mais; sair sem exportar pede confirmação.
+  - [ ] Filtro com prévia, para uma página ou para todas, sem alterar a foto original até exportar.
+  - [ ] Exportar em PDF ou JPEG pela folha do iOS, com nome sugerido; andamento depois de 300 ms, cancelar, e mensagem clara para falta de espaço ou memória.
+  - [ ] Capa de privacidade no seletor de apps; fonte em 200%, dois temas, 320 pontos, VoiceOver e Reduzir Movimento.
+- **Testes:** widget e ViewModel com câmera e processador falsos.
+
+### S-07 Tela de ajustar os cantos e fotos já tiradas
+- **Objetivo:** corrigir o recorte de qualquer página e digitalizar fotos da galeria ou dos arquivos.
+- **Arquivos:** `app/lib/features/doc_scanner/presentation/crop/**`, `app/lib/features/doc_scanner/presentation/import/**`, `app/lib/l10n/**` (só as chaves novas com prefixo `scannerCrop` ou `scannerImport`), testes correspondentes.
+- **Critérios de aceite:**
+  - [ ] Quatro alças que começam no recorte automático, lupa ao arrastar, voltar ao automático e cantos inválidos recusados com motivo.
+  - [ ] Ajuste pelo VoiceOver, com ações para mover cada canto.
+  - [ ] Fotos da galeria (seletor da S-03) e dos arquivos passam pelo ajuste, pelo filtro e pela exportação, como as da câmera.
+  - [ ] Fonte em 200%, dois temas, 320 pontos e Reduzir Movimento.
+- **Testes:** widget e ViewModel com processador falso.
+
+## Onda 3
+
+### S-08 Integrar o módulo e documentar
+- **Objetivo:** o digitalizador aparecer no menu e funcionar de ponta a ponta.
+- **Arquivos:** `app/lib/features/doc_scanner/doc_scanner_module.dart`, `app/lib/app/**`, `app/integration_test/**`, `app/test/app/**`, `app/lib/l10n/**` (só chaves novas com prefixo `scanner` e o texto de privacidade do Perfil), `README.md`, `CONTRIBUTING.md`, `docs/ARQUITETURA.md`.
+- **Critérios de aceite:**
+  - [ ] `DocScannerModule` registrado com `id` `scanner`, ocupando o item "Digitalizar" de "Em breve", com os atalhos da S-01.
+  - [ ] Limpeza da pasta `doc_scanner` na abertura e ao voltar ao app.
+  - [ ] O texto de privacidade do Perfil cita as cópias temporárias do PDF e do digitalizador (pendência da etapa anterior).
+  - [ ] Teste de integração com fotos fictícias: importar, ajustar, filtrar, exportar em PDF e em JPEG, e cancelar.
+  - [ ] README com a situação e capturas do digitalizador; guia atualizado onde o terceiro módulo mudou algo.
+  - [ ] Câmera conferida pelo Luis no iPhone, pelo TestFlight, antes do merge.
+- **Fora:** texto pesquisável no PDF, assinatura e câmera própria (depois da primeira versão).
+
+---
+
 # Tasks - Open Tool, etapa PDF
 
 Status: aprovado pelo Luis em 2026-12-29

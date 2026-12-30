@@ -214,3 +214,38 @@ Teste de viabilidade feito em 29/12/2026, com PDFs fictícios, no Mac e no simul
 - Avisar em entradas muito grandes: 400 MB chegaram a usar 1,1 GB de memória no Mac.
 
 **Não medido:** iPhone real, falta de memória e PDFs reais de terceiros.
+
+### Digitalizador
+Decidido pelo Luis em 30/12/2026: opção A, a câmera de documentos da Apple. Tudo vem do próprio iOS, pela ponte do Pigeon, sem dependência nova. Os recursos foram conferidos no SDK do iOS instalado no Mac; o comportamento ainda passa por um teste de viabilidade.
+
+| Peça | Recurso do iOS | Desde |
+|---|---|---|
+| Câmera de documentos, com bordas e foto automáticas e várias páginas | `VNDocumentCameraViewController` (VisionKit) | iOS 13 |
+| Encontrar a folha numa foto já tirada | `VNDetectDocumentSegmentationRequest` (Vision) | iOS 15 |
+| Recortar e endireitar pelos quatro cantos | `CIPerspectiveCorrection` (Core Image) | iOS 13 |
+| Realçar: tira sombra, branqueia o fundo e aumenta o contraste | `CIDocumentEnhancer` (Core Image) | iOS 13 |
+| Tons de cinza e preto e branco | Filtros de cor do Core Image | iOS 13 |
+| PDF com as páginas | O gerador de imagens para PDF da etapa anterior (P-06) | já no app |
+
+Duas formas de fotografar:
+
+| Critério | A: câmera de documentos da Apple | B: câmera própria |
+|---|---|---|
+| Código novo | Pouco: abrir a tela da Apple e receber as páginas | Muito: câmera, contorno ao vivo, foco, foto automática |
+| Qualidade da detecção | A da Apple, já ajustada | A que conseguirmos ajustar |
+| Visual | O da Apple, em português, fora do nosso visual | O nosso |
+| Ajustar os cantos depois | Só dentro da tela da Apple, antes de voltar ao app | A qualquer momento, porque a foto original fica guardada |
+| Teste | Só no iPhone, nos dois casos: o simulador não tem câmera | Só no iPhone |
+
+**Decisão: A.** A detecção da Apple é a parte mais difícil e já vem pronta. O ajuste dos cantos e os filtros da nossa tela são feitos de qualquer forma, porque as fotos da galeria (RF-30) precisam deles. Se o visual da câmera incomodar, a B entra depois atrás da mesma interface, sem mudar o resto.
+
+**Primeira medição, no Mac, com uma página fictícia de 1200 × 1600:** o `CIDocumentEnhancer` levou o fundo de 0,63 (lado com sombra) e 0,82 para 0,96 e 0,94, com o texto legível, em 171 ms. O `VNDetectDocumentSegmentationRequest` achou os quatro cantos de uma folha em perspectiva sobre uma mesa escura com confiança de 0,99 e erro abaixo de 1% da imagem.
+
+**A conferir no teste de viabilidade, no simulador e no iPhone:** se a tela da Apple devolve a página já recortada e com o filtro dela; o tempo do recorte e do filtro numa foto de 12 MP; a memória de 20 páginas; e fotos reais com sombra e papel amassado.
+
+**Cuidados da implementação:**
+- Pedir a câmera só ao abrir o digitalizador, com o texto `NSCameraUsageDescription` em português.
+- Remover os dados da foto (EXIF, localização) antes de exportar, com teste automatizado, como no PDF.
+- Guardar as páginas na pasta temporária do PDF e apagar ao exportar, ao sair e na abertura do app.
+- Cobrir a tela no seletor de apps, porque documentos costumam ter dados pessoais.
+
