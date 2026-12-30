@@ -229,11 +229,57 @@ struct PdfDocumentInfo: Hashable, CustomStringConvertible {
   }
 }
 
+/// Uma página do resultado.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PdfPageChoice: Hashable, CustomStringConvertible {
+  /// Posição no documento de origem, a partir de 0.
+  var index: Int64
+  /// Giros de 90 graus no sentido horário, somados à rotação do arquivo.
+  var quarterTurns: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PdfPageChoice? {
+    let index = pigeonVar_list[0] as! Int64
+    let quarterTurns = pigeonVar_list[1] as! Int64
+
+    return PdfPageChoice(
+      index: index,
+      quarterTurns: quarterTurns
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      index,
+      quarterTurns,
+    ]
+  }
+  static func == (lhs: PdfPageChoice, rhs: PdfPageChoice) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return PdfPigeonInternal.deepEquals(lhs.index, rhs.index) && PdfPigeonInternal.deepEquals(lhs.quarterTurns, rhs.quarterTurns)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PdfPageChoice")
+    PdfPigeonInternal.deepHash(value: index, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: quarterTurns, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PdfPageChoice(index: \(String(describing: index)), quarterTurns: \(String(describing: quarterTurns)))"
+  }
+}
+
 private class PdfPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
       return PdfDocumentInfo.fromList(self.readValue() as! [Any?])
+    case 130:
+      return PdfPageChoice.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -244,6 +290,9 @@ private class PdfPigeonCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
     if let value = value as? PdfDocumentInfo {
       super.writeByte(129)
+      super.writeValue(value.toList())
+    } else if let value = value as? PdfPageChoice {
+      super.writeByte(130)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -396,6 +445,114 @@ class PdfPhotoPickerApiSetup {
       }
     } else {
       cancelPickPhotosChannel.setMessageHandler(nil)
+    }
+  }
+}
+/// Cada arquivo gerado é um trabalho, identificado por `job`: começa em [load],
+/// recebe os demais arquivos em [append] e termina em [save] ou [discard]. Os
+/// pedidos são atendidos um de cada vez, na ordem.
+///
+/// Os erros levam só um código fixo: `corrupted`, `out-of-space` ou `failed`.
+/// Depois de um erro, o trabalho continua guardado até [discard].
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol PdfWriterApi {
+  /// Abre o PDF em [path], sem alterá-lo, e deixa só [pages], nessa ordem.
+  /// Vazio é o documento como está.
+  func load(job: Int64, path: String, pages: [PdfPageChoice]) async throws
+  /// Todas as páginas do PDF em [path], no fim do trabalho.
+  func append(job: Int64, path: String) async throws
+  /// Grava em [path] e encerra o trabalho. Sem [requiredBytes] livres, nada é
+  /// gravado.
+  func save(job: Int64, path: String, requiredBytes: Int64) async throws
+  /// Solta o que o trabalho guardava. Sem trabalho, não faz nada.
+  func discard(job: Int64) async throws
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class PdfWriterApiSetup {
+  static var codec: FlutterStandardMessageCodec { PdfPigeonCodec.shared }
+  /// Sets up an instance of `PdfWriterApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: PdfWriterApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Abre o PDF em [path], sem alterá-lo, e deixa só [pages], nessa ordem.
+    /// Vazio é o documento como está.
+    let loadChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfWriterApi.load\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      loadChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        let pathArg = args[1] as! String
+        let pagesArg = args[2] as! [PdfPageChoice]
+        Task { @MainActor in
+          do {
+            try await api.load(job: jobArg, path: pathArg, pages: pagesArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      loadChannel.setMessageHandler(nil)
+    }
+    /// Todas as páginas do PDF em [path], no fim do trabalho.
+    let appendChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfWriterApi.append\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      appendChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        let pathArg = args[1] as! String
+        Task { @MainActor in
+          do {
+            try await api.append(job: jobArg, path: pathArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      appendChannel.setMessageHandler(nil)
+    }
+    /// Grava em [path] e encerra o trabalho. Sem [requiredBytes] livres, nada é
+    /// gravado.
+    let saveChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfWriterApi.save\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      saveChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        let pathArg = args[1] as! String
+        let requiredBytesArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.save(job: jobArg, path: pathArg, requiredBytes: requiredBytesArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      saveChannel.setMessageHandler(nil)
+    }
+    /// Solta o que o trabalho guardava. Sem trabalho, não faz nada.
+    let discardChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfWriterApi.discard\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      discardChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.discard(job: jobArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      discardChannel.setMessageHandler(nil)
     }
   }
 }

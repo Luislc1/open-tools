@@ -77,3 +77,41 @@ abstract class PdfPhotoPickerApi {
   @async
   void cancelPickPhotos();
 }
+
+/// Uma página do resultado.
+class PdfPageChoice {
+  PdfPageChoice({required this.index, required this.quarterTurns});
+
+  /// Posição no documento de origem, a partir de 0.
+  int index;
+
+  /// Giros de 90 graus no sentido horário, somados à rotação do arquivo.
+  int quarterTurns;
+}
+
+/// Cada arquivo gerado é um trabalho, identificado por `job`: começa em [load],
+/// recebe os demais arquivos em [append] e termina em [save] ou [discard]. Os
+/// pedidos são atendidos um de cada vez, na ordem.
+///
+/// Os erros levam só um código fixo: `corrupted`, `out-of-space` ou `failed`.
+/// Depois de um erro, o trabalho continua guardado até [discard].
+@HostApi()
+abstract class PdfWriterApi {
+  /// Abre o PDF em [path], sem alterá-lo, e deixa só [pages], nessa ordem.
+  /// Vazio é o documento como está.
+  @async
+  void load(int job, String path, List<PdfPageChoice> pages);
+
+  /// Todas as páginas do PDF em [path], no fim do trabalho.
+  @async
+  void append(int job, String path);
+
+  /// Grava em [path] e encerra o trabalho. Sem [requiredBytes] livres, nada é
+  /// gravado.
+  @async
+  void save(int job, String path, int requiredBytes);
+
+  /// Solta o que o trabalho guardava. Sem trabalho, não faz nada.
+  @async
+  void discard(int job);
+}
