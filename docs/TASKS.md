@@ -149,7 +149,7 @@ Incluída em 30/12/2026: na P-11, as miniaturas são abertas pelo Flutter, que d
 
 ### P-13 Integrar o módulo e documentar
 - **Objetivo:** o PDF aparecer no menu e funcionar de ponta a ponta.
-- **Arquivos:** `app/lib/features/pdf_tools/pdf_tools_module.dart`, `app/lib/app/**`, `app/integration_test/**`, `app/test/app/**`, `README.md`, `CONTRIBUTING.md`, `docs/ARQUITETURA.md`. Incluídos em 30/12/2026: `app/ios/Runner.xcodeproj/project.pbxproj`, `app/ios/Runner/Info.plist` e `app/ios/Runner/PrivacyInfo.xcprivacy` (identificador e manifesto de privacidade para o TestFlight), `app/lib/features/pdf_tools/presentation/merge/**` e o teste dela (foco do VoiceOver ao mover, anotado na #52).
+- **Arquivos:** `app/lib/features/pdf_tools/pdf_tools_module.dart`, `app/lib/app/**`, `app/integration_test/**`, `app/test/app/**`, `README.md`, `CONTRIBUTING.md`, `docs/ARQUITETURA.md`. Incluídos em 30/12/2026: `app/ios/Runner.xcodeproj/project.pbxproj`, `app/ios/Runner/Info.plist` e `app/ios/Runner/PrivacyInfo.xcprivacy` (identificador e manifesto de privacidade para o TestFlight), `app/lib/features/pdf_tools/presentation/merge/**` e o teste dela (foco do VoiceOver ao mover, anotado na #52), `app/lib/l10n/**` (só chaves novas com prefixo `pdf`) e `app/lib/core/module/tool_module.dart` com os testes dele (título opcional do atalho e cor da placa por módulo, com o comportamento atual como padrão).
 - **Critérios de aceite:**
   - [ ] `PdfToolsModule` registrado com `id` `pdf`, ocupando o item "PDF" de "Em breve", com os atalhos do P-01.
   - [ ] Teste de integração: escolher, unir, dividir, organizar, imagens, salvar e cancelar.
