@@ -1418,4 +1418,364 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get pdfSplitShareOutOfSpace =>
       'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get pdfOrganizeTitle => 'Organizar páginas';
+
+  @override
+  String get pdfOrganizeEmptyTitle => 'Escolha um PDF';
+
+  @override
+  String get pdfOrganizeEmptyMessage =>
+      'Você vai poder mudar a ordem, girar, excluir e extrair páginas. O original não muda.';
+
+  @override
+  String get pdfOrganizeChoose => 'Escolher PDF';
+
+  @override
+  String get pdfOrganizeChange => 'Trocar';
+
+  @override
+  String get pdfOrganizeChangeLabel => 'Trocar o PDF';
+
+  @override
+  String get pdfOrganizeOnlyFirst =>
+      'Só dá para organizar um PDF por vez. Os outros que você escolheu ficaram de fora.';
+
+  @override
+  String get pdfOrganizeReadingFile => 'Lendo o arquivo';
+
+  @override
+  String get pdfOrganizeCopying => 'Copiando o arquivo';
+
+  @override
+  String get pdfOrganizeSigned => 'Assinado';
+
+  @override
+  String get pdfOrganizeForm => 'Formulário';
+
+  @override
+  String pdfOrganizeDetails(int count, double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0 · $sizeString MB';
+  }
+
+  @override
+  String pdfOrganizeChosen(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get pdfOrganizeHint =>
+      'Toque para escolher páginas. Segure e arraste para mudar a ordem.';
+
+  @override
+  String pdfOrganizePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfOrganizeSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count escolhidas',
+      one: '1 escolhida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfOrganizeClear => 'Limpar';
+
+  @override
+  String get pdfOrganizeUndo => 'Desfazer';
+
+  @override
+  String get pdfOrganizeUndone => 'Desfeito';
+
+  @override
+  String pdfOrganizePage(int number) {
+    return 'Página $number';
+  }
+
+  @override
+  String pdfOrganizePageRotated(int number) {
+    return '$number, girada';
+  }
+
+  @override
+  String pdfOrganizeRotatedDegrees(int degrees) {
+    return 'girada $degrees graus';
+  }
+
+  @override
+  String pdfOrganizePosition(int position, int count) {
+    return 'posição $position de $count';
+  }
+
+  @override
+  String get pdfOrganizeTools => 'Páginas escolhidas';
+
+  @override
+  String get pdfOrganizeEarlier => 'Antes';
+
+  @override
+  String get pdfOrganizeLater => 'Depois';
+
+  @override
+  String get pdfOrganizeRotate => 'Girar';
+
+  @override
+  String get pdfOrganizeDelete => 'Excluir';
+
+  @override
+  String get pdfOrganizeExtract => 'Extrair';
+
+  @override
+  String get pdfOrganizeMoveEarlier => 'Mover para antes';
+
+  @override
+  String get pdfOrganizeMoveLater => 'Mover para depois';
+
+  @override
+  String get pdfOrganizeRotateLeft => 'Girar à esquerda';
+
+  @override
+  String get pdfOrganizeRotateRight => 'Girar à direita';
+
+  @override
+  String get pdfOrganizeMoveNeedsBlock =>
+      'Para mover, escolha uma página ou páginas vizinhas.';
+
+  @override
+  String pdfOrganizeMoved(int number, int position, int count) {
+    return 'Página $number na posição $position de $count';
+  }
+
+  @override
+  String pdfOrganizeMovedMany(int pages, int position) {
+    return '$pages páginas movidas para a posição $position';
+  }
+
+  @override
+  String pdfOrganizeTurnedRight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas giradas à direita',
+      one: 'Página girada à direita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfOrganizeTurnedLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas giradas à esquerda',
+      one: 'Página girada à esquerda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfOrganizeDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas excluídas. Dá para desfazer.',
+      one: '1 página excluída. Dá para desfazer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfOrganizeAllSelected =>
+      'Não dá para excluir todas. Deixe pelo menos uma página.';
+
+  @override
+  String get pdfOrganizeBefore => 'Antes de gerar';
+
+  @override
+  String pdfOrganizeBeforeExtract(String losses) {
+    return 'Antes de extrair. $losses Toque em Extrair de novo para continuar.';
+  }
+
+  @override
+  String pdfOrganizeLossSignature(String name) {
+    return 'Assinatura: a de $name deixa de valer no arquivo novo.';
+  }
+
+  @override
+  String pdfOrganizeLossForm(String name) {
+    return 'Formulário: o que foi preenchido em $name continua visível, mas os campos podem deixar de ser editáveis.';
+  }
+
+  @override
+  String get pdfOrganizeLossLinks =>
+      'Links: os que levam a páginas que ficarem de fora são retirados.';
+
+  @override
+  String get pdfOrganizeLossBookmarks =>
+      'Marcadores: os que levam a páginas que ficarem de fora são retirados.';
+
+  @override
+  String get pdfOrganizeRefusedTitle => 'O arquivo não entrou.';
+
+  @override
+  String get pdfOrganizeRefusedTitleKept =>
+      'O arquivo não entrou. O anterior continua aqui.';
+
+  @override
+  String pdfOrganizeRefusedPassword(String name) {
+    return '$name tem senha. O Open Tool não abre arquivos com senha.';
+  }
+
+  @override
+  String pdfOrganizeRefusedCorrupted(String name) {
+    return '$name está danificado e não abre.';
+  }
+
+  @override
+  String pdfOrganizeRefusedRestricted(String name) {
+    return '$name não permite alterações. Quem criou o arquivo bloqueou mudanças.';
+  }
+
+  @override
+  String pdfOrganizeRefusedMemory(String name) {
+    return '$name não abriu porque o aparelho ficou sem memória.';
+  }
+
+  @override
+  String pdfOrganizeRefusedOther(String name) {
+    return 'Não deu para abrir $name.';
+  }
+
+  @override
+  String pdfOrganizeRefusedPages(String name, int max) {
+    return '$name tem mais de $max páginas. O Open Tool abre até $max.';
+  }
+
+  @override
+  String get pdfOrganizeDismiss => 'Entendi';
+
+  @override
+  String get pdfOrganizeAction => 'Gerar PDF';
+
+  @override
+  String get pdfOrganizeGenerating => 'Gerando o PDF';
+
+  @override
+  String pdfOrganizeGeneratingCount(int done, int total) {
+    return 'Gerando o PDF: $done de $total';
+  }
+
+  @override
+  String pdfOrganizePercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get pdfOrganizeSaving => 'Gravando o arquivo';
+
+  @override
+  String get pdfOrganizeCancel => 'Cancelar';
+
+  @override
+  String get pdfOrganizeCancelNote =>
+      'Se cancelar, nada é salvo. O original não muda.';
+
+  @override
+  String get pdfOrganizeCancelling => 'Cancelando.';
+
+  @override
+  String get pdfOrganizeCancellingSave =>
+      'Cancelando. O arquivo é descartado assim que a gravação terminar.';
+
+  @override
+  String get pdfOrganizeCancelled => 'Cancelado. Nada foi salvo.';
+
+  @override
+  String pdfOrganizeOutOfSpace(int size) {
+    return 'Não deu para criar o PDF porque falta espaço no aparelho. Libere uns $size MB e tente de novo.';
+  }
+
+  @override
+  String get pdfOrganizeCopyOutOfSpace =>
+      'Não deu para copiar o arquivo porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get pdfOrganizeOutOfMemory =>
+      'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.';
+
+  @override
+  String get pdfOrganizeFailed =>
+      'Não deu para concluir. O original não mudou. Tente de novo.';
+
+  @override
+  String get pdfOrganizeRetry => 'Tentar de novo';
+
+  @override
+  String get pdfOrganizeFileName => 'Nome do arquivo';
+
+  @override
+  String get pdfOrganizeFileNameEmpty => 'Escreva um nome para o arquivo.';
+
+  @override
+  String get pdfOrganizeNotKept =>
+      'O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.';
+
+  @override
+  String get pdfOrganizeShare => 'Salvar ou compartilhar';
+
+  @override
+  String get pdfOrganizeDone => 'Pronto';
+
+  @override
+  String get pdfOrganizeShareFailed =>
+      'Não deu para abrir o compartilhamento. Tente de novo.';
+
+  @override
+  String get pdfOrganizeShareOutOfSpace =>
+      'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.';
+
+  @override
+  String get pdfOrganizeReady => 'PDF pronto';
+
+  @override
+  String pdfOrganizeExtracted(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas, extraídas de $name',
+      one: '1 página, extraída de $name',
+    );
+    return '$_temp0';
+  }
 }
