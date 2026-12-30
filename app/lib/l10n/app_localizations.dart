@@ -1780,6 +1780,444 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
   String get pdfMergeShareOutOfSpace;
+
+  /// No description provided for @pdfSplitTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir PDF'**
+  String get pdfSplitTitle;
+
+  /// No description provided for @pdfSplitEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um PDF'**
+  String get pdfSplitEmptyTitle;
+
+  /// No description provided for @pdfSplitEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois diga quais páginas vão para cada arquivo. O original não muda.'**
+  String get pdfSplitEmptyMessage;
+
+  /// No description provided for @pdfSplitChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher PDF'**
+  String get pdfSplitChoose;
+
+  /// No description provided for @pdfSplitChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get pdfSplitChange;
+
+  /// No description provided for @pdfSplitChangeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar o PDF'**
+  String get pdfSplitChangeLabel;
+
+  /// No description provided for @pdfSplitOnlyFirst.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só dá para dividir um PDF por vez. Ficou o primeiro que você escolheu.'**
+  String get pdfSplitOnlyFirst;
+
+  /// No description provided for @pdfSplitDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}} · {size} MB'**
+  String pdfSplitDetails(int count, double size);
+
+  /// No description provided for @pdfSplitChosen.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, {count, plural, =1{1 página} other{{count} páginas}}'**
+  String pdfSplitChosen(String name, int count);
+
+  /// No description provided for @pdfSplitReadingFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo o arquivo'**
+  String get pdfSplitReadingFile;
+
+  /// No description provided for @pdfSplitCopying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiando o arquivo'**
+  String get pdfSplitCopying;
+
+  /// No description provided for @pdfSplitSigned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinado'**
+  String get pdfSplitSigned;
+
+  /// No description provided for @pdfSplitForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formulário'**
+  String get pdfSplitForm;
+
+  /// No description provided for @pdfSplitMode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como dividir'**
+  String get pdfSplitMode;
+
+  /// No description provided for @pdfSplitByRanges.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por intervalos de páginas'**
+  String get pdfSplitByRanges;
+
+  /// No description provided for @pdfSplitEveryPage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma página por arquivo'**
+  String get pdfSplitEveryPage;
+
+  /// No description provided for @pdfSplitRangesLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Páginas de cada arquivo'**
+  String get pdfSplitRangesLabel;
+
+  /// No description provided for @pdfSplitRangesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'1-3, 5'**
+  String get pdfSplitRangesHint;
+
+  /// No description provided for @pdfSplitRangesHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'{total, plural, =1{Hífen junta páginas e vírgula separa arquivos. O arquivo tem 1 página.} other{Hífen junta páginas e vírgula separa arquivos. O arquivo tem {total} páginas.}}'**
+  String pdfSplitRangesHelp(int total);
+
+  /// No description provided for @pdfSplitErrorEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva as páginas de cada arquivo. Exemplo: 1-3, 5.'**
+  String get pdfSplitErrorEmpty;
+
+  /// No description provided for @pdfSplitErrorCharacters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use só números, hífen e vírgula. Exemplo: 1-3, 5.'**
+  String get pdfSplitErrorCharacters;
+
+  /// No description provided for @pdfSplitErrorFormat.
+  ///
+  /// In pt, this message translates to:
+  /// **'“{part}” não é um intervalo. Use o formato 1-3.'**
+  String pdfSplitErrorFormat(String part);
+
+  /// No description provided for @pdfSplitErrorZero.
+  ///
+  /// In pt, this message translates to:
+  /// **'As páginas começam em 1.'**
+  String get pdfSplitErrorZero;
+
+  /// No description provided for @pdfSplitErrorOutside.
+  ///
+  /// In pt, this message translates to:
+  /// **'{total, plural, =1{A página {page} não existe. O arquivo tem 1 página.} other{A página {page} não existe. O arquivo tem {total} páginas.}}'**
+  String pdfSplitErrorOutside(String page, int total);
+
+  /// No description provided for @pdfSplitErrorInverted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva do menor para o maior: {last}-{first}, não {first}-{last}.'**
+  String pdfSplitErrorInverted(String first, String last);
+
+  /// No description provided for @pdfSplitErrorTooMany.
+  ///
+  /// In pt, this message translates to:
+  /// **'{max, plural, =1{São {count} intervalos, e o arquivo tem 1 página. Faça no máximo 1 arquivo.} other{São {count} intervalos, e o arquivo tem {max} páginas. Faça no máximo {max} arquivos.}}'**
+  String pdfSplitErrorTooMany(int count, int max);
+
+  /// No description provided for @pdfSplitPreview.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Vai gerar 1 arquivo} other{Vai gerar {count} arquivos}}'**
+  String pdfSplitPreview(int count);
+
+  /// No description provided for @pdfSplitPreviewEveryPage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Vai gerar 1 arquivo, um por página} other{Vai gerar {count} arquivos, um por página}}'**
+  String pdfSplitPreviewEveryPage(int count);
+
+  /// No description provided for @pdfSplitPages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Páginas {first} a {last}'**
+  String pdfSplitPages(String first, String last);
+
+  /// No description provided for @pdfSplitPage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página {page}'**
+  String pdfSplitPage(String page);
+
+  /// No description provided for @pdfSplitMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'E mais {count}'**
+  String pdfSplitMore(int count);
+
+  /// No description provided for @pdfSplitMany.
+  ///
+  /// In pt, this message translates to:
+  /// **'São {count} arquivos. Pode demorar. Dá para cancelar a qualquer momento.'**
+  String pdfSplitMany(int count);
+
+  /// No description provided for @pdfSplitBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de dividir'**
+  String get pdfSplitBefore;
+
+  /// No description provided for @pdfSplitLossSignature.
+  ///
+  /// In pt, this message translates to:
+  /// **'Assinatura: a de {name} deixa de valer nos arquivos novos.'**
+  String pdfSplitLossSignature(String name);
+
+  /// No description provided for @pdfSplitLossForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formulário: o que foi preenchido em {name} continua visível, mas os campos podem deixar de ser editáveis.'**
+  String pdfSplitLossForm(String name);
+
+  /// No description provided for @pdfSplitLossLinks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Links: os que levam a páginas de outro arquivo são retirados.'**
+  String get pdfSplitLossLinks;
+
+  /// No description provided for @pdfSplitLossBookmarks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcadores: os que levam a páginas de outro arquivo são retirados.'**
+  String get pdfSplitLossBookmarks;
+
+  /// No description provided for @pdfSplitRefusedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo não entrou.'**
+  String get pdfSplitRefusedTitle;
+
+  /// No description provided for @pdfSplitRefusedTitleKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'O arquivo não entrou. O anterior continua aqui.'**
+  String get pdfSplitRefusedTitleKept;
+
+  /// No description provided for @pdfSplitRefusedPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} tem senha. O Open Tool não abre arquivos com senha.'**
+  String pdfSplitRefusedPassword(String name);
+
+  /// No description provided for @pdfSplitRefusedCorrupted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está danificado e não abre.'**
+  String pdfSplitRefusedCorrupted(String name);
+
+  /// No description provided for @pdfSplitRefusedRestricted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não permite alterações. Quem criou o arquivo bloqueou mudanças.'**
+  String pdfSplitRefusedRestricted(String name);
+
+  /// No description provided for @pdfSplitRefusedPages.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} tem mais de {max} páginas. O Open Tool abre até {max}.'**
+  String pdfSplitRefusedPages(String name, int max);
+
+  /// No description provided for @pdfSplitRefusedMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não abriu porque o aparelho ficou sem memória.'**
+  String pdfSplitRefusedMemory(String name);
+
+  /// No description provided for @pdfSplitRefusedOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir {name}.'**
+  String pdfSplitRefusedOther(String name);
+
+  /// No description provided for @pdfSplitDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get pdfSplitDismiss;
+
+  /// No description provided for @pdfSplitAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir'**
+  String get pdfSplitAction;
+
+  /// No description provided for @pdfSplitActionOne.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar 1 arquivo'**
+  String get pdfSplitActionOne;
+
+  /// No description provided for @pdfSplitActionCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir em {count} arquivos'**
+  String pdfSplitActionCount(int count);
+
+  /// No description provided for @pdfSplitSplitting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividindo o arquivo'**
+  String get pdfSplitSplitting;
+
+  /// No description provided for @pdfSplitSplittingCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividindo o arquivo: {done} de {total}'**
+  String pdfSplitSplittingCount(int done, int total);
+
+  /// No description provided for @pdfSplitPercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'{percent}%'**
+  String pdfSplitPercent(int percent);
+
+  /// No description provided for @pdfSplitSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gravando o arquivo'**
+  String get pdfSplitSaving;
+
+  /// No description provided for @pdfSplitCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get pdfSplitCancel;
+
+  /// No description provided for @pdfSplitCancelNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se cancelar, nada é salvo. O original não muda.'**
+  String get pdfSplitCancelNote;
+
+  /// No description provided for @pdfSplitCancelling.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando.'**
+  String get pdfSplitCancelling;
+
+  /// No description provided for @pdfSplitCancellingSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando. Os arquivos são descartados assim que a gravação terminar.'**
+  String get pdfSplitCancellingSave;
+
+  /// No description provided for @pdfSplitCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado. Nada foi salvo.'**
+  String get pdfSplitCancelled;
+
+  /// No description provided for @pdfSplitOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar os arquivos porque falta espaço no aparelho. Libere uns {size} MB e tente de novo.'**
+  String pdfSplitOutOfSpace(int size);
+
+  /// No description provided for @pdfSplitCopyOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para copiar o arquivo porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfSplitCopyOutOfSpace;
+
+  /// No description provided for @pdfSplitOutOfMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.'**
+  String get pdfSplitOutOfMemory;
+
+  /// No description provided for @pdfSplitFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para concluir. O original não mudou. Tente de novo.'**
+  String get pdfSplitFailed;
+
+  /// No description provided for @pdfSplitRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get pdfSplitRetry;
+
+  /// No description provided for @pdfSplitReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 PDF pronto} other{{count} PDFs prontos}}'**
+  String pdfSplitReady(int count);
+
+  /// No description provided for @pdfSplitFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'De {name}'**
+  String pdfSplitFrom(String name);
+
+  /// No description provided for @pdfSplitFileName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começo do nome'**
+  String get pdfSplitFileName;
+
+  /// No description provided for @pdfSplitFileNameEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o começo do nome.'**
+  String get pdfSplitFileNameEmpty;
+
+  /// No description provided for @pdfSplitNotKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.'**
+  String get pdfSplitNotKept;
+
+  /// No description provided for @pdfSplitShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar ou compartilhar'**
+  String get pdfSplitShare;
+
+  /// No description provided for @pdfSplitShareCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar ou compartilhar os {count}'**
+  String pdfSplitShareCount(int count);
+
+  /// No description provided for @pdfSplitDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get pdfSplitDone;
+
+  /// No description provided for @pdfSplitShareFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o compartilhamento. Tente de novo.'**
+  String get pdfSplitShareFailed;
+
+  /// No description provided for @pdfSplitShareOutOfSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.'**
+  String get pdfSplitShareOutOfSpace;
 }
 
 class _AppLocalizationsDelegate

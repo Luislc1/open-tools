@@ -646,5 +646,302 @@
   "pdfMergeShare": "Salvar ou compartilhar",
   "pdfMergeDone": "Pronto",
   "pdfMergeShareFailed": "Não deu para abrir o compartilhamento. Tente de novo.",
-  "pdfMergeShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo."
+  "pdfMergeShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo.",
+  "pdfSplitTitle": "Dividir PDF",
+  "pdfSplitEmptyTitle": "Escolha um PDF",
+  "pdfSplitEmptyMessage": "Depois diga quais páginas vão para cada arquivo. O original não muda.",
+  "pdfSplitChoose": "Escolher PDF",
+  "pdfSplitChange": "Trocar",
+  "pdfSplitChangeLabel": "Trocar o PDF",
+  "pdfSplitOnlyFirst": "Só dá para dividir um PDF por vez. Ficou o primeiro que você escolheu.",
+  "pdfSplitDetails": "{count, plural, =1{1 página} other{{count} páginas}} · {size} MB",
+  "@pdfSplitDetails": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "pdfSplitChosen": "{name}, {count, plural, =1{1 página} other{{count} páginas}}",
+  "@pdfSplitChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitReadingFile": "Lendo o arquivo",
+  "pdfSplitCopying": "Copiando o arquivo",
+  "pdfSplitSigned": "Assinado",
+  "pdfSplitForm": "Formulário",
+  "pdfSplitMode": "Como dividir",
+  "pdfSplitByRanges": "Por intervalos de páginas",
+  "pdfSplitEveryPage": "Uma página por arquivo",
+  "pdfSplitRangesLabel": "Páginas de cada arquivo",
+  "pdfSplitRangesHint": "1-3, 5",
+  "pdfSplitRangesHelp": "{total, plural, =1{Hífen junta páginas e vírgula separa arquivos. O arquivo tem 1 página.} other{Hífen junta páginas e vírgula separa arquivos. O arquivo tem {total} páginas.}}",
+  "@pdfSplitRangesHelp": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitErrorEmpty": "Escreva as páginas de cada arquivo. Exemplo: 1-3, 5.",
+  "pdfSplitErrorCharacters": "Use só números, hífen e vírgula. Exemplo: 1-3, 5.",
+  "pdfSplitErrorFormat": "“{part}” não é um intervalo. Use o formato 1-3.",
+  "@pdfSplitErrorFormat": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitErrorZero": "As páginas começam em 1.",
+  "pdfSplitErrorOutside": "{total, plural, =1{A página {page} não existe. O arquivo tem 1 página.} other{A página {page} não existe. O arquivo tem {total} páginas.}}",
+  "@pdfSplitErrorOutside": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitErrorInverted": "Escreva do menor para o maior: {last}-{first}, não {first}-{last}.",
+  "@pdfSplitErrorInverted": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitErrorTooMany": "{max, plural, =1{São {count} intervalos, e o arquivo tem 1 página. Faça no máximo 1 arquivo.} other{São {count} intervalos, e o arquivo tem {max} páginas. Faça no máximo {max} arquivos.}}",
+  "@pdfSplitErrorTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitPreview": "{count, plural, =1{Vai gerar 1 arquivo} other{Vai gerar {count} arquivos}}",
+  "@pdfSplitPreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitPreviewEveryPage": "{count, plural, =1{Vai gerar 1 arquivo, um por página} other{Vai gerar {count} arquivos, um por página}}",
+  "@pdfSplitPreviewEveryPage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitPages": "Páginas {first} a {last}",
+  "@pdfSplitPages": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitPage": "Página {page}",
+  "@pdfSplitPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitMore": "E mais {count}",
+  "@pdfSplitMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitMany": "São {count} arquivos. Pode demorar. Dá para cancelar a qualquer momento.",
+  "@pdfSplitMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitBefore": "Antes de dividir",
+  "pdfSplitLossSignature": "Assinatura: a de {name} deixa de valer nos arquivos novos.",
+  "@pdfSplitLossSignature": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitLossForm": "Formulário: o que foi preenchido em {name} continua visível, mas os campos podem deixar de ser editáveis.",
+  "@pdfSplitLossForm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitLossLinks": "Links: os que levam a páginas de outro arquivo são retirados.",
+  "pdfSplitLossBookmarks": "Marcadores: os que levam a páginas de outro arquivo são retirados.",
+  "pdfSplitRefusedTitle": "O arquivo não entrou.",
+  "pdfSplitRefusedTitleKept": "O arquivo não entrou. O anterior continua aqui.",
+  "pdfSplitRefusedPassword": "{name} tem senha. O Open Tool não abre arquivos com senha.",
+  "@pdfSplitRefusedPassword": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitRefusedCorrupted": "{name} está danificado e não abre.",
+  "@pdfSplitRefusedCorrupted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitRefusedRestricted": "{name} não permite alterações. Quem criou o arquivo bloqueou mudanças.",
+  "@pdfSplitRefusedRestricted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitRefusedPages": "{name} tem mais de {max} páginas. O Open Tool abre até {max}.",
+  "@pdfSplitRefusedPages": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitRefusedMemory": "{name} não abriu porque o aparelho ficou sem memória.",
+  "@pdfSplitRefusedMemory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitRefusedOther": "Não deu para abrir {name}.",
+  "@pdfSplitRefusedOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitDismiss": "Entendi",
+  "pdfSplitAction": "Dividir",
+  "pdfSplitActionOne": "Criar 1 arquivo",
+  "pdfSplitActionCount": "Dividir em {count} arquivos",
+  "@pdfSplitActionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitSplitting": "Dividindo o arquivo",
+  "pdfSplitSplittingCount": "Dividindo o arquivo: {done} de {total}",
+  "@pdfSplitSplittingCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitPercent": "{percent}%",
+  "@pdfSplitPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitSaving": "Gravando o arquivo",
+  "pdfSplitCancel": "Cancelar",
+  "pdfSplitCancelNote": "Se cancelar, nada é salvo. O original não muda.",
+  "pdfSplitCancelling": "Cancelando.",
+  "pdfSplitCancellingSave": "Cancelando. Os arquivos são descartados assim que a gravação terminar.",
+  "pdfSplitCancelled": "Cancelado. Nada foi salvo.",
+  "pdfSplitOutOfSpace": "Não deu para criar os arquivos porque falta espaço no aparelho. Libere uns {size} MB e tente de novo.",
+  "@pdfSplitOutOfSpace": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitCopyOutOfSpace": "Não deu para copiar o arquivo porque falta espaço no aparelho. Libere espaço e tente de novo.",
+  "pdfSplitOutOfMemory": "Não deu para terminar porque o aparelho ficou sem memória. Feche outros apps ou use menos páginas e tente de novo.",
+  "pdfSplitFailed": "Não deu para concluir. O original não mudou. Tente de novo.",
+  "pdfSplitRetry": "Tentar de novo",
+  "pdfSplitReady": "{count, plural, =1{1 PDF pronto} other{{count} PDFs prontos}}",
+  "@pdfSplitReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitFrom": "De {name}",
+  "@pdfSplitFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSplitFileName": "Começo do nome",
+  "pdfSplitFileNameEmpty": "Escreva o começo do nome.",
+  "pdfSplitNotKept": "O Open Tool não guarda PDFs. Salve ou compartilhe antes de sair desta tela.",
+  "pdfSplitShare": "Salvar ou compartilhar",
+  "pdfSplitShareCount": "Salvar ou compartilhar os {count}",
+  "@pdfSplitShareCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfSplitDone": "Pronto",
+  "pdfSplitShareFailed": "Não deu para abrir o compartilhamento. Tente de novo.",
+  "pdfSplitShareOutOfSpace": "Não deu para compartilhar porque falta espaço no aparelho. Libere espaço e tente de novo."
 }
