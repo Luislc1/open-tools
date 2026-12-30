@@ -27,8 +27,9 @@ abstract interface class PdfFilePicker {
     PdfCancellation? cancellation,
   });
 
-  /// Da galeria, o nome original não é conhecido e vem um nome genérico. Só
-  /// ela falha com [PdfPermissionDenied].
+  /// Da galeria, o nome original não é conhecido e vem um nome genérico. A
+  /// escolha não pede permissão, e a cópia vem no formato da foto, que pode não
+  /// ser um dos aceitos no PDF: quem a usa confere.
   Future<Result<List<PickedFile>>> pickImages(
     ImageOrigin origin, {
     PdfProgressListener? onProgress,

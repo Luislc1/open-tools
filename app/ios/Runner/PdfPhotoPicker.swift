@@ -121,7 +121,8 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
   }
 
   /// O tipo a pedir e a extensão da cópia. Os tipos vêm do mais fiel para o
-  /// menos; sem nenhum dos aceitos, o iOS é chamado a converter para JPEG.
+  /// menos; sem nenhum de JPEG, PNG ou HEIC, vale a primeira imagem, copiada
+  /// como está. Quem usa a cópia decide se o formato serve.
   private nonisolated static func representation(
     of identifiers: [String]
   ) -> (String, String) {
@@ -134,7 +135,11 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
         return (identifier, match.1)
       }
     }
-    return (UTType.jpeg.identifier, "jpg")
+    for identifier in identifiers {
+      guard let type = UTType(identifier), type.conforms(to: .image) else { continue }
+      return (identifier, type.preferredFilenameExtension ?? "img")
+    }
+    return (UTType.image.identifier, "img")
   }
 
   private nonisolated static func isOutOfSpace(_ error: Error) -> Bool {

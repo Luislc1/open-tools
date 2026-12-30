@@ -289,8 +289,9 @@ class PdfPhotoPickerApi {
   /// Copia as fotos escolhidas para [folder], que já existe, e devolve os
   /// caminhos na ordem da escolha, ou a lista vazia se a pessoa desistiu.
   ///
-  /// JPEG, PNG e HEIC vêm com os bytes originais; os outros formatos, em JPEG
-  /// convertido pelo iOS. Com falha, nenhuma cópia fica na pasta. Só um pedido
+  /// As cópias têm os bytes originais, sem conversão: podem vir em um formato
+  /// que o PDF não aceita. JPEG, PNG e HEIC têm preferência quando a foto
+  /// existe em mais de um. Com falha, nenhuma cópia fica na pasta. Só um pedido
   /// por vez.
   Future<List<String>> pickPhotos(String folder) async {
     final pigeonVar_channelName =

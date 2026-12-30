@@ -176,6 +176,24 @@ void main() {
       expect(askedTypes, isEmpty);
     });
 
+    test('outro formato passa como está, para quem usa conferir', () async {
+      gallery.photos = {
+        'gif': [4],
+        'webp': [5],
+        'img': [6],
+      };
+
+      final result = picked(await pick(picker()));
+
+      expect(
+        [for (final f in result) f.name],
+        ['imagem-1.gif', 'imagem-2.webp', 'imagem-3.img'],
+      );
+      expect([
+        for (final f in result) File(f.path).readAsBytesSync(),
+      ], gallery.photos.values);
+    });
+
     test('desistir devolve lista vazia, sem nada na pasta', () async {
       final progress = <PdfProgress>[];
 
