@@ -37,6 +37,126 @@ abstract class DocumentCameraApi {
   List<String> scan(String folder, String prefix);
 }
 
+/// O tamanho de uma foto como ela é vista, com a orientação aplicada.
+class PageHeader {
+  PageHeader({required this.width, required this.height});
+
+  int width;
+  int height;
+}
+
+/// Os filtros de `ScanFilter`.
+enum PageFilter { original, enhance, grayscale, blackAndWhite }
+
+/// Como gerar uma página: o recorte, depois o giro e o filtro.
+class PageRecipe {
+  PageRecipe({
+    required this.path,
+    required this.corners,
+    required this.quarterTurns,
+    required this.filter,
+  });
+
+  String path;
+
+  /// `x` e `y` de cada canto, em frações da foto como é vista, com a origem em
+  /// cima à esquerda: superior esquerdo, superior direito, inferior direito e
+  /// inferior esquerdo. São 8 valores.
+  List<double> corners;
+
+  /// Giros de 90 graus no sentido horário.
+  int quarterTurns;
+
+  PageFilter filter;
+}
+
+/// Lê, acha a folha e gera as prévias. Só abre arquivos da pasta temporária do
+/// app, um de cada vez, e recusa fotos acima de 100 MP.
+///
+/// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
+/// `too-large`, `out-of-memory`, `cancelled` ou `failed`.
+@HostApi()
+abstract class ScanPageApi {
+  /// Lê o cabeçalho e confere se o arquivo está inteiro, sem decodificar.
+  @async
+  PageHeader inspect(String path);
+
+  /// Os quatro cantos da folha como o Vision os dá, em frações e com a origem
+  /// **embaixo** à esquerda: `x` e `y` de cada um, 8 valores, ou a lista vazia
+  /// sem folha encontrada. [request] identifica o pedido em [cancel].
+  @async
+  List<double> detectCorners(int request, String path);
+
+  /// JPEG da página pronta, sem metadados, com o maior lado de até [maxSide]
+  /// pixels e nunca maior que o da foto.
+  @async
+  Uint8List preview(int request, PageRecipe page, int maxSide);
+
+  /// O pedido falha com `cancelled`. Se já respondeu, não faz nada.
+  @async
+  void cancel(int request);
+}
+
+/// O tamanho, em pixels, de uma página já gerada na resolução original.
+class RenderedPage {
+  RenderedPage({required this.width, required this.height});
+
+  int width;
+  int height;
+}
+
+/// A página de uma imagem no PDF, em pontos. [left] e [top] são do canto
+/// superior esquerdo da imagem.
+class PagePlacement {
+  PagePlacement({
+    required this.pageWidth,
+    required this.pageHeight,
+    required this.left,
+    required this.top,
+    required this.width,
+    required this.height,
+  });
+
+  double pageWidth;
+  double pageHeight;
+  double left;
+  double top;
+  double width;
+  double height;
+}
+
+/// Grava os arquivos finais. Cada exportação é um trabalho, identificado por
+/// `job`: começa em [begin], recebe uma página por vez e termina em [finish] ou
+/// em [discard]. Só um trabalho por vez, e os pedidos são atendidos em ordem.
+///
+/// Os erros levam só um código fixo: os de [ScanPageApi], `out-of-space` ou
+/// `busy`.
+@HostApi()
+abstract class ScanExportApi {
+  /// [folder] e [prefix] seguem as regras de `DocumentCameraApi.scan`. Com
+  /// [pdf], o trabalho gera um PDF; sem, um JPEG por página.
+  @async
+  void begin(int job, String folder, String prefix, bool pdf);
+
+  /// Gera a próxima página em um JPEG na pasta, sem metadados. Sem o espaço
+  /// dele mais [spareBytes] livres, nada é gravado.
+  @async
+  RenderedPage renderPage(int job, PageRecipe page, int spareBytes);
+
+  /// Só no PDF: desenha a página recém-gerada e apaga o JPEG dela.
+  @async
+  void addToPdf(int job, PagePlacement placement, int spareBytes);
+
+  /// Fecha o trabalho e devolve os caminhos: um do PDF, ou um por página, na
+  /// ordem delas. Se falhar, nada fica na pasta.
+  @async
+  List<String> finish(int job);
+
+  /// Apaga tudo o que o trabalho gravou. Sem trabalho, não faz nada.
+  @async
+  void discard(int job);
+}
+
 /// Só para o teste de integração, registrada apenas na compilação de depuração:
 /// grava uma imagem como uma página da câmera, que o simulador não tem.
 @HostApi()
