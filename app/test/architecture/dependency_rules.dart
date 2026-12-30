@@ -7,6 +7,10 @@ const _layers = {'domain', 'data', 'presentation'};
 
 /// Implementações que moram em `core/`, com a mesma restrição das de `data/`.
 const _coreImplementations = {
+  'core/files/temporary_files.dart',
+  'core/photos/system_photo_picker.dart',
+  // A ponte gerada: nenhuma tela chama o Swift direto.
+  'core/photos/photos.g.dart',
   'core/sharing/system_file_sharer.dart',
   'core/sharing/temporary_exported_files.dart',
 };
@@ -84,6 +88,9 @@ String? _check(
   }
   if ((to.layer == 'data' || _coreImplementations.contains(target)) &&
       from.area != 'app' &&
+      // Em `core/`, uma implementação pode se apoiar em outra.
+      !(_coreImplementations.contains(path) &&
+          _coreImplementations.contains(target)) &&
       !(from.area == 'features' && from.layer == 'data')) {
     return 'só app/ conhece as implementações';
   }

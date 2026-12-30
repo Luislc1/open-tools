@@ -12,6 +12,7 @@ import '../../../../shared/widgets/dashed_border.dart';
 import '../../../../shared/widgets/line_icon.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/privacy_cover.dart';
 import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/tool_header.dart';
 import '../../domain/pdf_file_picker.dart';
@@ -279,39 +280,47 @@ class _SplitScreenState extends State<_Split> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) viewModel.backToForm();
       },
-      child: Scaffold(
-        body: Column(
-          children: [
-            _PdfHeader(title: l10n.pdfSplitTitle),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  // Com fonte grande a ação rola junto, menos o andamento:
-                  // Cancelar fica sempre à vista.
-                  final fixed = state is SplitReady
-                      ? constraints.maxHeight >= _minHeightForReadyAction
-                      : (AppTextScale.of(context) < AppTextScale.singleColumn ||
-                                _showsProgress(state)) &&
-                            constraints.maxHeight >= _minHeightForFixedAction;
-                  final action = ActionArea(child: _action(l10n, viewModel));
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: CustomScrollView(
-                          controller: _scroll,
-                          slivers: [
-                            ..._content(l10n, viewModel),
-                            if (!fixed) SliverToBoxAdapter(child: action),
-                          ],
+      child: PrivacyCover(
+        // O nome e a miniatura do arquivo não vão para a do iPhone.
+        active:
+            viewModel.source != null ||
+            viewModel.pendingName != null ||
+            viewModel.refusal != null,
+        child: Scaffold(
+          body: Column(
+            children: [
+              _PdfHeader(title: l10n.pdfSplitTitle),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Com fonte grande a ação rola junto, menos o andamento:
+                    // Cancelar fica sempre à vista.
+                    final fixed = state is SplitReady
+                        ? constraints.maxHeight >= _minHeightForReadyAction
+                        : (AppTextScale.of(context) <
+                                      AppTextScale.singleColumn ||
+                                  _showsProgress(state)) &&
+                              constraints.maxHeight >= _minHeightForFixedAction;
+                    final action = ActionArea(child: _action(l10n, viewModel));
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: CustomScrollView(
+                            controller: _scroll,
+                            slivers: [
+                              ..._content(l10n, viewModel),
+                              if (!fixed) SliverToBoxAdapter(child: action),
+                            ],
+                          ),
                         ),
-                      ),
-                      if (fixed) action,
-                    ],
-                  );
-                },
+                        if (fixed) action,
+                      ],
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

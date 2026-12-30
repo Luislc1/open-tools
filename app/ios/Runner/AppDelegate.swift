@@ -20,8 +20,8 @@ import UIKit
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PdfReader())
     PdfWriterApiSetup.setUp(
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PdfWriter())
-    PdfPhotoPickerApiSetup.setUp(
-      binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PdfPhotoPicker())
+    PhotoPickerApiSetup.setUp(
+      binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PhotoPicker())
     PdfImageApiSetup.setUp(
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PdfImageBuilder())
   }

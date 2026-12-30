@@ -14,7 +14,8 @@
 		A7C10001000000000000B001 /* QrReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C10001000000000000F001 /* QrReader.swift */; };
 		A7C14001000000000000B001 /* PrivateFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C14001000000000000F001 /* PrivateFolder.swift */; };
 		A7C15001000000000000B001 /* PdfReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15001000000000000F001 /* PdfReader.swift */; };
-		A7C15001000000000000B003 /* PdfPhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15001000000000000F003 /* PdfPhotoPicker.swift */; };
+		A7C15001000000000000B003 /* PhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15001000000000000F003 /* PhotoPicker.swift */; };
+		A7C15001000000000000B004 /* Photos.g.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15001000000000000F004 /* Photos.g.swift */; };
 		A7C15002000000000000B001 /* PdfEncryption.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15002000000000000F001 /* PdfEncryption.swift */; };
 		A7C15005000000000000B001 /* PdfAssembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15005000000000000F001 /* PdfAssembly.swift */; };
 		A7C15006000000000000B001 /* PdfWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C15006000000000000F001 /* PdfWriter.swift */; };
@@ -63,7 +64,8 @@
 		A7C10001000000000000F001 /* QrReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrReader.swift; sourceTree = "<group>"; };
 		A7C14001000000000000F001 /* PrivateFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateFolder.swift; sourceTree = "<group>"; };
 		A7C15001000000000000F001 /* PdfReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfReader.swift; sourceTree = "<group>"; };
-		A7C15001000000000000F003 /* PdfPhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfPhotoPicker.swift; sourceTree = "<group>"; };
+		A7C15001000000000000F003 /* PhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPicker.swift; sourceTree = "<group>"; };
+		A7C15001000000000000F004 /* Photos.g.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.g.swift; sourceTree = "<group>"; };
 		A7C15002000000000000F001 /* PdfEncryption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfEncryption.swift; sourceTree = "<group>"; };
 		A7C15005000000000000F001 /* PdfAssembly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfAssembly.swift; sourceTree = "<group>"; };
 		A7C15006000000000000F001 /* PdfWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfWriter.swift; sourceTree = "<group>"; };
@@ -158,7 +160,8 @@
 				A7C10001000000000000F001 /* QrReader.swift */,
 				A7C14001000000000000F001 /* PrivateFolder.swift */,
 				A7C15001000000000000F001 /* PdfReader.swift */,
-				A7C15001000000000000F003 /* PdfPhotoPicker.swift */,
+				A7C15001000000000000F003 /* PhotoPicker.swift */,
+				A7C15001000000000000F004 /* Photos.g.swift */,
 				A7C15002000000000000F001 /* PdfEncryption.swift */,
 				A7C15005000000000000F001 /* PdfAssembly.swift */,
 				A7C15006000000000000F001 /* PdfWriter.swift */,
@@ -333,7 +336,8 @@
 				A7C10001000000000000B001 /* QrReader.swift in Sources */,
 				A7C14001000000000000B001 /* PrivateFolder.swift in Sources */,
 				A7C15001000000000000B001 /* PdfReader.swift in Sources */,
-				A7C15001000000000000B003 /* PdfPhotoPicker.swift in Sources */,
+				A7C15001000000000000B003 /* PhotoPicker.swift in Sources */,
+				A7C15001000000000000B004 /* Photos.g.swift in Sources */,
 				A7C15002000000000000B001 /* PdfEncryption.swift in Sources */,
 				A7C15005000000000000B001 /* PdfAssembly.swift in Sources */,
 				A7C15006000000000000B001 /* PdfWriter.swift in Sources */,

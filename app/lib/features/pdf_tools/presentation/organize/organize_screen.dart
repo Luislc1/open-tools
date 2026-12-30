@@ -10,6 +10,7 @@ import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/action_area.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/privacy_cover.dart';
 import '../../../../shared/widgets/tool_header.dart';
 import '../../domain/pdf_file_picker.dart';
 import '../../domain/pdf_reader.dart';
@@ -392,49 +393,59 @@ class _OrganizeScreenState extends State<_Organize>
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) viewModel.backToPages();
       },
-      child: Scaffold(
-        body: Column(
-          children: [
-            _PdfHeader(title: l10n.pdfOrganizeTitle),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final fixed =
-                      constraints.maxHeight >=
-                      (viewModel.allSelected && state is! OrganizeReady
-                          ? _minHeightForFixedReason
-                          : _showsTools(viewModel)
-                          ? _minHeightForFixedTools
-                          : _minHeightForFixedAction);
-                  final footer = Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Junto da ação, para aparecer com qualquer rolagem.
-                      if (viewModel.allSelected && state is! OrganizeReady)
-                        Notice.error(l10n.pdfOrganizeAllSelected, live: false),
-                      ActionArea(child: _action(l10n, viewModel)),
-                    ],
-                  );
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: CustomScrollView(
-                          key: _viewport,
-                          controller: _scroll,
-                          slivers: [
-                            ..._content(l10n, viewModel),
-                            if (!fixed) SliverToBoxAdapter(child: footer),
-                          ],
+      child: PrivacyCover(
+        // O nome e as páginas do arquivo não vão para a miniatura do iPhone.
+        active:
+            viewModel.source != null ||
+            viewModel.pendingName != null ||
+            viewModel.refusal != null,
+        child: Scaffold(
+          body: Column(
+            children: [
+              _PdfHeader(title: l10n.pdfOrganizeTitle),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final fixed =
+                        constraints.maxHeight >=
+                        (viewModel.allSelected && state is! OrganizeReady
+                            ? _minHeightForFixedReason
+                            : _showsTools(viewModel)
+                            ? _minHeightForFixedTools
+                            : _minHeightForFixedAction);
+                    final footer = Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Junto da ação, para aparecer com qualquer rolagem.
+                        if (viewModel.allSelected && state is! OrganizeReady)
+                          Notice.error(
+                            l10n.pdfOrganizeAllSelected,
+                            live: false,
+                          ),
+                        ActionArea(child: _action(l10n, viewModel)),
+                      ],
+                    );
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: CustomScrollView(
+                            key: _viewport,
+                            controller: _scroll,
+                            slivers: [
+                              ..._content(l10n, viewModel),
+                              if (!fixed) SliverToBoxAdapter(child: footer),
+                            ],
+                          ),
                         ),
-                      ),
-                      if (fixed) footer,
-                    ],
-                  );
-                },
+                        if (fixed) footer,
+                      ],
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

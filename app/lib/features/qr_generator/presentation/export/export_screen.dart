@@ -8,6 +8,7 @@ import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/action_area.dart';
 import '../../../../shared/widgets/notice.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../shared/widgets/privacy_cover.dart';
 import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../../../shared/widgets/tool_header.dart';
@@ -18,7 +19,6 @@ import '../../domain/qr_readability_checker.dart';
 import '../form/qr_form_view_model.dart';
 import '../preview/contrast_message.dart';
 import '../preview/qr_preview.dart';
-import '../privacy_cover.dart';
 import 'export_option.dart';
 import 'export_view_model.dart';
 

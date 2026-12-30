@@ -183,6 +183,29 @@ void main() {
     }
   }
 
+  test('em core/, uma implementação pode se apoiar em outra', () {
+    const source = "import '../sharing/temporary_exported_files.dart';";
+
+    expect(
+      findViolations({...valid, 'core/files/temporary_files.dart': source}),
+      isEmpty,
+    );
+    expect(findViolations({...valid, 'core/files/outro.dart': source}), [
+      contains('só app/ conhece as implementações'),
+    ]);
+  });
+
+  for (final path in [screen, 'shared/w.dart', 'main.dart']) {
+    test('detecta: $path chama a ponte de fotos', () {
+      const source = "import 'package:app/core/photos/photos.g.dart';";
+
+      expect(
+        findViolations({...valid, path: source}),
+        contains(endsWith('só app/ conhece as implementações')),
+      );
+    });
+  }
+
   for (final MapEntry(key: name, value: (path, source)) in broken.entries) {
     test('detecta: $name', () {
       expect(findViolations({...valid, path: source}), isNotEmpty);

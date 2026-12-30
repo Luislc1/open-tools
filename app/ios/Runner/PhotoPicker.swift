@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 ///
 /// Os erros levam só um código fixo, sem caminho nem nome.
 @MainActor
-final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerDelegate,
+final class PhotoPicker: NSObject, PhotoPickerApi, PHPickerViewControllerDelegate,
   UIAdaptivePresentationControllerDelegate
 {
   /// O pedido em andamento. Só um por vez.
@@ -20,18 +20,43 @@ final class PdfPhotoPicker: NSObject, PdfPhotoPickerApi, PHPickerViewControllerD
   /// Quem espera o seletor aberto.
   private var waiting: CheckedContinuation<[PHPickerResult], Error>?
 
-  func pickPhotos(folder: String) async throws -> [String] {
+  func pickPhotos(folder: String, prefix: String) async throws -> [String] {
+    // Antes de abrir o seletor: fora das regras, nada é escolhido nem gravado.
+    // A pasta e o prefixo são conferidos antes da fila, então `busy` diz que o
+    // pedido passou por eles.
+    let target = try Self.allowedFolder(folder)
+    guard prefix.range(of: #"\A[A-Za-z0-9]{1,16}_\z"#, options: .regularExpression) != nil else {
+      throw Self.failure("failed")
+    }
     guard current == nil else { throw Self.failure("busy") }
     let copy = PhotoCopy()
     current = copy
     defer { current = nil }
     let results = try await choose()
-    return try await copy.run(
-      results.map(\.itemProvider), into: URL(fileURLWithPath: folder, isDirectory: true))
+    let names = try await copy.run(results.map(\.itemProvider), into: target, prefix: prefix)
+    // No mesmo formato em que a pasta foi pedida, sem os atalhos resolvidos.
+    return names.map { (folder as NSString).appendingPathComponent($0) }
   }
 
   func cancelPickPhotos() async throws {
     current?.cancel()
+  }
+
+  /// A pasta pedida, com os atalhos resolvidos, se existir e estiver
+  /// estritamente dentro da temporária do app.
+  private static func allowedFolder(_ path: String) throws -> URL {
+    let manager = FileManager.default
+    let temporary = manager.temporaryDirectory.resolvingSymlinksInPath().pathComponents
+    let folder = URL(fileURLWithPath: path, isDirectory: true).resolvingSymlinksInPath()
+    var isDirectory: ObjCBool = false
+    guard
+      path.hasPrefix("/"),
+      !(path as NSString).pathComponents.contains(".."),
+      folder.pathComponents.count > temporary.count,
+      folder.pathComponents.starts(with: temporary),
+      manager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue
+    else { throw failure("failed") }
+    return folder
   }
 
   private func choose() async throws -> [PHPickerResult] {
@@ -119,7 +144,7 @@ private final class PhotoCopy: @unchecked Sendable {
   private var progress: Progress?
 
   /// Quem espera a foto atual.
-  private var waiting: CheckedContinuation<String, Error>?
+  private var waiting: CheckedContinuation<URL, Error>?
 
   private var isCancelled: Bool {
     lock.lock()
@@ -127,22 +152,24 @@ private final class PhotoCopy: @unchecked Sendable {
     return cancelled
   }
 
-  /// Uma foto por vez, para não somar a memória. É tudo ou nada.
-  func run(_ providers: [NSItemProvider], into folder: URL) async throws -> [String] {
-    var copies: [String] = []
+  /// Uma foto por vez, para não somar a memória. É tudo ou nada. Devolve os
+  /// nomes das cópias em `folder`.
+  func run(_ providers: [NSItemProvider], into folder: URL, prefix: String) async throws -> [String]
+  {
+    var copies: [URL] = []
     do {
       for provider in providers {
-        copies.append(try await copy(provider, into: folder))
+        copies.append(try await copy(provider, into: folder, prefix: prefix))
       }
-      guard !isCancelled else { throw PdfPhotoPicker.failure("cancelled") }
+      guard !isCancelled else { throw PhotoPicker.failure("cancelled") }
     } catch {
-      for path in copies {
-        try? FileManager.default.removeItem(atPath: path)
+      for url in copies {
+        try? FileManager.default.removeItem(at: url)
       }
-      if isCancelled { throw PdfPhotoPicker.failure("cancelled") }
-      throw PdfPhotoPicker.failure(Self.isOutOfSpace(error) ? "out-of-space" : "failed")
+      if isCancelled { throw PhotoPicker.failure("cancelled") }
+      throw PhotoPicker.failure(Self.isOutOfSpace(error) ? "out-of-space" : "failed")
     }
-    return copies
+    return copies.map(\.lastPathComponent)
   }
 
   func cancel() {
@@ -155,17 +182,18 @@ private final class PhotoCopy: @unchecked Sendable {
     lock.unlock()
     // Fora do `lock`: cancelar pode chamar o bloco da carga na mesma thread.
     download?.cancel()
-    pending?.resume(throwing: PdfPhotoPicker.failure("cancelled"))
+    pending?.resume(throwing: PhotoPicker.failure("cancelled"))
   }
 
-  private func copy(_ provider: NSItemProvider, into folder: URL) async throws -> String {
+  private func copy(_ provider: NSItemProvider, into folder: URL, prefix: String) async throws -> URL
+  {
     let (identifier, fileExtension) = Self.representation(of: provider.registeredTypeIdentifiers)
-    let target = folder.appendingPathComponent("pdf_\(UUID().uuidString).\(fileExtension)")
+    let target = folder.appendingPathComponent("\(prefix)\(UUID().uuidString).\(fileExtension)")
     return try await withCheckedThrowingContinuation { continuation in
       lock.lock()
       guard !cancelled else {
         lock.unlock()
-        continuation.resume(throwing: PdfPhotoPicker.failure("cancelled"))
+        continuation.resume(throwing: PhotoPicker.failure("cancelled"))
         return
       }
       waiting = continuation
@@ -194,14 +222,18 @@ private final class PhotoCopy: @unchecked Sendable {
     waiting = nil
     continuation.resume(
       with: Result {
-        guard let source else { throw error ?? PdfPhotoPicker.failure("failed") }
+        guard let source else { throw error ?? PhotoPicker.failure("failed") }
+        // Uma pasta ou um pacote seria copiado inteiro: só arquivo comum.
+        guard try source.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+          throw PhotoPicker.failure("failed")
+        }
         do {
           try FileManager.default.copyItem(at: source, to: target)
         } catch {
           try? FileManager.default.removeItem(at: target)
           throw error
         }
-        return target.path
+        return target
       })
   }
 

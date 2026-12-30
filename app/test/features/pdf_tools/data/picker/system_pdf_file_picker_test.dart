@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app/core/photos/photos.g.dart';
 import 'package:app/core/result.dart';
 import 'package:app/features/pdf_tools/data/files/pdf_temporary_files.dart';
 import 'package:app/features/pdf_tools/data/picker/system_pdf_file_picker.dart';
-import 'package:app/features/pdf_tools/data/reader/pdf.g.dart';
 import 'package:app/features/pdf_tools/domain/pdf_file_picker.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
@@ -534,7 +534,7 @@ void main() {
 
 /// A ponte com o seletor de fotos: grava uma cópia de cada foto na pasta
 /// pedida, como o Swift faz.
-class _FakeGallery extends Fake implements PdfPhotoPickerApi {
+class _FakeGallery extends Fake implements PhotoPickerApi {
   /// Extensão e conteúdo de cada foto escolhida.
   Map<String, List<int>> photos = {};
   PlatformException? error;
@@ -558,14 +558,14 @@ class _FakeGallery extends Fake implements PdfPhotoPickerApi {
   }
 
   @override
-  Future<List<String>> pickPhotos(String folder) async {
+  Future<List<String>> pickPhotos(String folder, String prefix) async {
     folders.add(folder);
     final chosen = photos;
     await gate?.future;
     if (error case final error?) throw error;
     final paths = <String>[];
     for (final MapEntry(key: extension, value: bytes) in chosen.entries) {
-      final path = '$folder/pdf_foto_${written.length}.$extension';
+      final path = '$folder/${prefix}foto_${written.length}.$extension';
       File(path).writeAsBytesSync(bytes);
       written.add(path);
       paths.add(path);
