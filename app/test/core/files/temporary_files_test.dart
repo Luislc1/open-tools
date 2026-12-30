@@ -37,4 +37,27 @@ void main() {
     expect(File(page).existsSync(), isFalse);
     expect(File(document).existsSync(), isTrue);
   });
+
+  test('pasta ou prefixo fora da regra é erro de programação', () {
+    for (final name in ['', '.', '..', 'a/b', '../fora', 'a..b']) {
+      expect(() => folder(name, 'scan_'), throwsArgumentError, reason: name);
+    }
+    for (final prefix in [
+      '',
+      '_',
+      'scan',
+      'a/b_',
+      '../',
+      'scan_x',
+      'scan_\n',
+      '${'a' * 17}_',
+    ]) {
+      expect(
+        () => folder('doc_scanner', prefix),
+        throwsArgumentError,
+        reason: prefix,
+      );
+    }
+    expect(folder('doc_scanner', '${'a' * 16}_').prefix, hasLength(17));
+  });
 }

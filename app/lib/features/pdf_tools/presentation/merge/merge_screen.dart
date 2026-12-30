@@ -246,10 +246,7 @@ class _MergeState extends State<_Merge> {
       },
       child: PrivacyCover(
         // Os nomes dos arquivos não vão para a miniatura do iPhone.
-        active:
-            state is MergeReady ||
-            viewModel.items.isNotEmpty ||
-            viewModel.refusals.isNotEmpty,
+        active: viewModel.items.isNotEmpty || viewModel.refusals.isNotEmpty,
         child: Scaffold(
           body: Column(
             children: [

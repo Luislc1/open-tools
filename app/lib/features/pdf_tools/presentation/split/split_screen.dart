@@ -283,7 +283,6 @@ class _SplitScreenState extends State<_Split> {
       child: PrivacyCover(
         // O nome e a miniatura do arquivo não vão para a do iPhone.
         active:
-            state is SplitReady ||
             viewModel.source != null ||
             viewModel.pendingName != null ||
             viewModel.refusal != null,

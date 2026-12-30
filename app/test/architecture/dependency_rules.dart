@@ -9,6 +9,8 @@ const _layers = {'domain', 'data', 'presentation'};
 const _coreImplementations = {
   'core/files/temporary_files.dart',
   'core/photos/system_photo_picker.dart',
+  // A ponte gerada: nenhuma tela chama o Swift direto.
+  'core/photos/photos.g.dart',
   'core/sharing/system_file_sharer.dart',
   'core/sharing/temporary_exported_files.dart',
 };

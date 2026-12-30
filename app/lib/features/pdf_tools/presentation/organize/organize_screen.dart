@@ -396,7 +396,6 @@ class _OrganizeScreenState extends State<_Organize>
       child: PrivacyCover(
         // O nome e as páginas do arquivo não vão para a miniatura do iPhone.
         active:
-            state is OrganizeReady ||
             viewModel.source != null ||
             viewModel.pendingName != null ||
             viewModel.refusal != null,

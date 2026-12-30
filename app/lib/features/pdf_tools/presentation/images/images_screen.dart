@@ -260,10 +260,7 @@ class _ImagesState extends State<_Images> {
       },
       child: PrivacyCover(
         // As imagens e os nomes não vão para a miniatura do iPhone.
-        active:
-            state is ImagesReady ||
-            viewModel.items.isNotEmpty ||
-            viewModel.refusals.isNotEmpty,
+        active: viewModel.items.isNotEmpty || viewModel.refusals.isNotEmpty,
         child: Scaffold(
           body: Column(
             children: [

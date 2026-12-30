@@ -21,12 +21,14 @@ final class PhotoPicker: NSObject, PhotoPickerApi, PHPickerViewControllerDelegat
   private var waiting: CheckedContinuation<[PHPickerResult], Error>?
 
   func pickPhotos(folder: String, prefix: String) async throws -> [String] {
-    guard current == nil else { throw Self.failure("busy") }
     // Antes de abrir o seletor: fora das regras, nada é escolhido nem gravado.
+    // A pasta e o prefixo são conferidos antes da fila, então `busy` diz que o
+    // pedido passou por eles.
     let target = try Self.allowedFolder(folder)
     guard prefix.range(of: #"\A[A-Za-z0-9]{1,16}_\z"#, options: .regularExpression) != nil else {
       throw Self.failure("failed")
     }
+    guard current == nil else { throw Self.failure("busy") }
     let copy = PhotoCopy()
     current = copy
     defer { current = nil }
@@ -221,6 +223,10 @@ private final class PhotoCopy: @unchecked Sendable {
     continuation.resume(
       with: Result {
         guard let source else { throw error ?? PhotoPicker.failure("failed") }
+        // Uma pasta ou um pacote seria copiado inteiro: só arquivo comum.
+        guard try source.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+          throw PhotoPicker.failure("failed")
+        }
         do {
           try FileManager.default.copyItem(at: source, to: target)
         } catch {

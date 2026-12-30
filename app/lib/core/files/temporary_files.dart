@@ -13,6 +13,10 @@ import '../sharing/temporary_exported_files.dart';
 class TemporaryFiles extends TemporaryExportedFiles {
   /// [folder] é o nome da pasta dentro da temporária, e [prefix] começa o nome
   /// de todo arquivo dela: só o que o leva é apagado.
+  ///
+  /// [folder] é um nome simples, e [prefix], de 1 a 16 letras ou números
+  /// seguidos de `_`, a mesma regra da ponte com o Swift. Fora disso é erro de
+  /// programação: um prefixo vazio faria a limpeza apagar tudo na pasta.
   TemporaryFiles(
     String folder, {
     required this.prefix,
@@ -23,7 +27,19 @@ class TemporaryFiles extends TemporaryExportedFiles {
          directory: () async =>
              Directory('${(temporary ?? Directory.systemTemp).path}/$folder'),
          owns: (name) => name.startsWith(prefix),
-       );
+       ) {
+    if (folder.isEmpty ||
+        folder == '.' ||
+        folder.contains('..') ||
+        folder.contains('/')) {
+      throw ArgumentError.value(folder, 'folder', 'não é um nome simples');
+    }
+    if (!_validPrefix.hasMatch(prefix)) {
+      throw ArgumentError.value(prefix, 'prefix', 'fora da regra');
+    }
+  }
+
+  static final _validPrefix = RegExp(r'^[A-Za-z0-9]{1,16}_$');
 
   final String prefix;
 
