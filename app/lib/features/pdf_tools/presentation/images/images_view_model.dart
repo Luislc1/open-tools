@@ -7,6 +7,7 @@ import '../../../../core/sharing/exported_files.dart';
 import '../../../../core/sharing/file_sharer.dart';
 import '../../../../shared/theme/tokens.dart';
 import '../../domain/image_pdf_builder.dart';
+import '../../domain/image_thumbnailer.dart';
 import '../../domain/pdf_file_picker.dart';
 import 'image_files.dart';
 import 'image_thumbnails.dart';
@@ -19,11 +20,12 @@ class ImagesViewModel extends ChangeNotifier {
     required this._builder,
     required this._sharer,
     required this._files,
-    ThumbnailLoader loadThumbnail = loadImageThumbnail,
+    required ImageThumbnailer thumbnailer,
+    ThumbnailDecoder decode = decodeThumbnail,
     this._sizeOf = readFileSize,
     this._sharedFileGrace = const Duration(minutes: 10),
     this._now = DateTime.now,
-  }) : thumbnails = ImageThumbnails(loadThumbnail);
+  }) : thumbnails = ImageThumbnails(thumbnailer, decode: decode);
 
   /// Antes disso, nenhum andamento aparece.
   static const progressDelay = Duration(milliseconds: 300);

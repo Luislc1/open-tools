@@ -105,6 +105,88 @@ enum PdfImagePages {
     }
   }
 
+  /// O mesmo de `AppleImageThumbnailer.maxThumbnailSide`.
+  private static let maxThumbnailSide = 2048
+
+  /// JPEG da imagem como é vista, com o maior lado de até [maxSide] pixels e
+  /// sem metadados. O ImageIO a reduz na leitura, sem entregar o original.
+  static func thumbnail(path: String, maxSide: Int) throws -> Data {
+    // O Dart já limita; repetido aqui porque é a memória que está em jogo.
+    let side = min(maxSide, maxThumbnailSide)
+    guard side > 0 else { throw Failure.unreadable }
+    let opened = try open(path: path)
+    let pixels = try pixelCount(opened.width, opened.height)
+    return try reserving(pixels * opened.bytesPerPixel) {
+      let options: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: side,
+        kCGImageSourceShouldCache: false,
+        // Decodifica já, dentro da reserva de memória.
+        kCGImageSourceShouldCacheImmediately: true,
+      ]
+      guard
+        let image = CGImageSourceCreateThumbnailAtIndex(
+          opened.source, opened.index, options as CFDictionary)
+      else { throw Failure.unreadable }
+      return try thumbnailJpeg(image)
+    }
+  }
+
+  /// Sobre branco, como no PDF, e em sRGB: o perfil da foto não segue.
+  private static func thumbnailJpeg(_ image: CGImage) throws -> Data {
+    let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+    guard
+      let space = CGColorSpace(name: CGColorSpace.sRGB),
+      let context = CGContext(
+        data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+        bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+    else { throw Failure.unreadable }
+    context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+    context.fill(bounds)
+    context.draw(image, in: bounds)
+    let output = NSMutableData()
+    guard
+      let copy = context.makeImage(),
+      let destination = CGImageDestinationCreateWithData(
+        output, "public.jpeg" as CFString, 1, nil)
+    else { throw Failure.unreadable }
+    CGImageDestinationAddImage(destination, copy, nil)
+    // Tira o EXIF que o codificador põe.
+    guard CGImageDestinationFinalize(destination), let jpeg = try stripped(output as Data)
+    else { throw Failure.unreadable }
+    return jpeg
+  }
+
+  private static let memory = NSCondition()
+
+  /// Quanto as miniaturas em andamento podem ocupar. Só com [memory] fechado.
+  private static var reserved = 0
+
+  /// Como [requireMemory], contando as outras miniaturas em andamento: se esta
+  /// só não cabe por causa delas, espera a vez.
+  private static func reserving<T>(_ bytes: Int, _ work: () throws -> T) throws -> T {
+    memory.lock()
+    while true {
+      let available = os_proc_available_memory()
+      if available == 0 || reserved + bytes <= available { break }
+      if reserved == 0 {
+        memory.unlock()
+        throw Failure.outOfMemory
+      }
+      memory.wait()
+    }
+    reserved += bytes
+    memory.unlock()
+    defer {
+      memory.lock()
+      reserved -= bytes
+      memory.broadcast()
+      memory.unlock()
+    }
+    return try work()
+  }
+
   /// Desenha [image], como está gravada, no retângulo [rect] em que ela é
   /// vista, aplicando a marca EXIF [orientation].
   static func draw(_ image: CGImage, in rect: CGRect, orientation: Int, context: CGContext) {

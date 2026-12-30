@@ -3,20 +3,29 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
-import '../../domain/image_pdf_builder.dart';
+import '../../../../core/result.dart';
+import '../../domain/image_thumbnailer.dart';
 import 'image_files.dart';
 
 /// As miniaturas da lista, pedidas só para as linhas à vista.
 ///
 /// Guarda no máximo [capacity] delas, ou quantas estiverem à vista, se forem
-/// mais. Uma é decodificada por vez, porque abrir uma foto grande pesa.
+/// mais. O pedido de uma linha que sai da tela é cancelado.
 class ImageThumbnails {
-  ImageThumbnails(this._load, {this.capacity = 60});
+  ImageThumbnails(
+    this._thumbnailer, {
+    this._decode = decodeThumbnail,
+    this.capacity = 60,
+  });
 
   /// O maior lado, em pixels.
   static const maxSide = 176;
 
-  final ThumbnailLoader _load;
+  /// Quantas são pedidas ao mesmo tempo.
+  static const concurrency = 2;
+
+  final ImageThumbnailer _thumbnailer;
+  final ThumbnailDecoder _decode;
   final int capacity;
 
   /// Da menos para a mais usada.
@@ -26,9 +35,10 @@ class ImageThumbnails {
   /// A última a aparecer é a primeira a ser desenhada.
   final _queue = <int, PdfImage>{};
 
-  /// As que saíram da lista: o que chegar depois é descartado.
-  final _forgotten = <int>{};
-  int? _loading;
+  /// Os pedidos que ainda valem. O que é cancelado sai na hora, mas ocupa a
+  /// vaga em [_running] até responder.
+  final _loading = <int, PdfCancellation>{};
+  int _running = 0;
   bool _disposed = false;
 
   /// Quantas estão guardadas.
@@ -46,7 +56,7 @@ class ImageThumbnails {
     if (thumbnail != null) _cache[id] = thumbnail;
     final notifier = ValueNotifier(thumbnail);
     _shown[id] = (notifier: notifier, count: 1);
-    if (thumbnail == null && _loading != id) {
+    if (thumbnail == null && !_loading.containsKey(id)) {
       _queue[id] = image;
       // Depois da montagem, para nada mudar no meio do desenho.
       scheduleMicrotask(_next);
@@ -54,7 +64,7 @@ class ImageThumbnails {
     return notifier;
   }
 
-  /// A linha saiu da tela. Se ainda não foi desenhada, deixa de ser pedida.
+  /// A linha saiu da tela. O que ainda não chegou deixa de ser pedido.
   void hide(int id) {
     final entry = _shown[id];
     if (entry == null) return;
@@ -63,32 +73,46 @@ class ImageThumbnails {
       return;
     }
     _shown.remove(id);
-    _queue.remove(id);
+    _drop(id);
   }
 
   /// A imagem saiu da lista.
   void forget(int id) {
-    _forgotten.add(id);
-    _queue.remove(id);
+    _drop(id);
     _shown[id]?.notifier.value = null;
     _cache.remove(id)?.dispose();
   }
 
-  void _next() {
-    if (_disposed || _loading != null || _queue.isEmpty) return;
-    final id = _queue.keys.last;
-    unawaited(_decode(id, _queue.remove(id)!));
+  void _drop(int id) {
+    _queue.remove(id);
+    _loading.remove(id)?.cancel();
   }
 
-  Future<void> _decode(int id, PdfImage image) async {
-    _loading = id;
+  void _next() {
+    while (!_disposed && _running < concurrency && _queue.isNotEmpty) {
+      final id = _queue.keys.last;
+      unawaited(_load(id, _queue.remove(id)!));
+    }
+  }
+
+  Future<void> _load(int id, PdfImage image) async {
+    final cancellation = _loading[id] = PdfCancellation();
+    _running++;
     ui.Image? thumbnail;
     try {
-      thumbnail = await _load(image, maxSide);
+      final result = await _thumbnailer.thumbnail(
+        image,
+        maxSide: maxSide,
+        cancellation: cancellation,
+      );
+      if (result case Ok(:final value) when !cancellation.isCancelled) {
+        thumbnail = await _decode(value);
+      }
     } finally {
-      _loading = null;
+      _running--;
+      if (_loading[id] == cancellation) _loading.remove(id);
     }
-    if (_disposed || _forgotten.contains(id)) {
+    if (cancellation.isCancelled) {
       thumbnail?.dispose();
     } else if (thumbnail != null) {
       // Sem miniatura, fica o ícone, até a linha aparecer de novo.
@@ -109,6 +133,10 @@ class ImageThumbnails {
   void dispose() {
     _disposed = true;
     _queue.clear();
+    for (final cancellation in _loading.values) {
+      cancellation.cancel();
+    }
+    _loading.clear();
     for (final thumbnail in _cache.values) {
       thumbnail.dispose();
     }

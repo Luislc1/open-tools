@@ -1,11 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:app/app/theme/app_theme.dart';
 import 'package:app/core/result.dart';
 import 'package:app/core/sharing/exported_files.dart';
 import 'package:app/core/sharing/file_sharer.dart';
-import 'package:app/features/pdf_tools/domain/image_pdf_builder.dart';
+import 'package:app/features/pdf_tools/domain/image_thumbnailer.dart';
 import 'package:app/features/pdf_tools/presentation/images/images_screen.dart';
 import 'package:app/features/pdf_tools/presentation/images/images_view_model.dart';
 import 'package:app/l10n/app_localizations.dart';
@@ -48,14 +49,31 @@ ui.Image testImage([int width = 4, int height = 3]) {
 }
 
 /// Miniaturas feitas na hora, com o que foi pedido e entregue.
-class FakeThumbnails {
+class FakeThumbnails implements ImageThumbnailer {
   final asked = <String>[];
+  final sides = <int>[];
+  final cancellations = <PdfCancellation>[];
   final made = <ui.Image>[];
+  PdfFailure? failure;
   Completer<void>? gate;
 
-  Future<ui.Image?> load(PdfImage image, int maxSide) async {
+  @override
+  Future<Result<Uint8List>> thumbnail(
+    PdfImage image, {
+    required int maxSide,
+    PdfCancellation? cancellation,
+  }) async {
     asked.add(image.file.name);
+    sides.add(maxSide);
+    cancellations.add(cancellation!);
     await gate?.future;
+    if (cancellation.isCancelled) return const Err(PdfCancelled());
+    final failure = this.failure;
+    return failure != null ? Err(failure) : Ok(Uint8List(0));
+  }
+
+  /// Sem o decodificador do Flutter, que não responde no relógio falso.
+  Future<ui.Image?> decode(Uint8List bytes) async {
     final thumbnail = testImage();
     made.add(thumbnail);
     return thumbnail;
@@ -80,7 +98,8 @@ class ImagesFakes {
     builder: builder,
     sharer: sharer,
     files: files,
-    loadThumbnail: thumbnails.load,
+    thumbnailer: thumbnails,
+    decode: thumbnails.decode,
     sizeOf: (_) async => 1900000,
     now: () => clock,
   );
@@ -90,7 +109,8 @@ class ImagesFakes {
     builder: builder,
     sharer: sharer,
     files: files,
-    loadThumbnail: thumbnails.load,
+    thumbnailer: thumbnails,
+    decode: thumbnails.decode,
     sizeOf: (_) async => 1900000,
     now: () => clock,
   );

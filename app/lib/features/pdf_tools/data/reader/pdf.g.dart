@@ -646,12 +646,12 @@ class PdfWriterApi {
   }
 }
 
-/// PDF de imagens. Cada arquivo é um trabalho, identificado por `job`: começa em
+/// PDF de imagens e as miniaturas delas. Cada arquivo é um trabalho, identificado por `job`: começa em
 /// [begin], recebe uma página por [addImage] e termina em [finish] ou [discard].
 /// Os pedidos são atendidos um de cada vez, na ordem.
 ///
 /// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
-/// `too-large`, `out-of-space`, `out-of-memory` ou `failed`.
+/// `too-large`, `out-of-space`, `out-of-memory`, `cancelled` ou `failed`.
 class PdfImageApi {
   /// Constructor for [PdfImageApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -768,6 +768,49 @@ class PdfImageApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[job],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// JPEG sem metadados da imagem em [path], na pasta do PDF, como ela é vista
+  /// e com o maior lado de até [maxSide] pixels. No máximo duas são feitas por
+  /// vez. [request] identifica o pedido em [cancelThumbnail].
+  Future<Uint8List> thumbnail(int request, String path, int maxSide) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfImageApi.thumbnail$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request, path, maxSide],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as Uint8List;
+  }
+
+  /// O pedido falha com `cancelled`. Se já respondeu, não faz nada.
+  Future<void> cancelThumbnail(int request) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfImageApi.cancelThumbnail$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

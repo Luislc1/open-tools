@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:app/features/pdf_tools/domain/image_pdf_builder.dart';
@@ -11,36 +11,92 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fakes.dart';
 import 'images_support.dart';
 
-PdfImage image(String name, {int orientation = 1}) => PdfImage(
-  file: fakeFile(name),
-  pixelWidth: 400,
-  pixelHeight: 300,
-  exifOrientation: orientation,
-);
+PdfImage image(String name) =>
+    PdfImage(file: fakeFile(name), pixelWidth: 400, pixelHeight: 300);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   Future<void> pump() => Future<void>.delayed(Duration.zero);
 
-  test('decodifica uma por vez, da última à vista para trás', () async {
+  ImageThumbnails thumbnailsOf(FakeThumbnails fake, {int capacity = 60}) =>
+      ImageThumbnails(fake, decode: fake.decode, capacity: capacity);
+
+  test('pede duas por vez, da última à vista para trás', () async {
     final fake = FakeThumbnails()..gate = Completer<void>();
-    final thumbnails = ImageThumbnails(fake.load);
-    for (var id = 0; id < 3; id++) {
+    final thumbnails = thumbnailsOf(fake);
+    for (var id = 0; id < 4; id++) {
       thumbnails.show(id, image('$id.jpg'));
     }
     await pump();
-    expect(fake.asked, ['2.jpg']);
+    expect(fake.asked, ['3.jpg', '2.jpg']);
     thumbnails.hide(1);
     fake.gate!.complete();
     await pump();
 
-    expect(fake.asked, ['2.jpg', '0.jpg']);
+    expect(fake.asked, ['3.jpg', '2.jpg', '0.jpg']);
+    expect(fake.sides, everyElement(ImageThumbnails.maxSide));
+    thumbnails.dispose();
+  });
+
+  test('a linha que sai é cancelada, mas a vaga só abre na resposta', () async {
+    final fake = FakeThumbnails()..gate = Completer<void>();
+    final thumbnails = thumbnailsOf(fake);
+    thumbnails.show(1, image('a.jpg'));
+    thumbnails.show(2, image('b.jpg'));
+    await pump();
+    thumbnails.hide(1);
+    expect(
+      [for (final token in fake.cancellations) token.isCancelled],
+      [false, true],
+    );
+    final again = thumbnails.show(1, image('a.jpg'));
+    await pump();
+    expect(fake.asked, ['b.jpg', 'a.jpg']);
+
+    fake.gate!.complete();
+    await pump();
+
+    expect(fake.asked, ['b.jpg', 'a.jpg', 'a.jpg']);
+    expect(again.value, isNotNull);
+    expect(fake.made, hasLength(2));
+    thumbnails.dispose();
+  });
+
+  test('a mesma linha duas vezes só cancela quando as duas saem', () async {
+    final fake = FakeThumbnails()..gate = Completer<void>();
+    final thumbnails = thumbnailsOf(fake);
+    thumbnails.show(1, image('a.jpg'));
+    thumbnails.show(1, image('a.jpg'));
+    await pump();
+    thumbnails.hide(1);
+    expect(fake.cancellations.single.isCancelled, isFalse);
+    thumbnails.hide(1);
+    expect(fake.cancellations.single.isCancelled, isTrue);
+    fake.gate!.complete();
+    await pump();
+    expect(thumbnails.cached, 0);
+    thumbnails.dispose();
+  });
+
+  test('a que falha fica sem e é pedida de novo ao voltar', () async {
+    final fake = FakeThumbnails()..failure = const PdfOperationFailed();
+    final thumbnails = thumbnailsOf(fake);
+    final shown = thumbnails.show(1, image('a.jpg'));
+    await pump();
+    expect(shown.value, isNull);
+    expect(fake.made, isEmpty);
+
+    thumbnails.hide(1);
+    fake.failure = null;
+    final again = thumbnails.show(1, image('a.jpg'));
+    await pump();
+    expect(again.value, isNotNull);
     thumbnails.dispose();
   });
 
   test('passa do limite, solta as fora da vista', () async {
     final fake = FakeThumbnails();
-    final thumbnails = ImageThumbnails(fake.load, capacity: 2);
+    final thumbnails = thumbnailsOf(fake, capacity: 2);
     for (var id = 0; id < 4; id++) {
       thumbnails.show(id, image('$id.jpg'));
       await pump();
@@ -56,9 +112,9 @@ void main() {
     expect(fake.made.every((made) => made.debugDisposed), isTrue);
   });
 
-  test('a que sai da lista é solta, mesmo chegando atrasada', () async {
+  test('a que sai da lista é solta ou cancelada', () async {
     final fake = FakeThumbnails();
-    final thumbnails = ImageThumbnails(fake.load);
+    final thumbnails = thumbnailsOf(fake);
     final shown = thumbnails.show(1, image('a.jpg'));
     await pump();
     thumbnails.forget(1);
@@ -69,95 +125,64 @@ void main() {
     thumbnails.show(2, image('b.jpg'));
     await pump();
     thumbnails.forget(2);
+    expect(fake.cancellations.last.isCancelled, isTrue);
     fake.gate!.complete();
     await pump();
-    expect(fake.made.last.debugDisposed, isTrue);
+    expect(fake.made, hasLength(1));
     expect(thumbnails.cached, 0);
     thumbnails.dispose();
   });
 
-  test('a que chega depois de sair da tela inteira é solta', () async {
+  test('sair cancela o que está em andamento', () async {
     final fake = FakeThumbnails()..gate = Completer<void>();
-    final thumbnails = ImageThumbnails(fake.load);
-    thumbnails.show(1, image('a.jpg'));
+    final thumbnails = thumbnailsOf(fake);
+    for (var id = 0; id < 3; id++) {
+      thumbnails.show(id, image('$id.jpg'));
+    }
     await pump();
     thumbnails.dispose();
     fake.gate!.complete();
     await pump();
 
-    expect(fake.made.single.debugDisposed, isTrue);
+    expect(fake.cancellations.every((token) => token.isCancelled), isTrue);
+    expect(fake.asked, hasLength(2));
+    expect(fake.made, isEmpty);
   });
 
-  test('decodifica o arquivo reduzido; o que não abre fica sem', () async {
-    final folder = await Directory.systemTemp.createTemp('miniaturas');
-    addTearDown(() => folder.delete(recursive: true));
-    final original = testImage(800, 400);
+  test('a que fica pronta depois de cancelada é solta', () async {
+    final decoding = Completer<ui.Image?>();
+    final thumbnails = ImageThumbnails(
+      FakeThumbnails(),
+      decode: (_) => decoding.future,
+    );
+    final shown = thumbnails.show(1, image('a.jpg'));
+    await pump();
+    thumbnails.hide(1);
+    final late = testImage();
+    decoding.complete(late);
+    await pump();
+
+    expect(late.debugDisposed, isTrue);
+    expect(shown.value, isNull);
+  });
+
+  test('decodifica os bytes, e o que não abre fica sem', () async {
+    final original = testImage(8, 4);
     final png = await original.toByteData(format: ui.ImageByteFormat.png);
     original.dispose();
-    final good = File('${folder.path}/a.png')
-      ..writeAsBytesSync(png!.buffer.asUint8List());
-    final bad = File('${folder.path}/b.png')..writeAsBytesSync([1, 2, 3]);
-    PdfImage at(File file) => PdfImage(
-      file: PickedFile(path: file.path, name: 'x.png'),
-      pixelWidth: 800,
-      pixelHeight: 400,
-    );
 
-    final thumbnail = await loadImageThumbnail(at(good), 100);
-    expect((thumbnail!.width, thumbnail.height), (100, 50));
+    final thumbnail = await decodeThumbnail(png!.buffer.asUint8List());
+    expect((thumbnail!.width, thumbnail.height), (8, 4));
     thumbnail.dispose();
-    expect(await loadImageThumbnail(at(bad), 100), isNull);
-    expect(await loadImageThumbnail(at(File('${folder.path}/c')), 100), isNull);
-    expect(await readFileSize(bad.path), 3);
+    expect(await decodeThumbnail(Uint8List.fromList([1, 2, 3])), isNull);
+  });
+
+  test('o tamanho do que não existe fica sem', () async {
+    final folder = await Directory.systemTemp.createTemp('miniaturas');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/a')..writeAsBytesSync([1, 2, 3]);
+
+    expect(await readFileSize(file.path), 3);
     expect(await readFileSize('${folder.path}/c'), isNull);
   });
-
-  test('não abre o que é grande demais para decodificar', () async {
-    final folder = await Directory.systemTemp.createTemp('miniaturas');
-    addTearDown(() => folder.delete(recursive: true));
-    final original = testImage(8, 8);
-    final png = await original.toByteData(format: ui.ImageByteFormat.png);
-    original.dispose();
-    File write(String name, List<int> bytes) =>
-        File('${folder.path}/$name')..writeAsBytesSync(bytes);
-    Future<bool> loads(File file, int width, int height) async {
-      final thumbnail = await loadImageThumbnail(
-        PdfImage(
-          file: PickedFile(path: file.path, name: 'foto.jpg'),
-          pixelWidth: width,
-          pixelHeight: height,
-        ),
-        100,
-      );
-      thumbnail?.dispose();
-      return thumbnail != null;
-    }
-
-    final small = write('a', png!.buffer.asUint8List());
-    expect(await loads(small, 4000, 4000), isTrue);
-    expect(await loads(small, 4000, 4001), isFalse);
-    // O JPEG é decodificado já reduzido, e o nome não conta.
-    final jpeg = write('b', base64Decode(_jpeg));
-    expect(await loads(jpeg, 8000, 6000), isTrue);
-
-    final heavy = write('c', png.buffer.asUint8List());
-    heavy.openSync(mode: FileMode.append)
-      ..setPositionSync(maxThumbnailBytes)
-      ..writeByteSync(0)
-      ..closeSync();
-    expect(await loads(heavy, 8, 8), isFalse);
-  });
-
-  test('gira só o que o decodificador não girou', () {
-    final raw = testImage(4, 3);
-    final turned = testImage(3, 4);
-    expect(thumbnailQuarterTurns(image('a', orientation: 6), raw), 1);
-    expect(thumbnailQuarterTurns(image('a', orientation: 8), raw), 3);
-    expect(thumbnailQuarterTurns(image('a', orientation: 6), turned), 0);
-    expect(thumbnailQuarterTurns(image('a', orientation: 3), turned), 0);
-  });
 }
-
-/// Um JPEG verde de 8 por 8.
-const _jpeg =
-    '/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAACKADAAQAAAABAAAACAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgACAAIAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMAAgICAgICAwICAwUDAwMFBgUFBQUGCAYGBgYGCAoICAgICAgKCgoKCgoKCgwMDAwMDA4ODg4ODw8PDw8PDw8PD//bAEMBAgICBAQEBwQEBxALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/dAAQAAf/aAAwDAQACEQMRAD8Aw6KKK/Jz8vP/2Q==';

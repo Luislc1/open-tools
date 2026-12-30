@@ -1,11 +1,13 @@
 import CoreGraphics
+import Flutter
 import Foundation
 
 /// A ponte de `PdfImagePages`: guarda o arquivo aberto de cada trabalho entre
 /// uma imagem e outra, e confere o espaço.
 ///
 /// Uma fila em série, fora da thread principal. O cancelamento fica no Dart,
-/// entre uma imagem e outra; a gravação final não é interrompida.
+/// entre uma imagem e outra; a gravação final não é interrompida. As miniaturas
+/// têm uma fila própria, com no máximo duas por vez.
 ///
 /// Os erros levam só um código fixo, sem caminho nem nome.
 final class PdfImageBuilder: PdfImageApi {
@@ -22,6 +24,20 @@ final class PdfImageBuilder: PdfImageApi {
 
   /// Só é tocado dentro da fila.
   private var jobs: [Int64: Job] = [:]
+
+  private let thumbnails: OperationQueue = {
+    let queue = OperationQueue()
+    queue.name = "opentool.pdf.thumbnails"
+    queue.qualityOfService = .userInitiated
+    queue.maxConcurrentOperationCount = 2
+    return queue
+  }()
+
+  private let lock = NSLock()
+
+  /// Só são tocados com [lock] fechado. O cancelamento pode chegar antes do
+  /// pedido, e por isso fica guardado.
+  private var cancelled: Set<Int64> = []
 
   func inspect(path: String) async throws -> PdfImageHeader {
     try await run {
@@ -94,6 +110,52 @@ final class PdfImageBuilder: PdfImageApi {
     }
   }
 
+  func thumbnail(
+    request: Int64, path: String, maxSide: Int64
+  ) async throws -> FlutterStandardTypedData {
+    try await withCheckedThrowingContinuation { continuation in
+      thumbnails.addOperation {
+        let result = Result<Data, Error> {
+          try autoreleasepool {
+            guard !self.isCancelled(request) else { throw PdfWriter.failure("cancelled") }
+            // Com os atalhos e os `..` resolvidos: só o que está na pasta do PDF.
+            let file = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+            guard PdfWriter.isPdfFolder(file.deletingLastPathComponent()) else {
+              throw PdfWriter.failure("failed")
+            }
+            return try PdfImagePages.thumbnail(path: file.path, maxSide: Int(maxSide))
+          }
+        }
+        // Cancelada enquanto era feita, não é entregue.
+        self.lock.lock()
+        let stopped = self.cancelled.remove(request) != nil
+        self.lock.unlock()
+        if stopped {
+          continuation.resume(throwing: PdfWriter.failure("cancelled"))
+          return
+        }
+        switch result {
+        case .success(let data):
+          continuation.resume(returning: FlutterStandardTypedData(bytes: data))
+        case .failure(let error):
+          continuation.resume(throwing: Self.pigeonError(error))
+        }
+      }
+    }
+  }
+
+  func cancelThumbnail(request: Int64) async throws {
+    lock.lock()
+    cancelled.insert(request)
+    lock.unlock()
+  }
+
+  private func isCancelled(_ request: Int64) -> Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    return cancelled.contains(request)
+  }
+
   /// Se o arquivo termina como um PDF e tem todas as páginas.
   private static func isWhole(_ url: URL, pages: Int) -> Bool {
     guard let data = try? Data(contentsOf: url, options: .mappedIfSafe),
@@ -108,21 +170,21 @@ final class PdfImageBuilder: PdfImageApi {
       queue.async {
         do {
           continuation.resume(returning: try autoreleasepool(invoking: work))
-        } catch let error as PdfImagePages.Failure {
-          let code =
-            switch error {
-            case .unreadable: "unreadable"
-            case .unsupportedFormat: "unsupported-format"
-            case .tooLarge: "too-large"
-            case .outOfMemory: "out-of-memory"
-            }
-          continuation.resume(throwing: PdfWriter.failure(code))
-        } catch let error as PigeonError {
-          continuation.resume(throwing: error)
         } catch {
-          continuation.resume(throwing: PdfWriter.failure("failed"))
+          continuation.resume(throwing: Self.pigeonError(error))
         }
       }
+    }
+  }
+
+  private static func pigeonError(_ error: Error) -> PigeonError {
+    switch error {
+    case PdfImagePages.Failure.unreadable: PdfWriter.failure("unreadable")
+    case PdfImagePages.Failure.unsupportedFormat: PdfWriter.failure("unsupported-format")
+    case PdfImagePages.Failure.tooLarge: PdfWriter.failure("too-large")
+    case PdfImagePages.Failure.outOfMemory: PdfWriter.failure("out-of-memory")
+    case let error as PigeonError: error
+    default: PdfWriter.failure("failed")
     }
   }
 }

@@ -348,6 +348,34 @@ void main() {
     expect(find.text('Escolha as imagens'), findsOneWidget);
   });
 
+  testWidgets('copiando, os botões de somar ficam desligados', (tester) async {
+    useScreen(tester, size: const Size(390, 1100));
+    final semantics = tester.ensureSemantics();
+    final picker = _CopyingPicker()..gate = null;
+    fakes.picker = picker;
+    await choose(tester);
+
+    picker.gate = Completer<void>();
+    await tester.tap(find.text('Da galeria'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.text('Copiando as imagens'), findsOneWidget);
+    for (final label in ['Da galeria', 'Dos arquivos']) {
+      expect(
+        tester
+            .getSemantics(find.text(label))
+            .getSemanticsData()
+            .flagsCollection
+            .isEnabled,
+        ui.Tristate.isFalse,
+      );
+    }
+    picker.gate!.complete();
+    await tester.pumpAndSettle();
+    semantics.dispose();
+  });
+
   testWidgets('a leitura demorada é mostrada', (tester) async {
     useScreen(tester);
     fakes.builder.gate = Completer<void>();
@@ -508,6 +536,42 @@ void main() {
   testWidgets('sem altura para fixar, rola até o Cancelar', (tester) async {
     useScreen(tester, size: const Size(320, 400), textScale: 2);
     fakes.picker.picked = [for (var i = 0; i < 30; i++) fakeFile('f$i.jpg')];
+    await choose(tester);
+    fakes.builder.gate = Completer<void>();
+    const label = 'Criar PDF com 30 imagens';
+    await tester.scrollUntilVisible(
+      find.text(label),
+      400,
+      maxScrolls: 200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    // De volta ao começo, antes de o andamento aparecer.
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cancelar').hitTestable(), findsOneWidget);
+    fakes.builder.gate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('com o fim longe da estimativa, ainda chega ao Cancelar', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(320, 400), textScale: 2);
+    // As primeiras linhas são baixas e as outras, altas: a lista, montada aos
+    // poucos, só conhece o fim depois de vários saltos.
+    final long = 'nome bem comprido ' * 8;
+    fakes.picker.picked = [
+      for (var i = 0; i < 30; i++)
+        fakeFile(i < 12 ? 'f$i.jpg' : 'f$i $long.jpg'),
+    ];
     await choose(tester);
     fakes.builder.gate = Completer<void>();
     const label = 'Criar PDF com 30 imagens';
