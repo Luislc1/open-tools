@@ -112,6 +112,72 @@ void main() {
     expect(all.applyFilterToAll(ScanFilter.grayscale), same(all));
   });
 
+  group('mover um canto só em um eixo muda a sessão', () {
+    final inset = ok(
+      ScanCorners.validate(
+        topLeft: const ScanPoint(0.1, 0.1),
+        topRight: const ScanPoint(0.9, 0.1),
+        bottomRight: const ScanPoint(0.9, 0.9),
+        bottomLeft: const ScanPoint(0.1, 0.9),
+      ),
+    );
+
+    for (final corner in ScanCorner.values) {
+      for (final (axis, dx, dy) in const [('x', 0.05, 0.0), ('y', 0.0, 0.05)]) {
+        test('${corner.name} em $axis', () {
+          final session = ok(
+            const ScanSession().add([
+              ScanInput('/temporario/1.jpg', corners: inset),
+            ]),
+          );
+          final from = inset[corner];
+          final moved = ok(
+            inset.move(corner, ScanPoint(from.x + dx, from.y + dy)),
+          );
+
+          final cropped = session.crop(1, moved);
+
+          expect(moved, isNot(inset));
+          expect(cropped, isNot(same(session)));
+          expect(cropped.pageById(1)!.corners, moved);
+        });
+      }
+    }
+  });
+
+  test('o recorte automático faz parte da igualdade da página', () {
+    final other = ok(ScanCorners.full.move(ScanCorner.topLeft, crop));
+    const page = ScanPage(id: 1, path: '/temporario/1.jpg');
+    final changed = ScanPage(
+      id: 1,
+      path: '/temporario/1.jpg',
+      automaticCorners: other,
+    );
+    expect(changed, isNot(page));
+  });
+
+  test('os ids continuam únicos depois de excluir e acrescentar', () {
+    const input = [ScanInput('/temporario/n.jpg')];
+    var session = sessionWith(3).remove(2);
+    session = ok(session.add(input)).remove(4);
+    session = ok(session.add(input));
+
+    expect(ids(session), [1, 3, 5]);
+  });
+
+  test('a lista continua imutável depois de cada mudança', () {
+    final session = sessionWith(3);
+    for (final changed in [
+      session.move(0, 2),
+      session.rotate(1),
+      session.remove(1),
+      session.applyFilterToAll(ScanFilter.enhance),
+    ]) {
+      expect(changed, isNot(same(session)));
+      expect(() => changed.pages.clear(), throwsUnsupportedError);
+    }
+  });
+
   test('recortar e voltar ao automático não muda a foto nem o resto', () {
     final corners = ok(ScanCorners.full.move(ScanCorner.topLeft, crop));
     final session = sessionWith(1).rotate(1);

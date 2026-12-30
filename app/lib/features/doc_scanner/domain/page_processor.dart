@@ -15,7 +15,10 @@ final class ScanImageSize {
     if (width < 1 || height < 1) {
       throw ArgumentError('A imagem precisa ter largura e altura.');
     }
-    if (width * height > maxPixels) {
+    // Cada lado primeiro: o produto de dois lados enormes estoura o `int`.
+    if (width > maxPixels ||
+        height > maxPixels ||
+        width > maxPixels ~/ height) {
       throw ArgumentError('A imagem passa do limite de pixels.');
     }
   }
@@ -31,6 +34,13 @@ final class ScanImageSize {
 ///
 /// Os caminhos são de arquivos de trabalho, na pasta temporária do app.
 abstract interface class PageProcessor {
+  /// Maior lado que uma prévia pode ter, como nas miniaturas do PDF.
+  static const maxPreviewSide = 2048;
+
+  /// A conferência do `maxSide` de [preview], para toda implementação usar.
+  static void checkPreviewSide(int maxSide) =>
+      RangeError.checkValueInInterval(maxSide, 1, maxPreviewSide, 'maxSide');
+
   /// Lê o tamanho pelo cabeçalho, sem decodificar a foto. É a conferência de
   /// uma foto antes de ela entrar na sessão.
   ///
@@ -48,7 +58,9 @@ abstract interface class PageProcessor {
   });
 
   /// A página recortada, girada e filtrada, reduzida para o maior lado ter até
-  /// [maxSide] pixels, sem metadados. Menor que um é erro de programação.
+  /// [maxSide] pixels, sem metadados. A prévia nunca é ampliada: o maior lado
+  /// dela também não passa do maior lado da foto. [maxSide] menor que um ou
+  /// acima de [maxPreviewSide] é erro de programação.
   ///
   /// Falhas: [ScanImageRejected], [ScanOutOfMemory], [ScanCancelled] e
   /// [ScanOperationFailed].

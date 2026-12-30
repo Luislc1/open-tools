@@ -59,6 +59,11 @@ final class ScanCorners {
   /// Folga para o erro de arredondamento.
   static const _epsilon = 1e-9;
 
+  /// A ordem rodada não é detectada aqui: quatro cantos certos, no sentido
+  /// horário, mas começando de outro canto, passam e a página sai girada. Quem
+  /// encontra os cantos, como o `PageProcessor.detectCorners`, deve entregá-los
+  /// a partir do superior esquerdo.
+  ///
   /// Falhas: [InvalidCorners].
   static Result<ScanCorners> validate({
     required ScanPoint topLeft,

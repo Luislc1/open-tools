@@ -63,7 +63,7 @@ class FakePageProcessor implements PageProcessor {
     required int maxSide,
     ScanCancellation? cancellation,
   }) {
-    RangeError.checkNotNegative(maxSide - 1, 'maxSide');
+    PageProcessor.checkPreviewSide(maxSide);
     previewed.add(page);
     return _answer(page.path, Uint8List.fromList([page.id]), cancellation);
   }

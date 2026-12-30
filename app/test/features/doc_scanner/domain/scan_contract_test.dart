@@ -39,16 +39,57 @@ void main() {
       throwsArgumentError,
     );
     expect(() => ScanImageSize(width: 0, height: 1), throwsArgumentError);
+    expect(() => ScanImageSize(width: 1, height: 0), throwsArgumentError);
   });
 
-  test('as falhas não levam caminho nem nome para o log', () {
-    const failures = <Object>[
+  test('lados enormes não passam pelo teto estourando o int', () {
+    for (final (width, height) in const [
+      (1 << 32, 1 << 32),
+      (4294967295, 4294967295),
+      (1 << 32, 1),
+      (1, 1 << 32),
+    ]) {
+      expect(
+        () => ScanImageSize(width: width, height: height),
+        throwsArgumentError,
+        reason: '$width x $height',
+      );
+    }
+  });
+
+  test('a prévia aceita de 1 a 2048 de maior lado', () async {
+    final processor = FakePageProcessor();
+    const page = ScanPage(id: 1, path: '/temporario/a.jpg');
+
+    ok(await processor.preview(page, maxSide: 1));
+    ok(await processor.preview(page, maxSide: 2048));
+    for (final side in [0, 2049]) {
+      expect(
+        () => processor.preview(page, maxSide: side),
+        throwsRangeError,
+        reason: '$side',
+      );
+    }
+  });
+
+  test('nenhum toString leva caminho ou nome para o log', () {
+    const path = '/temporario/a.jpg';
+    const values = <Object>[
+      ScanPage(id: 1, path: path),
+      ScanInput(path),
+      ScanOutput(path: path, name: 'documento.pdf'),
+      ScanCameraUnavailable(),
+      ScanPermissionDenied(),
+      ScanCancelled(),
       ScanImageRejected(ScanImageProblem.unreadable, pageNumber: 2),
-      InvalidCorners(CornerProblem.tooSmall),
       ScanOutOfSpace(),
+      ScanOutOfMemory(),
+      ScanOperationFailed(),
+      InvalidCorners(CornerProblem.tooSmall),
+      ScanPageLimitReached(maxPages: ScanSession.maxPages),
     ];
-    for (final failure in failures) {
-      expect('$failure', startsWith("Instance of '"));
+    for (final value in values) {
+      expect('$value', startsWith("Instance of '"));
     }
   });
 

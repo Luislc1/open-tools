@@ -43,6 +43,19 @@ void main() {
     );
   });
 
+  test('o pedido guarda o tamanho de página escolhido', () {
+    final session = ok(
+      const ScanSession().add(const [ScanInput('/temporario/a.jpg')]),
+    );
+    final request = ScanExportRequest(
+      session,
+      format: ScanFormat.pdf,
+      date: date,
+      pageSize: ScanPageSize.image,
+    );
+    expect(request.pageSize, ScanPageSize.image);
+  });
+
   test('o pedido leva as páginas da tela e usa A4 por padrão', () {
     final session = ok(
       const ScanSession().add(const [
