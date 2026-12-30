@@ -273,6 +273,123 @@ struct PdfPageChoice: Hashable, CustomStringConvertible {
   }
 }
 
+/// O que o cabeçalho da imagem diz, sem decodificá-la.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PdfImageHeader: Hashable, CustomStringConvertible {
+  /// Como estão gravadas, antes da orientação.
+  var pixelWidth: Int64
+  var pixelHeight: Int64
+  /// De 1 a 8.
+  var exifOrientation: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PdfImageHeader? {
+    let pixelWidth = pigeonVar_list[0] as! Int64
+    let pixelHeight = pigeonVar_list[1] as! Int64
+    let exifOrientation = pigeonVar_list[2] as! Int64
+
+    return PdfImageHeader(
+      pixelWidth: pixelWidth,
+      pixelHeight: pixelHeight,
+      exifOrientation: exifOrientation
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      pixelWidth,
+      pixelHeight,
+      exifOrientation,
+    ]
+  }
+  static func == (lhs: PdfImageHeader, rhs: PdfImageHeader) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return PdfPigeonInternal.deepEquals(lhs.pixelWidth, rhs.pixelWidth) && PdfPigeonInternal.deepEquals(lhs.pixelHeight, rhs.pixelHeight) && PdfPigeonInternal.deepEquals(lhs.exifOrientation, rhs.exifOrientation)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PdfImageHeader")
+    PdfPigeonInternal.deepHash(value: pixelWidth, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: pixelHeight, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: exifOrientation, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PdfImageHeader(pixelWidth: \(String(describing: pixelWidth)), pixelHeight: \(String(describing: pixelHeight)), exifOrientation: \(String(describing: exifOrientation)))"
+  }
+}
+
+/// A página de uma imagem, em pontos. [left] e [top] são do canto superior
+/// esquerdo da imagem como é vista.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct PdfImagePlacement: Hashable, CustomStringConvertible {
+  var pageWidth: Double
+  var pageHeight: Double
+  var left: Double
+  var top: Double
+  var width: Double
+  var height: Double
+  var exifOrientation: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> PdfImagePlacement? {
+    let pageWidth = pigeonVar_list[0] as! Double
+    let pageHeight = pigeonVar_list[1] as! Double
+    let left = pigeonVar_list[2] as! Double
+    let top = pigeonVar_list[3] as! Double
+    let width = pigeonVar_list[4] as! Double
+    let height = pigeonVar_list[5] as! Double
+    let exifOrientation = pigeonVar_list[6] as! Int64
+
+    return PdfImagePlacement(
+      pageWidth: pageWidth,
+      pageHeight: pageHeight,
+      left: left,
+      top: top,
+      width: width,
+      height: height,
+      exifOrientation: exifOrientation
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      pageWidth,
+      pageHeight,
+      left,
+      top,
+      width,
+      height,
+      exifOrientation,
+    ]
+  }
+  static func == (lhs: PdfImagePlacement, rhs: PdfImagePlacement) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return PdfPigeonInternal.deepEquals(lhs.pageWidth, rhs.pageWidth) && PdfPigeonInternal.deepEquals(lhs.pageHeight, rhs.pageHeight) && PdfPigeonInternal.deepEquals(lhs.left, rhs.left) && PdfPigeonInternal.deepEquals(lhs.top, rhs.top) && PdfPigeonInternal.deepEquals(lhs.width, rhs.width) && PdfPigeonInternal.deepEquals(lhs.height, rhs.height) && PdfPigeonInternal.deepEquals(lhs.exifOrientation, rhs.exifOrientation)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("PdfImagePlacement")
+    PdfPigeonInternal.deepHash(value: pageWidth, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: pageHeight, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: left, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: top, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: width, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: height, hasher: &hasher)
+    PdfPigeonInternal.deepHash(value: exifOrientation, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "PdfImagePlacement(pageWidth: \(String(describing: pageWidth)), pageHeight: \(String(describing: pageHeight)), left: \(String(describing: left)), top: \(String(describing: top)), width: \(String(describing: width)), height: \(String(describing: height)), exifOrientation: \(String(describing: exifOrientation)))"
+  }
+}
+
 private class PdfPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -280,6 +397,10 @@ private class PdfPigeonCodecReader: FlutterStandardReader {
       return PdfDocumentInfo.fromList(self.readValue() as! [Any?])
     case 130:
       return PdfPageChoice.fromList(self.readValue() as! [Any?])
+    case 131:
+      return PdfImageHeader.fromList(self.readValue() as! [Any?])
+    case 132:
+      return PdfImagePlacement.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -293,6 +414,12 @@ private class PdfPigeonCodecWriter: FlutterStandardWriter {
       super.writeValue(value.toList())
     } else if let value = value as? PdfPageChoice {
       super.writeByte(130)
+      super.writeValue(value.toList())
+    } else if let value = value as? PdfImageHeader {
+      super.writeByte(131)
+      super.writeValue(value.toList())
+    } else if let value = value as? PdfImagePlacement {
+      super.writeByte(132)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -538,6 +665,133 @@ class PdfWriterApiSetup {
     }
     /// Solta o que o trabalho guardava. Sem trabalho, não faz nada.
     let discardChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfWriterApi.discard\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      discardChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.discard(job: jobArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      discardChannel.setMessageHandler(nil)
+    }
+  }
+}
+/// PDF de imagens. Cada arquivo é um trabalho, identificado por `job`: começa em
+/// [begin], recebe uma página por [addImage] e termina em [finish] ou [discard].
+/// Os pedidos são atendidos um de cada vez, na ordem.
+///
+/// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
+/// `too-large`, `out-of-space`, `out-of-memory` ou `failed`.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol PdfImageApi {
+  /// Reconhece JPEG, PNG e HEIC pelos primeiros bytes.
+  func inspect(path: String) async throws -> PdfImageHeader
+  /// Cria o arquivo em [path], que ainda não existe, na pasta do PDF.
+  func begin(job: Int64, path: String) async throws
+  /// Desenha a imagem de [imagePath] numa página nova, sem os metadados dela.
+  /// Sem o espaço que ela deve ocupar mais [spareBytes] livres, nada é
+  /// desenhado.
+  func addImage(job: Int64, imagePath: String, placement: PdfImagePlacement, spareBytes: Int64) async throws
+  /// Fecha e confere o arquivo. Se não ficar inteiro, ele é apagado.
+  func finish(job: Int64) async throws
+  /// Fecha e apaga o arquivo do trabalho. Sem trabalho, não faz nada.
+  func discard(job: Int64) async throws
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class PdfImageApiSetup {
+  static var codec: FlutterStandardMessageCodec { PdfPigeonCodec.shared }
+  /// Sets up an instance of `PdfImageApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: PdfImageApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Reconhece JPEG, PNG e HEIC pelos primeiros bytes.
+    let inspectChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfImageApi.inspect\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      inspectChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let pathArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.inspect(path: pathArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      inspectChannel.setMessageHandler(nil)
+    }
+    /// Cria o arquivo em [path], que ainda não existe, na pasta do PDF.
+    let beginChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfImageApi.begin\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      beginChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        let pathArg = args[1] as! String
+        Task { @MainActor in
+          do {
+            try await api.begin(job: jobArg, path: pathArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      beginChannel.setMessageHandler(nil)
+    }
+    /// Desenha a imagem de [imagePath] numa página nova, sem os metadados dela.
+    /// Sem o espaço que ela deve ocupar mais [spareBytes] livres, nada é
+    /// desenhado.
+    let addImageChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfImageApi.addImage\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      addImageChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        let imagePathArg = args[1] as! String
+        let placementArg = args[2] as! PdfImagePlacement
+        let spareBytesArg = args[3] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.addImage(job: jobArg, imagePath: imagePathArg, placement: placementArg, spareBytes: spareBytesArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      addImageChannel.setMessageHandler(nil)
+    }
+    /// Fecha e confere o arquivo. Se não ficar inteiro, ele é apagado.
+    let finishChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfImageApi.finish\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      finishChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let jobArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.finish(job: jobArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      finishChannel.setMessageHandler(nil)
+    }
+    /// Fecha e apaga o arquivo do trabalho. Sem trabalho, não faz nada.
+    let discardChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfImageApi.discard\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       discardChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
