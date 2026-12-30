@@ -191,19 +191,27 @@ class FakePdfFilePicker implements PdfFilePicker {
   final origins = <ImageOrigin>[];
   final discarded = <String>[];
 
-  Future<Result<List<PickedFile>>> _pick() async {
+  Future<Result<List<PickedFile>>> _pick(PdfCancellation? cancellation) async {
     await gate?.future;
+    if (cancellation?.isCancelled ?? false) return const Err(PdfCancelled());
     final failure = this.failure;
     return failure != null ? Err(failure) : Ok(List.unmodifiable(picked));
   }
 
   @override
-  Future<Result<List<PickedFile>>> pickPdfs() => _pick();
+  Future<Result<List<PickedFile>>> pickPdfs({
+    PdfProgressListener? onProgress,
+    PdfCancellation? cancellation,
+  }) => _pick(cancellation);
 
   @override
-  Future<Result<List<PickedFile>>> pickImages(ImageOrigin origin) {
+  Future<Result<List<PickedFile>>> pickImages(
+    ImageOrigin origin, {
+    PdfProgressListener? onProgress,
+    PdfCancellation? cancellation,
+  }) {
     origins.add(origin);
-    return _pick();
+    return _pick(cancellation);
   }
 
   @override

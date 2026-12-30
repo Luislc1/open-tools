@@ -48,6 +48,11 @@ final class PdfUnsupportedImage extends PdfFailure {
   final UnsupportedImageReason reason;
 }
 
+/// A pessoa, ou uma restrição do aparelho, não deixou o app abrir a galeria.
+final class PdfPermissionDenied extends PdfFailure {
+  const PdfPermissionDenied();
+}
+
 final class PdfOutOfSpace extends PdfFailure {
   const PdfOutOfSpace();
 }

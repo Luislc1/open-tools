@@ -36,6 +36,7 @@ dependencies:
   intl: any
 
   # Pacotes aprovados na seção 9 de docs/ARQUITETURA.md.
+  file_selector: ^1.1.0
   go_router: ^18.2.1
   image_picker: ^1.2.4
   material_ui: ^1.14.0
