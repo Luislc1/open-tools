@@ -270,6 +270,13 @@ void main() {
       viewModel.setPageSize(ImagePageSize.image);
       await viewModel.generate();
       expect(viewModel.name, 'imagens-09-12-2026');
+
+      // Somar imagens também faz um PDF novo.
+      viewModel.rename('ata');
+      await expireAndFail();
+      await add();
+      await viewModel.generate();
+      expect(viewModel.name, 'imagens-09-12-2026');
     },
   );
 

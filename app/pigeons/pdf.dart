@@ -154,12 +154,12 @@ class PdfImagePlacement {
   int exifOrientation;
 }
 
-/// PDF de imagens. Cada arquivo é um trabalho, identificado por `job`: começa em
+/// PDF de imagens e as miniaturas delas. Cada arquivo é um trabalho, identificado por `job`: começa em
 /// [begin], recebe uma página por [addImage] e termina em [finish] ou [discard].
 /// Os pedidos são atendidos um de cada vez, na ordem.
 ///
 /// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
-/// `too-large`, `out-of-space`, `out-of-memory` ou `failed`.
+/// `too-large`, `out-of-space`, `out-of-memory`, `cancelled` ou `failed`.
 @HostApi()
 abstract class PdfImageApi {
   /// Reconhece JPEG, PNG e HEIC pelos primeiros bytes.
@@ -188,4 +188,14 @@ abstract class PdfImageApi {
   /// Fecha e apaga o arquivo do trabalho. Sem trabalho, não faz nada.
   @async
   void discard(int job);
+
+  /// JPEG sem metadados da imagem em [path], na pasta do PDF, como ela é vista
+  /// e com o maior lado de até [maxSide] pixels. No máximo duas são feitas por
+  /// vez. [request] identifica o pedido em [cancelThumbnail].
+  @async
+  Uint8List thumbnail(int request, String path, int maxSide);
+
+  /// O pedido falha com `cancelled`. Se já respondeu, não faz nada.
+  @async
+  void cancelThumbnail(int request);
 }

@@ -64,28 +64,32 @@ enum PdfImagePages {
       orientation: (1...8).contains(orientation) ? orientation : 1)
   }
 
-  static func load(path: String) throws -> Drawable {
-    let opened = try open(path: path)
+  /// Entrega a imagem pronta a [use], que a desenha. A memória que ela ocupa
+  /// fica reservada até [use] terminar, porque os pixels podem só ser abertos no
+  /// desenho.
+  static func load<T>(path: String, _ use: (Drawable) throws -> T) throws -> T {
+    let opened = try open(path: path, cleaning: true)
     let pixels = try pixelCount(opened.width, opened.height)
+    let bytes = pixels * opened.bytesPerPixel
+    // Criar a imagem de um JPEG ainda não abre os pixels.
+    if opened.format == .jpeg, let jpeg = opened.jpeg, let drawable = passThrough(jpeg) {
+      _ = try pixelCount(drawable.image.width, drawable.image.height)
+      return try reserving(bytes) { try use(drawable) }
+    }
+    // Um JPEG que o PDF não aceita como está vai como pixels. A imagem
+    // decodificada e a redesenhada ficam na memória ao mesmo tempo.
+    return try reserving(opened.format == .jpeg ? 2 * bytes : bytes) {
+      try use(try pixelDrawable(opened))
+    }
+  }
+
+  private static func pixelDrawable(_ opened: Opened) throws -> Drawable {
     switch opened.format {
     case .jpeg:
-      if let jpeg = opened.jpeg {
-        // O Core Graphics ainda pode abrir os pixels ao desenhar.
-        try requireMemory(pixels, bytesPerPixel: opened.bytesPerPixel)
-        if let drawable = passThrough(jpeg) {
-          _ = try pixelCount(drawable.image.width, drawable.image.height)
-          return drawable
-        }
-      }
-      // Um JPEG que o PDF não aceita como está vai como pixels. A imagem
-      // decodificada e a redesenhada ficam na memória ao mesmo tempo.
-      try requireMemory(pixels, bytesPerPixel: 2 * opened.bytesPerPixel)
       return drawable(try redrawn(try decoded(opened)), bytesPerPixel: opened.bytesPerPixel)
     case .png:
-      try requireMemory(pixels, bytesPerPixel: opened.bytesPerPixel)
       return drawable(try decoded(opened), bytesPerPixel: opened.bytesPerPixel)
     case .heic:
-      try requireMemory(pixels, bytesPerPixel: opened.bytesPerPixel)
       let image = try decoded(opened)
       let output = NSMutableData()
       guard
@@ -103,6 +107,96 @@ enum PdfImagePages {
       else { throw Failure.unreadable }
       return drawable
     }
+  }
+
+  /// O mesmo de `AppleImageThumbnailer.maxThumbnailSide`.
+  private static let maxThumbnailSide = 2048
+
+  /// JPEG da imagem como é vista, com o maior lado de até [maxSide] pixels e
+  /// sem metadados. O ImageIO a reduz na leitura, sem entregar o original.
+  /// [checkCancelled] lança se o pedido foi cancelado enquanto esperava memória.
+  static func thumbnail(
+    path: String, maxSide: Int, checkCancelled: () throws -> Void
+  ) throws -> Data {
+    // O Dart já limita; repetido aqui porque é a memória que está em jogo.
+    let side = min(maxSide, maxThumbnailSide)
+    guard side > 0 else { throw Failure.unreadable }
+    let opened = try open(path: path)
+    let pixels = try pixelCount(opened.width, opened.height)
+    return try reserving(pixels * opened.bytesPerPixel) {
+      try checkCancelled()
+      let options: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: side,
+        kCGImageSourceShouldCache: false,
+        // Decodifica já, dentro da reserva de memória.
+        kCGImageSourceShouldCacheImmediately: true,
+      ]
+      guard
+        let image = CGImageSourceCreateThumbnailAtIndex(
+          opened.source, opened.index, options as CFDictionary)
+      else { throw Failure.unreadable }
+      return try thumbnailJpeg(image)
+    }
+  }
+
+  /// Sobre branco, como no PDF, e em sRGB: o perfil da foto não segue.
+  private static func thumbnailJpeg(_ image: CGImage) throws -> Data {
+    let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+    guard
+      let space = CGColorSpace(name: CGColorSpace.sRGB),
+      let context = CGContext(
+        data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+        bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+    else { throw Failure.unreadable }
+    context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+    context.fill(bounds)
+    context.draw(image, in: bounds)
+    let output = NSMutableData()
+    guard
+      let copy = context.makeImage(),
+      let destination = CGImageDestinationCreateWithData(
+        output, "public.jpeg" as CFString, 1, nil)
+    else { throw Failure.unreadable }
+    CGImageDestinationAddImage(destination, copy, nil)
+    // Tira o EXIF que o codificador põe.
+    guard CGImageDestinationFinalize(destination), let jpeg = try stripped(output as Data)
+    else { throw Failure.unreadable }
+    return jpeg
+  }
+
+  private static let memory = NSCondition()
+
+  /// Quanto as miniaturas e a página em desenho podem ocupar. Só com [memory]
+  /// fechado.
+  private static var reserved = 0
+
+  /// Recusa antes de abrir os pixels, se não couberem: sem isso o iOS encerra o
+  /// app. Conta o que as outras reservas podem ocupar: se só não couber por
+  /// causa delas, espera a vez. Quando o sistema não informa a memória livre,
+  /// deixa tentar. Não se reserva de dentro de [work].
+  private static func reserving<T>(_ bytes: Int, _ work: () throws -> T) throws -> T {
+    memory.lock()
+    while true {
+      let available = os_proc_available_memory()
+      if available == 0 || reserved + bytes <= available { break }
+      if reserved == 0 {
+        memory.unlock()
+        throw Failure.outOfMemory
+      }
+      memory.wait()
+    }
+    reserved += bytes
+    memory.unlock()
+    defer {
+      memory.lock()
+      reserved -= bytes
+      memory.broadcast()
+      memory.unlock()
+    }
+    // O que [work] soltar sai antes de a reserva acabar.
+    return try autoreleasepool(invoking: work)
   }
 
   /// Desenha [image], como está gravada, no retângulo [rect] em que ela é
@@ -127,8 +221,8 @@ enum PdfImagePages {
     context.restoreGState()
   }
 
-  private static func stripped(_ jpeg: Data) throws -> Data? {
-    do { return try PdfJpeg.stripped(jpeg) } catch is PdfJpeg.Unsupported {
+  private static func stripped(_ jpeg: Data, copying: Bool = true) throws -> Data? {
+    do { return try PdfJpeg.stripped(jpeg, copying: copying) } catch is PdfJpeg.Unsupported {
       throw Failure.unsupportedFormat
     } catch {
       throw Failure.unreadable
@@ -165,7 +259,8 @@ enum PdfImagePages {
     }
   }
 
-  private static func open(path: String) throws -> Opened {
+  /// Com [cleaning], um JPEG volta com a cópia limpa; sem, é só conferido.
+  private static func open(path: String, cleaning: Bool = false) throws -> Opened {
     guard
       let data = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
       !data.isEmpty
@@ -175,7 +270,7 @@ enum PdfImagePages {
     // antes dele, para o tipo recusado não depender do que o ImageIO abre.
     var jpeg: Data?
     switch format {
-    case .jpeg: jpeg = try stripped(data)
+    case .jpeg: jpeg = try stripped(data, copying: cleaning)
     case .png: try requireWholePng(data)
     case .heic: try requireWholeHeic(data)
     }
@@ -224,13 +319,6 @@ enum PdfImagePages {
     let (pixels, overflow) = width.multipliedReportingOverflow(by: height)
     guard !overflow, pixels <= maxPixels else { throw Failure.tooLarge }
     return pixels
-  }
-
-  /// Recusa antes de abrir os pixels, se não couberem: sem isso o iOS encerra o
-  /// app. Quando o sistema não informa a memória livre, deixa tentar.
-  private static func requireMemory(_ pixels: Int, bytesPerPixel: Int) throws {
-    let available = os_proc_available_memory()
-    if available > 0, pixels * bytesPerPixel > available { throw Failure.outOfMemory }
   }
 
   /// O Core Graphics grava os bytes do JPEG no PDF, como DCT.

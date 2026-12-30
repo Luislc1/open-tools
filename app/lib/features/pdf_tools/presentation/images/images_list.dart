@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/tokens.dart';
 import '../../../../shared/widgets/line_icon.dart';
-import 'image_files.dart';
 import 'image_thumbnails.dart';
 import 'images_icons.dart';
 import 'images_messages.dart';
@@ -212,13 +211,7 @@ class _ThumbnailState extends State<_Thumbnail> {
           valueListenable: listenable,
           builder: (context, thumbnail, _) => thumbnail == null
               ? fallback
-              : RotatedBox(
-                  quarterTurns: thumbnailQuarterTurns(
-                    widget.item.image!,
-                    thumbnail,
-                  ),
-                  child: RawImage(image: thumbnail, fit: BoxFit.cover),
-                ),
+              : RawImage(image: thumbnail, fit: BoxFit.cover),
         ),
       },
     );

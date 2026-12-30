@@ -683,12 +683,12 @@ class PdfWriterApiSetup {
     }
   }
 }
-/// PDF de imagens. Cada arquivo é um trabalho, identificado por `job`: começa em
+/// PDF de imagens e as miniaturas delas. Cada arquivo é um trabalho, identificado por `job`: começa em
 /// [begin], recebe uma página por [addImage] e termina em [finish] ou [discard].
 /// Os pedidos são atendidos um de cada vez, na ordem.
 ///
 /// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
-/// `too-large`, `out-of-space`, `out-of-memory` ou `failed`.
+/// `too-large`, `out-of-space`, `out-of-memory`, `cancelled` ou `failed`.
 ///
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol PdfImageApi {
@@ -704,6 +704,12 @@ protocol PdfImageApi {
   func finish(job: Int64) async throws
   /// Fecha e apaga o arquivo do trabalho. Sem trabalho, não faz nada.
   func discard(job: Int64) async throws
+  /// JPEG sem metadados da imagem em [path], na pasta do PDF, como ela é vista
+  /// e com o maior lado de até [maxSide] pixels. No máximo duas são feitas por
+  /// vez. [request] identifica o pedido em [cancelThumbnail].
+  func thumbnail(request: Int64, path: String, maxSide: Int64) async throws -> FlutterStandardTypedData
+  /// O pedido falha com `cancelled`. Se já respondeu, não faz nada.
+  func cancelThumbnail(request: Int64) async throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -807,6 +813,46 @@ class PdfImageApiSetup {
       }
     } else {
       discardChannel.setMessageHandler(nil)
+    }
+    /// JPEG sem metadados da imagem em [path], na pasta do PDF, como ela é vista
+    /// e com o maior lado de até [maxSide] pixels. No máximo duas são feitas por
+    /// vez. [request] identifica o pedido em [cancelThumbnail].
+    let thumbnailChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfImageApi.thumbnail\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      thumbnailChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! Int64
+        let pathArg = args[1] as! String
+        let maxSideArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.thumbnail(request: requestArg, path: pathArg, maxSide: maxSideArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      thumbnailChannel.setMessageHandler(nil)
+    }
+    /// O pedido falha com `cancelled`. Se já respondeu, não faz nada.
+    let cancelThumbnailChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfImageApi.cancelThumbnail\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      cancelThumbnailChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! Int64
+        Task { @MainActor in
+          do {
+            try await api.cancelThumbnail(request: requestArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      cancelThumbnailChannel.setMessageHandler(nil)
     }
   }
 }

@@ -16,6 +16,7 @@ import '../../../../shared/widgets/scaled_text.dart';
 import '../../../../shared/widgets/secondary_button.dart';
 import '../../../../shared/widgets/tool_header.dart';
 import '../../domain/image_pdf_builder.dart';
+import '../../domain/image_thumbnailer.dart';
 import '../../domain/pdf_file_picker.dart';
 import 'image_files.dart';
 import 'images_icons.dart';
@@ -35,7 +36,8 @@ class ImagesScreen extends StatelessWidget {
     required this.builder,
     required this.sharer,
     required this.files,
-    this.loadThumbnail = loadImageThumbnail,
+    required this.thumbnailer,
+    this.decode = decodeThumbnail,
     this.sizeOf = readFileSize,
     this.now = DateTime.now,
   });
@@ -46,7 +48,8 @@ class ImagesScreen extends StatelessWidget {
 
   /// Onde o PDF gerado é descartado.
   final ExportedFiles files;
-  final ThumbnailLoader loadThumbnail;
+  final ImageThumbnailer thumbnailer;
+  final ThumbnailDecoder decode;
   final FileSizeReader sizeOf;
   final DateTime Function() now;
 
@@ -58,7 +61,8 @@ class ImagesScreen extends StatelessWidget {
         builder: builder,
         sharer: sharer,
         files: files,
-        loadThumbnail: loadThumbnail,
+        thumbnailer: thumbnailer,
+        decode: decode,
         sizeOf: sizeOf,
         now: now,
       ),
