@@ -183,6 +183,7 @@ Conferido em 100%, 130% e 200%, em telas de 390, 375 e 320. O app para em 200%; 
 | Duas opções de tamanho da página lado a lado | Quando o texto não cabe | O texto da opção quebra linha dentro dela, sem sair da tela |
 | Página da tela "Pronto" | 150% | O texto desce para baixo do desenho das folhas |
 | Dois atalhos do digitalizador na mesma linha | 200% em 320 | Uma coluna, como no PDF (`data-atalho-minimo="60"`) |
+| PDF e JPEG lado a lado na exportação | 150%, ou quando o texto de uma opção não cabe | Um embaixo do outro, com a largura toda |
 | Quatro filtros na mesma linha | Quando "Original" não cabe: `(largura - 64) / 4 - 12 < 56 * escala`. Em 100% cabe até em 320 | Duas linhas de dois. A prévia continua em cima do nome |
 | Filtro atual ao lado de Anterior e Próxima | 150% | O nome do filtro sobe para uma linha só dele |
 | "Fotografar mais" e "Adicionar fotos" lado a lado | Quando o texto não cabe | Um embaixo do outro; com fonte grande, o texto quebra dentro do botão |
@@ -220,14 +221,17 @@ Toda altura é mínima, nunca fixa. Se um erro aparecer fora da vista, a tela ro
 | Falta de espaço | Erro no topo da área que rola, com quanto liberar, e "Tentar de novo" fixo; a lista fica. O rodapé fixo leva só a ação, para não engolir a tela com fonte grande | `pdf-unir-sem-espaco` |
 | Erro sem motivo conhecido | Mesmo formato, com "Não deu para concluir". O iOS nem sempre diz o motivo | `pdf-unir-falha` |
 | Pronto | Folhas desenhadas, páginas e tamanho, nome sugerido que pode ser trocado e "Salvar ou compartilhar". O app avisa que não guarda o PDF | `pdf-pronto`, `pdf-dividir-pronto`, `pdf-organizar-pronto`, `pdf-extrair-pronto`, `pdf-imagens-pronto` |
-| Digitalizar: câmera indisponível | Folha tracejada com a câmera riscada, o motivo e "Escolher fotos" ou "Escolher nos arquivos". É o que o simulador mostra | `scanner-camera-indisponivel` |
-| Digitalizar: permissão negada | O motivo, os três passos até a chave da câmera, "Abrir os Ajustes" e "Escolher fotos" | `scanner-camera-negada` |
+| Digitalizar: câmera indisponível | Folha tracejada com a câmera riscada, o motivo, "Escolher na galeria" e "Escolher nos arquivos". É o que o simulador mostra. Vinda da revisão, avisa que as páginas continuam lá | `scanner-camera-indisponivel` |
+| Digitalizar: permissão negada | O motivo, os três passos até a chave da câmera, "Da galeria", "Dos arquivos" e, fixo embaixo, "Abrir os Ajustes" | `scanner-camera-negada` |
 | Digitalizar: lendo as fotos | Uma folha tracejada com blocos de progresso por foto; "Exportar" espera | `scanner-importando` |
 | Digitalizar: foto que não dá para usar | Mesma caixa de recusados do PDF; as outras fotos entram | `scanner-revisar-fotos` |
 | Digitalizar: folha não encontrada | A foto entra inteira, com a etiqueta "Ajustar" e um aviso que diz qual página conferir | `scanner-revisar-fotos` |
-| Digitalizar: sem páginas | Folha tracejada, "Nenhuma página", "Desfazer", "Fotografar" e "Escolher fotos" | `scanner-vazio` |
+| Digitalizar: de onde vêm as fotos | Folha por cima da tela com "Da galeria", "Dos arquivos" e "Cancelar". Vale para o atalho Fotos e para "Adicionar fotos" | `scanner-origem` |
+| Digitalizar: páginas novas e página excluída | As novas entram no fim, com um aviso; depois de excluir, a grade se renumera e "Desfazer" fica ligado | `scanner-revisar-acrescentadas`, `scanner-revisar-excluida` |
+| Digitalizar: sem páginas | Folha tracejada, "Nenhuma página", "Desfazer", "Fotos da galeria", "Fotos dos arquivos" e "Fotografar" | `scanner-vazio` |
+| Digitalizar: todas as fotos recusadas | Caixa de recusados e "Nenhuma foto entrou", com as mesmas saídas | `scanner-vazio-recusadas` |
 | Digitalizar: sair sem exportar | Pede confirmação: "Descartar e sair" ou "Continuar revisando" | `scanner-sair` |
-| Digitalizar: cantos inválidos | Borda tracejada, erro abaixo da foto e "Usar este recorte" desligado; o recorte anterior continua valendo | `scanner-cantos-invalido` |
+| Digitalizar: cantos inválidos | Borda tracejada, erro abaixo da foto e "Usar este recorte" desligado; o recorte anterior continua valendo. Se o erro estiver fora da vista, a tela rola até ele | `scanner-cantos-invalido` |
 | Digitalizar: exportando | Igual ao PDF: após 300 ms, "Preparando as páginas: 2 de 3", trilho e "Cancelar"; na gravação final, trilho tracejado | `scanner-exportar-andamento` |
 | Digitalizar: falta de espaço e página que não abre | Erro no topo, com o que fazer; as escolhas ficam | `scanner-sem-espaco`, `scanner-exportar-foto` |
 | Digitalizar: pronto | Como no PDF. Em JPEG, "Começo do nome" e a lista dos arquivos | `scanner-pronto`, `scanner-pronto-jpeg` |
@@ -332,15 +336,15 @@ Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/s
 
 ### Fluxo
 1. Menu: placa Digitalizar, com Câmera e Fotos.
-2. Câmera: a tela da Apple (`VNDocumentCameraViewController`), que não é desenhada aqui. Ela acha a folha, fotografa sozinha ou pelo botão e devolve as páginas. Desistir volta ao menu sem aviso. `scanner-camera` só simula os resultados.
-3. Fotos: o seletor do iOS. As fotos passam por "Lendo 3 fotos" enquanto a folha é procurada em cada uma.
-4. Revisar: a grade das páginas, com "Fotografar mais", "Adicionar fotos" e "Exportar".
+2. Primeira captura, pelo atalho Câmera: a tela da Apple (`VNDocumentCameraViewController`), que não é desenhada aqui. Ela acha a folha, fotografa sozinha ou pelo botão e devolve as páginas. Desistir volta ao menu sem aviso. `scanner-camera` só simula os resultados.
+3. Fotos: uma folha pergunta "De onde vêm as fotos?", com "Da galeria" (o seletor de fotos do iOS) e "Dos arquivos" (o seletor de arquivos). As fotos passam por "Lendo 3 fotos" enquanto a folha é procurada em cada uma (`scanner-origem`, `scanner-importando`).
+4. Revisar: a grade das páginas, com "Fotografar mais", "Adicionar fotos" e "Exportar". "Fotografar mais" abre a mesma câmera da Apple, mas com páginas na sessão: desistir, câmera indisponível, permissão negada ou voltar de qualquer uma dessas telas volta à revisão, sem perder nada. As fotos novas, da câmera ou das fotos, entram no fim (`scanner-revisar-acrescentadas`). "Adicionar fotos" abre a mesma folha de origem.
 5. Página: prévia grande, filtro, girar, ajustar os cantos e excluir.
 6. Exportar: PDF ou JPEG, andamento e a tela "Pronto" com o nome.
 
 ### Câmera
-- A permissão só é pedida quando a pessoa toca em Câmera, nunca ao abrir o app.
-- Câmera indisponível (simulador, aparelho sem câmera ou câmera ocupada) e permissão negada levam às telas próprias, com cabeçalho roxo-ameixa. As duas oferecem as fotos já tiradas: a ferramenta continua útil.
+- A permissão da câmera só é pedida quando a pessoa toca em Câmera, "Fotografar" ou "Fotografar mais". Nunca ao abrir o app nem ao abrir o digitalizador pelo atalho Fotos.
+- Câmera indisponível (simulador, aparelho sem câmera ou câmera ocupada) e permissão negada levam às telas próprias, com cabeçalho roxo-ameixa. As duas oferecem as fotos já tiradas, da galeria e dos arquivos: a ferramenta continua útil. Vindas de "Fotografar mais", dizem que as páginas continuam na revisão, e voltar leva até elas.
 - "Abrir os Ajustes" abre a página do Open Tool nos Ajustes do iPhone, onde fica a chave da câmera. Ao voltar ao app, a câmera é tentada de novo só quando a pessoa tocar em Câmera.
 
 ### Revisar
@@ -348,9 +352,9 @@ Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/s
 - Tocar abre a página. Segurar por 400 ms e arrastar muda a ordem: a miniatura ganha borda de 2,5 em tinta e as outras abrem espaço; os números se refazem ao soltar.
 - "Desfazer" volta um passo: ordem, giro, filtro e exclusão. Desligado quando não há o que desfazer.
 - No VoiceOver, cada miniatura diz "Página 2 de 3, Realçar. Toque para editar" e tem as ações "Mover para antes", "Mover para depois", "Girar", "Ajustar os cantos" e "Excluir".
-- Novas páginas, da câmera ou das fotos, entram no fim, com o filtro Realçar.
+- Novas páginas, da câmera ou das fotos, entram no fim, com o filtro Realçar. Exceção: foto em que a folha não foi encontrada entra em Original, porque realçar a mesa junto piora a foto; depois de ajustar os cantos, a pessoa escolhe o filtro. **Pendente da S-04:** se a câmera da Apple já devolver a página tratada, o filtro inicial das páginas da câmera passa a ser Original, para não tratar duas vezes.
 - Excluir, na página, volta à grade sem perguntar: o VoiceOver diz "Página 2 excluída. Dá para desfazer." e "Desfazer" fica ligado.
-- Voltar com páginas pede confirmação. Depois de salvar ou compartilhar, voltar não pergunta mais. Excluir a última página leva a "Nenhuma página", com "Desfazer".
+- Voltar com páginas pede confirmação. Depois de salvar ou compartilhar, voltar não pergunta mais. Excluir a última página leva a "Nenhuma página", com "Desfazer" (`scanner-revisar-excluida`, `scanner-vazio`). Se todas as fotos escolhidas forem recusadas e não houver outras páginas, a tela é "Nenhuma foto entrou" (`scanner-vazio-recusadas`).
 
 ### Filtros
 - Original, Realçar, Tons de cinza e Preto e branco, cada um com a prévia da própria página. O atual tem borda de 2,5, letra 600 e o visto.
@@ -369,7 +373,7 @@ Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/s
 ### Exportar
 - PDF, com todas as páginas num arquivo, ou JPEG, uma imagem por página. A ação diz o que vai sair: "Criar PDF" ou "Criar 3 imagens JPEG".
 - A tela avisa que a localização, a data e os outros dados das fotos não vão para o arquivo.
-- Andamento, falta de espaço e "Pronto" seguem o PDF. Voltar do "Pronto" descarta o arquivo criado e mantém as páginas e o formato.
+- Andamento, falta de espaço e "Pronto" seguem o PDF. Voltar do "Pronto" ou de um erro descarta o arquivo criado e mantém as páginas e o formato escolhido.
 
 | Formato | Nome sugerido |
 |---|---|
@@ -380,8 +384,13 @@ A data é a do aparelho, no formato dia, mês e ano. O nome segue as regras do P
 
 ### Mensagens do digitalizador
 - Câmera indisponível: "A câmera não está disponível. Este aparelho não tem câmera, ou outro app está usando a câmera agora. Dá para digitalizar fotos que você já tirou."
-- Permissão negada: "O Open Tool não tem acesso à câmera. Para fotografar documentos, permita a câmera nos Ajustes do iPhone. A foto não sai do aparelho."
-- Texto do pedido de permissão do iOS (`NSCameraUsageDescription`): "A câmera fotografa os documentos que você digitalizar. As fotos não saem do aparelho."
+- Permissão negada: "O Open Tool não tem acesso à câmera. Para fotografar documentos, permita a câmera nos Ajustes do iPhone. O Open Tool não envia as fotos para lugar nenhum."
+- Texto do pedido de permissão do iOS (`NSCameraUsageDescription`): "A câmera fotografa os documentos que você digitalizar. O Open Tool não envia as fotos para lugar nenhum." Não prometer que as fotos "não saem do aparelho": a pessoa compartilha o resultado depois.
+- Origem das fotos: "De onde vêm as fotos?", "Cada foto vira uma página. Pode ser JPEG, PNG ou HEIC.", "Da galeria", "Dos arquivos" e "Cancelar".
+- Vindo da revisão, sem câmera: "As 3 páginas continuam na revisão. Voltar leva até elas."
+- Páginas novas: "2 páginas novas entraram no fim, com o filtro Realçar."
+- Excluída: "Página 2 excluída. Dá para desfazer."
+- Todas recusadas: "Nenhuma das 2 fotos entrou.", "Nenhuma foto entrou" e "As fotos escolhidas não dão para usar. Escolha outras ou fotografe uma folha."
 - Lendo: "Lendo 3 fotos" e "Procurando a folha em cada foto. A localização e a data das fotos não são usadas."
 - Folha não encontrada: "Na página 3 a folha não foi encontrada, e a foto entrou inteira. Toque nela e ajuste os cantos."
 - Fotos recusadas: as mesmas do PDF ("panorama-praia.jpg é grande demais...", "convite-animado.gif não é JPEG, PNG nem HEIC.", "foto.heic não abriu. Escolha outra imagem."), com o título "2 fotos não entraram. As outras continuam aqui."
@@ -435,6 +444,8 @@ Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. V
 - Prévia grande da página, com Anterior e Próxima e a barra Girar, Cantos e Excluir (a barra de ações de página do PDF).
 - Alças de canto com lupa: foto inteira com véu fora da folha, quatro alças de 48, lupa de 112 com aumento de 3, borda tracejada quando inválido, "Voltar ao recorte automático" e as ações do VoiceOver.
 - Escolha PDF ou JPEG (opção larga com explicação e visto) e a tela "Pronto" com a lista dos JPEGs.
+- Folha "De onde vêm as fotos?" (galeria ou arquivos), usada pelo atalho Fotos e por "Adicionar fotos".
+- Sessão do digitalizador: com páginas, cancelar ou falhar a câmera e voltar dos avisos levam à revisão.
 - Avisos de câmera indisponível e de permissão negada, com os passos numerados até os Ajustes e a abertura dos Ajustes pela ponte nativa.
 - Etiqueta "Ajustar" na miniatura sem folha encontrada.
 

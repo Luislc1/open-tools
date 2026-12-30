@@ -92,3 +92,6 @@
 :root[data-fonte="grande"] .navegar > span { order: -1; flex-basis: 100%; padding: 4px 12px; text-align: left; }
 .filtro span { min-width: 0; overflow-wrap: anywhere; }
 :root[data-fonte="grande"] .adicionar .botao { flex-basis: 100%; min-width: 0; }
+/* PDF e JPEG um embaixo do outro quando lado a lado não cabem (fonte grande ou texto longo) */
+:root[data-fonte="grande"] .formato .opcao.meia, .formato.empilhado .opcao.meia { flex-basis: 100%; }
+.formato .opcao.meia > span { min-width: 0; overflow-wrap: anywhere; }

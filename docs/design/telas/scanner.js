@@ -111,8 +111,41 @@
       andamento.dataset.pronto = 'scanner-pronto-jpeg.html';
     }
 
+    // Sessão: com páginas na revisão, voltar, cancelar ou falhar na câmera volta à revisão,
+    // e as fotos novas entram no fim. No protótipo, ?sessao=1 marca que há páginas
+    const comPaginas = 'sessao' in document.body.dataset;
+    if (comPaginas && url.get('sessao') !== '1') { url.set('sessao', '1'); history.replaceState(null, '', '?' + url); }
+    if ('semSessao' in document.body.dataset && url.has('sessao')) { url.delete('sessao'); history.replaceState(null, '', url.size ? '?' + url : location.pathname); }
+    const sessao = url.get('sessao') === '1';
+    if (sessao) {
+      todos('a.voltar[href="scanner-menu.html"]').forEach((a) => a.setAttribute('href', 'scanner-revisar.html'));
+      todos('[data-simular="scanner-menu.html"]').forEach((b) => { b.dataset.simular = 'scanner-revisar.html'; });
+      todos('[data-simular="scanner-revisar.html"]').forEach((b) => { if (b.dataset.mais) { b.dataset.simular = b.dataset.mais; b.textContent = b.dataset.textoMais; } });
+      todos('[data-com-sessao]').forEach((e) => { e.hidden = false; });
+      todos('[data-sem-sessao]').forEach((e) => { e.hidden = true; });
+    }
+    // De onde vêm as fotos: galeria ou arquivos, numa folha por cima da tela
+    document.addEventListener('click', (e) => {
+      const gatilho = e.target.closest('[data-origem]');
+      if (!gatilho) return;
+      e.preventDefault(); e.stopPropagation();
+      abrirOrigem(gatilho);
+    }, true);
+    function abrirOrigem(gatilho) {
+      const destino = 'scanner-importando.html';
+      const folha = document.createElement('div');
+      folha.className = 'cobertura';
+      folha.innerHTML = `<div class="painel" role="dialog" aria-modal="true" aria-labelledby="origem-titulo"><p class="nome" id="origem-titulo">De onde vêm as fotos?</p><p>Cada foto vira uma página. Pode ser JPEG, PNG ou HEIC.</p><a class="botao" href="${destino}">Da galeria</a><a class="botao contorno" href="${destino}">Dos arquivos</a><button class="texto-acao" type="button" data-fechar style="margin:6px auto 0;display:flex">Cancelar</button></div>`;
+      um('.tela').append(folha);
+      folha.querySelectorAll('a').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); ir(a.getAttribute('href')); }));
+      folha.querySelector('[data-fechar]').addEventListener('click', () => { folha.remove(); gatilho.focus(); });
+      folha.querySelector('.botao').focus();
+    }
+
+    if ('mostrarOrigem' in document.body.dataset) abrirOrigem(um('[data-origem]'));
+
     // Telas de passagem: andam sozinhas só quando abertas fora do índice
-    const avancar = document.body.dataset.avancar;
+    const avancar = (sessao && document.body.dataset.avancarSessao) || document.body.dataset.avancar;
     if (avancar && sozinho) setTimeout(() => ir(avancar), Number(document.body.dataset.espera) || 1600);
 
     // A câmera da Apple não é nossa: o protótipo só simula o que ela devolve
@@ -138,7 +171,7 @@
       const n = grade.children.length;
       um('#status').textContent = `${n} ${n === 1 ? 'página' : 'páginas'}`;
       const d = um('#desfazer');
-      if (d) d.disabled = !pilha.length;
+      if (d) d.disabled = !pilha.length && !d.dataset.ir; // data-ir: a tela já chega com uma exclusão
     };
     let item = null, timer = null, x0 = 0, y0 = 0, gy = 0, gx = 0, moveu = false;
     grade.addEventListener('pointerdown', (e) => {
@@ -259,8 +292,11 @@
         a.setAttribute('aria-valuetext', pos(pontos[i]));
       });
       const msg = problema();
+      const novo = Boolean(msg) && erro.hidden;
       area.classList.toggle('invalido', Boolean(msg));
       erro.hidden = !msg;
+      // Erro fora da vista: a tela rola até ele
+      if (novo) requestAnimationFrame(() => erro.scrollIntoView({ block: 'nearest', behavior: reduzir() ? 'auto' : 'smooth' }));
       erro.querySelector('span').textContent = msg;
       usar.disabled = Boolean(msg);
       voltar.disabled = pontos.join() === auto.join();
@@ -313,7 +349,15 @@
   function exportar(um, todos) {
     const grupo = um('#formato');
     if (!grupo) return;
+    // O formato escolhido continua ao voltar do "Pronto" ou de um erro
+    if (url.get('formato') === 'jpeg') {
+      um('#pdf').setAttribute('aria-pressed', 'false');
+      um('#jpeg').setAttribute('aria-pressed', 'true');
+      todos('.falha [data-pdf]').forEach((e) => { e.textContent = e.dataset.jpeg; });
+    }
+    if ([...grupo.children].some((b) => b.scrollWidth > b.clientWidth + 1)) grupo.classList.add('empilhado');
     const botao = um('#criar'), n = Number(grupo.dataset.total);
+    if (!botao) return; // andamento e erros não têm a ação de criar
     const desenharSaida = () => {
       const jpeg = um('#jpeg').getAttribute('aria-pressed') === 'true';
       botao.textContent = jpeg ? `Criar ${n} imagens JPEG` : 'Criar PDF';
