@@ -496,6 +496,42 @@ class DocumentCameraApiSetup {
     }
   }
 }
+/// Os Ajustes do iPhone.
+///
+/// Os erros levam só o código `failed`.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol AppSettingsApi {
+  /// Abre a página do Open Tool nos Ajustes, onde fica a chave da câmera. O
+  /// endereço é o fixo do iOS: nada vem do Dart.
+  func open() async throws
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class AppSettingsApiSetup {
+  static var codec: FlutterStandardMessageCodec { ScannerPigeonCodec.shared }
+  /// Sets up an instance of `AppSettingsApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: AppSettingsApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Abre a página do Open Tool nos Ajustes, onde fica a chave da câmera. O
+    /// endereço é o fixo do iOS: nada vem do Dart.
+    let openChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.AppSettingsApi.open\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            try await api.open()
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      openChannel.setMessageHandler(nil)
+    }
+  }
+}
 /// Lê, acha a folha e gera as prévias. Só abre arquivos da pasta temporária do
 /// app, um de cada vez, e recusa fotos acima de 100 MP.
 ///

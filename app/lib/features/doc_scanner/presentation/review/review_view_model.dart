@@ -185,21 +185,28 @@ class ScannerViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// As fotos já tiradas, que [pick] entrega como arquivos de trabalho.
-  Future<AddOutcome> addPhotos(Future<List<ScanInput>> Function() pick) async {
+  /// As fotos já tiradas, que [pick] entrega como arquivos de trabalho. Com
+  /// `null`, a pessoa preferiu fotografar e a câmera é aberta.
+  Future<AddOutcome> addPhotos(Future<List<ScanInput>?> Function() pick) async {
     if (_disposed || _adding) return AddOutcome.ignored;
     _startAdding();
-    List<ScanInput>? inputs;
+    var answered = false;
+    final List<ScanInput>? inputs;
     try {
       inputs = await pick();
+      answered = true;
     } finally {
       // Um erro de programação em [pick] não deixa a tela presa.
-      if (inputs == null) {
+      if (!answered) {
         _adding = false;
         _notify();
       }
     }
-    return _accept(inputs, true);
+    if (inputs != null) return _accept(inputs, true);
+    _adding = false;
+    final outcome = await addFromCamera();
+    // Desistir da câmera aqui não é desistir das fotos: a tela fica.
+    return outcome == AddOutcome.gaveUp ? AddOutcome.ignored : outcome;
   }
 
   void _startAdding() {

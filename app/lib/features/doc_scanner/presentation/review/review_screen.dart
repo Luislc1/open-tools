@@ -31,9 +31,9 @@ import 'scanner_widgets.dart';
 enum ScanPhotoOrigin { gallery, files }
 
 /// Escolhe fotos e as entrega como arquivos de trabalho, já passadas pelo
-/// processador, com a lista vazia quando a pessoa desiste. Sem [origin], quem
-/// atende pergunta de onde elas vêm.
-typedef AddScanPhotos = Future<List<ScanInput>> Function(
+/// processador, com a lista vazia quando a pessoa desiste, ou `null` se ela
+/// preferiu fotografar. Sem [origin], quem atende pergunta de onde elas vêm.
+typedef AddScanPhotos = Future<List<ScanInput>?> Function(
   BuildContext context,
   ScanPhotoOrigin? origin,
 );
@@ -55,6 +55,7 @@ class ScannerReviewScreen extends StatelessWidget {
     required this.sharer,
     required this.files,
     this.startWithCamera = false,
+    this.startWithPhotos = false,
     this.initialPhotos,
     this.onAddPhotos,
     this.onAdjustCorners,
@@ -74,7 +75,10 @@ class ScannerReviewScreen extends StatelessWidget {
   /// Pelo atalho Câmera: abre a câmera ao entrar.
   final bool startWithCamera;
 
-  /// Pelo atalho Fotos: as fotos já escolhidas.
+  /// Pelo atalho Fotos: chama [onAddPhotos] ao entrar. Desistir sai da tela.
+  final bool startWithPhotos;
+
+  /// Fotos já escolhidas antes de abrir a tela.
   final List<ScanInput>? initialPhotos;
 
   /// Sem valor, os botões de fotos já tiradas não aparecem.
@@ -145,9 +149,12 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
     if (!mounted) return;
     if (widget.screen.initialPhotos != null) {
       await _viewModel.addInitialPhotos();
-    } else if (widget.screen.startWithCamera) {
-      final outcome = await _viewModel.addFromCamera(onEntry: true);
-      // Desistir da primeira captura volta ao menu, sem aviso.
+    } else if (widget.screen.startWithCamera ||
+        (widget.screen.startWithPhotos && widget.screen.onAddPhotos != null)) {
+      final outcome = widget.screen.startWithCamera
+          ? await _viewModel.addFromCamera(onEntry: true)
+          : await _photos(null);
+      // Desistir da primeira captura ou escolha volta ao menu, sem aviso.
       if (outcome != AddOutcome.gaveUp || !mounted) return;
       final navigator = Navigator.of(context);
       if (ModalRoute.of(context)!.isCurrent && navigator.canPop()) {
@@ -156,16 +163,16 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
     }
   }
 
-  Future<void> _camera() => _add(_viewModel.addFromCamera);
+  Future<AddOutcome> _camera() => _add(_viewModel.addFromCamera);
 
-  Future<void> _photos(ScanPhotoOrigin? origin) => _add(
+  Future<AddOutcome> _photos(ScanPhotoOrigin? origin) => _add(
     () =>
         _viewModel.addPhotos(() => widget.screen.onAddPhotos!(context, origin)),
   );
 
-  Future<void> _add(Future<AddOutcome> Function() add) async {
+  Future<AddOutcome> _add(Future<AddOutcome> Function() add) async {
     final outcome = await add();
-    if (!mounted || outcome == AddOutcome.ignored) return;
+    if (!mounted || outcome == AddOutcome.ignored) return outcome;
     final l10n = AppLocalizations.of(context);
     final messages = _noticeMessages(l10n, _viewModel.notice);
     final spoken = [
@@ -177,6 +184,7 @@ class _ReviewState extends State<_Review> implements ReviewPageActions {
     } else if (outcome == AddOutcome.added) {
       announce(context, l10n.scannerPageCount(_viewModel.pages.length));
     }
+    return outcome;
   }
 
   /// O título e um motivo por foto que não entrou.

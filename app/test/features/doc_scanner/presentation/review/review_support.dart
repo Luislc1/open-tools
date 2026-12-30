@@ -71,6 +71,7 @@ class ReviewFakes {
 
   Widget screen({
     bool startWithCamera = true,
+    bool startWithPhotos = false,
     List<ScanInput>? initialPhotos,
     AddScanPhotos? onAddPhotos,
     AdjustScanCorners? onAdjustCorners,
@@ -82,6 +83,7 @@ class ReviewFakes {
     sharer: sharer,
     files: files,
     startWithCamera: startWithCamera,
+    startWithPhotos: startWithPhotos,
     initialPhotos: initialPhotos,
     onAddPhotos: onAddPhotos,
     onAdjustCorners: onAdjustCorners,

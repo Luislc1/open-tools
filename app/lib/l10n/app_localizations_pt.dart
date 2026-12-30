@@ -547,7 +547,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyStoredText =>
-      'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup.';
+      'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup. No PDF e no Digitalizar, o app trabalha em cópias temporárias dos arquivos e das fotos, apagadas quando você sai da ferramenta. O arquivo gerado que você salva ou compartilha é apagado pouco depois. O que sobrar sai na próxima abertura.';
 
   @override
   String get privacyDeleteTitle => 'Como apagar';
@@ -2091,6 +2091,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get scannerTitle => 'Digitalizar';
+
+  @override
+  String get scannerCategory => 'Documentos';
+
+  @override
+  String get scannerDescription =>
+      'Para fotografar folhas e salvar em PDF ou JPEG';
+
+  @override
+  String get scannerShortcutCamera => 'Câmera';
+
+  @override
+  String get scannerShortcutCameraTitle => 'Digitalizar: câmera';
+
+  @override
+  String get scannerShortcutPhotos => 'Fotos';
+
+  @override
+  String get scannerShortcutPhotosTitle => 'Digitalizar: fotos';
 
   @override
   String scannerPageCount(int count) {

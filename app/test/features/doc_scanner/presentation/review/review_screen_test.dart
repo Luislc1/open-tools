@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/features/doc_scanner/domain/scan_export.dart';
+import 'package:app/features/doc_scanner/presentation/review/review_screen.dart';
 import 'package:app/features/doc_scanner/presentation/review/scanner_widgets.dart';
 import 'package:app/shared/widgets/privacy_cover.dart';
 import 'package:flutter/semantics.dart';
@@ -644,4 +645,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('entrando pelas fotos, pede as fotos sem a origem', (
+    tester,
+  ) async {
+    final fakes = ReviewFakes();
+    final origins = <ScanPhotoOrigin?>[];
+
+    await pumpReview(
+      tester,
+      fakes.screen(
+        startWithCamera: false,
+        startWithPhotos: true,
+        onAddPhotos: (_, origin) async {
+          origins.add(origin);
+          return const [ScanInput('/temporario/f.jpg')];
+        },
+      ),
+    );
+
+    expect(origins, [null]);
+    expect(find.text('1 página'), findsOneWidget);
+  });
+
+  testWidgets('desistir das fotos ao entrar sai da tela', (tester) async {
+    final fakes = ReviewFakes();
+
+    await pumpReview(
+      tester,
+      fakes.screen(
+        startWithCamera: false,
+        startWithPhotos: true,
+        onAddPhotos: (_, _) async => const [],
+      ),
+    );
+
+    expect(find.byType(ScannerReviewScreen), findsNothing);
+    expect(find.text('menu'), findsOneWidget);
+  });
 }

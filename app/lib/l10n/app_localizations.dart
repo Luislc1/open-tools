@@ -1016,7 +1016,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyStoredText.
   ///
   /// In pt, this message translates to:
-  /// **'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup.'**
+  /// **'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup. No PDF e no Digitalizar, o app trabalha em cópias temporárias dos arquivos e das fotos, apagadas quando você sai da ferramenta. O arquivo gerado que você salva ou compartilha é apagado pouco depois. O que sobrar sai na próxima abertura.'**
   String get privacyStoredText;
 
   /// No description provided for @privacyDeleteTitle.
@@ -3112,6 +3112,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Digitalizar'**
   String get scannerTitle;
+
+  /// No description provided for @scannerCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Documentos'**
+  String get scannerCategory;
+
+  /// No description provided for @scannerDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para fotografar folhas e salvar em PDF ou JPEG'**
+  String get scannerDescription;
+
+  /// No description provided for @scannerShortcutCamera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Câmera'**
+  String get scannerShortcutCamera;
+
+  /// No description provided for @scannerShortcutCameraTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitalizar: câmera'**
+  String get scannerShortcutCameraTitle;
+
+  /// No description provided for @scannerShortcutPhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos'**
+  String get scannerShortcutPhotos;
+
+  /// No description provided for @scannerShortcutPhotosTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitalizar: fotos'**
+  String get scannerShortcutPhotosTitle;
 
   /// No description provided for @scannerPageCount.
   ///

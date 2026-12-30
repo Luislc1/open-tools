@@ -40,12 +40,20 @@ void main() {
         (colors.ink, colors.soft),
         (colors.secondary, colors.disabled),
         (colors.onPlate, colors.plate),
+        (colors.onPlate, colors.pdfPlate),
+        (colors.onPlate, colors.scannerPlate),
         (colors.onShortcut, colors.shortcut),
         (colors.background, colors.ink),
       ]) {
         expect(contrast(text, under), greaterThanOrEqualTo(4.5));
       }
-      expect(contrast(colors.plate, on), greaterThanOrEqualTo(3));
+      for (final plate in [
+        colors.plate,
+        colors.pdfPlate,
+        colors.scannerPlate,
+      ]) {
+        expect(contrast(plate, on), greaterThanOrEqualTo(3));
+      }
     });
 
     test('a barra do tema ${brightness.name} é legível sobre o pior fundo', () {

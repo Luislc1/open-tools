@@ -175,3 +175,16 @@ final class ScannerCamera: NSObject, DocumentCameraApi,
     PigeonError(code: code, message: nil, details: nil)
   }
 }
+
+/// Abre a página do app nos Ajustes, onde fica a chave da câmera.
+@MainActor
+final class ScannerSettings: AppSettingsApi {
+  func open() async throws {
+    // O único endereço aberto é o fixo do iOS.
+    guard let url = URL(string: UIApplication.openSettingsURLString),
+      await UIApplication.shared.open(url)
+    else {
+      throw PigeonError(code: "failed", message: nil, details: nil)
+    }
+  }
+}

@@ -79,6 +79,7 @@ app/
 │   ├── core/                 # Result, Failure, banco de dados e contratos usados por vários módulos
 │   ├── shared/               # widgets e utilitários com pelo menos dois usos reais
 │   └── features/
+│       ├── doc_scanner/                   # mesmas pastas, sem banco
 │       ├── pdf_tools/                     # mesmas pastas, sem banco
 │       └── qr_generator/
 │           ├── qr_generator_module.dart   # o ToolModule do módulo
@@ -148,6 +149,11 @@ Ficam em `domain/` de cada módulo, ou em `core/` quando vários módulos usam, 
 | `ImagePdfBuilder` | `build(imagens, tamanho da página)` → PDF | Imagem não aceita, espaço, memória, cancelado |
 | `ImageThumbnailer` | `thumbnail(imagem, maior lado)` → imagem pequena | Imagem não aceita, memória, cancelado |
 | `PdfFilePicker` | `pickPdfs`, `pickImages(origem)` e `discard` das cópias | Falta de espaço, cancelado, leitura |
+| `PhotoPicker` (`core/photos`) | `pickImages(origem)`, da galeria ou dos Arquivos, e `discard` das cópias | Falta de espaço, cancelado, leitura |
+| `TemporaryFiles` (`core/files`) | Classe, não interface: a pasta temporária de um módulo, com `newFilePath`, `contains`, `deleteAll`, `deleteExpiredFiles` e o que `ExportedFiles` pede | Falta de espaço ao criar a pasta |
+| `DocumentCamera` | `scan()` → um arquivo por página, ou lista vazia na desistência | Câmera indisponível, permissão negada, espaço, memória |
+| `PageProcessor` | `inspect`, `detectCorners`, `preview` e `discard` | Imagem não aceita, memória, cancelado |
+| `ScanExporter` | `export(pedido)` → um PDF ou um JPEG por página, com andamento e cancelamento | Página não aceita, espaço, memória, cancelado |
 
 Se a verificação estiver indisponível, o app avisa que não conseguiu conferir e permite exportar.
 
@@ -157,6 +163,8 @@ Se a verificação estiver indisponível, o app avisa que não conseguiu conferi
 - Injeção pelo construtor, montada com Provider em `app/`.
 - Textos da interface em arquivos de tradução, em português do Brasil.
 - Arquivos temporários ficam em pasta própria. O que não chegou a ser compartilhado é apagado na hora. O compartilhado é apagado 10 minutos depois (ou quando o app voltar à frente, se o prazo venceu com ele suspenso), ou na próxima abertura: o iOS não garante que o destino já copiou o arquivo quando a folha fecha.
+- `core/files` tem a classe de pasta temporária, e `core/photos`, o seletor de imagens (PHPicker e `file_selector`), usados pelo PDF e pelo digitalizador. Cada módulo tem a sua pasta e a sua instância do seletor, montadas em `app/`.
+- O digitalizador usa uma só instância da pasta `doc_scanner` (prefixo `scan_`) para a câmera, o seletor, o processamento, a exportação e a limpeza: a abertura apaga a pasta e a volta à frente apaga o compartilhado que venceu. Cada arquivo gerado tem nome único.
 - O PDF tem uma pasta temporária própria, `pdf_tools`, e uma só instância de `PdfTemporaryFiles` para o gravador, o seletor e as telas. A abertura apaga essa pasta e as sobras do seletor de documentos; a volta à frente apaga o compartilhado que venceu.
 - Nenhum log com conteúdo do QR Code ou do Perfil, nem nomes de arquivos.
 - `ios/Runner/PrivacyInfo.xcprivacy` declara as APIs de motivo obrigatório: espaço em disco (`E174.1`), `UserDefaults` (`CA92.1`) e dados de arquivos do app (`C617.1`). Sem rastreamento e sem coleta. O identificador do app é `com.luis.opentool`.
@@ -244,7 +252,8 @@ Duas formas de fotografar:
 **A conferir no teste de viabilidade, no simulador e no iPhone:** se a tela da Apple devolve a página já recortada e com o filtro dela; o tempo do recorte e do filtro numa foto de 12 MP; a memória de 20 páginas; e fotos reais com sombra e papel amassado.
 
 **Cuidados da implementação:**
-- Pedir a câmera só ao abrir o digitalizador, com o texto `NSCameraUsageDescription` em português.
+- Pedir a câmera só quando a pessoa toca em Câmera, "Fotografar" ou "Fotografar mais", e não ao abrir o digitalizador, com o texto `NSCameraUsageDescription` em português.
+- "Abrir os Ajustes" é um método fixo da ponte, que só usa `UIApplication.openSettingsURLString`.
 - Remover os dados da foto (EXIF, localização) antes de exportar, com teste automatizado, como no PDF.
 - Guardar as páginas numa pasta temporária própria, `doc_scanner`, com a classe de pasta temporária que a S-03 leva para `core/`, e apagar ao exportar, ao sair e na abertura do app.
 - Cobrir a tela no seletor de apps, porque documentos costumam ter dados pessoais.
