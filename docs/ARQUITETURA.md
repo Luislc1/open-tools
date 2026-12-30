@@ -182,7 +182,7 @@ Verificados no pub.dev em 28/12/2026. Todos declaram suporte a iOS.
 **Descartados:** `qr_flutter` (última versão em maio de 2023) e `zxing2` (erro com acentos). OpenCV e FFI, previstos no PRD 1.0, só entram se o digitalizador precisar.
 
 ### Motor de PDF
-Decisão: **PDFKit e CoreGraphics, do próprio iOS**, pela ponte do Pigeon. O `file_selector` 1.1.0 (BSD-3, equipe do Flutter) entra para escolher os arquivos.
+Decisão: **PDFKit e CoreGraphics, do próprio iOS**, pela ponte do Pigeon. O `file_selector` 1.1.0 (BSD-3, equipe do Flutter) entra para escolher os arquivos. As fotos da galeria vêm por um seletor próprio em Swift (PHPicker, do iOS), que entrega os bytes originais, porque o `image_picker` regrava o JPEG.
 
 Teste de viabilidade feito em 29/12/2026, com PDFs fictícios, no Mac e no simulador (iOS 18.2):
 
