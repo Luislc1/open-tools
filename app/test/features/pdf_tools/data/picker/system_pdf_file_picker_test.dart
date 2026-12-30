@@ -4,13 +4,14 @@ import 'dart:io';
 import 'package:app/core/result.dart';
 import 'package:app/features/pdf_tools/data/files/pdf_temporary_files.dart';
 import 'package:app/features/pdf_tools/data/picker/system_pdf_file_picker.dart';
+import 'package:app/features/pdf_tools/data/reader/pdf.g.dart';
 import 'package:app/features/pdf_tools/domain/pdf_file_picker.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  /// A pasta temporária do app, onde os plugins deixam cópias.
+  /// A pasta temporária do app, onde os seletores deixam cópias.
   late Directory temporary;
 
   /// Fora dela: o que não pode ser movido nem apagado.
@@ -18,7 +19,7 @@ void main() {
 
   late PdfTemporaryFiles files;
   late List<XFile> documents;
-  late List<XFile> photos;
+  late _FakeGallery gallery;
   late List<List<String>> askedTypes;
   Object? error;
   Completer<void>? gate;
@@ -29,7 +30,7 @@ void main() {
     elsewhere = await Directory.systemTemp.createTemp('picker_originais');
     files = PdfTemporaryFiles(temporary: temporary);
     documents = [];
-    photos = [];
+    gallery = _FakeGallery();
     askedTypes = [];
     error = null;
     gate = null;
@@ -58,7 +59,7 @@ void main() {
       ]);
       return answer(documents);
     },
-    openGallery: () => answer(photos),
+    gallery: gallery,
   );
 
   Future<XFile> file(String path, [List<int> bytes = const [1, 2, 3]]) async {
@@ -141,52 +142,148 @@ void main() {
     expect(result.single.name, 'foto.heic');
   });
 
-  test('imagens da galeria recebem nomes genéricos', () async {
-    photos = [
-      await file('${temporary.path}/image_picker_A.jpg'),
-      await file('${temporary.path}/image_picker_B.png'),
-    ];
+  group('galeria', () {
+    Future<Result<List<PickedFile>>> pick(
+      SystemPdfFilePicker subject, {
+      PdfProgressListener? onProgress,
+      PdfCancellation? cancellation,
+    }) => subject.pickImages(
+      ImageOrigin.gallery,
+      onProgress: onProgress,
+      cancellation: cancellation,
+    );
 
-    final result = picked(await picker().pickImages(ImageOrigin.gallery));
+    test('as cópias recebem nomes genéricos, na ordem', () async {
+      gallery.photos = {
+        'jpg': [1],
+        'png': [2, 2],
+        'heic': [3, 3, 3],
+      };
+      final progress = <PdfProgress>[];
 
-    expect([for (final f in result) f.name], ['imagem-1.jpg', 'imagem-2.png']);
-    expect(File(photos.first.path).existsSync(), isFalse);
-    expect(askedTypes, isEmpty);
+      final result = picked(await pick(picker(), onProgress: progress.add));
+
+      expect(gallery.folders, ['${temporary.path}/pdf_tools']);
+      expect(
+        [for (final f in result) f.name],
+        ['imagem-1.jpg', 'imagem-2.png', 'imagem-3.heic'],
+      );
+      expect([
+        for (final f in result) File(f.path).readAsBytesSync(),
+      ], gallery.photos.values);
+      expect(workFiles(), unorderedEquals([for (final f in result) f.path]));
+      expect((progress.last as PdfProcessing).fraction, 1);
+      expect(askedTypes, isEmpty);
+    });
+
+    test('desistir devolve lista vazia, sem nada na pasta', () async {
+      final progress = <PdfProgress>[];
+
+      final result = await pick(picker(), onProgress: progress.add);
+
+      expect(picked(result), isEmpty);
+      expect(progress, isEmpty);
+      expect(workFiles(), isEmpty);
+    });
+
+    test('cancelamento já feito nem abre o seletor', () async {
+      final cancellation = PdfCancellation()..cancel();
+
+      final result = await pick(picker(), cancellation: cancellation);
+
+      expect(result, fails<PdfCancelled>());
+      expect(gallery.folders, isEmpty);
+    });
+
+    test(
+      'cancelar antes da resposta responde na hora e apaga depois',
+      () async {
+        gallery
+          ..photos = {
+            'jpg': [1],
+          }
+          ..gate = Completer();
+        final cancellation = PdfCancellation();
+        final progress = <PdfProgress>[];
+        final subject = picker();
+
+        final result = pick(
+          subject,
+          onProgress: progress.add,
+          cancellation: cancellation,
+        );
+        while (gallery.folders.isEmpty) {
+          await pumpEventQueue();
+        }
+        cancellation.cancel();
+        expect(await result, fails<PdfCancelled>());
+
+        gallery.gate!.complete();
+        // O pedido seguinte só roda depois de o abandonado terminar.
+        gallery
+          ..gate = null
+          ..photos = {};
+        await pick(subject);
+        expect(gallery.written, hasLength(1));
+        expect(workFiles(), isEmpty);
+        expect(progress, isEmpty);
+      },
+    );
+
+    test('cancelar depois da resposta não deixa cópia', () async {
+      gallery.photos = {
+        'jpg': [1],
+        'png': [2],
+      };
+      final cancellation = PdfCancellation();
+
+      final result = await pick(
+        picker(),
+        cancellation: cancellation,
+        onProgress: (_) => cancellation.cancel(),
+      );
+
+      expect(result, fails<PdfCancelled>());
+      expect(gallery.written, hasLength(2));
+      expect(workFiles(), isEmpty);
+    });
+
+    for (final (code, matcher) in [
+      ('out-of-space', fails<PdfOutOfSpace>()),
+      ('failed', fails<PdfOperationFailed>()),
+      ('busy', fails<PdfOperationFailed>()),
+    ]) {
+      test('o erro $code vira falha, e a fila continua', () async {
+        final subject = picker();
+        gallery.error = PlatformException(code: code);
+
+        expect(await pick(subject), matcher);
+        expect(workFiles(), isEmpty);
+
+        gallery.error = null;
+        expect(picked(await pick(subject)), isEmpty);
+      });
+    }
+
+    test('uma cópia que sumiu não deixa as outras', () async {
+      gallery
+        ..photos = {
+          'jpg': [1],
+        }
+        ..missing = true;
+
+      expect(await pick(picker()), fails<PdfOperationFailed>());
+      expect(workFiles(), isEmpty);
+    });
   });
 
-  for (final code in ['photo_access_denied', 'photo_access_restricted']) {
-    test('$code vira falha de permissão', () async {
-      error = PlatformException(code: code);
-
-      expect(
-        await picker().pickImages(ImageOrigin.gallery),
-        fails<PdfPermissionDenied>(),
-      );
-    });
-  }
-
-  test('outro erro do plugin vira falha, e a fila continua', () async {
+  test('erro do plugin de documentos vira falha, e a fila continua', () async {
     final subject = picker();
     error = PlatformException(code: 'create_error');
     expect(await subject.pickPdfs(), fails<PdfOperationFailed>());
 
     error = null;
     expect(picked(await subject.pickPdfs()), isEmpty);
-  });
-
-  test('a falha do plugin apaga o que ele já tinha gravado', () async {
-    final partial = await file('${temporary.path}/image_picker_A.jpg');
-    error = PlatformException(code: 'create_error');
-
-    await picker().pickImages(ImageOrigin.gallery);
-
-    expect(File(partial.path).existsSync(), isFalse);
-  });
-
-  test('pedido substituído por outro volta vazio', () async {
-    error = PlatformException(code: 'multiple_request');
-
-    expect(picked(await picker().pickImages(ImageOrigin.gallery)), isEmpty);
   });
 
   test('uma falha no meio não deixa cópia nenhuma', () async {
@@ -348,20 +445,52 @@ void main() {
   test('a abertura apaga a pasta e o que os seletores deixaram', () async {
     final work = await files.newFilePath('pdf');
     await file(work);
-    final left = [
-      await inbox('a.pdf'),
+    final left = await inbox('a.pdf');
+    final others = [
+      await file('${temporary.path}/qr_export/codigo.png'),
+      // Do logo do QR Code, que segue no `image_picker`.
       await file('${temporary.path}/image_picker_X.jpg'),
     ];
-    final other = await file('${temporary.path}/qr_export/codigo.png');
 
     await picker().cleanUp();
 
-    for (final f in left) {
-      expect(File(f.path).existsSync(), isFalse);
-    }
+    expect(File(left.path).existsSync(), isFalse);
     expect(File(work).existsSync(), isFalse);
-    expect(File(other.path).existsSync(), isTrue);
+    for (final other in others) {
+      expect(File(other.path).existsSync(), isTrue);
+    }
   });
+}
+
+/// A ponte com o seletor de fotos: grava uma cópia de cada foto na pasta
+/// pedida, como o Swift faz.
+class _FakeGallery extends Fake implements PdfPhotoPickerApi {
+  /// Extensão e conteúdo de cada foto escolhida.
+  Map<String, List<int>> photos = {};
+  PlatformException? error;
+  Completer<void>? gate;
+
+  /// Devolve também um caminho sem arquivo.
+  bool missing = false;
+
+  final folders = <String>[];
+  final written = <String>[];
+
+  @override
+  Future<List<String>> pickPhotos(String folder) async {
+    folders.add(folder);
+    final chosen = photos;
+    await gate?.future;
+    if (error case final error?) throw error;
+    final paths = <String>[];
+    for (final MapEntry(key: extension, value: bytes) in chosen.entries) {
+      final path = '$folder/pdf_foto_${written.length}.$extension';
+      File(path).writeAsBytesSync(bytes);
+      written.add(path);
+      paths.add(path);
+    }
+    return [...paths, if (missing) '$folder/pdf_sumiu.jpg'];
+  }
 }
 
 /// Um destino que conta os blocos gravados.

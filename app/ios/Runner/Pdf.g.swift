@@ -328,3 +328,49 @@ class PdfReaderApiSetup {
     }
   }
 }
+/// O seletor de fotos do iOS. Não pede permissão.
+///
+/// Os erros levam só um código fixo: `busy`, `out-of-space` ou `failed`.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol PdfPhotoPickerApi {
+  /// Copia as fotos escolhidas para [folder], que já existe, e devolve os
+  /// caminhos na ordem da escolha, ou a lista vazia se a pessoa desistiu.
+  ///
+  /// JPEG, PNG e HEIC vêm com os bytes originais; os outros formatos, em JPEG
+  /// convertido pelo iOS. Com falha, nenhuma cópia fica na pasta. Só um pedido
+  /// por vez.
+  func pickPhotos(folder: String) async throws -> [String]
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class PdfPhotoPickerApiSetup {
+  static var codec: FlutterStandardMessageCodec { PdfPigeonCodec.shared }
+  /// Sets up an instance of `PdfPhotoPickerApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: PdfPhotoPickerApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Copia as fotos escolhidas para [folder], que já existe, e devolve os
+    /// caminhos na ordem da escolha, ou a lista vazia se a pessoa desistiu.
+    ///
+    /// JPEG, PNG e HEIC vêm com os bytes originais; os outros formatos, em JPEG
+    /// convertido pelo iOS. Com falha, nenhuma cópia fica na pasta. Só um pedido
+    /// por vez.
+    let pickPhotosChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app.PdfPhotoPickerApi.pickPhotos\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      pickPhotosChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let folderArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.pickPhotos(folder: folderArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      pickPhotosChannel.setMessageHandler(nil)
+    }
+  }
+}

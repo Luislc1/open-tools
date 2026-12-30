@@ -265,3 +265,50 @@ class PdfReaderApi {
     return pigeonVar_replyValue! as Uint8List;
   }
 }
+
+/// O seletor de fotos do iOS. Não pede permissão.
+///
+/// Os erros levam só um código fixo: `busy`, `out-of-space` ou `failed`.
+class PdfPhotoPickerApi {
+  /// Constructor for [PdfPhotoPickerApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  PdfPhotoPickerApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Copia as fotos escolhidas para [folder], que já existe, e devolve os
+  /// caminhos na ordem da escolha, ou a lista vazia se a pessoa desistiu.
+  ///
+  /// JPEG, PNG e HEIC vêm com os bytes originais; os outros formatos, em JPEG
+  /// convertido pelo iOS. Com falha, nenhuma cópia fica na pasta. Só um pedido
+  /// por vez.
+  Future<List<String>> pickPhotos(String folder) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.PdfPhotoPickerApi.pickPhotos$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[folder],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+}

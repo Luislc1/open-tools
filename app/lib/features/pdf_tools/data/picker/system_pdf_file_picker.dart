@@ -4,35 +4,34 @@ import 'dart:math';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart' show ImagePicker;
 
 import '../../../../core/result.dart';
 import '../../domain/pdf_file_picker.dart';
 import '../files/pdf_temporary_files.dart';
+import '../reader/pdf.g.dart';
 
 /// O seletor de documentos do iOS.
 typedef OpenDocuments = Future<List<XFile>> Function({
   List<XTypeGroup> acceptedTypeGroups,
 });
 
-/// O seletor de fotos do iOS.
-typedef OpenGallery = Future<List<XFile>> Function();
-
 /// [PdfFilePicker] pelos seletores do iOS.
 ///
-/// Os dois plugins entregam uma cópia na pasta temporária do app, que aqui é
-/// movida para a pasta do PDF. Um arquivo de fora dessa pasta temporária é só
-/// lido e copiado: o original nunca é movido nem apagado.
+/// O seletor de documentos, do `file_selector`, entrega uma cópia na pasta
+/// temporária do app; o de fotos, do próprio app, grava direto na pasta do PDF.
+/// Nos dois casos a cópia é movida para um nome do PDF. Um arquivo de fora da
+/// pasta temporária é só lido e copiado: o original nunca é movido nem apagado.
 ///
-/// O app deve usar uma única instância: os plugins atendem um pedido por vez, e
-/// é a instância que os enfileira.
+/// O app deve usar uma única instância: os seletores atendem um pedido por vez,
+/// e é a instância que os enfileira.
 final class SystemPdfFilePicker implements PdfFilePicker {
   SystemPdfFilePicker({
     required this._files,
     this._openDocuments = openFiles,
-    this._openGallery = _fromGallery,
+    PdfPhotoPickerApi? gallery,
     Directory? temporary,
-  }) : _temporary = temporary ?? Directory.systemTemp;
+  }) : _gallery = gallery ?? PdfPhotoPickerApi(),
+       _temporary = temporary ?? Directory.systemTemp;
 
   static const _pdfTypes = XTypeGroup(
     uniformTypeIdentifiers: ['com.adobe.pdf'],
@@ -46,9 +45,6 @@ final class SystemPdfFilePicker implements PdfFilePicker {
     ],
   );
 
-  /// O começo do nome das cópias do seletor de fotos.
-  static const _galleryPrefix = 'image_picker_';
-
   /// O fim do nome da pasta das cópias do seletor de documentos.
   static const _inboxSuffix = '-Inbox';
 
@@ -57,9 +53,9 @@ final class SystemPdfFilePicker implements PdfFilePicker {
 
   final PdfTemporaryFiles _files;
   final OpenDocuments _openDocuments;
-  final OpenGallery _openGallery;
+  final PdfPhotoPickerApi _gallery;
 
-  /// Onde os plugins deixam as cópias deles.
+  /// Onde ficam as cópias dos seletores.
   final Directory _temporary;
 
   int _galleryCount = 0;
@@ -67,17 +63,12 @@ final class SystemPdfFilePicker implements PdfFilePicker {
   /// O fim do último pedido da fila.
   Future<void> _last = Future.value();
 
-  /// Sem os metadados completos, o iOS não pede permissão. O plugin grava uma
-  /// cópia, com HEIC convertido para JPEG.
-  static Future<List<XFile>> _fromGallery() =>
-      ImagePicker().pickMultiImage(requestFullMetadata: false);
-
   @override
   Future<Result<List<PickedFile>>> pickPdfs({
     PdfProgressListener? onProgress,
     PdfCancellation? cancellation,
   }) => _pick(
-    () => _openDocuments(acceptedTypeGroups: const [_pdfTypes]),
+    () => _documents(_pdfTypes),
     _originalName,
     onProgress,
     cancellation,
@@ -90,13 +81,13 @@ final class SystemPdfFilePicker implements PdfFilePicker {
     PdfCancellation? cancellation,
   }) => switch (origin) {
     ImageOrigin.files => _pick(
-      () => _openDocuments(acceptedTypeGroups: const [_imageTypes]),
+      () => _documents(_imageTypes),
       _originalName,
       onProgress,
       cancellation,
     ),
     ImageOrigin.gallery => _pick(
-      _openGallery,
+      () => _photos(cancellation),
       _galleryName,
       onProgress,
       cancellation,
@@ -117,19 +108,31 @@ final class SystemPdfFilePicker implements PdfFilePicker {
     await _deleteLeftovers();
   });
 
-  /// As cópias que ficaram com os plugins.
+  /// As cópias que ficaram com o seletor de documentos.
   Future<void> _deleteLeftovers() async {
     try {
       await for (final entry in _temporary.list(followLinks: false)) {
         final name = entry.path.split('/').last;
-        if ((entry is File && name.startsWith(_galleryPrefix)) ||
-            (entry is Directory && name.endsWith(_inboxSuffix))) {
+        if (entry is Directory && name.endsWith(_inboxSuffix)) {
           await _delete(entry);
         }
       }
     } on FileSystemException {
       // Sem a pasta, não há o que apagar.
     }
+  }
+
+  Future<List<String>> _documents(XTypeGroup types) async => [
+    for (final file in await _openDocuments(acceptedTypeGroups: [types]))
+      file.path,
+  ];
+
+  /// As cópias já vêm na pasta do PDF.
+  Future<List<String>> _photos(PdfCancellation? cancellation) async {
+    final folder = File(await _files.newFilePath('')).parent.path;
+    // Cancelado enquanto a pasta era criada, o seletor nem abre.
+    if (_isCancelled(cancellation)) return const [];
+    return _gallery.pickPhotos(folder);
   }
 
   /// Um trabalho por vez, na ordem em que foi pedido.
@@ -140,7 +143,7 @@ final class SystemPdfFilePicker implements PdfFilePicker {
   }
 
   Future<Result<List<PickedFile>>> _pick(
-    Future<List<XFile>> Function() open,
+    Future<List<String>> Function() open,
     String Function(String path) nameOf,
     PdfProgressListener? onProgress,
     PdfCancellation? cancellation,
@@ -148,32 +151,25 @@ final class SystemPdfFilePicker implements PdfFilePicker {
     var answered = false;
     final work = _queued(() async {
       if (_isCancelled(cancellation)) return _cancelled;
-      final List<XFile> chosen;
+      final List<String> chosen;
       try {
         chosen = await open();
       } on PlatformException catch (error) {
-        // Outro pedido tomou o lugar deste.
-        if (error.code == 'multiple_request') {
-          return const Ok<List<PickedFile>>([]);
-        }
         // O plugin pode ter gravado parte das cópias antes de falhar.
         await _deleteLeftovers();
-        return Err<List<PickedFile>>(switch (error.code) {
-          'photo_access_denied' ||
-          'photo_access_restricted' => const PdfPermissionDenied(),
-          _ => const PdfOperationFailed(),
-        });
+        return Err<List<PickedFile>>(
+          error.code == 'out-of-space'
+              ? const PdfOutOfSpace()
+              : const PdfOperationFailed(),
+        );
+      } on FileSystemException catch (error) {
+        return Err<List<PickedFile>>(_fileFailure(error));
       } on Exception {
         await _deleteLeftovers();
         return const Err<List<PickedFile>>(PdfOperationFailed());
       }
       answered = true;
-      return _keep(
-        [for (final file in chosen) file.path],
-        nameOf,
-        onProgress,
-        cancellation,
-      );
+      return _keep(chosen, nameOf, onProgress, cancellation);
     });
     if (cancellation == null) return work;
     // Enquanto o seletor não responde, não há o que esperar. Depois disso, a
@@ -242,11 +238,7 @@ final class SystemPdfFilePicker implements PdfFilePicker {
       delivered = true;
       return Ok(List.unmodifiable(kept));
     } on FileSystemException catch (error) {
-      return Err(
-        error.osError?.errorCode == _noSpaceLeft
-            ? const PdfOutOfSpace()
-            : const PdfOperationFailed(),
-      );
+      return Err(_fileFailure(error));
     } finally {
       if (!delivered) {
         for (final path in written) {
@@ -257,7 +249,12 @@ final class SystemPdfFilePicker implements PdfFilePicker {
     }
   }
 
-  /// As cópias do plugin que não foram movidas não ficam para trás.
+  static PdfFailure _fileFailure(FileSystemException error) =>
+      error.osError?.errorCode == _noSpaceLeft
+      ? const PdfOutOfSpace()
+      : const PdfOperationFailed();
+
+  /// As cópias dos seletores que não foram movidas não ficam para trás.
   Future<void> _deleteThrowaways(List<String> sources) async {
     for (final source in sources) {
       if (await _isThrowaway(source)) await _delete(File(source));
