@@ -34,6 +34,293 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
+bool _deepEquals(Object? a, Object? b) {
+  if (identical(a, b)) {
+    return true;
+  }
+  if (a is double && b is double) {
+    if (a.isNaN && b.isNaN) {
+      return true;
+    }
+    return a == b;
+  }
+  if (a is List && b is List) {
+    return a.length == b.length &&
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
+  }
+  if (a is Map && b is Map) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (final MapEntry<Object?, Object?> entryA in a.entries) {
+      bool found = false;
+      for (final MapEntry<Object?, Object?> entryB in b.entries) {
+        if (_deepEquals(entryA.key, entryB.key)) {
+          if (_deepEquals(entryA.value, entryB.value)) {
+            found = true;
+            break;
+          } else {
+            return false;
+          }
+        }
+      }
+      if (!found) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return a == b;
+}
+
+int _deepHash(Object? value) {
+  if (value is List) {
+    return Object.hashAll(value.map(_deepHash));
+  }
+  if (value is Map) {
+    int result = 0;
+    for (final MapEntry<Object?, Object?> entry in value.entries) {
+      result += (_deepHash(entry.key) * 31) ^ _deepHash(entry.value);
+    }
+    return result;
+  }
+  if (value is double && value.isNaN) {
+    // Normalize NaN to a consistent hash.
+    return 0x7FF8000000000000.hashCode;
+  }
+  if (value is double && value == 0.0) {
+    // Normalize -0.0 to 0.0 so they have the same hash code.
+    return 0.0.hashCode;
+  }
+  return value.hashCode;
+}
+
+/// Os filtros de `ScanFilter`.
+enum PageFilter { original, enhance, grayscale, blackAndWhite }
+
+/// O tamanho de uma foto como ela é vista, com a orientação aplicada.
+class PageHeader {
+  PageHeader({required this.width, required this.height});
+
+  int width;
+
+  int height;
+
+  List<Object?> _toList() {
+    return <Object?>[width, height];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PageHeader decode(Object result) {
+    result as List<Object?>;
+    return PageHeader(width: result[0]! as int, height: result[1]! as int);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PageHeader || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(width, other.width) && _deepEquals(height, other.height);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PageHeader(width: $width, height: $height)';
+  }
+}
+
+/// Como gerar uma página: o recorte, depois o giro e o filtro.
+class PageRecipe {
+  PageRecipe({
+    required this.path,
+    required this.corners,
+    required this.quarterTurns,
+    required this.filter,
+  });
+
+  String path;
+
+  /// `x` e `y` de cada canto, em frações da foto como é vista, com a origem em
+  /// cima à esquerda: superior esquerdo, superior direito, inferior direito e
+  /// inferior esquerdo. São 8 valores.
+  List<double> corners;
+
+  /// Giros de 90 graus no sentido horário.
+  int quarterTurns;
+
+  PageFilter filter;
+
+  List<Object?> _toList() {
+    return <Object?>[path, corners, quarterTurns, filter];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PageRecipe decode(Object result) {
+    result as List<Object?>;
+    return PageRecipe(
+      path: result[0]! as String,
+      corners: (result[1]! as List<Object?>).cast<double>(),
+      quarterTurns: result[2]! as int,
+      filter: result[3]! as PageFilter,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PageRecipe || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(path, other.path) &&
+        _deepEquals(corners, other.corners) &&
+        _deepEquals(quarterTurns, other.quarterTurns) &&
+        _deepEquals(filter, other.filter);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PageRecipe(path: $path, corners: $corners, quarterTurns: $quarterTurns, filter: $filter)';
+  }
+}
+
+/// O tamanho, em pixels, de uma página já gerada na resolução original.
+class RenderedPage {
+  RenderedPage({required this.width, required this.height});
+
+  int width;
+
+  int height;
+
+  List<Object?> _toList() {
+    return <Object?>[width, height];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static RenderedPage decode(Object result) {
+    result as List<Object?>;
+    return RenderedPage(width: result[0]! as int, height: result[1]! as int);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! RenderedPage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(width, other.width) && _deepEquals(height, other.height);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'RenderedPage(width: $width, height: $height)';
+  }
+}
+
+/// A página de uma imagem no PDF, em pontos. [left] e [top] são do canto
+/// superior esquerdo da imagem.
+class PagePlacement {
+  PagePlacement({
+    required this.pageWidth,
+    required this.pageHeight,
+    required this.left,
+    required this.top,
+    required this.width,
+    required this.height,
+  });
+
+  double pageWidth;
+
+  double pageHeight;
+
+  double left;
+
+  double top;
+
+  double width;
+
+  double height;
+
+  List<Object?> _toList() {
+    return <Object?>[pageWidth, pageHeight, left, top, width, height];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PagePlacement decode(Object result) {
+    result as List<Object?>;
+    return PagePlacement(
+      pageWidth: result[0]! as double,
+      pageHeight: result[1]! as double,
+      left: result[2]! as double,
+      top: result[3]! as double,
+      width: result[4]! as double,
+      height: result[5]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PagePlacement || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(pageWidth, other.pageWidth) &&
+        _deepEquals(pageHeight, other.pageHeight) &&
+        _deepEquals(left, other.left) &&
+        _deepEquals(top, other.top) &&
+        _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PagePlacement(pageWidth: $pageWidth, pageHeight: $pageHeight, left: $left, top: $top, width: $width, height: $height)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -41,6 +328,21 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
+    } else if (value is PageFilter) {
+      buffer.putUint8(129);
+      writeValue(buffer, value.index);
+    } else if (value is PageHeader) {
+      buffer.putUint8(130);
+      writeValue(buffer, value.encode());
+    } else if (value is PageRecipe) {
+      buffer.putUint8(131);
+      writeValue(buffer, value.encode());
+    } else if (value is RenderedPage) {
+      buffer.putUint8(132);
+      writeValue(buffer, value.encode());
+    } else if (value is PagePlacement) {
+      buffer.putUint8(133);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -49,6 +351,17 @@ class _PigeonCodec extends StandardMessageCodec {
   @override
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
+      case 129:
+        final value = readValue(buffer) as int?;
+        return value == null ? null : PageFilter.values[value];
+      case 130:
+        return PageHeader.decode(readValue(buffer)!);
+      case 131:
+        return PageRecipe.decode(readValue(buffer)!);
+      case 132:
+        return RenderedPage.decode(readValue(buffer)!);
+      case 133:
+        return PagePlacement.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -105,6 +418,252 @@ class DocumentCameraApi {
       isNullValid: false,
     );
     return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+}
+
+/// Lê, acha a folha e gera as prévias. Só abre arquivos da pasta temporária do
+/// app, um de cada vez, e recusa fotos acima de 100 MP.
+///
+/// Os erros levam só um código fixo: `unreadable`, `unsupported-format`,
+/// `too-large`, `out-of-memory`, `cancelled` ou `failed`.
+class ScanPageApi {
+  /// Constructor for [ScanPageApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  ScanPageApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Lê o cabeçalho e confere se o arquivo está inteiro, sem decodificar.
+  Future<PageHeader> inspect(String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanPageApi.inspect$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as PageHeader;
+  }
+
+  /// Os quatro cantos da folha como o Vision os dá, em frações e com a origem
+  /// **embaixo** à esquerda: `x` e `y` de cada um, 8 valores, ou a lista vazia
+  /// sem folha encontrada. [request] identifica o pedido em [cancel].
+  Future<List<double>> detectCorners(int request, String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanPageApi.detectCorners$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request, path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<double>();
+  }
+
+  /// JPEG da página pronta, sem metadados, com o maior lado de até [maxSide]
+  /// pixels e nunca maior que o da foto.
+  Future<Uint8List> preview(int request, PageRecipe page, int maxSide) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanPageApi.preview$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request, page, maxSide],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as Uint8List;
+  }
+
+  /// O pedido falha com `cancelled`. Se já respondeu, não faz nada.
+  Future<void> cancel(int request) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanPageApi.cancel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+}
+
+/// Grava os arquivos finais. Cada exportação é um trabalho, identificado por
+/// `job`: começa em [begin], recebe uma página por vez e termina em [finish] ou
+/// em [discard]. Só um trabalho por vez, e os pedidos são atendidos em ordem.
+///
+/// Os erros levam só um código fixo: os de [ScanPageApi], `out-of-space` ou
+/// `busy`.
+class ScanExportApi {
+  /// Constructor for [ScanExportApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  ScanExportApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// [folder] e [prefix] seguem as regras de `DocumentCameraApi.scan`. Com
+  /// [pdf], o trabalho gera um PDF; sem, um JPEG por página.
+  Future<void> begin(int job, String folder, String prefix, bool pdf) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanExportApi.begin$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job, folder, prefix, pdf],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Gera a próxima página em um JPEG na pasta, sem metadados. Sem o espaço
+  /// dele mais [spareBytes] livres, nada é gravado.
+  Future<RenderedPage> renderPage(
+    int job,
+    PageRecipe page,
+    int spareBytes,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanExportApi.renderPage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job, page, spareBytes],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as RenderedPage;
+  }
+
+  /// Só no PDF: desenha a página recém-gerada e apaga o JPEG dela.
+  Future<void> addToPdf(
+    int job,
+    PagePlacement placement,
+    int spareBytes,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanExportApi.addToPdf$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job, placement, spareBytes],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Fecha o trabalho e devolve os caminhos: um do PDF, ou um por página, na
+  /// ordem delas. Se falhar, nada fica na pasta.
+  Future<List<String>> finish(int job) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanExportApi.finish$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+
+  /// Apaga tudo o que o trabalho gravou. Sem trabalho, não faz nada.
+  Future<void> discard(int job) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.ScanExportApi.discard$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[job],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }
 
