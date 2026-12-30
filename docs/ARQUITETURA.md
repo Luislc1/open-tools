@@ -246,6 +246,6 @@ Duas formas de fotografar:
 **Cuidados da implementação:**
 - Pedir a câmera só ao abrir o digitalizador, com o texto `NSCameraUsageDescription` em português.
 - Remover os dados da foto (EXIF, localização) antes de exportar, com teste automatizado, como no PDF.
-- Guardar as páginas na pasta temporária do PDF e apagar ao exportar, ao sair e na abertura do app.
+- Guardar as páginas numa pasta temporária própria, `doc_scanner`, com a classe de pasta temporária que a S-03 leva para `core/`, e apagar ao exportar, ao sair e na abertura do app.
 - Cobrir a tela no seletor de apps, porque documentos costumam ter dados pessoais.
 
