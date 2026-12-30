@@ -24,5 +24,7 @@ import UIKit
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PhotoPicker())
     PdfImageApiSetup.setUp(
       binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: PdfImageBuilder())
+    DocumentCameraApiSetup.setUp(
+      binaryMessenger: engineBridge.applicationRegistrar.messenger(), api: ScannerCamera())
   }
 }
