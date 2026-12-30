@@ -379,6 +379,22 @@ void main() {
     expect(fakes.settingsOpened, 1);
   });
 
+  testWidgets('o leitor de tela distingue os dois atalhos', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+
+    for (final label in [
+      'Fotografar com a câmera',
+      'Digitalizar fotos já tiradas, da galeria ou dos arquivos',
+    ]) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
+      );
+    }
+    semantics.dispose();
+  });
+
   testWidgets('o módulo repassa a limpeza e a volta do app', (tester) async {
     final fakes = _Fakes();
     final module = fakes.module();

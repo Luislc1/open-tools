@@ -305,7 +305,7 @@ Opcionais:
 
 | Membro | Para quê | No QR Code |
 |---|---|---|
-| `shortcuts` | Botões na placa do menu. Cada um pode ter `title`, o título da tela que abre (sem ele, "Criar: nome"), e `minWidth`, se o nome for longo | Wi-Fi, Link, Texto e Contato |
+| `shortcuts` | Botões na placa do menu. Cada um pode ter `title`, o título da tela que abre (sem ele, "Criar: nome"), `semanticLabel`, o que o VoiceOver diz (sem ele, o título), e `minWidth`, se o nome for longo | Wi-Fi, Link, Texto e Contato |
 | `plateColor` | Cor da placa e do cabeçalho na virada; sem ela, o azul | Não usa; o PDF devolve o verde, e o digitalizador, o roxo-ameixa |
 | `contactPath` | Rota que recebe um `ContactData` do Perfil | `/qr/contact` |
 | `historyBuilder` | Tela da aba Histórico | Lista de códigos exportados |

@@ -2103,7 +2103,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get scannerShortcutCamera => 'Câmera';
 
   @override
+  String get scannerShortcutCameraLabel => 'Fotografar com a câmera';
+
+  @override
   String get scannerShortcutPhotos => 'Fotos';
+
+  @override
+  String get scannerShortcutPhotosLabel =>
+      'Digitalizar fotos já tiradas, da galeria ou dos arquivos';
 
   @override
   String scannerPageCount(int count) {

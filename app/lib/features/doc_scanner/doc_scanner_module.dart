@@ -87,6 +87,8 @@ class DocScannerModule extends ToolModule {
       label: (context) => AppLocalizations.of(context).scannerShortcutCamera,
       // O título da tela, como nos protótipos (`data-titulo`).
       title: (context) => AppLocalizations.of(context).scannerTitle,
+      semanticLabel: (context) =>
+          AppLocalizations.of(context).scannerShortcutCameraLabel,
       icon: cameraIcon,
       // `data-atalho-minimo="60"` nos protótipos.
       minWidth: 60,
@@ -95,6 +97,8 @@ class DocScannerModule extends ToolModule {
       path: _photosPath,
       label: (context) => AppLocalizations.of(context).scannerShortcutPhotos,
       title: (context) => AppLocalizations.of(context).scannerTitle,
+      semanticLabel: (context) =>
+          AppLocalizations.of(context).scannerShortcutPhotosLabel,
       icon: photosIcon,
       minWidth: 60,
     ),

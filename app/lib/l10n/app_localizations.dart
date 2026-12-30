@@ -3131,11 +3131,23 @@ abstract class AppLocalizations {
   /// **'Câmera'**
   String get scannerShortcutCamera;
 
+  /// No description provided for @scannerShortcutCameraLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotografar com a câmera'**
+  String get scannerShortcutCameraLabel;
+
   /// No description provided for @scannerShortcutPhotos.
   ///
   /// In pt, this message translates to:
   /// **'Fotos'**
   String get scannerShortcutPhotos;
+
+  /// No description provided for @scannerShortcutPhotosLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitalizar fotos já tiradas, da galeria ou dos arquivos'**
+  String get scannerShortcutPhotosLabel;
 
   /// No description provided for @scannerPageCount.
   ///
