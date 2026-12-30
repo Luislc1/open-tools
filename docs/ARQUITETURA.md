@@ -216,7 +216,7 @@ Teste de viabilidade feito em 29/12/2026, com PDFs fictícios, no Mac e no simul
 **Não medido:** iPhone real, falta de memória e PDFs reais de terceiros.
 
 ### Digitalizador
-Proposta de 30/12/2026, aguardando a aprovação do Luis. Tudo vem do próprio iOS, pela ponte do Pigeon, sem dependência nova. Os recursos foram conferidos no SDK do iOS instalado no Mac; o comportamento ainda passa por um teste de viabilidade.
+Decidido pelo Luis em 30/12/2026: opção A, a câmera de documentos da Apple. Tudo vem do próprio iOS, pela ponte do Pigeon, sem dependência nova. Os recursos foram conferidos no SDK do iOS instalado no Mac; o comportamento ainda passa por um teste de viabilidade.
 
 | Peça | Recurso do iOS | Desde |
 |---|---|---|
@@ -237,7 +237,7 @@ Duas formas de fotografar:
 | Ajustar os cantos depois | Só dentro da tela da Apple, antes de voltar ao app | A qualquer momento, porque a foto original fica guardada |
 | Teste | Só no iPhone, nos dois casos: o simulador não tem câmera | Só no iPhone |
 
-**Recomendação: A.** A detecção da Apple é a parte mais difícil e já vem pronta. O ajuste dos cantos e os filtros da nossa tela são feitos de qualquer forma, porque as fotos da galeria (RF-30) precisam deles. Se o visual da câmera incomodar, a B entra depois atrás da mesma interface, sem mudar o resto.
+**Decisão: A.** A detecção da Apple é a parte mais difícil e já vem pronta. O ajuste dos cantos e os filtros da nossa tela são feitos de qualquer forma, porque as fotos da galeria (RF-30) precisam deles. Se o visual da câmera incomodar, a B entra depois atrás da mesma interface, sem mudar o resto.
 
 **Primeira medição, no Mac, com uma página fictícia de 1200 × 1600:** o `CIDocumentEnhancer` levou o fundo de 0,63 (lado com sombra) e 0,82 para 0,96 e 0,94, com o texto legível, em 171 ms. O `VNDetectDocumentSegmentationRequest` achou os quatro cantos de uma folha em perspectiva sobre uma mesa escura com confiança de 0,99 e erro abaixo de 1% da imagem.
 

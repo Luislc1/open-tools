@@ -3,7 +3,7 @@
 Status: aprovado em 2026-12-28
 Versão 1.7 · 30/12/2026 · baseada no PRD 1.0 escrito pelo Luis
 
-Mudança da 1.7, aguardando aprovação do Luis: critérios do digitalizador de documentos, a próxima etapa que ele escolheu.
+Mudança da 1.7, aprovada pelo Luis em 30/12/2026: critérios do digitalizador de documentos, a próxima etapa que ele escolheu, com a câmera de documentos da Apple.
 
 Mudança da 1.6, aprovada pelo Luis: critérios da primeira versão do PDF, com as funções que ele escolheu.
 
@@ -96,7 +96,7 @@ RF-14 (favoritos) entra nesta etapa, porque passa a haver duas ferramentas.
 
 ### 4.3 Próxima etapa: digitalizador de documentos
 
-Status: escolhido pelo Luis em 30/12/2026, critérios aguardando aprovação. A referência dele é o fluxo dos apps de digitalização: fotografar o documento, ajustar à folha, deixar o texto mais visível e exportar.
+Status: escolhido e aprovado pelo Luis em 30/12/2026, com a câmera de documentos da Apple (opção A da arquitetura); plano de tasks em `docs/TASKS.md`. A referência dele é o fluxo dos apps de digitalização: fotografar o documento, ajustar à folha, deixar o texto mais visível e exportar.
 
 | ID | Requisito | Prioridade | Critério de aceite |
 |---|---|---|---|
