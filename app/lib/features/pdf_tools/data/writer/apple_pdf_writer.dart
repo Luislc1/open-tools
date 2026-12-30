@@ -19,6 +19,10 @@ typedef _Plan = ({String name, List<_Step> steps});
 ///
 /// Nunca devolve [PdfOutOfMemory]: o PDFKit só diz que não conseguiu, sem o
 /// motivo, e a falha sai como [PdfOperationFailed].
+///
+/// Depois de unir, os widgets das páginas não são os objetos listados em
+/// `/AcroForm/Fields`: o PDFKit cria cópias soltas. Os valores aparecem, mas um
+/// leitor estrito pode não tratar os campos como preenchíveis.
 final class ApplePdfWriter implements PdfWriter {
   ApplePdfWriter({required this._files, PdfWriterApi? api})
     : _api = api ?? PdfWriterApi();

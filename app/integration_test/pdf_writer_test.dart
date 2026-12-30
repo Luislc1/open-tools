@@ -344,6 +344,30 @@ void main() {
     );
   }, timeout: timeout);
 
+  testWidgets('une campos que o PDFKit regrava de outro jeito', (_) async {
+    const cases = {
+      'botão de ação': '/FT/Btn/Ff 65536/MK<</CA(Limpar)>>',
+      'marca com acento':
+          '/FT/Btn/V/N#C3#A3o/AS/N#C3#A3o'
+          '/AP<</N<</N#C3#A3o 5 0 R/Off 5 0 R>>>>',
+      'lista com rótulos': '/FT/Ch/Ff 131072/Opt[[(1)(Um)][(2)(Dois)]]/V(2)',
+      'texto maior que o limite': '/FT/Tx/MaxLen 3/V(abcdefgh)',
+    };
+    final other = await source(buildPdf());
+
+    for (final MapEntry(:key, :value) in cases.entries) {
+      final odd = await source(_oneField(value));
+
+      final first = await writer.merge([odd, other], name: 'x');
+      final second = await writer.merge([other, odd], name: 'x');
+
+      expect(first, isA<Ok<PdfOutput>>(), reason: key);
+      expect(second, isA<Ok<PdfOutput>>(), reason: key);
+      expect((await open(ok(first))).fields(0).keys, ['c'], reason: key);
+      expect((await open(ok(second))).fields(1).keys, ['f2_c'], reason: key);
+    }
+  }, timeout: timeout);
+
   testWidgets('excluir páginas apaga o XMP e mantém título e autor', (_) async {
     final input = await source(_withXmp());
 
@@ -608,6 +632,20 @@ Uint8List _form({
     box('1 0 0'),
   ]);
 }
+
+/// Uma página com um único campo, chamado `c`.
+Uint8List _oneField(String entries) => _build([
+  _object('<</Type/Catalog/Pages 2 0 R/AcroForm<</Fields[4 0 R]>>>>'),
+  _object('<</Type/Pages/Count 1/Kids[3 0 R]/MediaBox[0 0 300 400]>>'),
+  _object('<</Type/Page/Parent 2 0 R/Annots[4 0 R]>>'),
+  _object(
+    '<</Type/Annot/Subtype/Widget/T(c)/Rect[10 10 200 40]/P 3 0 R$entries>>',
+  ),
+  _stream(
+    latin1.encode('0 g 2 2 10 10 re f'),
+    '/Type/XObject/Subtype/Form/BBox[0 0 30 30]',
+  ),
+]);
 
 /// Duas páginas, título, autor e um XMP com a miniatura de uma delas.
 Uint8List _withXmp() => _build([

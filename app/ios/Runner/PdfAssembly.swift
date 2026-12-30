@@ -37,7 +37,7 @@ final class PdfAssembly {
 
   /// Os campos de formulário de cada página, para conferir depois de gravar.
   /// Nulo sem páginas acrescentadas.
-  private var fields: [[String]]?
+  private var fields: [[Field]]?
 
   private var removedPages = false
 
@@ -84,11 +84,11 @@ final class PdfAssembly {
     let other = try Self.open(path)
     let pages = try load(other)
 
-    var current: [[String]] = []
+    var current: [[Field]] = []
     var names = Set<String>()
     for index in 0..<document.pageCount {
       let widgets = document.page(at: index).map(Self.widgets) ?? []
-      current.append(widgets.map { Self.summary($0, name: $0.fieldName) })
+      current.append(widgets.map { Self.field($0, name: $0.fieldName) })
       names.formUnion(widgets.compactMap(\.fieldName))
     }
     // Nenhum nome já usado começa assim, então nenhum dos novos colide.
@@ -98,7 +98,7 @@ final class PdfAssembly {
 
     let widgets = pages.map(Self.widgets)
     let added = widgets.map { page in
-      page.map { Self.summary($0, name: $0.fieldName.map { prefix + $0 }) }
+      page.map { Self.field($0, name: $0.fieldName.map { prefix + $0 }) }
     }
     // Renomear um botão de opção o desmarca; a marca é reposta no fim.
     let checked = widgets.joined().filter {
@@ -148,7 +148,7 @@ final class PdfAssembly {
   /// pode guardar miniaturas delas. Título, autor e os demais dados ficam.
   ///
   /// Com páginas acrescentadas, reabre o arquivo e falha se algum campo de
-  /// formulário não saiu com o nome e o valor que tinha.
+  /// formulário não saiu como o seu arquivo o tinha (ver `Field`).
   func write(to path: String) throws {
     let url = URL(fileURLWithPath: path)
     guard document.write(to: url) else { throw Failure.failed }
@@ -158,9 +158,14 @@ final class PdfAssembly {
       throw Failure.failed
     }
     for (index, expected) in fields.enumerated() {
-      let found = written.page(at: index).map(Self.widgets) ?? []
-      guard found.map({ Self.summary($0, name: $0.fieldName) }).sorted() == expected.sorted()
-      else { throw Failure.failed }
+      var found = (written.page(at: index).map(Self.widgets) ?? []).map {
+        Self.field($0, name: $0.fieldName)
+      }
+      guard found.count == expected.count else { throw Failure.failed }
+      for field in expected {
+        guard let match = found.firstIndex(where: field.accepts) else { throw Failure.failed }
+        found.remove(at: match)
+      }
     }
   }
 
@@ -335,9 +340,37 @@ final class PdfAssembly {
     page.annotations.filter { $0.type == "Widget" }
   }
 
-  private static func summary(_ widget: PDFAnnotation, name: String?) -> String {
-    let state = widget.widgetFieldType == .button ? widget.buttonWidgetState.rawValue : 0
-    return [name ?? "", widget.widgetStringValue ?? "", "\(state)"].joined(separator: "\u{0}")
+  /// O que se confere de um campo depois de gravar: o bastante para pegar o
+  /// valor de outro arquivo ou uma marca perdida, sem recusar o que o PDFKit
+  /// apenas escreve de outro jeito.
+  private struct Field {
+    let name: String
+    /// Posição na página, que separa os botões de um mesmo grupo.
+    let origin: [Int]
+    /// Só em caixa de marcar e botão de opção. O nome da marca não se compara:
+    /// o PDFKit o regrava com outra codificação quando tem acento.
+    let isOn: Bool
+    /// O texto como o PDFKit o mostra e, depois dele, o `/V`: numa lista com
+    /// rótulos, ou num texto maior que o limite do campo, um pode sair no lugar
+    /// do outro. Vazio nos botões, que não têm texto a conferir.
+    let values: [String]
+
+    func accepts(_ written: Field) -> Bool {
+      name == written.name && origin == written.origin && isOn == written.isOn
+        && (values.isEmpty || written.values.first.map(values.contains) == true)
+    }
+  }
+
+  private static func field(_ widget: PDFAnnotation, name: String?) -> Field {
+    let isButton = widget.widgetFieldType == .button
+    let text = widget.widgetStringValue ?? ""
+    let raw = widget.value(forAnnotationKey: .widgetValue) as? String
+    return Field(
+      name: name ?? "",
+      origin: [Int(widget.bounds.minX.rounded()), Int(widget.bounds.minY.rounded())],
+      isOn: isButton && widget.widgetControlType != .pushButtonControl
+        && widget.buttonWidgetState == .onState,
+      values: isButton ? [] : [text] + (raw.map { [$0] } ?? []))
   }
 
   private static func open(_ path: String) throws -> PDFDocument {
