@@ -57,7 +57,7 @@ class PageHeader {
 }
 
 /// Os filtros de `ScanFilter`.
-enum PageFilter { original, enhance, grayscale, blackAndWhite }
+enum PageFilter { original, vivid, lighten, grayscale, blackAndWhite }
 
 /// Como gerar uma página: o recorte, depois o giro e o filtro.
 class PageRecipe {

@@ -325,7 +325,7 @@ class _ScannerPageScreenState extends State<ScannerPageScreen> {
     );
   }
 
-  /// Quatro por linha se "Original" couber; senão, dois.
+  /// Três por linha se "Original" couber; senão, dois.
   Widget _filters(
     AppLocalizations l10n,
     ScannerViewModel viewModel,
@@ -334,7 +334,7 @@ class _ScannerPageScreenState extends State<ScannerPageScreen> {
     builder: (context, constraints) {
       const gap = 8.0;
       final scale = AppTextScale.of(context);
-      final columns = (constraints.maxWidth - 24) / 4 - 12 < 56 * scale ? 2 : 4;
+      final columns = (constraints.maxWidth - 16) / 3 - 12 < 56 * scale ? 2 : 3;
       final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
       return Wrap(
         spacing: gap,

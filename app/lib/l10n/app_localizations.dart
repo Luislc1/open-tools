@@ -3581,11 +3581,17 @@ abstract class AppLocalizations {
   /// **'Original'**
   String get scannerFilterOriginal;
 
-  /// No description provided for @scannerFilterEnhance.
+  /// No description provided for @scannerFilterVivid.
   ///
   /// In pt, this message translates to:
-  /// **'Realçar'**
-  String get scannerFilterEnhance;
+  /// **'Cores vivas'**
+  String get scannerFilterVivid;
+
+  /// No description provided for @scannerFilterLighten.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clarear'**
+  String get scannerFilterLighten;
 
   /// No description provided for @scannerFilterGrayscale.
   ///

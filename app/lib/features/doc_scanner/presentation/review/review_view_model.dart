@@ -14,12 +14,6 @@ import 'file_names.dart';
 import 'page_previews.dart';
 import 'review_state.dart';
 
-/// O filtro com que uma página entra na sessão. A foto em que a folha não foi
-/// encontrada entra no original.
-///
-/// Se a câmera da Apple já devolver a página tratada, é aqui que se troca.
-const scannerInitialFilter = ScanFilter.enhance;
-
 /// Em bytes, ou nada se não der para ler.
 typedef ScanFileSizeReader = Future<int?> Function(String path);
 

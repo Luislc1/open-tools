@@ -17,7 +17,7 @@ void main() {
     corners: inset(0.2),
     automaticCorners: inset(0.1),
     quarterTurns: 1,
-    filter: ScanFilter.enhance,
+    filter: ScanFilter.vivid,
   );
 
   setUp(() {
@@ -111,7 +111,7 @@ void main() {
     expect(viewModel.canReset, isFalse);
     expect(viewModel.result!.corners, page.automaticCorners);
     expect(viewModel.result!.quarterTurns, 1);
-    expect(viewModel.result!.filter, ScanFilter.enhance);
+    expect(viewModel.result!.filter, ScanFilter.vivid);
     viewModel.dispose();
   });
 

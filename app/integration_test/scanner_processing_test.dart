@@ -25,8 +25,13 @@ const _sheet = [(0.25, 0.10), (0.72, 0.16), (0.80, 0.92), (0.18, 0.86)];
 
 /// Uma folha em perspectiva sobre uma mesa escura, com sombra do lado esquerdo,
 /// linhas de texto e uma marca vermelha no alto à esquerda. Com [sideways], a
-/// foto é gravada deitada, para a marca de orientação 6 a pôr em pé.
-Future<Uint8List> _drawing({bool sheet = true, bool sideways = false}) async {
+/// foto é gravada deitada, para a marca de orientação 6 a pôr em pé. [paper] é a
+/// cor da folha.
+Future<Uint8List> _drawing({
+  bool sheet = true,
+  bool sideways = false,
+  int paper = 0xFFE0DEDA,
+}) async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
   if (sideways) {
@@ -41,7 +46,7 @@ Future<Uint8List> _drawing({bool sheet = true, bool sideways = false}) async {
     canvas.clipPath(
       ui.Path()..addPolygon([for (final (x, y) in _sheet) at(x, y)], true),
     );
-    canvas.drawRect(whole, color(0xFFE0DEDA));
+    canvas.drawRect(whole, color(paper));
     for (var i = 0; i < 14; i++) {
       canvas.drawRect(
         ui.Rect.fromLTWH(390, 480 + i * 60, 260 + (i * 97) % 200, 18),
@@ -112,10 +117,15 @@ Future<String> _paper({required bool text}) async {
 }
 
 /// A folha como foto JPEG, com os dados de uma câmera.
-Future<String> _photo({bool sheet = true, int orientation = 1}) async {
-  final png = File(
-    await _newPath('png'),
-  )..writeAsBytesSync(await _drawing(sheet: sheet, sideways: orientation == 6));
+Future<String> _photo({
+  bool sheet = true,
+  int orientation = 1,
+  int paper = 0xFFE0DEDA,
+}) async {
+  final png = File(await _newPath('png'))
+    ..writeAsBytesSync(
+      await _drawing(sheet: sheet, sideways: orientation == 6, paper: paper),
+    );
   final clean = File(
     await ScannerPageTestApi().writePage(png.path, png.parent.path, 'scan_'),
   ).readAsBytesSync();
@@ -154,6 +164,8 @@ Future<_Pixels> _decode(Uint8List bytes) async {
 }
 
 bool _isRed(List<int> p) => p[0] > 120 && p[1] < 80 && p[2] < 80;
+
+double _luma(List<int> p) => 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2];
 
 T _ok<T>(Result<T> result) => switch (result) {
   Ok(:final value) => value,
@@ -269,9 +281,9 @@ void main() {
     const shade = (0.05, 0.5);
 
     final original = await filtered(ScanFilter.original);
-    final enhanced = await filtered(ScanFilter.enhance);
+    final vivid = await filtered(ScanFilter.vivid);
     expect(
-      enhanced.at(shade.$1, shade.$2)[0],
+      vivid.at(shade.$1, shade.$2)[0],
       greaterThan(original.at(shade.$1, shade.$2)[0] + 50),
     );
 
@@ -285,6 +297,49 @@ void main() {
     final binary = await filtered(ScanFilter.blackAndWhite);
     expect(binary.at(shade.$1, shade.$2)[0], greaterThan(240));
     expect(binary.at(0.15, 0.1)[0], lessThan(20));
+  });
+
+  testWidgets('os filtros tiram a sombra do papel amarelado e mantêm o texto', (
+    tester,
+  ) async {
+    final path = await _photo(paper: 0xFFE6D8B0);
+    // Papel sem texto: do lado da sombra, no alto e embaixo, do lado claro.
+    const blank = [(0.05, 0.5), (0.9, 0.05), (0.92, 0.95)];
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await _decode(
+        _ok(
+          await processor.preview(
+            ScanPage(id: 1, path: path, corners: _corners, filter: filter),
+            maxSide: 800,
+          ),
+        ),
+      );
+      final paper = [for (final (x, y) in blank) _luma(image.at(x, y))];
+      expect(paper, everyElement(greaterThan(235)), reason: filter.name);
+      expect(
+        paper.reduce(max) - paper.reduce(min),
+        lessThan(12),
+        reason: filter.name,
+      );
+      // O ponto mais escuro de uma descida pela coluna do texto.
+      final ink = [
+        for (var y = 0.35; y < 0.85; y += 0.002) _luma(image.at(0.3, y)),
+      ].reduce(min);
+      expect(
+        paper.reduce(min) - ink,
+        greaterThan(filter == ScanFilter.lighten ? 160 : 190),
+        reason: filter.name,
+      );
+      // A marca vermelha continua vermelha, ou escura sem cor.
+      final mark = image.at(0.15, 0.1);
+      switch (filter) {
+        case ScanFilter.vivid || ScanFilter.lighten:
+          expect(_isRed(mark), isTrue, reason: filter.name);
+        case _:
+          expect(_luma(mark), lessThan(140), reason: filter.name);
+      }
+    }
   });
 
   testWidgets('JPEG na resolução original e sem os dados da foto', (

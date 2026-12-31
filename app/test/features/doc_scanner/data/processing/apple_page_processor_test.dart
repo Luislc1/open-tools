@@ -158,6 +158,20 @@ void main() {
     expect(sent.page.filter, PageFilter.blackAndWhite);
   });
 
+  test('cada filtro chega à ponte com o mesmo nome', () async {
+    for (final filter in ScanFilter.values) {
+      await processor.preview(
+        ScanPage(id: 1, path: page.path, filter: filter),
+        maxSide: 100,
+      );
+    }
+
+    expect(
+      [for (final sent in api.previews) sent.page.filter.name],
+      [for (final filter in ScanFilter.values) filter.name],
+    );
+  });
+
   test('lado de prévia fora da faixa é erro de programação', () {
     for (final side in [0, 2049]) {
       expect(() => processor.preview(page, maxSide: side), throwsRangeError);

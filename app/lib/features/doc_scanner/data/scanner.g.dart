@@ -98,7 +98,7 @@ int _deepHash(Object? value) {
 }
 
 /// Os filtros de `ScanFilter`.
-enum PageFilter { original, enhance, grayscale, blackAndWhite }
+enum PageFilter { original, vivid, lighten, grayscale, blackAndWhite }
 
 /// O tamanho de uma foto como ela é vista, com a orientação aplicada.
 class PageHeader {

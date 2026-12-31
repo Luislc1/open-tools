@@ -169,9 +169,10 @@ private func nilOrValue<T>(_ value: Any?) -> T? {
 /// Os filtros de `ScanFilter`.
 enum PageFilter: Int, CaseIterable {
   case original = 0
-  case enhance = 1
-  case grayscale = 2
-  case blackAndWhite = 3
+  case vivid = 1
+  case lighten = 2
+  case grayscale = 3
+  case blackAndWhite = 4
 }
 
 /// O tamanho de uma foto como ela é vista, com a orientação aplicada.

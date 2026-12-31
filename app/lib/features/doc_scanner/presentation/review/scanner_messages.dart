@@ -11,7 +11,8 @@ import 'review_state.dart';
 
 String filterName(AppLocalizations l10n, ScanFilter filter) => switch (filter) {
   ScanFilter.original => l10n.scannerFilterOriginal,
-  ScanFilter.enhance => l10n.scannerFilterEnhance,
+  ScanFilter.vivid => l10n.scannerFilterVivid,
+  ScanFilter.lighten => l10n.scannerFilterLighten,
   ScanFilter.grayscale => l10n.scannerFilterGrayscale,
   ScanFilter.blackAndWhite => l10n.scannerFilterBlackAndWhite,
 };
@@ -30,7 +31,7 @@ String refusalMessage(
   null => l10n.scannerPhotoUnreadable(refusal.number),
 };
 
-/// "Realçar em 2 · Tons de cinza em 1".
+/// "Cores vivas em 2 · Tons de cinza em 1".
 String filterSummary(AppLocalizations l10n, List<ScanPage> pages) => [
   for (final filter in ScanFilter.values)
     if (pages.where((page) => page.filter == filter).length case final count

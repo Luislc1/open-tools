@@ -117,7 +117,8 @@ final class ScannerPages: ScanPageApi {
     let filter: ScannerImage.Filter
     switch page.filter {
     case .original: filter = .original
-    case .enhance: filter = .enhance
+    case .vivid: filter = .vivid
+    case .lighten: filter = .lighten
     case .grayscale: filter = .grayscale
     case .blackAndWhite: filter = .blackAndWhite
     }

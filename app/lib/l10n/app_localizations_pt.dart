@@ -2457,7 +2457,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get scannerFilterOriginal => 'Original';
 
   @override
-  String get scannerFilterEnhance => 'Realçar';
+  String get scannerFilterVivid => 'Cores vivas';
+
+  @override
+  String get scannerFilterLighten => 'Clarear';
 
   @override
   String get scannerFilterGrayscale => 'Tons de cinza';

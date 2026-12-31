@@ -13,9 +13,9 @@ final class ImportedPhoto {
   /// Sem folha encontrada, a foto entra inteira.
   bool get sheetFound => input.corners != ScanCorners.full;
 
-  /// O filtro com que a página entra: realçar a mesa junto pioraria a foto.
+  /// O filtro com que a página entra: tratar a mesa junto pioraria a foto.
   ScanFilter get filter =>
-      sheetFound ? ScanFilter.enhance : ScanFilter.original;
+      sheetFound ? scannerInitialFilter : ScanFilter.original;
 }
 
 /// Uma foto recusada. Não leva o nome nem o caminho do arquivo.

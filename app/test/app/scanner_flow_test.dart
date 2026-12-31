@@ -148,7 +148,7 @@ void main() {
     expect(fakes.picker.sources, [PhotoSource.gallery]);
     expect(find.text('2 páginas'), findsOneWidget);
     // O filtro que a importação sugere, aplicado uma vez pela revisão.
-    expect(find.text('1 · Realçar'), findsOneWidget);
+    expect(find.text('1 · Cores vivas'), findsOneWidget);
     expect(find.text('2 · Original'), findsOneWidget);
     expect(fakes.processor.discarded, isEmpty);
   });
@@ -224,7 +224,7 @@ void main() {
     expect(find.text('Nenhuma página'), findsOneWidget);
   });
 
-  testWidgets('a foto da câmera pedida pela importação entra realçada', (
+  testWidgets('a foto da câmera pedida pela importação entra em Cores vivas', (
     tester,
   ) async {
     final fakes = await _pump(tester);
@@ -237,7 +237,7 @@ void main() {
     await _tapText(tester, 'Da galeria');
     await _tapText(tester, 'Fotografar');
 
-    expect(find.text('1 · Realçar'), findsOneWidget);
+    expect(find.text('1 · Cores vivas'), findsOneWidget);
   });
 
   testWidgets('se a tela sai com o aviso aberto, as cópias são descartadas', (
@@ -266,7 +266,7 @@ void main() {
     final fakes = await _pump(tester);
     await _shortcut(tester, 'Câmera');
 
-    await _tapText(tester, '1 · Realçar');
+    await _tapText(tester, '1 · Cores vivas');
     await tester.tap(find.text('Cantos'));
     // A foto falsa não decodifica: a tela abre sem assentar.
     await tester.pump();
