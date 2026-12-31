@@ -57,7 +57,7 @@ A primeira versão é para iOS e roda localmente no simulador. Ainda não há pu
 
 - Fotografa várias páginas com a câmera de documentos da Apple, que acha a folha, ou importa fotos da galeria e dos arquivos (JPEG, PNG ou HEIC).
 - Ajusta os quatro cantos, gira, reordena, exclui e desfaz.
-- Aplica os filtros Original, Realçar, Tons de cinza e Preto e branco, em uma página ou em todas.
+- Aplica os filtros Original, Cores vivas, Clarear, Tons de cinza e Preto e branco, em uma página ou em todas.
 - Exporta um PDF ou um JPEG por página, sem a localização, a data e os outros dados da foto.
 - O simulador não tem câmera: lá, o app avisa e oferece as fotos.
 

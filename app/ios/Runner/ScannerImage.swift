@@ -1,4 +1,3 @@
-import Accelerate
 import CoreImage
 import CoreImage.CIFilterBuiltins
 import Foundation
@@ -35,25 +34,17 @@ enum ScannerImage {
   /// medidos. É a mesma conta na prévia e na exportação.
   private static let lightSide = 512
 
-  /// O raio do fechamento morfológico. Precisa passar da altura de um traço de
-  /// marca-texto, para ele não ser tomado como sombra.
-  private static let closingRadius = 0.02
+  /// O raio do fechamento morfológico, que apaga o traço da escrita. É pequeno
+  /// para uma sombra estreita não ser apagada junto e continuar na página.
+  private static let closingRadius = 0.008
 
-  /// O raio de um segundo fechamento, mais largo, que atravessa tarjas, blocos
-  /// de cor e figuras de até o dobro disso.
-  private static let wideClosingRadius = 0.15
+  /// Quanto a luz do lado escuro avança sobre a borda de uma sombra, em pontos da
+  /// cópia reduzida.
+  private static let edgeRadius: Float = 1.5
 
-  /// Quanto a luz local é da luz larga. Abaixo do começo, a área é tratada como
-  /// desenho, e vale a luz larga; acima do fim, como sombra, e vale a local. No
-  /// meio, as duas são misturadas.
-  private static let objectRatio: ClosedRange<CGFloat> = 0.45...0.6
-
-  /// O desfoque da estimativa de luz, para não sobrar o desenho do fechamento.
-  private static let lightBlur = 0.015
-
-  /// A luz mínima. Sem ela, uma área escura maior que o fechamento, como uma
-  /// tarja preta, seria dividida por si mesma e sairia branca.
-  private static let lightFloor: CGFloat = 0.2
+  /// A página é escura, como um slide, se o brilho que 70% dela não passam fica
+  /// abaixo disto. Nela não há papel a clarear: só os níveis são ajustados.
+  private static let darkPageLevel = 0.35
 
   /// Como o resultado sem sombra é esticado entre o preto e o branco.
   private struct Levels {
@@ -85,13 +76,18 @@ enum ScannerImage {
 
   private static let vividSaturation: Float = 1.15
 
-  /// Preto e branco: o raio da média local, quanto abaixo dela já é tinta, o
-  /// brilho abaixo do qual é sempre tinta (o miolo de uma área cheia, igual à
-  /// própria média) e a inclinação da passagem, para a borda não serrilhar.
+  /// Preto e branco: o raio da média local, quanto abaixo dela já é tinta e a
+  /// inclinação da passagem, para a borda não serrilhar.
   private static let localRadius = 0.015
   private static let localOffset: CGFloat = 0.12
-  private static let inkFloor: CGFloat = 0.55
   private static let inkSlope: CGFloat = 12
+
+  /// O brilho abaixo do qual é sempre tinta, para o miolo de uma área cheia, que
+  /// é igual à própria média. No papel é baixo, para o resto de uma sombra não
+  /// virar mancha preta por cima do texto; num bloco de cor é alto, para o texto
+  /// claro dentro dele continuar.
+  private static let paperInkFloor: CGFloat = 0.3
+  private static let tintInkFloor: CGFloat = 0.68
 
   /// Abaixo disto, o que o Vision achou não é tratado como folha. Com imagens
   /// desenhadas, folhas ficaram entre 0,92 e 0,99; fundos lisos, perto de 0,55,
@@ -255,13 +251,17 @@ enum ScannerImage {
   }
 
   /// Todos, menos o original, tiram antes a sombra e a luz desigual, dividindo
-  /// a página pela luz estimada do papel:
+  /// a página pela luz do papel. A luz é medida só no que parece papel (veja
+  /// [PaperLight]); o resto, como caixas de cor, fotos e sobra de mesa, recebe a
+  /// luz do papel em volta e nenhum ajuste de níveis, para não sumir.
   /// - Cores vivas: cada cor é dividida pela própria luz, o que também branqueia
   ///   o papel amarelado; depois níveis fortes, saturação e nitidez.
   /// - Clarear: as três cores são divididas pela mesma luz, o que mantém o tom
   ///   do papel e das tintas; depois níveis suaves.
   /// - Tons de cinza: o tratamento das cores vivas, em cinza.
   /// - Preto e branco: o cinza, com limiar em relação à média de cada região.
+  ///
+  /// Uma página escura não é dividida por nada: só os níveis mudam.
   ///
   /// As contas são nos valores codificados em sRGB, e não nos lineares do Core
   /// Image. O antigo Realçar (`CIDocumentEnhancer`) saiu: deixava a sombra
@@ -271,27 +271,111 @@ enum ScannerImage {
     guard let space = CGColorSpace(name: CGColorSpace.sRGB),
       let encoded = image.matchedFromWorkingSpace(to: space)
     else { throw PdfImagePages.Failure.unreadable }
-    let flat = try flattened(encoded, perChannel: filter != .lighten)
-    let result: CIImage
-    switch filter {
-    case .original, .vivid:
-      let controls = CIFilter.colorControls()
-      controls.inputImage = try leveled(flat.page, sample: flat.sample, strongLevels)
-      controls.saturation = vividSaturation
-      result = try sharpened(try clamped(try output(controls.outputImage)))
-    case .lighten:
-      result = try leveled(flat.page, sample: flat.sample, softLevels)
-    case .grayscale:
-      result = try sharpened(
-        try leveled(try gray(flat.page), sample: flat.sample, strongLevels))
-    case .blackAndWhite:
-      result = try binarized(
-        try leveled(try gray(flat.page), sample: flat.sample, strongLevels))
-    }
+    let small = try reduced(encoded)
+    let brightness = try histogram(try bytes(small))
+    let result =
+      percentile(0.7, of: brightness) < darkPageLevel
+      ? try darkened(encoded, filter, brightness: brightness)
+      : try lit(encoded, small: small, filter)
     guard let managed = result.cropped(to: image.extent).matchedToWorkingSpace(from: space) else {
       throw PdfImagePages.Failure.unreadable
     }
     return managed
+  }
+
+  /// A página clara, com a luz do papel tirada.
+  private static func lit(_ image: CIImage, small: CIImage, _ filter: Filter) throws -> CIImage {
+    let size = image.extent.size
+    let longest = Float(max(small.extent.width, small.extent.height))
+    let dilate = CIFilter.morphologyMaximum()
+    dilate.inputImage = small.clampedToExtent()
+    dilate.radius = max(2, longest * Float(closingRadius))
+    let erode = CIFilter.morphologyMinimum()
+    erode.inputImage = dilate.outputImage
+    erode.radius = dilate.radius
+    let closed = try bytes(try output(erode.outputImage).cropped(to: small.extent))
+    let paper = PaperLight(
+      closed: closed, width: Int(small.extent.width), height: Int(small.extent.height))
+
+    // Na borda dura de uma sombra, vale a luz do lado escuro: ampliada, a luz
+    // intermediária deixaria um risco escuro. Do lado claro, o papel já satura no
+    // branco.
+    let darker = CIFilter.morphologyMinimum()
+    // Clarear divide as três cores pelo mesmo brilho.
+    darker.inputImage = bitmap(
+      filter == .lighten ? PaperLight.gray(paper.light) : paper.light, like: small
+    ).clampedToExtent()
+    darker.radius = edgeRadius
+    let light = try output(darker.outputImage).cropped(to: small.extent)
+
+    func enlarged(_ image: CIImage) -> CIImage {
+      image.clampedToExtent().transformed(
+        by: CGAffineTransform(
+          scaleX: size.width / small.extent.width, y: size.height / small.extent.height))
+    }
+    func divided(_ page: CIImage, by light: CIImage) throws -> CIImage {
+      let divide = CIFilter.divideBlendMode()
+      divide.inputImage = light
+      divide.backgroundImage = page
+      return try clamped(try output(divide.outputImage).cropped(to: page.extent))
+    }
+    var page = try divided(image, by: enlarged(light).cropped(to: image.extent))
+    var sample = try divided(small, by: light)
+    if filter == .grayscale || filter == .blackAndWhite {
+      page = try gray(page)
+      sample = try gray(sample)
+    }
+
+    let levels = filter == .lighten ? softLevels : strongLevels
+    // Só o papel entra na conta: uma tarja ou uma foto puxariam o preto.
+    let counts = try histogram(try bytes(sample), where: paper.isPaper)
+    let black = min(levels.blackLimit, percentile(levels.blackPercentile, of: counts)
+      * levels.blackShare)
+    let white = min(
+      levels.whiteRange.upperBound,
+      max(
+        levels.whiteRange.lowerBound,
+        percentile(paperPercentile, of: counts) - levels.whiteMargin))
+    let onPaper = try leveled(page, black: black, white: white, gamma: levels.gamma)
+    // Fora do papel, nada além de tirar a sombra: a cor e o escuro continuam.
+    let mask = CIFilter.blendWithMask()
+    mask.inputImage = onPaper
+    mask.backgroundImage = page
+    mask.maskImage = enlarged(bitmap(PaperLight.mask(paper.isPaper), like: small))
+    var result = try output(mask.outputImage).cropped(to: image.extent)
+
+    switch filter {
+    case .vivid:
+      let controls = CIFilter.colorControls()
+      controls.inputImage = result
+      controls.saturation = vividSaturation
+      result = try sharpened(try clamped(try output(controls.outputImage)))
+    case .grayscale:
+      result = try sharpened(result)
+    case .blackAndWhite:
+      let tinted = enlarged(bitmap(PaperLight.mask(paper.isTinted), like: small))
+      result = try binarized(result, tinted: tinted.cropped(to: image.extent))
+    case .original, .lighten:
+      break
+    }
+    return result
+  }
+
+  /// A página escura: os mesmos pontos, só com mais contraste.
+  private static func darkened(
+    _ image: CIImage, _ filter: Filter, brightness: [Int]
+  ) throws -> CIImage {
+    let page = filter == .grayscale || filter == .blackAndWhite ? try gray(image) : image
+    let black = min(0.08, percentile(0.005, of: brightness))
+    let white = max(0.85, percentile(0.995, of: brightness))
+    if filter == .blackAndWhite {
+      // O texto claro fica claro: o corte é um pouco acima do fundo.
+      let background = percentile(0.5, of: brightness)
+      let cut =
+        background + max(0.12, (percentile(0.995, of: brightness) - background) * 0.3)
+      return try clamped(try linear(page, gain: inkSlope, bias: 0.5 - cut * inkSlope))
+    }
+    return try leveled(page, black: black, white: white, gamma: 1)
   }
 
   private static func output(_ image: CIImage?) throws -> CIImage {
@@ -299,136 +383,71 @@ enum ScannerImage {
     return image
   }
 
-  /// A página sem a luz desigual, e a cópia reduzida dela, onde os níveis são
-  /// medidos. A luz do papel é um fechamento morfológico (o máximo apaga a
-  /// tinta, o mínimo devolve as bordas das sombras) seguido de desfoque. Sem
-  /// [perChannel], a luz é uma só para as três cores.
-  private static func flattened(
-    _ image: CIImage, perChannel: Bool
-  ) throws -> (page: CIImage, sample: CIImage) {
+  /// A cópia de [image] com o maior lado de até [lightSide], desenhada uma vez:
+  /// a foto inteira não é lida de novo a cada conta.
+  private static func reduced(_ image: CIImage) throws -> CIImage {
     let size = image.extent.size
     let scale = min(1, Double(lightSide) / Double(max(size.width, size.height)))
     let width = max(1, (size.width * scale).rounded())
     let height = max(1, (size.height * scale).rounded())
-    // Desenhada uma vez: a foto inteira não é lida de novo a cada conta.
-    let small = try baked(
-      image.clampedToExtent().transformed(
-        by: CGAffineTransform(scaleX: width / size.width, y: height / size.height),
-        highQualityDownsample: true
-      ).cropped(to: CGRect(x: 0, y: 0, width: width, height: height)))
-    let longest = Float(max(width, height))
-
-    let paper = try perChannel ? small : gray(small)
-    let local = try closed(paper, radius: longest * Float(closingRadius), longest: longest)
-    let wide = try closed(paper, radius: longest * Float(wideClosingRadius), longest: longest)
-
-    // Quanto de cada luz usar, ponto a ponto, pelo brilho delas.
-    let ratio = CIFilter.divideBlendMode()
-    ratio.inputImage = try gray(wide)
-    ratio.backgroundImage = try gray(local)
-    let slope = 1 / (objectRatio.upperBound - objectRatio.lowerBound)
-    let weight = try clamped(
-      try linear(
-        try output(ratio.outputImage).cropped(to: small.extent), gain: slope,
-        bias: -objectRatio.lowerBound * slope))
-    let mix = CIFilter.blendWithMask()
-    mix.inputImage = local
-    mix.backgroundImage = wide
-    mix.maskImage = weight
-    let floor = CIFilter.colorClamp()
-    floor.inputImage = mix.outputImage
-    floor.minComponents = CIVector(x: lightFloor, y: lightFloor, z: lightFloor, w: 1)
-    floor.maxComponents = CIVector(x: 1, y: 1, z: 1, w: 1)
-    let light = try baked(try output(floor.outputImage).cropped(to: small.extent))
-
-    func divided(_ page: CIImage, by light: CIImage) throws -> CIImage {
-      let divide = CIFilter.divideBlendMode()
-      divide.inputImage = light
-      divide.backgroundImage = page
-      return try clamped(try output(divide.outputImage).cropped(to: page.extent))
-    }
-    let enlarged = light.clampedToExtent().transformed(
-      by: CGAffineTransform(scaleX: size.width / width, y: size.height / height))
-    return (
-      try divided(image, by: enlarged.cropped(to: image.extent)),
-      try divided(small, by: light))
+    let small = image.clampedToExtent().transformed(
+      by: CGAffineTransform(scaleX: width / size.width, y: height / size.height),
+      highQualityDownsample: true
+    ).cropped(to: CGRect(x: 0, y: 0, width: width, height: height))
+    return bitmap(try bytes(small), like: small)
   }
 
-  /// O fechamento morfológico de [paper] com [radius], desfocado.
-  private static func closed(_ paper: CIImage, radius: Float, longest: Float) throws -> CIImage {
-    let dilate = CIFilter.morphologyMaximum()
-    dilate.inputImage = paper.clampedToExtent()
-    dilate.radius = max(1, radius)
-    let erode = CIFilter.morphologyMinimum()
-    erode.inputImage = dilate.outputImage
-    erode.radius = dilate.radius
-    let blur = CIFilter.gaussianBlur()
-    blur.inputImage = erode.outputImage
-    blur.radius = longest * Float(lightBlur)
-    return try baked(try output(blur.outputImage).cropped(to: paper.extent))
-  }
-
-  /// [image], pequena, desenhada na memória com os valores que tem.
-  private static func baked(_ image: CIImage) throws -> CIImage {
+  /// Os pontos de [image], pequena, em RGBA e com os valores que tem.
+  private static func bytes(_ image: CIImage) throws -> [UInt8] {
     let width = Int(image.extent.width)
     let height = Int(image.extent.height)
-    var pixels = Data(count: width * height * 4)
+    var pixels = [UInt8](repeating: 0, count: width * height * 4)
     try pixels.withUnsafeMutableBytes { buffer in
       guard let base = buffer.baseAddress else { throw PdfImagePages.Failure.outOfMemory }
       context.render(
         image, toBitmap: base, rowBytes: width * 4, bounds: image.extent, format: .RGBA8,
         colorSpace: nil)
     }
-    return CIImage(
-      bitmapData: pixels, bytesPerRow: width * 4, size: CGSize(width: width, height: height),
-      format: .RGBA8, colorSpace: nil)
+    return pixels
   }
 
-  /// Quantos pontos de [image] há em cada um dos 256 brilhos.
-  private static func histogram(_ image: CIImage) throws -> [vImagePixelCount] {
+  private static func bitmap(_ pixels: [UInt8], like image: CIImage) -> CIImage {
     let width = Int(image.extent.width)
     let height = Int(image.extent.height)
-    var pixels = [UInt8](repeating: 0, count: width * height)
-    var counts = [vImagePixelCount](repeating: 0, count: 256)
-    let gray = try gray(image)
-    let status = try pixels.withUnsafeMutableBytes { bytes in
-      guard let base = bytes.baseAddress else { throw PdfImagePages.Failure.outOfMemory }
-      context.render(
-        gray, toBitmap: base, rowBytes: width, bounds: image.extent, format: .R8, colorSpace: nil)
-      var buffer = vImage_Buffer(
-        data: base, height: vImagePixelCount(height), width: vImagePixelCount(width),
-        rowBytes: width)
-      return counts.withUnsafeMutableBufferPointer {
-        vImageHistogramCalculation_Planar8(&buffer, $0.baseAddress!, vImage_Flags(kvImageNoFlags))
-      }
+    return CIImage(
+      bitmapData: Data(pixels), bytesPerRow: width * 4,
+      size: CGSize(width: width, height: height), format: .RGBA8, colorSpace: nil)
+  }
+
+  /// Quantos pontos há em cada um dos 256 brilhos, contando só os de [where].
+  private static func histogram(_ pixels: [UInt8], where include: [Bool]? = nil) throws -> [Int] {
+    var counts = [Int](repeating: 0, count: 256)
+    for at in 0..<pixels.count / 4 where include?[at] ?? true {
+      counts[Int(PaperLight.luma(pixels, at).rounded())] += 1
     }
-    guard status == kvImageNoError else { throw PdfImagePages.Failure.unreadable }
     return counts
   }
 
-  /// Estica [image] entre o preto e o branco medidos em [sample].
-  private static func leveled(
-    _ image: CIImage, sample: CIImage, _ levels: Levels
-  ) throws -> CIImage {
-    let counts = try histogram(sample)
+  /// O brilho, de 0 a 1, que a fração [share] dos pontos não passa.
+  private static func percentile(_ share: Double, of counts: [Int]) -> Double {
     let total = counts.reduce(0, +)
-    func percentile(_ share: Double) -> Double {
-      var seen: vImagePixelCount = 0
-      for (value, count) in counts.enumerated() {
-        seen += count
-        if Double(seen) >= share * Double(total) { return Double(value) / 255 }
-      }
-      return 1
+    var seen = 0
+    for (value, count) in counts.enumerated() {
+      seen += count
+      if seen > 0, Double(seen) >= share * Double(total) { return Double(value) / 255 }
     }
-    let black = min(levels.blackLimit, percentile(levels.blackPercentile) * levels.blackShare)
-    let white = min(
-      levels.whiteRange.upperBound,
-      max(levels.whiteRange.lowerBound, percentile(paperPercentile) - levels.whiteMargin))
+    return 1
+  }
+
+  /// Estica [image] entre [black] e [white].
+  private static func leveled(
+    _ image: CIImage, black: Double, white: Double, gamma power: Float
+  ) throws -> CIImage {
     let gain = 1 / (white - black)
     let stretched = try clamped(try linear(image, gain: gain, bias: -black * gain))
     let gamma = CIFilter.gammaAdjust()
     gamma.inputImage = stretched
-    gamma.power = levels.gamma
+    gamma.power = power
     return try output(gamma.outputImage)
   }
 
@@ -472,9 +491,10 @@ enum ScannerImage {
   }
 
   /// Limiar adaptativo, no estilo de Bradley: é tinta o que fica [localOffset]
-  /// abaixo da média da região, ou abaixo de [inkFloor]. Antes, um desfoque de
-  /// menos de um ponto tira o ruído sem apagar o traço fino.
-  private static func binarized(_ image: CIImage) throws -> CIImage {
+  /// abaixo da média da região, ou abaixo do mínimo, que é mais alto em
+  /// [tinted]. Antes, um desfoque de menos de um ponto tira o ruído sem apagar o
+  /// traço fino.
+  private static func binarized(_ image: CIImage, tinted: CIImage) throws -> CIImage {
     let longest = max(image.extent.width, image.extent.height)
     let denoise = CIFilter.gaussianBlur()
     denoise.inputImage = image.clampedToExtent()
@@ -492,13 +512,20 @@ enum ScannerImage {
       try linear(
         try output(subtract.outputImage).cropped(to: image.extent), gain: inkSlope,
         bias: 0.5 - localOffset * inkSlope))
-    let dark = try clamped(
-      try linear(
-        smooth.cropped(to: image.extent), gain: -inkSlope, bias: 0.5 + inkFloor * inkSlope))
+
+    func below(_ floor: CGFloat) throws -> CIImage {
+      try clamped(
+        try linear(
+          smooth.cropped(to: image.extent), gain: -inkSlope, bias: 0.5 + floor * inkSlope))
+    }
+    let floor = CIFilter.blendWithMask()
+    floor.inputImage = try below(tintInkFloor)
+    floor.backgroundImage = try below(paperInkFloor)
+    floor.maskImage = tinted
 
     let either = CIFilter.maximumCompositing()
     either.inputImage = local
-    either.backgroundImage = dark
+    either.backgroundImage = floor.outputImage
     return try linear(
       try output(either.outputImage).cropped(to: image.extent), gain: -1, bias: 1)
   }
@@ -550,5 +577,232 @@ enum ScannerImage {
       }
     }
     return patches
+  }
+}
+
+/// A luz do papel numa página pequena, já sem o traço da escrita.
+///
+/// A sombra muda o brilho e quase não muda a cor do papel. A página é separada em
+/// áreas sem salto de brilho nem de cor, e é papel a área que tem a cor do papel
+/// e: é quase tão clara quanto ele, ou toca a borda, como a sombra que vem de
+/// fora, ou é quase tão clara quanto o papel em volta. O resto (caixa de cor,
+/// caixa cinza, foto, mesa) é conteúdo: a luz dele é a do papel em volta, para
+/// ele continuar como é. Na dúvida, é conteúdo.
+private struct PaperLight {
+  /// A luz do papel em cada ponto, em RGBA.
+  private(set) var light: [UInt8]
+
+  private(set) var isPaper: [Bool]
+
+  /// Conteúdo de cor forte, bem diferente da do papel.
+  private(set) var isTinted: [Bool]
+
+  /// O salto de brilho, em fração, e de cor que separa duas áreas.
+  private static let lumaStep = 0.035
+  private static let chromaStep = 0.012
+
+  /// A distância de cor até o papel dentro da qual uma área pode ser papel.
+  private static let paperChroma = 0.055
+
+  /// A sombra sob o céu azula o papel: uma área mais escura, encostada na borda
+  /// e puxada para o azul é aceita até esta distância.
+  private static let blueShadowChroma = 0.075
+
+  /// Acima desta distância a cor é de tinta, e não de luz.
+  private static let tintChroma = 0.12
+
+  /// Quanto do brilho do papel uma área precisa ter: solta, encostada na borda e
+  /// cercada de conteúdo.
+  private static let brightShare = 0.9
+  private static let shadowShare = 0.3
+  private static let enclosedShare = 0.86
+
+  /// A luz mínima, que limita o quanto um ponto é clareado e evita dividir por
+  /// zero.
+  private static let floor: UInt8 = 64
+
+  private struct Area {
+    var count = 0
+    var sum = (r: 0.0, g: 0.0, b: 0.0)
+    var touchesBorder = false
+
+    var luma: Double { (0.299 * sum.r + 0.587 * sum.g + 0.114 * sum.b) / Double(count) }
+    var chroma: (Double, Double) {
+      let total = max(1, sum.r + sum.g + sum.b)
+      return (sum.r / total, sum.g / total)
+    }
+  }
+
+  static func luma(_ pixels: [UInt8], _ at: Int) -> Double {
+    0.299 * Double(pixels[4 * at]) + 0.587 * Double(pixels[4 * at + 1])
+      + 0.114 * Double(pixels[4 * at + 2])
+  }
+
+  static func gray(_ pixels: [UInt8]) -> [UInt8] {
+    var result = pixels
+    for at in 0..<pixels.count / 4 {
+      let value = UInt8(luma(pixels, at).rounded())
+      for channel in 0..<3 { result[4 * at + channel] = value }
+    }
+    return result
+  }
+
+  static func mask(_ include: [Bool]) -> [UInt8] {
+    var result = [UInt8](repeating: 255, count: include.count * 4)
+    for (at, included) in include.enumerated() where !included {
+      for channel in 0..<3 { result[4 * at + channel] = 0 }
+    }
+    return result
+  }
+
+  init(closed: [UInt8], width: Int, height: Int) {
+    let count = width * height
+    var labels = [Int](repeating: -1, count: count)
+    var areas: [Area] = []
+    var pending: [Int] = []
+
+    func chroma(_ at: Int) -> (Double, Double) {
+      let r = Double(closed[4 * at])
+      let g = Double(closed[4 * at + 1])
+      let total = max(1, r + g + Double(closed[4 * at + 2]))
+      return (r / total, g / total)
+    }
+    func similar(_ a: Int, _ b: Int) -> Bool {
+      let first = Self.luma(closed, a)
+      let second = Self.luma(closed, b)
+      // A folga fixa é o grão da foto no escuro.
+      guard abs(first - second) <= max(3, Self.lumaStep * max(first, second)) else { return false }
+      let x = chroma(a)
+      let y = chroma(b)
+      return max(first, second) < 40 || abs(x.0 - y.0) + abs(x.1 - y.1) <= Self.chromaStep
+    }
+
+    for start in 0..<count where labels[start] < 0 {
+      let label = areas.count
+      var area = Area()
+      labels[start] = label
+      pending.append(start)
+      while let at = pending.popLast() {
+        let x = at % width
+        let y = at / width
+        area.count += 1
+        area.sum.r += Double(closed[4 * at])
+        area.sum.g += Double(closed[4 * at + 1])
+        area.sum.b += Double(closed[4 * at + 2])
+        if x == 0 || y == 0 || x == width - 1 || y == height - 1 { area.touchesBorder = true }
+        func visit(_ next: Int) {
+          if labels[next] < 0, similar(at, next) {
+            labels[next] = label
+            pending.append(next)
+          }
+        }
+        if x > 0 { visit(at - 1) }
+        if x < width - 1 { visit(at + 1) }
+        if y > 0 { visit(at - width) }
+        if y < height - 1 { visit(at + width) }
+      }
+      areas.append(area)
+    }
+
+    // O papel de referência é a área grande e clara.
+    let main = areas.max {
+      Double($0.count) * $0.luma * $0.luma < Double($1.count) * $1.luma * $1.luma
+    }!
+    let reference = main.chroma
+    let distance = areas.map {
+      let chroma = $0.chroma
+      return abs(chroma.0 - reference.0) + abs(chroma.1 - reference.1)
+    }
+    let neutral = distance.map { $0 <= Self.paperChroma }
+    var accepted = areas.indices.map { i in
+      let area = areas[i]
+      let shadow = area.touchesBorder && area.luma >= Self.shadowShare * main.luma
+      // Menos vermelho e verde na soma é mais azul.
+      let bluer = area.chroma.0 + area.chroma.1 < reference.0 + reference.1
+      return neutral[i] && (area.luma >= Self.brightShare * main.luma || shadow)
+        || shadow && bluer && area.luma < Self.brightShare * main.luma
+          && distance[i] <= Self.blueShadowChroma
+    }
+    var light = Self.fill(closed, width: width, height: height) { accepted[labels[$0]] }
+
+    // As cercadas, como a célula de uma tabela, comparadas com o papel em volta.
+    var around = [Double](repeating: 0, count: areas.count)
+    for at in 0..<count { around[labels[at]] += Self.luma(light, at) }
+    for i in areas.indices where !accepted[i] && neutral[i] {
+      accepted[i] = areas[i].luma >= Self.enclosedShare * around[i] / Double(areas[i].count)
+    }
+    light = Self.fill(closed, width: width, height: height) { accepted[labels[$0]] }
+
+    for at in 0..<count {
+      for channel in 0..<3 { light[4 * at + channel] = max(Self.floor, light[4 * at + channel]) }
+    }
+    self.light = light
+    isPaper = labels.map { accepted[$0] }
+    isTinted = labels.map { !accepted[$0] && distance[$0] > Self.tintChroma }
+  }
+
+  /// [pixels] onde [known] vale; nos outros pontos, a média dos conhecidos em
+  /// volta, cada vez mais longe (reduz pela metade até não faltar nenhum).
+  private static func fill(
+    _ pixels: [UInt8], width: Int, height: Int, known: (Int) -> Bool
+  ) -> [UInt8] {
+    var result = pixels
+    var missing = false
+    let halfWidth = (width + 1) / 2
+    let halfHeight = (height + 1) / 2
+    var half = [UInt8](repeating: 255, count: halfWidth * halfHeight * 4)
+    var found = [Bool](repeating: false, count: halfWidth * halfHeight)
+    for y in 0..<halfHeight {
+      for x in 0..<halfWidth {
+        var sum = (0, 0, 0)
+        var n = 0
+        for row in 2 * y..<min(height, 2 * y + 2) {
+          for column in 2 * x..<min(width, 2 * x + 2) {
+            let at = row * width + column
+            if !known(at) {
+              missing = true
+              continue
+            }
+            sum.0 += Int(pixels[4 * at])
+            sum.1 += Int(pixels[4 * at + 1])
+            sum.2 += Int(pixels[4 * at + 2])
+            n += 1
+          }
+        }
+        guard n > 0 else { continue }
+        let at = y * halfWidth + x
+        found[at] = true
+        half[4 * at] = UInt8(sum.0 / n)
+        half[4 * at + 1] = UInt8(sum.1 / n)
+        half[4 * at + 2] = UInt8(sum.2 / n)
+      }
+    }
+    // Sem nenhum conhecido, fica como está.
+    guard missing, found.contains(true) else { return result }
+    let coarse = fill(half, width: halfWidth, height: halfHeight) { found[$0] }
+    for y in 0..<height {
+      for x in 0..<width {
+        let at = y * width + x
+        if known(at) { continue }
+        // Entre os quatro pontos mais próximos da metade, sem degrau.
+        let fx = max(0, (Double(x) - 0.5) / 2)
+        let fy = max(0, (Double(y) - 0.5) / 2)
+        let left = Int(fx)
+        let top = Int(fy)
+        let right = min(halfWidth - 1, left + 1)
+        let bottom = min(halfHeight - 1, top + 1)
+        let dx = fx - Double(left)
+        let dy = fy - Double(top)
+        for channel in 0..<3 {
+          func value(_ x: Int, _ y: Int) -> Double {
+            Double(coarse[4 * (y * halfWidth + x) + channel])
+          }
+          let upper = value(left, top) * (1 - dx) + value(right, top) * dx
+          let lower = value(left, bottom) * (1 - dx) + value(right, bottom) * dx
+          result[4 * at + channel] = UInt8((upper * (1 - dy) + lower * dy).rounded())
+        }
+      }
+    }
+    return result
   }
 }

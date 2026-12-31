@@ -36,7 +36,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
   - [ ] Placa Digitalizar no menu, com os atalhos Câmera e Fotos.
   - [ ] Câmera indisponível e permissão negada, com o caminho para os Ajustes do iPhone.
   - [ ] Revisão: páginas em grade, reordenar por arrastar, girar, excluir, fotografar mais e confirmar a saída sem exportar.
-  - [ ] Filtros Original, Realçar, Tons de cinza e Preto e branco, com prévia de cada um e a escolha entre "esta página" e "todas".
+  - [ ] Filtros Original, Cores vivas, Clarear, Tons de cinza e Preto e branco, com prévia de cada um e a escolha entre "esta página" e "todas".
   - [ ] Ajustar os cantos: quatro alças, lupa ao arrastar, voltar ao recorte automático e uso pelo VoiceOver.
   - [ ] Exportar em PDF ou JPEG, com nome sugerido, andamento com cancelar, falta de espaço e foto que não dá para usar.
   - [ ] Telas claras e escuras, com fonte em 200% e 320 pontos de largura.
@@ -83,7 +83,7 @@ Cada task tem uma issue no GitHub, e as issues são a fonte de verdade do andame
 - **Arquivos:** `app/pigeons/scanner.dart`, `app/ios/Runner/Scanner*.swift`, `app/ios/Runner/PdfImagePages.swift` e `app/ios/Runner/PdfJpeg.swift` (só para reaproveitar, sem mudar o comportamento do PDF), `app/ios/Runner.xcodeproj/project.pbxproj`, `app/lib/features/doc_scanner/data/processing/**`, `app/lib/features/doc_scanner/data/export/**`, `app/integration_test/scanner_*`, testes correspondentes.
 - **Critérios de aceite:**
   - [ ] Encontra os quatro cantos com `VNDetectDocumentSegmentationRequest`; sem folha encontrada, devolve a imagem inteira como recorte.
-  - [ ] Recorta e endireita com `CIPerspectiveCorrection`; aplica a rotação e o filtro (Realçar com `CIDocumentEnhancer`).
+  - [ ] Recorta e endireita com `CIPerspectiveCorrection`; aplica a rotação e o filtro (os de sombra dividem a página pela luz do papel).
   - [ ] Prévia reduzida, pedida sob demanda e cancelável; o arquivo final na resolução original.
   - [ ] PDF com uma página por imagem, usando o gerador de imagens da etapa do PDF; JPEG de alta qualidade, um por página; nenhum dado da foto nos arquivos, com teste automatizado.
   - [ ] Confere o espaço livre antes de gravar; andamento e cancelamento; foto acima de 100 MP recusada com motivo.

@@ -184,7 +184,7 @@ Conferido em 100%, 130% e 200%, em telas de 390, 375 e 320. O app para em 200%; 
 | Página da tela "Pronto" | 150% | O texto desce para baixo do desenho das folhas |
 | Dois atalhos do digitalizador na mesma linha | 200% em 320 | Uma coluna, como no PDF (`data-atalho-minimo="60"`) |
 | PDF e JPEG lado a lado na exportação | 150%, ou quando o texto de uma opção não cabe | Um embaixo do outro, com a largura toda |
-| Quatro filtros na mesma linha | Quando "Original" não cabe: `(largura - 64) / 4 - 12 < 56 * escala`. Em 100% cabe até em 320 | Duas linhas de dois. A prévia continua em cima do nome |
+| Três filtros na mesma linha | Quando "Original" não cabe: `(largura - 56) / 3 - 12 < 56 * escala`. Em 100% cabe até em 320 | Duas colunas. A prévia continua em cima do nome |
 | Filtro atual ao lado de Anterior e Próxima | 150% | O nome do filtro sobe para uma linha só dele |
 | "Fotografar mais" e "Adicionar fotos" lado a lado | Quando o texto não cabe | Um embaixo do outro; com fonte grande, o texto quebra dentro do botão |
 | Foto em Ajustar cantos | Sempre | Ocupa a largura toda, até a altura que sobra; com fonte grande ou tela baixa, a tela rola e a foto fica com pelo menos 260 de altura |
@@ -369,7 +369,7 @@ Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/s
 | Preto e branco | Só tinta e papel, decidido região por região, sem perder o texto na sombra |
 
 - Filtro inicial: Cores vivas para páginas da câmera e fotos em que a folha foi encontrada. Foto sem folha entra em Original, porque tratar a mesa junto piora a foto; depois de ajustar os cantos, a pessoa escolhe o filtro. O antigo Realçar saiu: Cores vivas ocupa o lugar dele.
-- O protótipo em `telas/` ainda mostra o nome antigo e quatro filtros; vale esta lista.
+- Caixa de cor, foto e sobra de mesa não são tratadas como papel: perdem a sombra, mas não são clareadas. Página escura, como um slide, só ganha contraste. Na dúvida, o filtro preserva o conteúdo, mesmo que sobre um resto de sombra.
 - "Usar o filtro em": "Esta página" ou "Todas as 3 páginas". Tocar em "Todas" aplica o filtro atual a todas na hora; enquanto "Todas" estiver marcado, trocar o filtro troca em todas. Voltar a "Esta página" não desfaz nada: só as próximas trocas ficam nesta página. O VoiceOver diz "Preto e branco em todas as 3 páginas".
 - A prévia é reduzida e pedida sob demanda. A foto original não muda: o filtro só é aplicado ao exportar, e a tela diz isso.
 - Girar vira 90 graus para a direita a cada toque, com a mesma animação do Organizar. "Anterior" e "Próxima" trocam de página sem voltar à grade; arrastar a prévia para o lado faz o mesmo.
@@ -452,7 +452,7 @@ Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. V
 **Novos na etapa do digitalizador**
 - Cor da placa do digitalizador (`placaScanner`) e a placa com dois atalhos, que cai para uma coluna com `data-atalho-minimo="60"`.
 - Grade de páginas da revisão: miniatura da página com filtro e giro, legenda "posição · filtro", segurar e arrastar, desfazer e as ações do VoiceOver. Aproveita a grade de Organizar, sem a escolha por toque.
-- Seletor de filtro com prévia: quatro botões com a miniatura da página em cada filtro, em quatro ou duas colunas, e a escolha "Esta página" ou "Todas as N páginas".
+- Seletor de filtro com prévia: cinco botões com a miniatura da página em cada filtro, em três ou duas colunas, e a escolha "Esta página" ou "Todas as N páginas".
 - Prévia grande da página, com Anterior e Próxima e a barra Girar, Cantos e Excluir (a barra de ações de página do PDF).
 - Alças de canto com lupa: foto inteira com véu fora da folha, quatro alças de 48, lupa de 112 com aumento de 3, borda tracejada quando inválido, "Voltar ao recorte automático" e as ações do VoiceOver.
 - Escolha PDF ou JPEG (opção larga com explicação e visto) e a tela "Pronto" com a lista dos JPEGs.

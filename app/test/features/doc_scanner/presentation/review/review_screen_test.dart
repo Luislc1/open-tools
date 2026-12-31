@@ -172,6 +172,23 @@ void main() {
     expect(find.text('1 · Clarear'), findsOneWidget);
   });
 
+  testWidgets('com fonte grande, os filtros ficam em duas colunas', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(320, 568), textScale: 2);
+    final fakes = ReviewFakes(pages: 1);
+    await pumpReview(tester, fakes.screen());
+    await tapText(tester, '1 · Cores vivas');
+
+    // Pelo alto do nome: um que quebra em duas linhas tem outro centro.
+    Offset at(String name) => tester.getRect(find.text(name).last).topCenter;
+    expect(at('Original').dy, at('Cores vivas').dy);
+    expect(at('Original').dx, lessThan(at('Cores vivas').dx));
+    expect(at('Clarear').dy, greaterThan(at('Original').dy));
+    expect(at('Clarear').dx, at('Original').dx);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a prévia sem memória avisa e permite tentar de novo', (
     tester,
   ) async {

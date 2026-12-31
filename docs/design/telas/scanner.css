@@ -29,7 +29,7 @@
 .pagina.arrastando > button { background: var(--fundo); box-shadow: inset 0 0 0 2.5px var(--tinta); }
 .adicionar .botao .i { width: 22px; height: 22px; }
 
-/* Página: prévia grande, quatro filtros com prévia e o alcance do filtro */
+/* Página: prévia grande, cinco filtros com prévia e o alcance do filtro */
 .previa-pagina { position: relative; flex: 1 0 200px; max-height: 340px; margin: 6px 0 4px; display: flex; align-items: center; justify-content: center; }
 .previa-pagina svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.2s var(--suave); }
 .previa-pagina[data-giro="90"] svg { transform: rotate(90deg) scale(0.75); }
@@ -41,7 +41,7 @@
 .navegar .texto-acao { padding: 0 12px; }
 .navegar .texto-acao .i { width: 20px; height: 20px; margin: 0; }
 .navegar .texto-acao:last-child .i { order: 2; }
-.filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.filtros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
 :root[data-filtros="2"] .filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .filtro { position: relative; min-height: 48px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--controle); font-size: calc(15px * var(--f)); line-height: 1.15; text-align: center; }
 .filtro svg:first-child { width: 48px; height: 64px; }

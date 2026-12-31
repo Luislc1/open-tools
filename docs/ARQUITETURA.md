@@ -231,8 +231,8 @@ Decidido pelo Luis em 30/12/2026: opção A, a câmera de documentos da Apple. T
 | Câmera de documentos, com bordas e foto automáticas e várias páginas | `VNDocumentCameraViewController` (VisionKit) | iOS 13 |
 | Encontrar a folha numa foto já tirada | `VNDetectDocumentSegmentationRequest` (Vision) | iOS 15 |
 | Recortar e endireitar pelos quatro cantos | `CIPerspectiveCorrection` (Core Image) | iOS 13 |
-| Realçar: tira sombra, branqueia o fundo e aumenta o contraste | `CIDocumentEnhancer` (Core Image) | iOS 13 |
-| Tons de cinza e preto e branco | Filtros de cor do Core Image | iOS 13 |
+| Cores vivas e Clarear: tiram a sombra dividindo a página pela luz do papel, medida só no que parece papel | Core Image e contas próprias em `ScannerImage.swift` | iOS 14 |
+| Tons de cinza e preto e branco (limiar local) | Filtros do Core Image, sobre a mesma luz do papel | iOS 14 |
 | PDF com as páginas | O gerador de imagens para PDF da etapa anterior (P-06) | já no app |
 
 Duas formas de fotografar:
