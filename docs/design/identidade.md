@@ -184,7 +184,7 @@ Conferido em 100%, 130% e 200%, em telas de 390, 375 e 320. O app para em 200%; 
 | Página da tela "Pronto" | 150% | O texto desce para baixo do desenho das folhas |
 | Dois atalhos do digitalizador na mesma linha | 200% em 320 | Uma coluna, como no PDF (`data-atalho-minimo="60"`) |
 | PDF e JPEG lado a lado na exportação | 150%, ou quando o texto de uma opção não cabe | Um embaixo do outro, com a largura toda |
-| Quatro filtros na mesma linha | Quando "Original" não cabe: `(largura - 64) / 4 - 12 < 56 * escala`. Em 100% cabe até em 320 | Duas linhas de dois. A prévia continua em cima do nome |
+| Três filtros na mesma linha | Quando "Original" não cabe: `(largura - 56) / 3 - 12 < 56 * escala`. Em 100% cabe até em 320 | Duas colunas. A prévia continua em cima do nome |
 | Filtro atual ao lado de Anterior e Próxima | 150% | O nome do filtro sobe para uma linha só dele |
 | "Fotografar mais" e "Adicionar fotos" lado a lado | Quando o texto não cabe | Um embaixo do outro; com fonte grande, o texto quebra dentro do botão |
 | Foto em Ajustar cantos | Sempre | Ocupa a largura toda, até a altura que sobra; com fonte grande ou tela baixa, a tela rola e a foto fica com pelo menos 260 de altura |
@@ -349,16 +349,27 @@ Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/s
 - "Abrir os Ajustes" abre a página do Open Tool nos Ajustes do iPhone, onde fica a chave da câmera. Ao voltar ao app, a câmera é tentada de novo só quando a pessoa tocar em Câmera.
 
 ### Revisar
-- Miniaturas de pelo menos 96 de largura, como em Organizar. A página continua clara no tema preto, porque é o documento. Embaixo, a posição e o filtro: "2 · Realçar". A informação não depende da cor da miniatura.
+- Miniaturas de pelo menos 96 de largura, como em Organizar. A página continua clara no tema preto, porque é o documento. Embaixo, a posição e o filtro: "2 · Cores vivas". A informação não depende da cor da miniatura.
 - Tocar abre a página. Segurar por 400 ms e arrastar muda a ordem: a miniatura ganha borda de 2,5 em tinta e as outras abrem espaço; os números se refazem ao soltar.
 - "Desfazer" volta um passo: ordem, giro, filtro e exclusão. Desligado quando não há o que desfazer.
-- No VoiceOver, cada miniatura diz "Página 2 de 3, Realçar. Toque para editar" e tem as ações "Mover para antes", "Mover para depois", "Girar", "Ajustar os cantos" e "Excluir".
-- Novas páginas, da câmera ou das fotos, entram no fim, com o filtro Realçar. Exceção: foto em que a folha não foi encontrada entra em Original, porque realçar a mesa junto piora a foto; depois de ajustar os cantos, a pessoa escolhe o filtro. **Pendente da S-04:** se a câmera da Apple já devolver a página tratada, o filtro inicial das páginas da câmera passa a ser Original, para não tratar duas vezes.
+- No VoiceOver, cada miniatura diz "Página 2 de 3, Cores vivas. Toque para editar" e tem as ações "Mover para antes", "Mover para depois", "Girar", "Ajustar os cantos" e "Excluir".
+- Novas páginas, da câmera ou das fotos, entram no fim, com o filtro inicial (veja Filtros).
 - Excluir, na página, volta à grade sem perguntar: o VoiceOver diz "Página 2 excluída. Dá para desfazer." e "Desfazer" fica ligado.
 - Voltar com páginas pede confirmação. Depois de salvar ou compartilhar, voltar não pergunta mais. Excluir a última página leva a "Nenhuma página", com "Desfazer" (`scanner-revisar-excluida`, `scanner-vazio`). Se todas as fotos escolhidas forem recusadas e não houver outras páginas, a tela é "Nenhuma foto entrou" (`scanner-vazio-recusadas`).
 
 ### Filtros
-- Original, Realçar, Tons de cinza e Preto e branco, cada um com a prévia da própria página. O atual tem borda de 2,5, letra 600 e o visto.
+- Nesta ordem, cada um com a prévia da própria página. O atual tem borda de 2,5, letra 600 e o visto. Três por linha; dois quando "Original" não couber, como em fonte grande.
+
+| Filtro | O que faz |
+|---|---|
+| Original | A foto recortada e girada, sem tratamento |
+| Cores vivas | Tira a sombra, deixa o papel branco, inclusive o amarelado, e realça o texto e as cores de carimbo, caneta e marca-texto |
+| Clarear | Tira a sombra com mais suavidade e mantém as tintas e parte do tom do papel |
+| Tons de cinza | Tira a sombra e a cor |
+| Preto e branco | Só tinta e papel, decidido região por região, sem perder o texto na sombra |
+
+- Filtro inicial: Cores vivas para páginas da câmera e fotos em que a folha foi encontrada. Foto sem folha entra em Original, porque tratar a mesa junto piora a foto; depois de ajustar os cantos, a pessoa escolhe o filtro. O antigo Realçar saiu: Cores vivas ocupa o lugar dele.
+- Caixa de cor, foto e sobra de mesa não são tratadas como papel: perdem a sombra, mas não são clareadas. Página escura, como um slide, só ganha contraste. Na dúvida, o filtro preserva o conteúdo, mesmo que sobre um resto de sombra. Tarja, faixa ou página de fundo escuro com texto claro continua como está. Onde um detalhe sumiria no filtro, o trecho volta quase como era na foto.
 - "Usar o filtro em": "Esta página" ou "Todas as 3 páginas". Tocar em "Todas" aplica o filtro atual a todas na hora; enquanto "Todas" estiver marcado, trocar o filtro troca em todas. Voltar a "Esta página" não desfaz nada: só as próximas trocas ficam nesta página. O VoiceOver diz "Preto e branco em todas as 3 páginas".
 - A prévia é reduzida e pedida sob demanda. A foto original não muda: o filtro só é aplicado ao exportar, e a tela diz isso.
 - Girar vira 90 graus para a direita a cada toque, com a mesma animação do Organizar. "Anterior" e "Próxima" trocam de página sem voltar à grade; arrastar a prévia para o lado faz o mesmo.
@@ -389,7 +400,7 @@ A data é a do aparelho, no formato dia, mês e ano. O nome segue as regras do P
 - Texto do pedido de permissão do iOS (`NSCameraUsageDescription`): "A câmera fotografa os documentos que você digitalizar. O Open Tool não envia as fotos para lugar nenhum." Não prometer que as fotos "não saem do aparelho": a pessoa compartilha o resultado depois.
 - Origem das fotos: "De onde vêm as fotos?", "Cada foto vira uma página. Pode ser JPEG, PNG ou HEIC.", "Da galeria", "Dos arquivos" e "Cancelar".
 - Vindo da revisão, sem câmera: "As 3 páginas continuam na revisão. Voltar leva até elas."
-- Páginas novas: "2 páginas novas entraram no fim, com o filtro Realçar."
+- Páginas novas: "2 páginas novas entraram no fim, com o filtro Cores vivas."
 - Excluída: "Página 2 excluída. Dá para desfazer."
 - Todas recusadas: "Nenhuma das 2 fotos entrou.", "Nenhuma foto entrou" e "As fotos escolhidas não dão para usar. Escolha outras ou fotografe uma folha."
 - Lendo: "Lendo 3 fotos" e "Procurando a folha em cada foto. A localização e a data das fotos não são usadas."
@@ -441,7 +452,7 @@ Direto e calmo, em português do dia a dia. Diz o que aconteceu e o que fazer. V
 **Novos na etapa do digitalizador**
 - Cor da placa do digitalizador (`placaScanner`) e a placa com dois atalhos, que cai para uma coluna com `data-atalho-minimo="60"`.
 - Grade de páginas da revisão: miniatura da página com filtro e giro, legenda "posição · filtro", segurar e arrastar, desfazer e as ações do VoiceOver. Aproveita a grade de Organizar, sem a escolha por toque.
-- Seletor de filtro com prévia: quatro botões com a miniatura da página em cada filtro, em quatro ou duas colunas, e a escolha "Esta página" ou "Todas as N páginas".
+- Seletor de filtro com prévia: cinco botões com a miniatura da página em cada filtro, em três ou duas colunas, e a escolha "Esta página" ou "Todas as N páginas".
 - Prévia grande da página, com Anterior e Próxima e a barra Girar, Cantos e Excluir (a barra de ações de página do PDF).
 - Alças de canto com lupa: foto inteira com véu fora da folha, quatro alças de 48, lupa de 112 com aumento de 3, borda tracejada quando inválido, "Voltar ao recorte automático" e as ações do VoiceOver.
 - Escolha PDF ou JPEG (opção larga com explicação e visto) e a tela "Pronto" com a lista dos JPEGs.

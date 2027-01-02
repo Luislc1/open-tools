@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/features/doc_scanner/domain/scan_export.dart';
+import 'package:app/features/doc_scanner/presentation/review/review_screen.dart';
 import 'package:app/features/doc_scanner/presentation/review/scanner_widgets.dart';
 import 'package:app/shared/widgets/privacy_cover.dart';
 import 'package:flutter/semantics.dart';
@@ -22,7 +23,7 @@ void main() {
     await pumpReview(tester, fakes.screen());
 
     expect(find.text('3 páginas'), findsOneWidget);
-    expect(find.text('1 · Realçar'), findsOneWidget);
+    expect(find.text('1 · Cores vivas'), findsOneWidget);
     expect(find.text('Adicionar fotos'), findsNothing);
   });
 
@@ -115,7 +116,7 @@ void main() {
     final fakes = ReviewFakes(pages: 1);
     await pumpReview(tester, fakes.screen());
 
-    await tapText(tester, '1 · Realçar');
+    await tapText(tester, '1 · Cores vivas');
     expect(find.text('Página 1 de 1'), findsOneWidget);
     await tapText(tester, 'Excluir');
 
@@ -127,18 +128,65 @@ void main() {
   testWidgets('filtro para uma página, depois para todas', (tester) async {
     final fakes = ReviewFakes();
     await pumpReview(tester, fakes.screen());
-    await tapText(tester, '1 · Realçar');
+    await tapText(tester, '1 · Cores vivas');
 
     await tapText(tester, 'Preto e branco');
     await goBack(tester);
     expect(find.text('1 · Preto e branco'), findsOneWidget);
-    expect(find.text('2 · Realçar'), findsOneWidget);
+    expect(find.text('2 · Cores vivas'), findsOneWidget);
 
     await tapText(tester, '1 · Preto e branco');
     await tapText(tester, 'Todas as 3 páginas');
     expect(find.text('Preto e branco vale para as 3 páginas.'), findsOneWidget);
     await goBack(tester);
     expect(find.text('3 · Preto e branco'), findsOneWidget);
+  });
+
+  testWidgets('a página oferece os cinco filtros na ordem, três por linha', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(390, 844));
+    final fakes = ReviewFakes(pages: 1);
+    await pumpReview(tester, fakes.screen());
+    await tapText(tester, '1 · Cores vivas');
+
+    final places = [
+      for (final name in [
+        'Original',
+        'Cores vivas',
+        'Clarear',
+        'Tons de cinza',
+        'Preto e branco',
+      ])
+        // O nome do filtro atual aparece também embaixo da prévia.
+        tester.getCenter(find.text(name).last),
+    ];
+    expect(places[0].dy, places[2].dy);
+    expect(places[0].dx, lessThan(places[1].dx));
+    expect(places[1].dx, lessThan(places[2].dx));
+    expect(places[3].dy, greaterThan(places[0].dy));
+    expect(places[3].dx, lessThan(places[4].dx));
+
+    await tapText(tester, 'Clarear');
+    await goBack(tester);
+    expect(find.text('1 · Clarear'), findsOneWidget);
+  });
+
+  testWidgets('com fonte grande, os filtros ficam em duas colunas', (
+    tester,
+  ) async {
+    useScreen(tester, size: const Size(320, 568), textScale: 2);
+    final fakes = ReviewFakes(pages: 1);
+    await pumpReview(tester, fakes.screen());
+    await tapText(tester, '1 · Cores vivas');
+
+    // Pelo alto do nome: um que quebra em duas linhas tem outro centro.
+    Offset at(String name) => tester.getRect(find.text(name).last).topCenter;
+    expect(at('Original').dy, at('Cores vivas').dy);
+    expect(at('Original').dx, lessThan(at('Cores vivas').dx));
+    expect(at('Clarear').dy, greaterThan(at('Original').dy));
+    expect(at('Clarear').dx, at('Original').dx);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a prévia sem memória avisa e permite tentar de novo', (
@@ -148,7 +196,7 @@ void main() {
     await pumpReview(tester, fakes.screen());
     fakes.processor.failures[paths(1).first] = const ScanOutOfMemory();
 
-    await tapText(tester, '1 · Realçar');
+    await tapText(tester, '1 · Cores vivas');
     expect(find.textContaining('não coube na memória'), findsOneWidget);
     fakes.processor.failures.clear();
     await tapText(tester, 'Tentar de novo');
@@ -167,7 +215,7 @@ void main() {
         },
       ),
     );
-    await tapText(tester, '1 · Realçar');
+    await tapText(tester, '1 · Cores vivas');
     await tapText(tester, 'Cantos');
 
     expect(asked, hasLength(1));
@@ -179,14 +227,14 @@ void main() {
     await pumpReview(tester, fakes.screen());
 
     final node = tester.getSemantics(
-      find.bySemanticsLabel('Página 1 de 3, Realçar. Toque para editar'),
+      find.bySemanticsLabel('Página 1 de 3, Cores vivas. Toque para editar'),
     );
     expect(
       node,
       matchesSemantics(
         isButton: true,
         hasTapAction: true,
-        label: 'Página 1 de 3, Realçar. Toque para editar',
+        label: 'Página 1 de 3, Cores vivas. Toque para editar',
         customActions: const [
           CustomSemanticsAction(label: 'Mover para depois'),
           CustomSemanticsAction(label: 'Girar'),
@@ -201,11 +249,11 @@ void main() {
     final fakes = ReviewFakes();
     await pumpReview(tester, fakes.screen());
     final gesture = await tester.startGesture(
-      tester.getCenter(find.text('1 · Realçar')) - const Offset(0, 60),
+      tester.getCenter(find.text('1 · Cores vivas')) - const Offset(0, 60),
     );
     await tester.pump(const Duration(milliseconds: 500));
     await gesture.moveTo(
-      tester.getCenter(find.text('3 · Realçar')) - const Offset(0, 60),
+      tester.getCenter(find.text('3 · Cores vivas')) - const Offset(0, 60),
     );
     await tester.pump();
     await gesture.up();
@@ -305,7 +353,7 @@ void main() {
     }
 
     await expectCovered();
-    await tapText(tester, '1 · Realçar');
+    await tapText(tester, '1 · Cores vivas');
     await expectCovered();
     await goBack(tester);
     await tapText(tester, 'Exportar');
@@ -358,11 +406,18 @@ void main() {
     await tester.tap(find.text('Escolher na galeria'));
     await tester.pump();
 
-    expect(find.text('Gravando as páginas'), findsOneWidget);
+    // Escolhendo, nada está sendo gravado, e um segundo pedido é ignorado.
+    expect(find.text('Gravando as páginas'), findsNothing);
     await tester.tap(find.text('Escolher nos arquivos'));
     await tester.pump();
     expect(calls, 1);
-    gate.complete(const []);
+
+    fakes.processor.gate = Completer<void>();
+    gate.complete(const [ScanInput('/temporario/f.jpg')]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Gravando as páginas'), findsOneWidget);
+    fakes.processor.gate!.complete();
     await tester.pumpAndSettle();
     expect(find.text('Gravando as páginas'), findsNothing);
   });
@@ -425,7 +480,7 @@ void main() {
       fakes.screen(onAddPhotos: (_, _) async => const []),
     );
 
-    await tapText(tester, '1 · Realçar');
+    await tapText(tester, '1 · Cores vivas');
     await tapText(tester, 'Excluir');
 
     expect(find.text('Página 1 excluída. Dá para desfazer.'), findsOneWidget);
@@ -456,7 +511,11 @@ void main() {
     final fakes = ReviewFakes();
     await pumpReview(tester, fakes.screen());
     Offset at(String caption) => tester.getCenter(find.text(caption));
-    final places = [at('1 · Realçar'), at('2 · Realçar'), at('3 · Realçar')];
+    final places = [
+      at('1 · Cores vivas'),
+      at('2 · Cores vivas'),
+      at('3 · Cores vivas'),
+    ];
 
     final gesture = await tester.startGesture(places[0] - const Offset(0, 60));
     await tester.pump(const Duration(milliseconds: 500));
@@ -464,12 +523,12 @@ void main() {
     await tester.pump();
 
     // Os números só se refazem ao soltar.
-    expect(at('2 · Realçar'), places[0]);
-    expect(at('3 · Realçar'), places[1]);
-    expect(at('1 · Realçar'), places[2]);
+    expect(at('2 · Cores vivas'), places[0]);
+    expect(at('3 · Cores vivas'), places[1]);
+    expect(at('1 · Cores vivas'), places[2]);
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(at('1 · Realçar'), places[0]);
+    expect(at('1 · Cores vivas'), places[0]);
   });
 
   for (final reduce in [false, true]) {
@@ -481,7 +540,7 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           FakeAccessibilityFeatures(reduceMotion: reduce);
       addTearDown(tester.platformDispatcher.clearAllTestValues);
-      await tapText(tester, '1 · Realçar');
+      await tapText(tester, '1 · Cores vivas');
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Girar'));
@@ -561,12 +620,12 @@ void main() {
     useScreen(tester, size: const Size(320, 568), textScale: 2);
     final fakes = ReviewFakes();
     await pumpReview(tester, fakes.screen());
-    await tapText(tester, '1 · Realçar');
+    await tapText(tester, '1 · Cores vivas');
     await tapText(tester, 'Próxima');
 
     final previous = tester.getRect(find.text('Anterior'));
     final next = tester.getRect(find.text('Próxima'));
-    final name = tester.getRect(find.text('Realçar').first);
+    final name = tester.getRect(find.text('Cores vivas').first);
     expect(previous.center.dy, next.center.dy);
     expect(name.bottom, lessThanOrEqualTo(previous.top));
     expect(previous.right, lessThanOrEqualTo(next.left));
@@ -594,7 +653,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
 
-      await tapText(tester, '1 · Realçar');
+      await tapText(tester, '1 · Cores vivas');
       await tapText(tester, 'Todas as 3 páginas');
       expect(tester.takeException(), isNull);
       await goBack(tester);
@@ -644,4 +703,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('entrando pelas fotos, pede as fotos sem a origem', (
+    tester,
+  ) async {
+    final fakes = ReviewFakes();
+    final origins = <ScanPhotoOrigin?>[];
+
+    await pumpReview(
+      tester,
+      fakes.screen(
+        startWithCamera: false,
+        startWithPhotos: true,
+        onAddPhotos: (_, origin) async {
+          origins.add(origin);
+          return const [ScanInput('/temporario/f.jpg')];
+        },
+      ),
+    );
+
+    expect(origins, [null]);
+    expect(find.text('1 página'), findsOneWidget);
+  });
+
+  testWidgets('desistir das fotos ao entrar sai da tela', (tester) async {
+    final fakes = ReviewFakes();
+
+    await pumpReview(
+      tester,
+      fakes.screen(
+        startWithCamera: false,
+        startWithPhotos: true,
+        onAddPhotos: (_, _) async => const [],
+      ),
+    );
+
+    expect(find.byType(ScannerReviewScreen), findsNothing);
+    expect(find.text('menu'), findsOneWidget);
+  });
 }

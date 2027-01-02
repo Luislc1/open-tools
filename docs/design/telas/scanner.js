@@ -16,11 +16,12 @@
   };
   const PALETAS = {
     original: ORIGINAL,
-    realcar: { papel: '#FFFFFF', tinta: '#15171C', fraca: '#7E838A', carimbo: '#2346A6', sombra: null },
+    vivas: { papel: '#FFFFFF', tinta: '#15171C', fraca: '#7E838A', carimbo: '#2346A6', sombra: null },
+    clarear: { papel: '#FDFBF4', tinta: '#2A2B30', fraca: '#8D9096', carimbo: '#3A5699', sombra: null },
     cinza: { papel: cinza(ORIGINAL.papel), tinta: cinza(ORIGINAL.tinta), fraca: cinza(ORIGINAL.fraca), carimbo: cinza(ORIGINAL.carimbo), sombra: 'rgba(40, 40, 40, 0.38)' },
     pb: { papel: '#FFFFFF', tinta: '#000000', fraca: '#000000', carimbo: '#000000', sombra: null },
   };
-  const NOMES = { original: 'Original', realcar: 'Realçar', cinza: 'Tons de cinza', pb: 'Preto e branco' };
+  const NOMES = { original: 'Original', vivas: 'Cores vivas', clarear: 'Clarear', cinza: 'Tons de cinza', pb: 'Preto e branco' };
 
   const t = (x, y, txt, tam, cor, extra = '') => `<text x="${x}" y="${y}" font-size="${tam}" fill="${cor}" ${extra}>${txt}</text>`;
   const barra = (x, y, w, cor) => `<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="${cor}"/>`;
@@ -102,8 +103,8 @@
     desenhar();
     const largura = parseFloat(getComputedStyle(raiz).getPropertyValue('--largura')) || 390;
     const escala = parseFloat(getComputedStyle(raiz).getPropertyValue('--f')) || 1;
-    // Quatro filtros por linha só se "Original" couber; senão, dois
-    if ((largura - 64) / 4 - 12 < 56 * escala) raiz.dataset.filtros = 2;
+    // Três filtros por linha só se "Original" couber; senão, dois
+    if ((largura - 56) / 3 - 12 < 56 * escala) raiz.dataset.filtros = 2;
 
     // Em JPEG, o andamento termina na tela das imagens
     const andamento = um('.andamento[data-pronto]');

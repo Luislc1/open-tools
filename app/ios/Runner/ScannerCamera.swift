@@ -129,7 +129,7 @@ final class ScannerCamera: NSObject, DocumentCameraApi,
         throw failure("out-of-space")
       }
       // Sem gravação atômica, que criaria um arquivo sem o prefixo.
-      try data.write(to: page)
+      try data.write(to: page, options: .completeFileProtection)
     }
   }
 
@@ -173,5 +173,18 @@ final class ScannerCamera: NSObject, DocumentCameraApi,
 
   private nonisolated static func failure(_ code: String) -> PigeonError {
     PigeonError(code: code, message: nil, details: nil)
+  }
+}
+
+/// Abre a página do app nos Ajustes, onde fica a chave da câmera.
+@MainActor
+final class ScannerSettings: AppSettingsApi {
+  func open() async throws {
+    // O único endereço aberto é o fixo do iOS.
+    guard let url = URL(string: UIApplication.openSettingsURLString),
+      await UIApplication.shared.open(url)
+    else {
+      throw PigeonError(code: "failed", message: nil, details: nil)
+    }
   }
 }

@@ -98,7 +98,7 @@ int _deepHash(Object? value) {
 }
 
 /// Os filtros de `ScanFilter`.
-enum PageFilter { original, enhance, grayscale, blackAndWhite }
+enum PageFilter { original, vivid, lighten, grayscale, blackAndWhite }
 
 /// O tamanho de uma foto como ela é vista, com a orientação aplicada.
 class PageHeader {
@@ -418,6 +418,46 @@ class DocumentCameraApi {
       isNullValid: false,
     );
     return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+}
+
+/// Os Ajustes do iPhone.
+///
+/// Os erros levam só o código `failed`.
+class AppSettingsApi {
+  /// Constructor for [AppSettingsApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  AppSettingsApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Abre a página do Open Tool nos Ajustes, onde fica a chave da câmera. O
+  /// endereço é o fixo do iOS: nada vem do Dart.
+  Future<void> open() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app.AppSettingsApi.open$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }
 

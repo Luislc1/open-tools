@@ -14,13 +14,24 @@ List<int> ids(ScanSession session) => [for (final p in session.pages) p.id];
 void main() {
   const crop = ScanPoint(0.1, 0.1);
 
+  test('os filtros, na ordem da tela, e o inicial', () {
+    expect(ScanFilter.values, const [
+      ScanFilter.original,
+      ScanFilter.vivid,
+      ScanFilter.lighten,
+      ScanFilter.grayscale,
+      ScanFilter.blackAndWhite,
+    ]);
+    expect(scannerInitialFilter, ScanFilter.vivid);
+  });
+
   test('a sessão vazia não pode ser exportada', () {
     const session = ScanSession();
     expect(session.isEmpty, isTrue);
     expect(session.canExport, isFalse);
     expect(session.remainingPages, ScanSession.maxPages);
     expect(session.pageById(1), isNull);
-    expect(session.applyFilterToAll(ScanFilter.enhance), same(session));
+    expect(session.applyFilterToAll(ScanFilter.vivid), same(session));
   });
 
   test('a sessão vazia recusa posição e id', () {
@@ -171,7 +182,7 @@ void main() {
       session.move(0, 2),
       session.rotate(1),
       session.remove(1),
-      session.applyFilterToAll(ScanFilter.enhance),
+      session.applyFilterToAll(ScanFilter.vivid),
     ]) {
       expect(changed, isNot(same(session)));
       expect(() => changed.pages.clear(), throwsUnsupportedError);

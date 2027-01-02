@@ -30,11 +30,11 @@ void main() {
   }
 
   group('entrada de páginas', () {
-    test('páginas da câmera entram com o filtro Realçar', () async {
+    test('páginas da câmera entram com o filtro Cores vivas', () async {
       final (_, viewModel) = await withPages();
 
       expect(viewModel.pages.map((page) => page.filter).toSet(), {
-        ScanFilter.enhance,
+        ScanFilter.vivid,
       });
       expect(viewModel.canUndo, isFalse);
       expect(viewModel.notice.added, 0);
@@ -57,7 +57,7 @@ void main() {
 
       expect(viewModel.pages.map((page) => page.filter), [
         ScanFilter.original,
-        ScanFilter.enhance,
+        ScanFilter.vivid,
       ]);
       expect(viewModel.pages.map(viewModel.needsAdjust), [true, false]);
     });
@@ -124,6 +124,56 @@ void main() {
 
       expect(await pending, AddOutcome.ignored);
       expect(fakes.processor.discarded, paths(3));
+    });
+  });
+
+  group('fotografar no lugar das fotos', () {
+    test(
+      'sem fotos (`null`), a câmera abre e a página entra em Cores vivas',
+      () async {
+        final fakes = ReviewFakes(pages: 1);
+        final viewModel = fakes.viewModel();
+        addTearDown(viewModel.dispose);
+
+        final outcome = await viewModel.addPhotos(() async => null);
+
+        expect(outcome, AddOutcome.added);
+        expect(viewModel.pages.single.filter, ScanFilter.vivid);
+        expect(viewModel.adding, isFalse);
+      },
+    );
+
+    test(
+      'escolher não é gravar: `saving` só depois que as fotos chegam',
+      () async {
+        final fakes = ReviewFakes();
+        final viewModel = fakes.viewModel();
+        addTearDown(viewModel.dispose);
+        final chosen = Completer<List<ScanInput>>();
+        fakes.processor.gate = Completer<void>();
+
+        final request = viewModel.addPhotos(() => chosen.future);
+        expect((viewModel.adding, viewModel.saving), (true, false));
+
+        chosen.complete(const [ScanInput('/temporario/f.jpg')]);
+        await Future<void>.delayed(Duration.zero);
+        expect((viewModel.adding, viewModel.saving), (true, true));
+
+        fakes.processor.gate!.complete();
+        await request;
+        expect((viewModel.adding, viewModel.saving), (false, false));
+      },
+    );
+
+    test('desistir da câmera não conta como desistir das fotos', () async {
+      final fakes = ReviewFakes(pages: 0);
+      final viewModel = fakes.viewModel();
+      addTearDown(viewModel.dispose);
+
+      final outcome = await viewModel.addPhotos(() async => null);
+
+      expect(outcome, AddOutcome.ignored);
+      expect(viewModel.adding, isFalse);
     });
   });
 

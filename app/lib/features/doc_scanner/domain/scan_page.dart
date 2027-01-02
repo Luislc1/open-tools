@@ -4,7 +4,13 @@ export 'scan_corners.dart';
 
 /// Como a página fica mais legível. O arquivo de trabalho não muda: o filtro é
 /// aplicado na prévia e na exportação.
-enum ScanFilter { original, enhance, grayscale, blackAndWhite }
+///
+/// A ordem é a da tela. Todos, menos o original, tiram a sombra do papel.
+enum ScanFilter { original, vivid, lighten, grayscale, blackAndWhite }
+
+/// O filtro com que entram as páginas da câmera e as fotos em que a folha foi
+/// encontrada. Sem folha, a foto entra no original.
+const scannerInitialFilter = ScanFilter.vivid;
 
 /// Uma foto que vai entrar na sessão, da câmera, da galeria ou dos arquivos.
 final class ScanInput {

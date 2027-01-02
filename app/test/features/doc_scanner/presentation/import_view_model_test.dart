@@ -27,23 +27,26 @@ void main() {
     return viewModel.takeResult();
   }
 
-  test('com folha entra em Realçar; sem folha, inteira e Original', () async {
-    processor.found[photoPath(1)] = inset(0.1);
-    final viewModel = create();
-    final result = (await run(viewModel))!;
-    viewModel.dispose();
+  test(
+    'com folha entra em Cores vivas; sem folha, inteira e Original',
+    () async {
+      processor.found[photoPath(1)] = inset(0.1);
+      final viewModel = create();
+      final result = (await run(viewModel))!;
+      viewModel.dispose();
 
-    expect(result.photos.map((photo) => photo.input.path), [
-      photoPath(1),
-      photoPath(2),
-    ]);
-    expect(result.photos[0].input.corners, inset(0.1));
-    expect(result.photos[0].filter, ScanFilter.enhance);
-    expect(result.photos[1].input.corners, ScanCorners.full);
-    expect(result.photos[1].sheetFound, isFalse);
-    expect(result.photos[1].filter, ScanFilter.original);
-    expect(picker.discarded, isEmpty);
-  });
+      expect(result.photos.map((photo) => photo.input.path), [
+        photoPath(1),
+        photoPath(2),
+      ]);
+      expect(result.photos[0].input.corners, inset(0.1));
+      expect(result.photos[0].filter, ScanFilter.vivid);
+      expect(result.photos[1].input.corners, ScanCorners.full);
+      expect(result.photos[1].sheetFound, isFalse);
+      expect(result.photos[1].filter, ScanFilter.original);
+      expect(picker.discarded, isEmpty);
+    },
+  );
 
   test('recusa com o número da foto e descarta só a cópia dela', () async {
     picker.picked = copies(4);

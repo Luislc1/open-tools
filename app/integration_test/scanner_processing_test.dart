@@ -25,8 +25,13 @@ const _sheet = [(0.25, 0.10), (0.72, 0.16), (0.80, 0.92), (0.18, 0.86)];
 
 /// Uma folha em perspectiva sobre uma mesa escura, com sombra do lado esquerdo,
 /// linhas de texto e uma marca vermelha no alto à esquerda. Com [sideways], a
-/// foto é gravada deitada, para a marca de orientação 6 a pôr em pé.
-Future<Uint8List> _drawing({bool sheet = true, bool sideways = false}) async {
+/// foto é gravada deitada, para a marca de orientação 6 a pôr em pé. [paper] é a
+/// cor da folha.
+Future<Uint8List> _drawing({
+  bool sheet = true,
+  bool sideways = false,
+  int paper = 0xFFE0DEDA,
+}) async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
   if (sideways) {
@@ -41,7 +46,7 @@ Future<Uint8List> _drawing({bool sheet = true, bool sideways = false}) async {
     canvas.clipPath(
       ui.Path()..addPolygon([for (final (x, y) in _sheet) at(x, y)], true),
     );
-    canvas.drawRect(whole, color(0xFFE0DEDA));
+    canvas.drawRect(whole, color(paper));
     for (var i = 0; i < 14; i++) {
       canvas.drawRect(
         ui.Rect.fromLTWH(390, 480 + i * 60, 260 + (i * 97) % 200, 18),
@@ -111,11 +116,49 @@ Future<String> _paper({required bool text}) async {
   return path;
 }
 
+/// Uma página de 1200 × 1600 desenhada por [draw], sem mesa em volta.
+Future<String> _page(void Function(ui.Canvas canvas) draw) async {
+  final recorder = ui.PictureRecorder();
+  draw(ui.Canvas(recorder));
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(_width, _height);
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  picture.dispose();
+  final path = await _newPath('png');
+  File(path).writeAsBytesSync(png!.buffer.asUint8List());
+  return path;
+}
+
+void _fill(
+  ui.Canvas canvas,
+  int color,
+  double left,
+  double top,
+  double width,
+  double height,
+) => canvas.drawRect(
+  ui.Rect.fromLTWH(left, top, width, height),
+  ui.Paint()..color = ui.Color(color),
+);
+
+/// Uma linha de traços curtos, no lugar de um texto.
+void _dashes(ui.Canvas canvas, int color, double left, double top) {
+  for (var i = 0; i < 30; i++) {
+    _fill(canvas, color, left + i * 26, top, 14, 12);
+  }
+}
+
 /// A folha como foto JPEG, com os dados de uma câmera.
-Future<String> _photo({bool sheet = true, int orientation = 1}) async {
-  final png = File(
-    await _newPath('png'),
-  )..writeAsBytesSync(await _drawing(sheet: sheet, sideways: orientation == 6));
+Future<String> _photo({
+  bool sheet = true,
+  int orientation = 1,
+  int paper = 0xFFE0DEDA,
+}) async {
+  final png = File(await _newPath('png'))
+    ..writeAsBytesSync(
+      await _drawing(sheet: sheet, sideways: orientation == 6, paper: paper),
+    );
   final clean = File(
     await ScannerPageTestApi().writePage(png.path, png.parent.path, 'scan_'),
   ).readAsBytesSync();
@@ -154,6 +197,8 @@ Future<_Pixels> _decode(Uint8List bytes) async {
 }
 
 bool _isRed(List<int> p) => p[0] > 120 && p[1] < 80 && p[2] < 80;
+
+double _luma(List<int> p) => 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2];
 
 T _ok<T>(Result<T> result) => switch (result) {
   Ok(:final value) => value,
@@ -269,9 +314,9 @@ void main() {
     const shade = (0.05, 0.5);
 
     final original = await filtered(ScanFilter.original);
-    final enhanced = await filtered(ScanFilter.enhance);
+    final vivid = await filtered(ScanFilter.vivid);
     expect(
-      enhanced.at(shade.$1, shade.$2)[0],
+      vivid.at(shade.$1, shade.$2)[0],
       greaterThan(original.at(shade.$1, shade.$2)[0] + 50),
     );
 
@@ -285,6 +330,213 @@ void main() {
     final binary = await filtered(ScanFilter.blackAndWhite);
     expect(binary.at(shade.$1, shade.$2)[0], greaterThan(240));
     expect(binary.at(0.15, 0.1)[0], lessThan(20));
+  });
+
+  testWidgets('os filtros tiram a sombra do papel amarelado e mantêm o texto', (
+    tester,
+  ) async {
+    final path = await _photo(paper: 0xFFE6D8B0);
+    // Papel sem texto: do lado da sombra, no alto e embaixo, do lado claro.
+    const blank = [(0.05, 0.5), (0.9, 0.05), (0.92, 0.95)];
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await _decode(
+        _ok(
+          await processor.preview(
+            ScanPage(id: 1, path: path, corners: _corners, filter: filter),
+            maxSide: 800,
+          ),
+        ),
+      );
+      final paper = [for (final (x, y) in blank) _luma(image.at(x, y))];
+      expect(paper, everyElement(greaterThan(235)), reason: filter.name);
+      expect(
+        paper.reduce(max) - paper.reduce(min),
+        lessThan(12),
+        reason: filter.name,
+      );
+      // O ponto mais escuro de uma descida pela coluna do texto.
+      final ink = [
+        for (var y = 0.35; y < 0.85; y += 0.002) _luma(image.at(0.3, y)),
+      ].reduce(min);
+      expect(
+        paper.reduce(min) - ink,
+        greaterThan(filter == ScanFilter.lighten ? 160 : 190),
+        reason: filter.name,
+      );
+      // A marca vermelha continua vermelha, ou escura sem cor.
+      final mark = image.at(0.15, 0.1);
+      switch (filter) {
+        case ScanFilter.vivid || ScanFilter.lighten:
+          expect(_isRed(mark), isTrue, reason: filter.name);
+        case _:
+          expect(_luma(mark), lessThan(140), reason: filter.name);
+      }
+    }
+  });
+
+  Future<_Pixels> page(String path, ScanFilter filter) async => _decode(
+    _ok(
+      await processor.preview(
+        ScanPage(id: 1, path: path, filter: filter),
+        maxSide: 800,
+      ),
+    ),
+  );
+
+  testWidgets('os filtros não apagam caixas de cor nem fotos', (tester) async {
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFFEDECE8, 0, 0, 1200, 1600);
+      // Caixa verde com um traço branco, e caixa amarela clara.
+      _fill(canvas, 0xFF5AA55A, 120, 300, 500, 240);
+      _fill(canvas, 0xFFFFFFFF, 160, 400, 300, 30);
+      _fill(canvas, 0xFFFFEB82, 680, 300, 400, 240);
+      // Uma foto, com quase um terço da página.
+      canvas.drawRect(
+        const ui.Rect.fromLTWH(120, 700, 960, 640),
+        ui.Paint()
+          ..shader = ui.Gradient.linear(
+            const ui.Offset(0, 700),
+            const ui.Offset(0, 1340),
+            const [ui.Color(0xFF1E4682), ui.Color(0xFF3C7832)],
+          ),
+      );
+      for (var i = 0; i < 3; i++) {
+        _fill(canvas, 0xFF1A1A1A, 120, 1400.0 + i * 50, 700, 18);
+      }
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      final reason = filter.name;
+      expect(_luma(image.at(0.95, 0.95)), greaterThan(235), reason: reason);
+      expect(
+        _luma(image.at(0.25, 0.259)) - _luma(image.at(0.45, 0.2)),
+        greaterThan(80),
+        reason: reason,
+      );
+      if (filter == ScanFilter.blackAndWhite) continue;
+      expect(_luma(image.at(0.3, 0.5)), lessThan(180), reason: reason);
+      expect(_luma(image.at(0.7, 0.75)), lessThan(180), reason: reason);
+      if (filter == ScanFilter.grayscale) continue;
+      final green = image.at(0.45, 0.2);
+      expect(green[1] - green[0], greaterThan(40), reason: reason);
+      final yellow = image.at(0.75, 0.2);
+      expect(yellow[0] - yellow[2], greaterThan(60), reason: reason);
+      final sky = image.at(0.3, 0.47);
+      expect(sky[2] - sky[0], greaterThan(40), reason: reason);
+    }
+  });
+
+  testWidgets('a página escura continua escura, com o texto claro', (
+    tester,
+  ) async {
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFF161926, 0, 0, 1200, 1600);
+      for (var i = 0; i < 8; i++) {
+        _fill(canvas, 0xFFBEBEBE, 120, 200.0 + i * 120, 700, 24);
+      }
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      expect(_luma(image.at(0.9, 0.9)), lessThan(40), reason: filter.name);
+      expect(
+        _luma(image.at(0.3, 212 / 1600)),
+        greaterThan(150),
+        reason: filter.name,
+      );
+    }
+  });
+
+  testWidgets('a sombra de borda dura sai, e o texto embaixo dela fica', (
+    tester,
+  ) async {
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFFE8E6E0, 0, 0, 1200, 1600);
+      for (var i = 0; i < 24; i++) {
+        _fill(canvas, 0xFF1A1A1A, 120, 120.0 + i * 60, 700, 18);
+      }
+      _fill(canvas, 0x73000000, 0, 900, 1200, 700);
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      final paper = _luma(image.at(0.9, 0.85));
+      expect(paper, greaterThan(235), reason: filter.name);
+      expect(
+        paper - _luma(image.at(0.3, 1209 / 1600)),
+        greaterThan(150),
+        reason: filter.name,
+      );
+    }
+  });
+
+  testWidgets('a tarja cinza mantém o texto branco', (tester) async {
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFFECECEC, 0, 0, 1200, 1600);
+      for (var i = 0; i < 6; i++) {
+        _dashes(canvas, 0xFF282828, 120, 150.0 + i * 70);
+      }
+      _fill(canvas, 0xFF737373, 0, 700, 1200, 90);
+      _dashes(canvas, 0xFFF5F5F5, 120, 739);
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      expect(
+        _luma(image.at(126 / 1200, 745 / 1600)) -
+            _luma(image.at(126 / 1200, 715 / 1600)),
+        greaterThan(60),
+        reason: filter.name,
+      );
+    }
+  });
+
+  testWidgets('a metade escura mantém o texto claro', (tester) async {
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFFE8E8E8, 0, 0, 1200, 1600);
+      for (var i = 0; i < 8; i++) {
+        _dashes(canvas, 0xFF282828, 120, 120.0 + i * 70);
+      }
+      _fill(canvas, 0xFF505050, 0, 800, 1200, 800);
+      for (var i = 0; i < 8; i++) {
+        _dashes(canvas, 0xFFEBEBEB, 120, 920.0 + i * 70);
+      }
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      expect(
+        _luma(image.at(126 / 1200, 1206 / 1600)) -
+            _luma(image.at(126 / 1200, 1180 / 1600)),
+        greaterThan(60),
+        reason: filter.name,
+      );
+    }
+  });
+
+  testWidgets('a folha com pouca luz clareia, em vez de sair preta', (
+    tester,
+  ) async {
+    // Papel branco com 30% de luz.
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFF464543, 0, 0, 1200, 1600);
+      for (var i = 0; i < 16; i++) {
+        _dashes(canvas, 0xFF0C0C0C, 120, 200.0 + i * 70);
+      }
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      final paper = _luma(image.at(0.9, 0.9));
+      expect(paper, greaterThan(190), reason: filter.name);
+      expect(
+        paper - _luma(image.at(126 / 1200, 486 / 1600)),
+        greaterThan(100),
+        reason: filter.name,
+      );
+    }
   });
 
   testWidgets('JPEG na resolução original e sem os dados da foto', (

@@ -14,12 +14,6 @@ import 'file_names.dart';
 import 'page_previews.dart';
 import 'review_state.dart';
 
-/// O filtro com que uma página entra na sessão. A foto em que a folha não foi
-/// encontrada entra no original.
-///
-/// Se a câmera da Apple já devolver a página tratada, é aqui que se troca.
-const scannerInitialFilter = ScanFilter.enhance;
-
 /// Em bytes, ou nada se não der para ler.
 typedef ScanFileSizeReader = Future<int?> Function(String path);
 
@@ -83,6 +77,7 @@ class ScannerViewModel extends ChangeNotifier {
   ScanSession? _sharedSession;
 
   bool _adding = false;
+  bool _choosing = false;
   bool _adjusting = false;
   ScanFailure? _cameraProblem;
   bool _problemOnEntry = false;
@@ -102,8 +97,11 @@ class ScannerViewModel extends ChangeNotifier {
   ScanSession get session => _session;
   List<ScanPage> get pages => _session.pages;
 
-  /// Câmera ou fotos em andamento.
+  /// Câmera ou fotos em andamento: outro pedido é ignorado.
   bool get adding => _adding;
+
+  /// Há páginas sendo gravadas. Enquanto as fotos são escolhidas, ainda não.
+  bool get saving => _adding && !_choosing;
 
   /// [ScanCameraUnavailable] ou [ScanPermissionDenied], a mostrar em tela cheia.
   ScanFailure? get cameraProblem => _cameraProblem;
@@ -185,21 +183,33 @@ class ScannerViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// As fotos já tiradas, que [pick] entrega como arquivos de trabalho.
-  Future<AddOutcome> addPhotos(Future<List<ScanInput>> Function() pick) async {
+  /// As fotos já tiradas, que [pick] entrega como arquivos de trabalho. Com
+  /// `null`, a pessoa preferiu fotografar e a câmera é aberta.
+  Future<AddOutcome> addPhotos(Future<List<ScanInput>?> Function() pick) async {
     if (_disposed || _adding) return AddOutcome.ignored;
+    _choosing = true;
     _startAdding();
-    List<ScanInput>? inputs;
+    var answered = false;
+    final List<ScanInput>? inputs;
     try {
       inputs = await pick();
+      answered = true;
     } finally {
+      _choosing = false;
       // Um erro de programação em [pick] não deixa a tela presa.
-      if (inputs == null) {
+      if (!answered) {
         _adding = false;
         _notify();
       }
     }
-    return _accept(inputs, true);
+    if (inputs != null) {
+      if (inputs.isNotEmpty) _notify();
+      return _accept(inputs, true);
+    }
+    _adding = false;
+    final outcome = await addFromCamera();
+    // Desistir da câmera aqui não é desistir das fotos: a tela fica.
+    return outcome == AddOutcome.gaveUp ? AddOutcome.ignored : outcome;
   }
 
   void _startAdding() {

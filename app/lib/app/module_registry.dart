@@ -1,14 +1,22 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/database/app_database.dart';
+import '../core/files/temporary_files.dart';
 import '../core/module/tool_module.dart';
 import '../core/photos/system_photo_picker.dart';
 import '../core/sharing/file_sharer.dart';
 import '../core/sharing/system_file_sharer.dart';
 import '../core/storage/private_folder.dart';
+import '../features/doc_scanner/data/camera/app_settings.dart';
+import '../features/doc_scanner/data/camera/apple_document_camera.dart';
+import '../features/doc_scanner/data/export/apple_scan_exporter.dart';
+import '../features/doc_scanner/data/processing/apple_page_processor.dart';
+import '../features/doc_scanner/doc_scanner_module.dart';
+import '../features/doc_scanner/domain/document_camera.dart';
 import '../features/pdf_tools/data/files/pdf_temporary_files.dart';
 import '../features/pdf_tools/data/images/apple_image_pdf_builder.dart';
 import '../features/pdf_tools/data/images/apple_image_thumbnailer.dart';
@@ -37,9 +45,9 @@ typedef ModuleRegistry = List<ToolModule> Function(
 
 /// Único ponto a alterar para incluir um módulo. A ordem é a do menu.
 ///
-/// [sharer] troca a folha do iPhone e [openDocuments], o seletor de arquivos,
-/// no teste de integração. [exporter] e [pdfFiles] trocam as pastas
-/// temporárias nos testes.
+/// [sharer] troca a folha do iPhone, [openDocuments], o seletor de arquivos,
+/// e [scanCamera], a câmera, no teste de integração. [exporter], [pdfFiles] e
+/// [scanFiles] trocam as pastas temporárias nos testes.
 List<ToolModule> registeredModules(
   AppDatabase database,
   PrivateFolder folder, {
@@ -47,6 +55,8 @@ List<ToolModule> registeredModules(
   QrFileExporter? exporter,
   OpenDocuments? openDocuments,
   PdfTemporaryFiles? pdfFiles,
+  TemporaryFiles? scanFiles,
+  DocumentCamera? scanCamera,
 }) {
   final fileSharer = sharer ?? SystemFileSharer();
   return [
@@ -66,7 +76,35 @@ List<ToolModule> registeredModules(
       pdfFiles ?? PdfTemporaryFiles(),
       openDocuments ?? openFiles,
     ),
+    _docScanner(
+      fileSharer,
+      scanFiles ?? scanTemporaryFiles(),
+      openDocuments ?? openFiles,
+      scanCamera,
+    ),
   ];
+}
+
+ToolModule _docScanner(
+  FileSharer sharer,
+  TemporaryFiles files,
+  OpenDocuments openDocuments,
+  DocumentCamera? camera,
+) {
+  // Uma pasta só para a câmera, o seletor, o processamento, a exportação e a
+  // limpeza. O seletor é um só: ele enfileira os pedidos.
+  final picker = SystemPhotoPicker(files: files, openDocuments: openDocuments);
+  return DocScannerModule(
+    camera: camera ?? AppleDocumentCamera(files: files),
+    processor: ApplePageProcessor(files: files),
+    newExporter: () => AppleScanExporter(files: files),
+    picker: picker,
+    sharer: sharer,
+    files: files,
+    openSettings: () => unawaited(openAppSettings()),
+    cleanUp: picker.cleanUp,
+    resume: files.deleteExpiredFiles,
+  );
 }
 
 ToolModule _pdfTools(

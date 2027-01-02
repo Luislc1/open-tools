@@ -59,6 +59,7 @@ final class ToolShortcut {
     required this.label,
     required this.icon,
     this.title,
+    this.semanticLabel,
     this.minWidth,
   });
 
@@ -69,8 +70,12 @@ final class ToolShortcut {
   final ToolIcon icon;
 
   /// O título da tela que o atalho abre, quando não é "Criar: [label]". Também
-  /// é o nome que o leitor de tela diz.
+  /// é o nome que o leitor de tela diz, se não houver [semanticLabel].
   final String Function(BuildContext context)? title;
+
+  /// O nome que o leitor de tela diz, quando o título não basta para distinguir
+  /// o atalho.
+  final String Function(BuildContext context)? semanticLabel;
 
   /// Largura que o atalho pede, em pontos com a fonte em 100%, para o nome
   /// não partir. Quem a informa passa a uma coluna quando nem dois cabem lado

@@ -13,7 +13,8 @@ PageRecipe pageRecipe(ScanPage page) => PageRecipe(
   quarterTurns: page.quarterTurns,
   filter: switch (page.filter) {
     ScanFilter.original => PageFilter.original,
-    ScanFilter.enhance => PageFilter.enhance,
+    ScanFilter.vivid => PageFilter.vivid,
+    ScanFilter.lighten => PageFilter.lighten,
     ScanFilter.grayscale => PageFilter.grayscale,
     ScanFilter.blackAndWhite => PageFilter.blackAndWhite,
   },

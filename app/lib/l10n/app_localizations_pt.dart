@@ -547,7 +547,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyStoredText =>
-      'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup.';
+      'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup. No PDF e no Digitalizar, o app trabalha em cópias temporárias dos arquivos e das fotos, apagadas quando você sai da ferramenta. O arquivo gerado que você salva ou compartilha é apagado pouco depois. O que sobrar sai na próxima abertura.';
 
   @override
   String get privacyDeleteTitle => 'Como apagar';
@@ -2093,6 +2093,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get scannerTitle => 'Digitalizar';
 
   @override
+  String get scannerCategory => 'Documentos';
+
+  @override
+  String get scannerDescription =>
+      'Para fotografar folhas e salvar em PDF ou JPEG';
+
+  @override
+  String get scannerShortcutCamera => 'Câmera';
+
+  @override
+  String get scannerShortcutCameraLabel => 'Fotografar com a câmera';
+
+  @override
+  String get scannerShortcutPhotos => 'Fotos';
+
+  @override
+  String get scannerShortcutPhotosLabel =>
+      'Digitalizar fotos já tiradas, da galeria ou dos arquivos';
+
+  @override
   String scannerPageCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2364,6 +2384,33 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String scannerPagesAtRisk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se mudar a permissão, o iOS pode reiniciar o Open Tool, e as $count páginas não exportadas se perdem. Voltar leva até elas.',
+      one: 'Se mudar a permissão, o iOS pode reiniciar o Open Tool, e a página não exportada se perde. Voltar leva até ela.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scannerSettingsQuestion => 'Abrir os Ajustes?';
+
+  @override
+  String scannerSettingsDetail(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se você mudar a permissão da câmera, o iOS pode reiniciar o Open Tool, e as $count páginas não exportadas se perdem.',
+      one: 'Se você mudar a permissão da câmera, o iOS pode reiniciar o Open Tool, e a página não exportada se perde.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get scannerCameraFailed =>
       'Não deu para abrir a câmera. Tente de novo.';
 
@@ -2410,7 +2457,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get scannerFilterOriginal => 'Original';
 
   @override
-  String get scannerFilterEnhance => 'Realçar';
+  String get scannerFilterVivid => 'Cores vivas';
+
+  @override
+  String get scannerFilterLighten => 'Clarear';
 
   @override
   String get scannerFilterGrayscale => 'Tons de cinza';

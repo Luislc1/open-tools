@@ -1016,7 +1016,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyStoredText.
   ///
   /// In pt, this message translates to:
-  /// **'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup.'**
+  /// **'Os códigos do histórico, com o que você escreveu neles, a aparência e o logo, seu contato no Perfil, o tema e se o histórico está ligado. De uma rede Wi-Fi ficam o nome e o tipo de segurança: a senha não é guardada. O app pede ao iPhone para não incluir no backup os códigos, o logo e o contato, então não conte com eles ao trocar de aparelho. O tema e a opção do histórico entram no backup. No PDF e no Digitalizar, o app trabalha em cópias temporárias dos arquivos e das fotos, apagadas quando você sai da ferramenta. O arquivo gerado que você salva ou compartilha é apagado pouco depois. O que sobrar sai na próxima abertura.'**
   String get privacyStoredText;
 
   /// No description provided for @privacyDeleteTitle.
@@ -3113,6 +3113,42 @@ abstract class AppLocalizations {
   /// **'Digitalizar'**
   String get scannerTitle;
 
+  /// No description provided for @scannerCategory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Documentos'**
+  String get scannerCategory;
+
+  /// No description provided for @scannerDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para fotografar folhas e salvar em PDF ou JPEG'**
+  String get scannerDescription;
+
+  /// No description provided for @scannerShortcutCamera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Câmera'**
+  String get scannerShortcutCamera;
+
+  /// No description provided for @scannerShortcutCameraLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotografar com a câmera'**
+  String get scannerShortcutCameraLabel;
+
+  /// No description provided for @scannerShortcutPhotos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos'**
+  String get scannerShortcutPhotos;
+
+  /// No description provided for @scannerShortcutPhotosLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitalizar fotos já tiradas, da galeria ou dos arquivos'**
+  String get scannerShortcutPhotosLabel;
+
   /// No description provided for @scannerPageCount.
   ///
   /// In pt, this message translates to:
@@ -3449,6 +3485,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{A página continua na revisão. Voltar leva até ela.} other{As {count} páginas continuam na revisão. Voltar leva até elas.}}'**
   String scannerPagesKept(int count);
 
+  /// No description provided for @scannerPagesAtRisk.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Se mudar a permissão, o iOS pode reiniciar o Open Tool, e a página não exportada se perde. Voltar leva até ela.} other{Se mudar a permissão, o iOS pode reiniciar o Open Tool, e as {count} páginas não exportadas se perdem. Voltar leva até elas.}}'**
+  String scannerPagesAtRisk(int count);
+
+  /// No description provided for @scannerSettingsQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir os Ajustes?'**
+  String get scannerSettingsQuestion;
+
+  /// No description provided for @scannerSettingsDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Se você mudar a permissão da câmera, o iOS pode reiniciar o Open Tool, e a página não exportada se perde.} other{Se você mudar a permissão da câmera, o iOS pode reiniciar o Open Tool, e as {count} páginas não exportadas se perdem.}}'**
+  String scannerSettingsDetail(int count);
+
   /// No description provided for @scannerCameraFailed.
   ///
   /// In pt, this message translates to:
@@ -3527,11 +3581,17 @@ abstract class AppLocalizations {
   /// **'Original'**
   String get scannerFilterOriginal;
 
-  /// No description provided for @scannerFilterEnhance.
+  /// No description provided for @scannerFilterVivid.
   ///
   /// In pt, this message translates to:
-  /// **'Realçar'**
-  String get scannerFilterEnhance;
+  /// **'Cores vivas'**
+  String get scannerFilterVivid;
+
+  /// No description provided for @scannerFilterLighten.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clarear'**
+  String get scannerFilterLighten;
 
   /// No description provided for @scannerFilterGrayscale.
   ///

@@ -509,7 +509,7 @@ class _Shortcut extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final large = AppTextScale.of(context) >= AppTextScale.singleColumn;
-    final title = shortcut.title?.call(context);
+    final spoken = (shortcut.semanticLabel ?? shortcut.title)?.call(context);
     final icon = LineIcon(
       shortcut.icon,
       color: colors.onShortcut,
@@ -523,10 +523,10 @@ class _Shortcut extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        // Com título, o leitor de tela diz o título no lugar do nome curto.
-        label: title,
-        excludeSemantics: title != null,
-        onTap: title == null ? null : onTap,
+        // Com rótulo ou título, o leitor de tela o diz no lugar do nome curto.
+        label: spoken,
+        excludeSemantics: spoken != null,
+        onTap: spoken == null ? null : onTap,
         child: Pressable(
           color: colors.shortcut,
           shape: RoundedRectangleBorder(
