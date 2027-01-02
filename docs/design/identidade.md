@@ -364,12 +364,12 @@ Telas com o prefixo `scanner-` em [`telas/`](telas/), com os estilos em `telas/s
 |---|---|
 | Original | A foto recortada e girada, sem tratamento |
 | Cores vivas | Tira a sombra, deixa o papel branco, inclusive o amarelado, e realça o texto e as cores de carimbo, caneta e marca-texto |
-| Clarear | Tira a sombra com mais suavidade e mantém o tom do papel e das tintas |
+| Clarear | Tira a sombra com mais suavidade e mantém as tintas e parte do tom do papel |
 | Tons de cinza | Tira a sombra e a cor |
 | Preto e branco | Só tinta e papel, decidido região por região, sem perder o texto na sombra |
 
 - Filtro inicial: Cores vivas para páginas da câmera e fotos em que a folha foi encontrada. Foto sem folha entra em Original, porque tratar a mesa junto piora a foto; depois de ajustar os cantos, a pessoa escolhe o filtro. O antigo Realçar saiu: Cores vivas ocupa o lugar dele.
-- Caixa de cor, foto e sobra de mesa não são tratadas como papel: perdem a sombra, mas não são clareadas. Página escura, como um slide, só ganha contraste. Na dúvida, o filtro preserva o conteúdo, mesmo que sobre um resto de sombra.
+- Caixa de cor, foto e sobra de mesa não são tratadas como papel: perdem a sombra, mas não são clareadas. Página escura, como um slide, só ganha contraste. Na dúvida, o filtro preserva o conteúdo, mesmo que sobre um resto de sombra. Tarja, faixa ou página de fundo escuro com texto claro continua como está. Onde um detalhe sumiria no filtro, o trecho volta quase como era na foto.
 - "Usar o filtro em": "Esta página" ou "Todas as 3 páginas". Tocar em "Todas" aplica o filtro atual a todas na hora; enquanto "Todas" estiver marcado, trocar o filtro troca em todas. Voltar a "Esta página" não desfaz nada: só as próximas trocas ficam nesta página. O VoiceOver diz "Preto e branco em todas as 3 páginas".
 - A prévia é reduzida e pedida sob demanda. A foto original não muda: o filtro só é aplicado ao exportar, e a tela diz isso.
 - Girar vira 90 graus para a direita a cada toque, com a mesma animação do Organizar. "Anterior" e "Próxima" trocam de página sem voltar à grade; arrastar a prévia para o lado faz o mesmo.

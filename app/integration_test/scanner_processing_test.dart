@@ -142,6 +142,13 @@ void _fill(
   ui.Paint()..color = ui.Color(color),
 );
 
+/// Uma linha de traços curtos, no lugar de um texto.
+void _dashes(ui.Canvas canvas, int color, double left, double top) {
+  for (var i = 0; i < 30; i++) {
+    _fill(canvas, color, left + i * 26, top, 14, 12);
+  }
+}
+
 /// A folha como foto JPEG, com os dados de uma câmera.
 Future<String> _photo({
   bool sheet = true,
@@ -460,6 +467,73 @@ void main() {
       expect(
         paper - _luma(image.at(0.3, 1209 / 1600)),
         greaterThan(150),
+        reason: filter.name,
+      );
+    }
+  });
+
+  testWidgets('a tarja cinza mantém o texto branco', (tester) async {
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFFECECEC, 0, 0, 1200, 1600);
+      for (var i = 0; i < 6; i++) {
+        _dashes(canvas, 0xFF282828, 120, 150.0 + i * 70);
+      }
+      _fill(canvas, 0xFF737373, 0, 700, 1200, 90);
+      _dashes(canvas, 0xFFF5F5F5, 120, 739);
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      expect(
+        _luma(image.at(126 / 1200, 745 / 1600)) -
+            _luma(image.at(126 / 1200, 715 / 1600)),
+        greaterThan(60),
+        reason: filter.name,
+      );
+    }
+  });
+
+  testWidgets('a metade escura mantém o texto claro', (tester) async {
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFFE8E8E8, 0, 0, 1200, 1600);
+      for (var i = 0; i < 8; i++) {
+        _dashes(canvas, 0xFF282828, 120, 120.0 + i * 70);
+      }
+      _fill(canvas, 0xFF505050, 0, 800, 1200, 800);
+      for (var i = 0; i < 8; i++) {
+        _dashes(canvas, 0xFFEBEBEB, 120, 920.0 + i * 70);
+      }
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      expect(
+        _luma(image.at(126 / 1200, 1206 / 1600)) -
+            _luma(image.at(126 / 1200, 1180 / 1600)),
+        greaterThan(60),
+        reason: filter.name,
+      );
+    }
+  });
+
+  testWidgets('a folha com pouca luz clareia, em vez de sair preta', (
+    tester,
+  ) async {
+    // Papel branco com 30% de luz.
+    final path = await _page((canvas) {
+      _fill(canvas, 0xFF464543, 0, 0, 1200, 1600);
+      for (var i = 0; i < 16; i++) {
+        _dashes(canvas, 0xFF0C0C0C, 120, 200.0 + i * 70);
+      }
+    });
+
+    for (final filter in ScanFilter.values.skip(1)) {
+      final image = await page(path, filter);
+      final paper = _luma(image.at(0.9, 0.9));
+      expect(paper, greaterThan(190), reason: filter.name);
+      expect(
+        paper - _luma(image.at(126 / 1200, 486 / 1600)),
+        greaterThan(100),
         reason: filter.name,
       );
     }
